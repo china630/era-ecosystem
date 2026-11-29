@@ -435,7 +435,7 @@
       "routingParent": "parent",
       "routingOwn": "own",
       "structurePageTitle": "Structure",
-      "structurePageHint": "Operating mode and child departments.",
+      "structurePageHint": "Operating mode and child departments. Outlets stay on owner Structure / satellite.",
       "payPageTitle": "Payments and fiscal devices",
       "fiscalKindKkm": "Fiscal register",
       "fiscalKindPos": "Bank terminal",
@@ -569,7 +569,23 @@
       "copyOrgNoHint": "Copy ERA number",
       "fiscalDefaultMark": "default",
       "fiscalSecretsMark": "secrets",
-      "payValidation": "Code (create), names in AZ/RU/EN, and at least one satellite are required."
+      "payValidation": "Code (create), names in AZ/RU/EN, and at least one satellite are required.",
+      "payOn": "On",
+      "payCatalogHint": "Guest tender catalog pushed to satellites on Sync. Not platform subscription billing.",
+      "satLogistics": "Logistics",
+      "satConstruction": "Construction",
+      "satCrm": "CRM",
+      "satAuto": "Auto service",
+      "satWholesale": "Wholesale",
+      "satBanking": "Banking",
+      "endpointsListTitle": "Satellite base URLs",
+      "endpointsEmptyHint": "No endpoints registered yet — set base URL and enable, then Sync.",
+      "endpointInactive": "Off",
+      "operatingModeHint": "Company vs department (money / fiscal routing). Not VM placement.",
+      "departmentsHint": "Child DEPARTMENT orgs under this company.",
+      "openDepartment": "Open",
+      "cutoverTabTitle": "Elektraweb migration",
+      "cutoverPageHint": "Vendor bridge and clinic dual-run. Not placement hop."
     },
     "referrals": {
       "title": "Referral partners",
@@ -607,7 +623,7 @@
     },
     "orgCard": {
       "title": "Card",
-      "subtitle": "Summary. Edits live on their own tabs.",
+      "subtitle": "Read-only overview. Structure, license, and endpoints have their own tabs.",
       "legalTitle": "Legal identity",
       "legalName": "Legal name",
       "tradeName": "Trade name",
@@ -627,7 +643,10 @@
       "products": "Products",
       "openLicense": "License",
       "openModules": "Modules",
-      "openEndpoints": "App addresses"
+      "openEndpoints": "App addresses",
+      "loading": "Loading…",
+      "legalEmptyHint": "Most legal fields are empty — the owner fills them under Organization profile on Control Home.",
+      "moreDepartments": "+{count} more"
     },
     "orgShell": {
       "backOrgs": "← Organizations",
@@ -716,7 +735,9 @@
         "ELEKTRAWEB": "Elektraweb",
         "CHANNEX": "Channex — property code",
         "SMS": "Organization SMS"
-      }
+      },
+      "title": "Access keys",
+      "active": "Active"
     },
     "orgLicense": {
       "loading": "Loading…",
@@ -768,7 +789,14 @@
       "satellitesEmpty": "None connected",
       "modulesTitle": "Modules",
       "overridden": "overridden",
-      "save": "Save"
+      "save": "Save",
+      "satellitesHint": "Trial end dates for connected satellites. Owner Connect is separate.",
+      "modulesHint": "SKU trial overrides. Snake_case codes stay secondary.",
+      "trialEnd": "Trial end",
+      "savedRow": "Saved",
+      "modulesEmpty": "No modules on this subscription yet.",
+      "summaryHint": "Org commercial access window. Not guest tender / KKM.",
+      "blockTierHint": "Manual block and commercial tier for this organization."
     },
     "orgPlacement": {
       "hint": "Start runs SHARED→DEDICATED clone → configure → freeze → export/import → cutover → smoke. Process log shows every step. Not a sellable migrate. SHARED↔ONPREM is rejected.",
@@ -797,7 +825,8 @@
       "to": "To",
       "packaging": "Packaging",
       "targetHost": "Target host",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "title": "Service: placement"
     },
     "siteCatalog": {
       "title": "Site catalog",
@@ -847,7 +876,17 @@
       "body": "Body (long)",
       "imageUrl": "Image URL",
       "showAsSubsection": "Show as subsection",
-      "modDescriptions": "Descriptions"
+      "modDescriptions": "Descriptions",
+      "tabPresets": "Presets",
+      "presetsHint": "Industry calc wizard scenarios — calcPrefill and optional scale chips.",
+      "selectPreset": "Select a preset from the list",
+      "emptyPresets": "No presets yet — run catalog seed or create one.",
+      "calcPrefill": "Calc prefill (JSON)",
+      "scalePresets": "Scale presets (JSON)",
+      "isDefault": "Default",
+      "createPreset": "Create preset",
+      "groupKey": "Group key",
+      "groupNames": "Group name"
     }
   },
   "auth": {

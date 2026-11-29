@@ -4,14 +4,13 @@ import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { bakuDateKey } from "@era/satellite-kit/time";
-import {
-  CARD_CONTAINER_CLASS,
-  DatePicker,
-  GHOST_BUTTON_CLASS,
-  PageHeader,
-} from "@era/satellite-kit/ui";
+import { DatePicker } from "@era/satellite-kit/ui";
 import { useAuth } from "@/lib/auth-context";
 import { orchFetch } from "@/lib/orch-api";
+import { humanizeRegistryKey } from "@/lib/org-hub-shared";
+import { OrgTabFrame } from "@/components/orgs/org-tab-frame";
+import { OrgSectionCard } from "@/components/orgs/org-section-card";
+import { OrgListRow } from "@/components/orgs/org-list-row";
 
 type TrialTree = {
   satellites: Array<{
@@ -50,6 +49,7 @@ export default function OrgModulesPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
 
   const reload = useCallback(async () => {
     if (!token || !orgId) return;
@@ -82,6 +82,7 @@ export default function OrgModulesPage() {
     if (!token) return;
     setSaving(true);
     setError(null);
+    setMessage("");
     try {
       const res = await orchFetch(
         `/v1/admin/organizations/${orgId}/satellites/${encodeURIComponent(satelliteKey)}/trial`,
@@ -95,6 +96,7 @@ export default function OrgModulesPage() {
         setError(t("satTrialSaveFailed", { status: res.status }));
         return;
       }
+      setMessage(t("savedRow"));
       await reload();
     } finally {
       setSaving(false);
@@ -105,6 +107,7 @@ export default function OrgModulesPage() {
     if (!token) return;
     setSaving(true);
     setError(null);
+    setMessage("");
     try {
       const raw = modDates[moduleKey] ?? "";
       const res = await orchFetch(
@@ -119,6 +122,7 @@ export default function OrgModulesPage() {
         setError(t("modTrialSaveFailed", { status: res.status }));
         return;
       }
+      setMessage(t("savedRow"));
       await reload();
     } finally {
       setSaving(false);
@@ -126,80 +130,105 @@ export default function OrgModulesPage() {
   }
 
   return (
-    <div className="space-y-4">
-      <PageHeader title={t("modulesPageTitle")} subtitle={t("modulesPageHint")} />
-      {loading ? <p className="text-sm text-[#7F8C8D]">{t("loading")}</p> : null}
-      {error ? <p className="text-sm text-red-600">{error}</p> : null}
+    <OrgTabFrame
+      title={t("modulesPageTitle")}
+      subtitle={t("modulesPageHint")}
+      loading={loading}
+      loadingLabel={t("loading")}
+      error={error}
+      message={message}
+    >
       {tree ? (
         <>
-          <section className={`${CARD_CONTAINER_CLASS} p-4`}>
-            <h2 className="mb-2 text-sm font-semibold text-[#34495E]">{t("satellitesTitle")}</h2>
-            <ul className="space-y-3 text-sm">
+          <OrgSectionCard title={t("satellitesTitle")} hint={t("satellitesHint")}>
+            <ul className="space-y-2">
               {tree.satellites.length === 0 ? (
-                <li className="text-[#7F8C8D]">{t("satellitesEmpty")}</li>
+                <li className="text-sm text-[#7F8C8D]">{t("satellitesEmpty")}</li>
               ) : (
                 tree.satellites.map((s) => (
-                  <li key={s.satelliteKey} className="flex flex-wrap items-center gap-2 border-b border-[#ECF0F1] pb-2">
-                    <div className="min-w-[12rem]">
-                      <strong>{s.name}</strong>
-                      {s.trialOverridden ? (
-                        <div className="text-xs text-amber-700">{t("overridden")}</div>
-                      ) : null}
-                    </div>
-                    <DatePicker
-                      label={s.name}
-                      value={satDates[s.satelliteKey] ?? ""}
-                      onChange={(iso) => setSatDates((prev) => ({ ...prev, [s.satelliteKey]: iso }))}
-                      placeholder={tCommon("datePlaceholder")}
-                    />
-                    <button
-                      type="button"
-                      className={GHOST_BUTTON_CLASS}
-                      disabled={saving}
-                      onClick={() => void saveSatellite(s.satelliteKey, satDates[s.satelliteKey] ?? "")}
-                    >
-                      {t("save")}
-                    </button>
-                    <button
-                      type="button"
-                      className={GHOST_BUTTON_CLASS}
-                      disabled={saving}
-                      onClick={() => void saveSatellite(s.satelliteKey, "")}
-                    >
-                      {t("perpetual")}
-                    </button>
-                  </li>
+                  <OrgListRow
+                    key={s.satelliteKey}
+                    title={s.name}
+                    code={s.satelliteKey}
+                    badges={
+                      s.trialOverridden ? (
+                        <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800">
+                          {t("overridden")}
+                        </span>
+                      ) : null
+                    }
+                    controls={
+                      <DatePicker
+                        label={t("trialEnd")}
+                        value={satDates[s.satelliteKey] ?? ""}
+                        onChange={(iso) =>
+                          setSatDates((prev) => ({ ...prev, [s.satelliteKey]: iso }))
+                        }
+                        placeholder={tCommon("datePlaceholder")}
+                      />
+                    }
+                    actions={[
+                      {
+                        label: t("save"),
+                        tone: "secondary",
+                        disabled: saving,
+                        onClick: () =>
+                          void saveSatellite(s.satelliteKey, satDates[s.satelliteKey] ?? ""),
+                      },
+                      {
+                        label: t("perpetual"),
+                        tone: "ghost",
+                        disabled: saving,
+                        onClick: () => void saveSatellite(s.satelliteKey, ""),
+                      },
+                    ]}
+                  />
                 ))
               )}
             </ul>
-          </section>
-          <section className={`${CARD_CONTAINER_CLASS} p-4`}>
-            <h2 className="mb-2 text-sm font-semibold text-[#34495E]">{t("modulesTitle")}</h2>
-            <ul className="max-h-80 space-y-2 overflow-y-auto text-xs">
+          </OrgSectionCard>
+
+          <OrgSectionCard title={t("modulesTitle")} hint={t("modulesHint")}>
+            <ul className="max-h-[28rem] space-y-2 overflow-y-auto pr-1">
               {tree.modules.map((m) => (
-                <li key={m.moduleKey} className="flex flex-wrap items-center gap-2 border-b border-[#ECF0F1] py-1">
-                  <span className="min-w-[10rem] font-mono">{m.moduleKey}</span>
-                  {m.trialOverridden ? <span className="text-amber-700">{t("overridden")}</span> : null}
-                  <DatePicker
-                    label={m.moduleKey}
-                    value={modDates[m.moduleKey] ?? ""}
-                    onChange={(iso) => setModDates((prev) => ({ ...prev, [m.moduleKey]: iso }))}
-                    placeholder={tCommon("datePlaceholder")}
-                  />
-                  <button
-                    type="button"
-                    className={GHOST_BUTTON_CLASS}
-                    disabled={saving}
-                    onClick={() => void saveModule(m.moduleKey)}
-                  >
-                    {t("save")}
-                  </button>
-                </li>
+                <OrgListRow
+                  key={m.moduleKey}
+                  title={humanizeRegistryKey(m.moduleKey)}
+                  code={m.moduleKey}
+                  badges={
+                    m.trialOverridden ? (
+                      <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800">
+                        {t("overridden")}
+                      </span>
+                    ) : null
+                  }
+                  controls={
+                    <DatePicker
+                      label={t("trialEnd")}
+                      value={modDates[m.moduleKey] ?? ""}
+                      onChange={(iso) =>
+                        setModDates((prev) => ({ ...prev, [m.moduleKey]: iso }))
+                      }
+                      placeholder={tCommon("datePlaceholder")}
+                    />
+                  }
+                  actions={[
+                    {
+                      label: t("save"),
+                      tone: "secondary",
+                      disabled: saving,
+                      onClick: () => void saveModule(m.moduleKey),
+                    },
+                  ]}
+                />
               ))}
+              {tree.modules.length === 0 ? (
+                <li className="text-sm text-[#7F8C8D]">{t("modulesEmpty")}</li>
+              ) : null}
             </ul>
-          </section>
+          </OrgSectionCard>
         </>
       ) : null}
-    </div>
+    </OrgTabFrame>
   );
 }

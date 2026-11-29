@@ -20,13 +20,15 @@ export async function recordInternalConsumption(input: {
   const existing = await prisma.internalConsumption.findUnique({ where: { sourceRef } });
   if (existing) return existing;
 
+  const organizationId = requestOrganizationId();
+  if (!organizationId) throw new Error('organizationId required');
   let businessDate = bakuCivilUtcDate(input.businessDate);
-  const posted = await prisma.businessDay.findFirst({ where: { date: businessDate } });
+  const posted = await prisma.businessDay.findFirst({
+    where: { organizationId, date: businessDate },
+  });
   if (posted?.status === 'CLOSED') {
     businessDate = await getCurrentBusinessDate();
   }
-  const organizationId = requestOrganizationId();
-  if (!organizationId) throw new Error('organizationId required');
   return prisma.internalConsumption.create({
     data: {
       organizationId,

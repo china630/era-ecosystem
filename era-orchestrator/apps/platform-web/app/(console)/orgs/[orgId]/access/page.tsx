@@ -2,9 +2,15 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { CARD_CONTAINER_CLASS, GHOST_BUTTON_CLASS, PRIMARY_BUTTON_CLASS } from "@era/satellite-kit/ui";
+import {
+  CARD_CONTAINER_CLASS,
+  Field,
+  GHOST_BUTTON_CLASS,
+  PRIMARY_BUTTON_CLASS,
+} from "@era/satellite-kit/ui";
 import { useAuth } from "@/lib/auth-context";
 import { orchFetch } from "@/lib/orch-api";
+import { OrgTabFrame } from "@/components/orgs/org-tab-frame";
 import { useOrgShell } from "../org-shell";
 
 type AccessRow = {
@@ -65,7 +71,11 @@ export default function OrgAccessPage() {
     if (!res.ok) {
       const body = (await res.json().catch(() => null)) as { message?: string | string[] } | null;
       const detail = Array.isArray(body?.message) ? body?.message[0] : body?.message;
-      setFlash(detail ? t("saveFailedDetail", { status: res.status, detail }) : t("saveFailed", { status: res.status }));
+      setFlash(
+        detail
+          ? t("saveFailedDetail", { status: res.status, detail })
+          : t("saveFailed", { status: res.status }),
+      );
       return;
     }
     setSecrets((prev) => ({ ...prev, [row.code]: "" }));
@@ -91,64 +101,76 @@ export default function OrgAccessPage() {
   const groups = ["bank", "gov", "other"] as const;
 
   return (
-    <div className="space-y-4">
-      <p className="text-sm text-[#7F8C8D]">{t("intro")}</p>
-      {loading ? <p className="text-sm">{t("loading")}</p> : null}
-      {groups.map((group) => (
-        <section key={group} className="space-y-3">
-          <h2 className="text-sm font-semibold text-[#34495E]">{t(`group.${group}`)}</h2>
-          {items
-            .filter((row) => row.group === group)
-            .map((row) => (
-              <article key={row.code} className={`${CARD_CONTAINER_CLASS} space-y-3`}>
+    <OrgTabFrame
+      title={t("title")}
+      subtitle={t("intro")}
+      loading={loading}
+      loadingLabel={t("loading")}
+    >
+      {groups.map((group) => {
+        const rows = items.filter((row) => row.group === group);
+        if (!loading && rows.length === 0) return null;
+        return (
+          <section key={group} className="space-y-3">
+            <h2 className="text-sm font-semibold text-[#34495E]">{t(`group.${group}`)}</h2>
+            {rows.map((row) => (
+              <article key={row.code} className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-sm font-medium text-[#34495E]">{t(`connector.${row.code}`)}</h3>
+                  <h3 className="text-sm font-semibold text-[#34495E]">
+                    {t(`connector.${row.code}`)}
+                  </h3>
                   {row.secretSet ? (
-                    <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs text-emerald-800">
+                    <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-800">
                       {t("secretSet")}
                     </span>
                   ) : null}
                   {!row.active ? (
-                    <span className="text-xs text-[#7F8C8D]">{t("inactive")}</span>
-                  ) : null}
+                    <span className="rounded-full bg-[#F4F6F7] px-2 py-0.5 text-[11px] text-[#7F8C8D]">
+                      {t("inactive")}
+                    </span>
+                  ) : (
+                    <span className="rounded-full bg-[#E8F8F0] px-2 py-0.5 text-[11px] font-medium text-[#1E8449]">
+                      {t("active")}
+                    </span>
+                  )}
                 </div>
                 <div className="grid gap-3 md:grid-cols-2">
                   {row.fields.map((field) => (
-                    <label key={field.key} className="block text-xs text-[#7F8C8D]">
-                      {t(`field.${field.key}`)}
-                      <input
-                        className="mt-1 w-full rounded border border-[#D5D8DC] px-2 py-1.5 text-sm text-[#34495E] disabled:bg-[#F4F6F7]"
-                        maxLength={field.max}
-                        disabled={!row.active}
-                        value={drafts[row.code]?.[field.key] ?? ""}
-                        onChange={(event) =>
-                          setDrafts((prev) => ({
-                            ...prev,
-                            [row.code]: { ...prev[row.code], [field.key]: event.target.value },
-                          }))
-                        }
-                      />
-                    </label>
+                    <Field
+                      key={field.key}
+                      preset="shortText"
+                      label={t(`field.${field.key}`)}
+                      maxLength={field.max}
+                      disabled={!row.active}
+                      value={drafts[row.code]?.[field.key] ?? ""}
+                      onChange={(event) =>
+                        setDrafts((prev) => ({
+                          ...prev,
+                          [row.code]: {
+                            ...prev[row.code],
+                            [field.key]: event.target.value,
+                          },
+                        }))
+                      }
+                    />
                   ))}
                   {row.hasSecret ? (
-                    <label className="block text-xs text-[#7F8C8D]">
-                      {t("secret")}
-                      <input
-                        type="password"
-                        autoComplete="new-password"
-                        className="mt-1 w-full rounded border border-[#D5D8DC] px-2 py-1.5 text-sm text-[#34495E] disabled:bg-[#F4F6F7]"
-                        disabled={!row.active}
-                        placeholder={row.secretSet ? t("secretKeep") : ""}
-                        value={secrets[row.code] ?? ""}
-                        onChange={(event) =>
-                          setSecrets((prev) => ({ ...prev, [row.code]: event.target.value }))
-                        }
-                      />
-                    </label>
+                    <Field
+                      preset="shortText"
+                      type="password"
+                      autoComplete="new-password"
+                      label={t("secret")}
+                      disabled={!row.active}
+                      placeholder={row.secretSet ? t("secretKeep") : ""}
+                      value={secrets[row.code] ?? ""}
+                      onChange={(event) =>
+                        setSecrets((prev) => ({ ...prev, [row.code]: event.target.value }))
+                      }
+                    />
                   ) : null}
                 </div>
                 {row.active ? (
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
                       className={PRIMARY_BUTTON_CLASS}
@@ -171,8 +193,9 @@ export default function OrgAccessPage() {
                 ) : null}
               </article>
             ))}
-        </section>
-      ))}
-    </div>
+          </section>
+        );
+      })}
+    </OrgTabFrame>
   );
 }

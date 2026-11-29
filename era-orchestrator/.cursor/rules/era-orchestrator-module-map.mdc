@@ -41,9 +41,9 @@ Left-nav tree (`components/layout/orch-sidebar.tsx`): Workspace → Organization
 | `/organizations` | `app/organizations/page.tsx` | Org hub; `CreateOrganizationModal`; company-less onboarding gate auto-opens create modal; lists pending invites with Accept; link to `/holdings` |
 | `/holdings` | `app/holdings/page.tsx` | Holding SoT: create, attach/detach orgs, report-access members; API `v1/holdings/*` |
 | `/workspace` | `app/workspace/page.tsx` | Control Home: Platform apps strip + structure summary counts + Systems tiles (Open / Modules / Settings). `POST connect-satellite`, `POST billing/toggle-module` (+ 7d SKU grace). Home org via `POST /auth/home-organization` |
-| `/workspace/structure` | `app/workspace/structure/page.tsx` | Owner hierarchical Org → Dept → System → Outlet; dept `switch-organization`; CatalogField sat select; outlet CRUD; sat/outlet suspend; Open sat SSO. APIs `GET/POST/PATCH/DELETE /v1/structure/*` (CP billing registration — ops materialize is sat→CP upsert) |
+| `/workspace/structure` | `app/workspace/structure/page.tsx` | Owner hierarchical Org → Dept → System → Outlet; **Add department**; dept `switch-organization`; CatalogField sat select; outlet CRUD; sat/outlet suspend; Open sat SSO. APIs `GET/POST/PATCH/DELETE /v1/structure/*` (CP billing registration — ops materialize is sat→CP upsert) |
 | `/workspace/comms-hub` | `app/workspace/comms-hub/page.tsx` | Comms Hub org inbox (CP-COMMS-01): server threads + multi-recipient compose + reply; not FOLIO/REVENUE channels |
-| `/workspace/documents` | `app/workspace/documents/page.tsx` | Document register (CP-DOC-01): drafts, filters, card `/workspace/documents/[id]`, tasks, route templates, archive tree |
+| `/workspace/documents` | `app/workspace/documents/{layout,page}.tsx` + `tasks` / `routes` / `archive` / `[id]` | Document register (CP-DOC-01): `PlatformAppsShell` via layout; drafts, filters, card, tasks, route templates, archive tree |
 | `/industry/[vertical]` | `app/industry/[vertical]/page.tsx` | SSO launch via registry `GET /v1/satellites/launch-url` then ticket; env fallback; not entitled → pricing link |
 | `/settings` | `app/settings/page.tsx` | Settings hub |
 | `/settings/team` | `app/settings/team/page.tsx` | Access requests + transfer ownership; invite `organizationRoleCode` from org roles |
@@ -62,7 +62,7 @@ Canonical SuperAdmin UI. Session keys `era_platform_*` (not shared with `app`). 
 | `/login` | `apps/platform-web/app/login/page.tsx` | Operator-only; `showAccountLinks={false}` |
 | `/` | `apps/platform-web/app/(console)/page.tsx` | → `/billing/pricing` |
 | `/billing/**` | `apps/platform-web/app/(console)/billing/**` | Pricing, addons, quotas, packages, trial-allowlist, settings |
-| `/orgs`, `/orgs/[orgId]`, `…/structure`, `…/subscription`, `…/modules`, `…/connections`, `…/payments`, `…/access`, `…/channels`, `…/cutover`, `…/placement` | `apps/platform-web/app/(console)/orgs/**` | Org shell: card (read-only), structure (mode/depts), license, modules, app URLs + Sync, payments/KKM, access keys (org id + secret; API URL stays in the catalog), channels, Elektraweb cutover (hotel/clinic), placement Start→DONE (banner + rollback + process log; field UAT open). Payment methods `GET/POST/PUT/DELETE /v1/admin/orgs/:orgId/payment-methods`. Access `GET/PUT/POST /v1/admin/orgs/:orgId/access` |
+| `/orgs`, `/orgs/[orgId]`, `…/structure`, `…/subscription`, `…/modules`, `…/connections`, `…/payments`, `…/access`, `…/channels`, `…/cutover`, `…/placement` | `apps/platform-web/app/(console)/orgs/**` + `components/orgs/{org-tab-frame,org-section-card,org-list-row}` | Org shell: shared tab chrome (`OrgTabFrame` / section / list-row, channels-style). Card read-only overview; structure mode/depts; license; modules; app URLs + Sync; payments/KKM; access keys; channels; Elektraweb cutover (hotel/clinic); placement Start→DONE. Payment methods `GET/POST/PUT/DELETE /v1/admin/orgs/:orgId/payment-methods`. Access `GET/PUT/POST /v1/admin/orgs/:orgId/access` |
 | `/mdm`, `/mdm/companies`, `/mdm/persons`, `/mdm/persons/dedup` | `apps/platform-web/app/(console)/mdm/**` | MDM overview, directories, suspected-person queue |
 | `/reference`, `/early-access`, `/referrals`, `/landing`, `/site-catalog`, `/security`, `/vendors/channex` | matching `app/(console)/*` | Landing hub cards; **Site catalog** pick-from-system overlay on deployed `satellites`/`pricing_modules` + industries + `site.*` settings (no invent SKUs) |
 
@@ -101,6 +101,7 @@ Canonical SuperAdmin UI. Session keys `era_platform_*` (not shared with `app`). 
 | `GET /v1/subscription/me` | `subscription.controller.ts` — satelliteEntitlements, connectableSatellites |
 | `GET /v1/satellites/launch-url` | `satellite-launch-url.controller.ts` — owner launcher baseUrl from SatelliteEndpoint; env fallback only when endpoint not disabled; `403 SATELLITE_SUSPENDED` when entitlement.suspendedAt set |
 | `GET /v1/structure/tree` | `structure.controller.ts` — Org→Dept→Sat→Outlet tree (effective suspend/block) |
+| `POST /v1/structure/departments` | `structure.controller.ts` — owner creates DEPARTMENT under STANDALONE root |
 | `POST /v1/structure/satellites/:key/suspend` | `structure.controller.ts` — owner kill sat (`suspendedAt` + endpoint disable) |
 | `GET/POST /v1/structure/outlets` | `structure.controller.ts` — commercial outlet list/create |
 | `PATCH/DELETE /v1/structure/outlets/:id` | `structure.controller.ts` — outlet update/retire |

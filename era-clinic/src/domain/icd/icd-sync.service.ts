@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { requireRequestTenant } from "@/lib/request-tenant";
 import { platformCatalogGet } from "@era/satellite-kit";
 import { ICD10_VERSION } from "@/domain/icd/icd-catalog";
 
@@ -31,7 +32,7 @@ async function upsertCatalog(opts: { force: boolean; catalog?: { version: string
 }
 
 export async function getLocalIcd10Version() {
-  const tenant = await prisma.tenant.findFirst({ orderBy: { createdAt: "asc" } });
+  const tenant = await requireRequestTenant();
   const count = await prisma.icdCode.count();
   return {
     version: tenant?.icd10Version ?? ICD10_VERSION,

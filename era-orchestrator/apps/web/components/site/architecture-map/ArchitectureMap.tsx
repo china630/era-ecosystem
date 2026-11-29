@@ -43,6 +43,8 @@ export type ArchitectureMapProps = {
   foundationMonthlyAzn?: number;
   bankingMonthlyAzn?: number;
   pricingByKey?: Record<string, { fromPriceAzn: number; unit: "month" | "person" }>;
+  /** v3 home/product: never show gate prices on the orbital map. */
+  hidePrices?: boolean;
 };
 
 function edgeStroke(
@@ -115,6 +117,7 @@ export function ArchitectureMap(props: ArchitectureMapProps) {
     foundationMonthlyAzn,
     bankingMonthlyAzn,
     pricingByKey,
+    hidePrices = false,
   } = props;
 
   const copy = useMemo(() => getArchitectureMapCopy(locale), [locale]);
@@ -215,7 +218,7 @@ export function ArchitectureMap(props: ArchitectureMapProps) {
 
   const dimEdges = Boolean(activeKey) || Boolean(highlightSet);
   const compact = variant === "product";
-  const showChips = variant === "home" && catalog.industries.length > 0;
+  const showChips = false;
   const showLegend = variant !== "product";
 
   const nodeOpacity = (key: string) => {
@@ -297,9 +300,7 @@ export function ArchitectureMap(props: ArchitectureMapProps) {
 
       {/* Desktop SVG */}
       <div
-        className={`relative hidden overflow-hidden rounded-2xl border border-[#D5DADF] bg-gradient-to-b from-[#f8fafb] to-white lg:block ${
-          compact ? "max-h-[320px]" : ""
-        }`}
+        className="relative hidden w-full max-w-full rounded-2xl border border-[#D5DADF] bg-gradient-to-b from-[#f8fafb] to-white lg:block"
       >
         <svg
           viewBox={`0 0 ${ARCH_VIEW_W} ${ARCH_VIEW_H}`}
@@ -426,7 +427,7 @@ export function ArchitectureMap(props: ArchitectureMapProps) {
                 copy={copy}
                 opacity={nodeOpacity(layout.key)}
                 active={activeKey === layout.key}
-                price={priceForKey(layout.key, props, copy)}
+                price={hidePrices ? undefined : priceForKey(layout.key, props, copy)}
                 onHover={setHoverKey}
                 onFocus={setFocusKey}
                 onActivate={() => navigateToSatellite(layout.key)}
@@ -444,8 +445,8 @@ export function ArchitectureMap(props: ArchitectureMapProps) {
             <p className="m-0 text-[15px] font-semibold tracking-tight text-[#34495E]">
               {cardSatellite.name}
             </p>
-            {priceForKey(cardSatellite.satelliteKey, props, copy) ? (
-              <p className="mt-0.5 mb-1 text-xs text-[#7F8C8D]">
+            {!hidePrices && priceForKey(cardSatellite.satelliteKey, props, copy) ? (
+              <p className="mt-0.5 mb-1 text-xs text-[#5A6A75]">
                 {priceForKey(cardSatellite.satelliteKey, props, copy)}
               </p>
             ) : null}

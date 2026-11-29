@@ -19,6 +19,7 @@ import {
   type QuoteLine,
   type QuoteResult,
 } from "../../lib/pricing/quote-calculator";
+import { getCalcWizardCopy } from "../../lib/i18n/calc-wizard-copy";
 import {
   applyPreset,
   bundleSatelliteKey,
@@ -77,6 +78,7 @@ export function CalcPageView({
   const [ready, setReady] = useState(false);
   const [copied, setCopied] = useState(false);
   const copy = useMemo(() => getCalcCopy(locale), [locale]);
+  const wizCopy = useMemo(() => getCalcWizardCopy(locale), [locale]);
   const ui = useMemo(() => getPricingStorefrontUiCopy(locale), [locale]);
   const catalog = useMemo(() => catalogFromSnapshot(snapshot), [snapshot]);
   const blocked = snapshot.unavailable === true || (snapshot.pricingModules ?? []).length === 0;
@@ -160,7 +162,7 @@ export function CalcPageView({
       <main className="mx-auto max-w-6xl px-4 py-8 pb-24 md:py-12 lg:pb-12">
         <p className="m-0 text-[12px] font-semibold uppercase tracking-wider text-[#2980B9]">ERA 365</p>
         <h1 className="mt-2 m-0 text-3xl font-bold tracking-tight text-[#34495E] md:text-4xl">{copy.title}</h1>
-        <p className="mt-3 m-0 max-w-3xl text-[16px] leading-relaxed text-[#7F8C8D]">{copy.subtitle}</p>
+        <p className="mt-3 m-0 max-w-3xl text-[16px] leading-relaxed text-[#5A6A75]">{copy.subtitle}</p>
 
         {blocked ? (
           <p className="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">{copy.unavailable}</p>
@@ -214,6 +216,7 @@ export function CalcPageView({
               </div>
               <QuoteCard
                 copy={copy}
+                wizCopy={wizCopy}
                 ui={ui}
                 catalog={catalog}
                 quote={quote}
@@ -232,10 +235,13 @@ export function CalcPageView({
           id="calc-mobile-bar"
           className="fixed inset-x-0 bottom-0 z-20 border-t border-[#D5DADF] bg-white/95 px-4 py-3 backdrop-blur lg:hidden"
         >
-          <a href="#calc-quote" className="flex items-center justify-between no-underline">
-            <span className="text-[12px] font-semibold text-[#7F8C8D]">{copy.monthlyTotal}</span>
-            <span className="text-lg font-bold tabular-nums text-[#2980B9]" data-testid="calc-monthly-total-mobile">
-              {fmtAzn(quote.monthlyTotalAzn)}
+          <a href="#calc-quote" className="flex items-center justify-between gap-3 no-underline">
+            <span className="text-[12px] font-semibold text-[#1E7A45]">{wizCopy.todayZero}</span>
+            <span className="text-[12px] text-[#5A6A75]">
+              {wizCopy.afterTrialLabel}{" "}
+              <span className="text-lg font-bold tabular-nums text-[#2980B9]" data-testid="calc-monthly-total-mobile">
+                {fmtAzn(quote.monthlyTotalAzn)}
+              </span>
             </span>
           </a>
         </div>
@@ -614,6 +620,7 @@ function UsageSection({
 
 function QuoteCard({
   copy,
+  wizCopy,
   ui,
   catalog,
   quote,
@@ -623,6 +630,7 @@ function QuoteCard({
   onShare,
 }: {
   copy: CalcCopy;
+  wizCopy: ReturnType<typeof getCalcWizardCopy>;
   ui: PricingStorefrontUiCopy;
   catalog: QuoteCatalog;
   quote: QuoteResult | null;
@@ -642,13 +650,22 @@ function QuoteCard({
   return (
     <aside id="calc-quote" className="lg:sticky lg:top-24 rounded-2xl border border-[#D5DADF] bg-white p-4 shadow-sm md:p-5">
       <h2 className="m-0 text-lg font-bold text-[#34495E]">{copy.quoteTitle}</h2>
+      <p className="m-0 mt-2 text-[13px] text-[#5A6A75]">{wizCopy.todayLabel}</p>
+      <p className="m-0 text-[15px] font-semibold text-[#1E7A45]">{wizCopy.todayZero}</p>
+      <p className="m-0 mt-2 text-[13px] text-[#5A6A75]">{wizCopy.afterTrialLabel}</p>
+      {quote ? (
+        <p className="m-0 text-[26px] font-bold tabular-nums tracking-tight text-[#34495E]">
+          {fmtAzn(quote.monthlyTotalAzn)}
+          <span className="text-[14px] font-semibold text-[#5A6A75]">/{wizCopy.perMonth.split("/").pop()}</span>
+        </p>
+      ) : null}
       <label className="mt-3 flex items-center gap-2 text-[13px] text-[#34495E]">
         <input type="checkbox" checked={yearly} onChange={(e) => onYearly(e.target.checked)} />
         {copy.yearlyToggle}
         {catalog.yearlyDiscountPercent > 0 ? <span className="text-[#2980B9]">−{catalog.yearlyDiscountPercent}%</span> : null}
       </label>
       {!quote || quote.lines.length === 0 ? (
-        <p className="mt-4 text-[13px] text-[#7F8C8D]">{copy.empty}</p>
+        <p className="mt-4 text-[13px] text-[#5A6A75]">{copy.empty}</p>
       ) : (
         <div className="mt-4 space-y-3">
           {groups.map((group) => {

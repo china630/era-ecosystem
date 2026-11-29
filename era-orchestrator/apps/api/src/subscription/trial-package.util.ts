@@ -24,8 +24,11 @@ export const DEFAULT_TRIAL_MODULE_SLUGS: readonly string[] = [
   "audit_hub",
 ] as const;
 
-export { computeTrialExpiresEndOfMonthBaku } from "./trial-date.util";
-export { computeTrialExpiresAtBaku } from "./trial-date.util";
+export {
+  computeTrialExpiresEndOfMonthBaku,
+  computeTrialExpiresAtBaku,
+} from "./trial-date.util";
+import { computeTrialExpiresEndOfMonthBaku } from "./trial-date.util";
 
 /**
  * End of UTC day after adding `trialDurationDays` calendar days to `signupAt`.
@@ -72,7 +75,9 @@ export async function resolveNewOrganizationTrialSubscription(
     Number.isFinite(trialPeriodDays) && trialPeriodDays > 0
       ? Math.floor(trialPeriodDays)
       : DEFAULT_TRIAL_DURATION_DAYS;
-  const expiresAt = computeTrialExpiresAtUtc(signupAt, days);
+  // Snapshot days into customConfig; wall-clock end = Baku end-of-month for ~N months.
+  const months = Math.max(1, Math.round(days / 30));
+  const expiresAt = computeTrialExpiresEndOfMonthBaku(signupAt, months);
   const trialPackageId = bundle?.id ?? "default";
   const trialPlanSlug =
     bundle?.slug === TRIAL_3_MONTHS_SLUG ? TRIAL_3_MONTHS_SLUG : bundle?.slug ?? undefined;

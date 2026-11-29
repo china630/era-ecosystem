@@ -10,6 +10,7 @@ import { Prisma } from "@era365/database";
 import { SatelliteOrgBindSyncService } from "../admin/satellite-org-bind-sync.service";
 import { SatelliteChannelsService } from "../channels/satellite-channels.service";
 import { PrismaService } from "../prisma/prisma.service";
+import { SatelliteEndpointRegistryService } from "../satellite-events/satellite-endpoint-registry.service";
 import { TrialCatalogService } from "./trial-catalog.service";
 import { TrialEntitlementResolver } from "./trial-entitlement.resolver";
 import { isKnownSatelliteKey } from "./satellite-keys.constants";
@@ -60,6 +61,7 @@ export class SatelliteConnectService {
       },
     });
     if (existing) {
+      await this.ensureSharedPoolEndpoint(organizationId, key);
       // Idempotent connect still refreshes PLATFORM channel edges (lab/UAT path).
       try {
         const channels = this.moduleRef.get(SatelliteChannelsService, {
@@ -71,11 +73,12 @@ export class SatelliteConnectService {
           `Connect (existing) channel sync failed for ${organizationId}: ${err instanceof Error ? err.message : String(err)}`,
         );
       }
+      const synced = await this.runBindSync(organizationId);
       return {
         satelliteKey: key,
         activeModules: sub.activeModules,
         trialExpiresAt: existing.trialExpiresAt?.toISOString() ?? orgTrial?.toISOString() ?? null,
-        synced: true,
+        synced,
       };
     }
 
@@ -143,18 +146,9 @@ export class SatelliteConnectService {
       return merged;
     });
 
-    let synced = true;
-    try {
-      const bindSync = this.moduleRef.get(SatelliteOrgBindSyncService, {
-        strict: false,
-      });
-      await bindSync.syncForOrg(organizationId);
-    } catch (err) {
-      synced = false;
-      this.log.warn(
-        `Connect satellite Sync failed for ${organizationId}: ${err instanceof Error ? err.message : String(err)}`,
-      );
-    }
+    await this.ensureSharedPoolEndpoint(organizationId, key);
+
+    const synced = await this.runBindSync(organizationId);
 
     try {
       const channels = this.moduleRef.get(SatelliteChannelsService, {
@@ -173,5 +167,67 @@ export class SatelliteConnectService {
       trialExpiresAt: trialUntil?.toISOString() ?? null,
       synced,
     };
+  }
+
+  /**
+   * SHARED orgs get pool SatelliteEndpoint on Connect (kafe parity).
+   * DEDICATED/ONPREM keep manual / placement URLs.
+   */
+  private async ensureSharedPoolEndpoint(
+    organizationId: string,
+    satelliteKey: string,
+  ): Promise<void> {
+    const org = await this.prisma.organization.findUnique({
+      where: { id: organizationId },
+      select: { deploymentTopology: true },
+    });
+    const topology = org?.deploymentTopology ?? "SHARED";
+    if (topology !== "SHARED") return;
+
+    let registry: SatelliteEndpointRegistryService | undefined;
+    try {
+      registry = this.moduleRef.get(SatelliteEndpointRegistryService, {
+        strict: false,
+      });
+    } catch {
+      registry = undefined;
+    }
+    if (!registry) return;
+
+    const existing = await registry.listForOrg(organizationId);
+    const row = existing.find((e) => e.satelliteKey === satelliteKey);
+    if (row?.enabled && row.baseUrl.trim()) return;
+
+    const pool = await registry.resolveSharedPoolBaseUrl(satelliteKey);
+    if (!pool?.baseUrl) {
+      this.log.warn(
+        `SHARED pool URL missing for ${satelliteKey}; Connect without SatelliteEndpoint`,
+      );
+      return;
+    }
+    await registry.upsertEndpoint({
+      organizationId,
+      satelliteKey,
+      baseUrl: pool.baseUrl,
+      enabled: true,
+    });
+  }
+
+  /** Honest synced: false when no targets or any bind failed. */
+  private async runBindSync(organizationId: string): Promise<boolean> {
+    try {
+      const bindSync = this.moduleRef.get(SatelliteOrgBindSyncService, {
+        strict: false,
+      });
+      if (!bindSync) return false;
+      const { results } = await bindSync.syncForOrg(organizationId);
+      if (results.length === 0) return false;
+      return results.every((r) => r.ok);
+    } catch (err) {
+      this.log.warn(
+        `Connect satellite Sync failed for ${organizationId}: ${err instanceof Error ? err.message : String(err)}`,
+      );
+      return false;
+    }
   }
 }

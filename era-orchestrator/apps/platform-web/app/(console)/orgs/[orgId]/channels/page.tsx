@@ -6,7 +6,6 @@ import {
   CARD_CONTAINER_CLASS,
   ChannelEdgeCard,
   GHOST_BUTTON_CLASS,
-  PageHeader,
   channelEdgeTitle,
   labelChannelFlowBlurb,
   labelChannelKind,
@@ -16,6 +15,8 @@ import {
 import { useAuth } from "@/lib/auth-context";
 import { orchFetch } from "@/lib/orch-api";
 import { groupChannelsByPeer, type ChannelRow } from "@/lib/org-hub-shared";
+import { orgHubSatelliteLabel } from "@/lib/org-sat-label";
+import { OrgTabFrame } from "@/components/orgs/org-tab-frame";
 import { useOrgShell } from "../org-shell";
 
 export default function OrgChannelsPage() {
@@ -29,22 +30,7 @@ export default function OrgChannelsPage() {
   const [message, setMessage] = useState("");
 
   const satLabel = useCallback(
-    (key: string) => {
-      switch (key) {
-        case "industry_hotel_pms":
-          return t("satHotel");
-        case "industry_clinic":
-          return t("satClinic");
-        case "industry_fnb_pos":
-          return t("satFnb");
-        case "industry_retail":
-          return t("satRetail");
-        case "finance_core":
-          return t("satFinance");
-        default:
-          return labelSatelliteKey(key);
-      }
-    },
+    (key: string) => orgHubSatelliteLabel(key, t, labelSatelliteKey),
     [t],
   );
   const kindLabel = useCallback(
@@ -193,22 +179,27 @@ export default function OrgChannelsPage() {
   }
 
   return (
-    <div className="space-y-4">
-      <PageHeader
-        title={t("channelsTitle")}
-        subtitle={t("channelsHint")}
-        actions={
-          <button type="button" className={GHOST_BUTTON_CLASS} disabled={resyncing} onClick={() => void resyncChannels()}>
-            {resyncing ? t("channelsResyncing") : t("channelsResync")}
-          </button>
-        }
-      />
-      {loading ? <p className="text-sm text-[#7F8C8D]">{t("loading")}</p> : null}
-      {message ? <p className="text-sm text-emerald-700">{message}</p> : null}
+    <OrgTabFrame
+      title={t("channelsTitle")}
+      subtitle={t("channelsHint")}
+      loading={loading}
+      loadingLabel={t("loading")}
+      message={message || null}
+      actions={
+        <button
+          type="button"
+          className={GHOST_BUTTON_CLASS}
+          disabled={resyncing}
+          onClick={() => void resyncChannels()}
+        >
+          {resyncing ? t("channelsResyncing") : t("channelsResync")}
+        </button>
+      }
+    >
       <section className={`${CARD_CONTAINER_CLASS} grid gap-4 p-4 lg:grid-cols-2`}>
         {column(t("channelsOutbound"), channelsOut, "outbound")}
         {column(t("channelsInbound"), channelsIn, "inbound")}
       </section>
-    </div>
+    </OrgTabFrame>
   );
 }

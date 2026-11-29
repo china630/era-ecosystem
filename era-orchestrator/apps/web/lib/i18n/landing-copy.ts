@@ -170,10 +170,10 @@ const landingMarketingRu: LandingMarketingCopy = {
   },
   hub: {
     coreTitle: "ERA Core",
-    coreBody: "Учёт NAS/MMUS: книга, касса, склад, производство, ОС, кадры. Foundation 29 AZN.",
+    coreBody: "Учёт NAS/MMUS: книга, касса, склад, производство, ОС, кадры. ERA Core 29 AZN.",
     coreCta: "О ядре Finance",
     satellitesTitle: "Отраслевые продукты",
-    satellitesIntro: "Gate — рабочее место и базовая ёмкость. Ядра и пакеты — на странице продукта и в каталоге.",
+    satellitesIntro: "Базовый доступ — рабочее место и базовая ёмкость. Ядра и пакеты — на странице продукта и в каталоге.",
     dataHubTitle: "Data HUB",
     dataHubBody: "Справочники и обмен. Bronze / Silver / Gold — только один тариф.",
     dataHubCta: "Data HUB",
@@ -185,16 +185,16 @@ const landingMarketingRu: LandingMarketingCopy = {
   trial: {
     cornerBadge: "Специальное предложение для старта",
     offerPrimary: "0 AZN / 3 месяца",
-    offerSubline: "Foundation и отраслевые Gate в trial",
+    offerSubline: "ERA Core и отраслевые Базовый доступ в trial",
     checklistTitle: "Активировано в trial",
     checklist: [
       "NAS / MMUS и IFRS / MHBS — двойная запись",
       "Касса, склад, производство, ОС и кадры",
-      "Продукты: Hotel, Clinic, F&B, Retail… (Gate)",
+      "Продукты: Hotel, Clinic, F&B, Retail… (Base access)",
       "Документы 1000/мес в NAS; OCR 50 стр.",
     ],
     disclaimer:
-      "*Premium Finance (tax_pro, trade_pro, compliance_pro) и production CBS — вне trial list price.",
+      "*Premium Finance (Tax PRO, trade_pro, compliance_pro) и production CBS — вне trial list price.",
   },
   ecosystem: landingEcosystemRu,
   zeroKnowledge: {
@@ -290,7 +290,7 @@ const landingMarketingRu: LandingMarketingCopy = {
         id: "pricing",
         question: "Как устроены цены?",
         answer:
-          "SKU — палитра 19 / 29 / 39 / 99 AZN. Foundation 29. Gate открывает продукт и базовую ёмкость. Документы, OCR, SMS и хранение считаются метрами. Полный конструктор — на странице тарифов.",
+          "SKU — палитра 19 / 29 / 39 / 99 AZN. ERA Core 29. Базовый доступ открывает продукт и базовую ёмкость. Документы, OCR, SMS и хранение считаются метрами. Полный конструктор — на странице тарифов.",
       },
       {
         id: "xor",
@@ -308,7 +308,7 @@ const landingMarketingRu: LandingMarketingCopy = {
         id: "trial",
         question: "Что входит в 3 месяца trial?",
         answer:
-          "Foundation и отраслевые Gate — 0 AZN без карты. Premium Finance и production CBS в trial list не входят. OCR сверх 50 стр. и документы сверх 1000/мес могут начисляться.",
+          "ERA Core и отраслевые Базовый доступ — 0 AZN без карты. Premium Finance и production CBS в trial list не входят. OCR сверх 50 стр. и документы сверх 1000/мес могут начисляться.",
       },
       {
         id: "register",
@@ -444,10 +444,10 @@ const landingMarketingAz: LandingMarketingCopy = {
   },
   hub: {
     coreTitle: "ERA Core",
-    coreBody: "NAS/MMUS uçotu: kitab, kassa, anbar, istehsalat, ƏV, kadrlar. Foundation 29 AZN.",
+    coreBody: "NAS/MMUS uçotu: kitab, kassa, anbar, istehsalat, ƏV, kadrlar. ERA Core 29 AZN.",
     coreCta: "Finance nüvəsi",
     satellitesTitle: "Sənaye məhsulları",
-    satellitesIntro: "Gate — iş yeri və baza tutumu. Nüvə və paketlər məhsul səhifəsində və kataloqdadır.",
+    satellitesIntro: "Əsas giriş — iş yeri və baza tutumu. Nüvə və paketlər məhsul səhifəsində və kataloqdadır.",
     dataHubTitle: "Data HUB",
     dataHubBody: "Soraqçalar və mübadilə. Bronze / Silver / Gold — yalnız bir tarif.",
     dataHubCta: "Data HUB",
@@ -459,16 +459,16 @@ const landingMarketingAz: LandingMarketingCopy = {
   trial: {
     cornerBadge: "Start üçün xüsusi təklif",
     offerPrimary: "İlk 3 ay — 0 AZN",
-    offerSubline: "Foundation və sənaye Gate trial-dadır",
+    offerSubline: "ERA Core və sənaye Əsas giriş trial-dadır",
     checklistTitle: "Trial paketdə aktivləşdirilib",
     checklist: [
       "NAS / MMUS və IFRS / MHBS — ikiqat yazılış",
       "Kassa, anbar, istehsalat, ƏV və kadrlar",
-      "Məhsullar: Hotel, Clinic, F&B, Retail… (Gate)",
+      "Məhsullar: Hotel, Clinic, F&B, Retail… (Base access)",
       "NAS-da 1000 sənəd/ay; 50 OCR səhifə",
     ],
     disclaimer:
-      "*Finance premium (tax_pro, trade_pro, compliance_pro) və production CBS trial list price-ə daxil deyil.",
+      "*Finance premium (Tax PRO, trade_pro, compliance_pro) və production CBS trial list price-ə daxil deyil.",
   },
   ecosystem: landingEcosystemAz,
   zeroKnowledge: {
@@ -564,7 +564,7 @@ const landingMarketingAz: LandingMarketingCopy = {
         id: "pricing",
         question: "Qiymətlər necə qurulub?",
         answer:
-          "SKU palitrası 19 / 29 / 39 / 99 AZN. Foundation 29. Gate məhsulu və baza tutumunu açır. Sənəd, OCR, SMS və yaddaş metrlərdir. Tam konstruktor tarif səhifəsindədir.",
+          "SKU palitrası 19 / 29 / 39 / 99 AZN. ERA Core 29. Əsas giriş məhsulu və baza tutumunu açır. Sənəd, OCR, SMS və yaddaş metrlərdir. Tam konstruktor tarif səhifəsindədir.",
       },
       {
         id: "xor",
@@ -582,7 +582,7 @@ const landingMarketingAz: LandingMarketingCopy = {
         id: "trial",
         question: "3 aylıq trial-a nə daxildir?",
         answer:
-          "Foundation və sənaye Gate — kart olmadan 0 AZN. Finance premium və production CBS trial list-də yoxdur. 50 OCR və 1000 sənəd/ay limitindən artıq metr tutula bilər.",
+          "ERA Core və sənaye Əsas giriş — kart olmadan 0 AZN. Finance premium və production CBS trial list-də yoxdur. 50 OCR və 1000 sənəd/ay limitindən artıq metr tutula bilər.",
       },
       {
         id: "register",

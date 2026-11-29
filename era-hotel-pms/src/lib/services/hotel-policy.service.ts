@@ -116,7 +116,8 @@ function parsePolicy(raw: string | null | undefined): HotelPolicy {
 }
 
 export async function getHotelPolicy(): Promise<HotelPolicy> {
-  const profile = await prisma.hotelProfile.findFirst({ orderBy: { createdAt: 'asc' } });
+  const { getHotelProfile } = await import('@/lib/services/hotel.service');
+  const profile = await getHotelProfile();
   return parsePolicy(profile?.policyJson);
 }
 

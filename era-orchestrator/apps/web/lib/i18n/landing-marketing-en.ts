@@ -18,10 +18,10 @@ export const landingMarketingEn: LandingMarketingCopy = {
   },
   hub: {
     coreTitle: "ERA Core",
-    coreBody: "NAS/MMUS accounting: GL, cash, warehouse, manufacturing, FA, HR. Foundation 29 AZN.",
+    coreBody: "NAS/MMUS accounting: GL, cash, warehouse, manufacturing, FA, HR. ERA Core 29 AZN.",
     coreCta: "About Finance core",
     satellitesTitle: "Industry products",
-    satellitesIntro: "Gate — workspace and base capacity. Cores and bundles — on the product page and in the catalog.",
+    satellitesIntro: "Base access — workspace and base capacity. Cores and bundles — on the product page and in the catalog.",
     dataHubTitle: "Data HUB",
     dataHubBody: "Reference data and exchange. Bronze / Silver / Gold — only one tier.",
     dataHubCta: "Data HUB",
@@ -33,16 +33,16 @@ export const landingMarketingEn: LandingMarketingCopy = {
   trial: {
     cornerBadge: "Special offer to get started",
     offerPrimary: "0 AZN / 3 months",
-    offerSubline: "Foundation and industry Gates in trial",
+    offerSubline: "ERA Core and industry Base accesss in trial",
     checklistTitle: "Activated in trial",
     checklist: [
       "NAS / MMUS and IFRS / MHBS — double entry",
       "Cash, warehouse, manufacturing, FA, and HR",
-      "Products: Hotel, Clinic, F&B, Retail… (Gate)",
+      "Products: Hotel, Clinic, F&B, Retail… (Base access)",
       "Documents 1000/mo in NAS; OCR 50 pages",
     ],
     disclaimer:
-      "*Premium Finance (tax_pro, trade_pro, compliance_pro) and production CBS — outside trial list price.",
+      "*Premium Finance (Tax PRO, trade_pro, compliance_pro) and production CBS — outside trial list price.",
   },
   ecosystem: landingEcosystemEn,
   zeroKnowledge: {
@@ -138,7 +138,7 @@ export const landingMarketingEn: LandingMarketingCopy = {
         id: "pricing",
         question: "How is pricing structured?",
         answer:
-          "SKU palette 19 / 29 / 39 / 99 AZN. Foundation 29. Gate opens the product and base capacity. Documents, OCR, SMS, and storage are meters. Full builder — on the pricing page.",
+          "SKU palette 19 / 29 / 39 / 99 AZN. ERA Core 29. Base access opens the product and base capacity. Documents, OCR, SMS, and storage are meters. Full builder — on the pricing page.",
       },
       {
         id: "xor",
@@ -156,7 +156,7 @@ export const landingMarketingEn: LandingMarketingCopy = {
         id: "trial",
         question: "What is in the 3-month trial?",
         answer:
-          "Foundation and industry Gates — 0 AZN, no card. Premium Finance and production CBS are not in the trial list. OCR above 50 pages and documents above 1000/mo may bill.",
+          "ERA Core and industry Base accesss — 0 AZN, no card. Premium Finance and production CBS are not in the trial list. OCR above 50 pages and documents above 1000/mo may bill.",
       },
       {
         id: "register",

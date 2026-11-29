@@ -14,6 +14,9 @@ const BARE_PUBLIC_PREFIXES = [
   "/demo",
   "/contact",
   "/terms",
+  "/privacy",
+  "/status",
+  "/partners",
   "/partner",
   "/kafe",
 ] as const;

@@ -608,54 +608,47 @@ export class AuthService {
 
     const role = this.financeRoleFromClaim(claims.role);
 
-    // Attach to a Finance-local company first. Do not clone an Orchestrator
-    // org id into Finance when a local company already exists — that path
-    // was creating a new row and dying on currencies FK when AZN was unseeded.
-    const existingMembership = await this.prisma.organizationMembership.findFirst({
-      where: { userId: user.id, deletedAt: null },
-      orderBy: { joinedAt: "asc" },
-      select: { organizationId: true },
-    });
-    const localByCpId = claims.organizationId
-      ? await this.prisma.organization.findUnique({
-          where: { id: claims.organizationId },
-          select: { id: true, name: true, currency: true },
-        })
-      : null;
-    const anyLocalOrg =
-      existingMembership || localByCpId
-        ? null
-        : await this.prisma.organization.findFirst({
-            orderBy: { createdAt: "asc" },
-            select: { id: true, name: true, currency: true },
-          });
+    // Multi-tenant: JWT organizationId is SoR. Never attach a normal owner to the
+    // oldest Finance seed org (Nafta/demo). Super-admin without org may use the
+    // platform placeholder path below.
+    let org: { id: string; name: string; currency: string } | null = null;
 
-    let org: { id: string; name: string; currency: string } | null = localByCpId;
-    if (!org && existingMembership) {
-      org = await this.prisma.organization.findUnique({
-        where: { id: existingMembership.organizationId },
+    if (claims.organizationId) {
+      const localByCpId = await this.prisma.organization.findUnique({
+        where: { id: claims.organizationId },
         select: { id: true, name: true, currency: true },
       });
-    }
-    if (!org && anyLocalOrg) {
-      org = anyLocalOrg;
-    }
-
-    if (!org && claims.organizationId) {
-      try {
-        org = await this.resolveOrProvisionControlPlaneOrg(
-          claims.organizationId,
-          user.id,
-          role,
-        );
-      } catch (e) {
-        this.logger.error(
-          `SSO org provision failed for ${claims.organizationId}: ${
-            e instanceof Error ? e.message : String(e)
-          }`,
-        );
-        org = await this.prisma.organization.findFirst({
-          orderBy: { createdAt: "asc" },
+      if (localByCpId) {
+        org = localByCpId;
+      } else {
+        try {
+          org = await this.resolveOrProvisionControlPlaneOrg(
+            claims.organizationId,
+            user.id,
+            role,
+          );
+        } catch (e) {
+          this.logger.error(
+            `SSO org provision failed for ${claims.organizationId}: ${
+              e instanceof Error ? e.message : String(e)
+            }`,
+          );
+          throw new UnauthorizedException(
+            "Cannot provision Finance organization for control-plane tenant",
+          );
+        }
+      }
+    } else {
+      // No org in JWT: only reuse a membership that already exists for this user.
+      const existingMembership =
+        await this.prisma.organizationMembership.findFirst({
+          where: { userId: user.id, deletedAt: null },
+          orderBy: { joinedAt: "asc" },
+          select: { organizationId: true },
+        });
+      if (existingMembership) {
+        org = await this.prisma.organization.findUnique({
+          where: { id: existingMembership.organizationId },
           select: { id: true, name: true, currency: true },
         });
       }

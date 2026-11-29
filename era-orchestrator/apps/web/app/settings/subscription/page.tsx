@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { INDUSTRY_MODULE_SLUGS } from "@era/satellite-kit/platform/industry-modules";
 import {
   CARD_CONTAINER_CLASS,
+  PageHeader,
   PRIMARY_BUTTON_CLASS,
   SECONDARY_BUTTON_CLASS,
 } from "@era/satellite-kit/ui";
@@ -18,6 +19,7 @@ import { orchBillingErrorMessage } from "../../../lib/orch-billing-error";
 import { getOrchAccessToken, orchFetch } from "../../../lib/orch-api";
 import { useAuth } from "../../../lib/auth-context";
 import { FnbEditionCard } from "../../../components/settings/fnb-edition-card";
+import { PlatformAppsShell } from "../../../components/platform/platform-apps-shell";
 
 const FINANCE_GROUP = new Set([
   "finance_core",
@@ -100,12 +102,15 @@ function groupKeyForSlug(
 
 export default function SubscriptionPage() {
   const { ready } = useRequireAuth();
-  const { token } = useAuth();
+  const { token, user, memberships } = useAuth();
   const { snapshot, loading, refresh } = useSubscription();
   const t = useTranslations("settings");
   const tSub = useTranslations("settings.subscription");
   const tSys = useTranslations("workspace.systems");
   const tMods = useTranslations("workspace.modulesModal");
+  const orgName =
+    memberships.find((m) => m.organizationId === user?.organizationId)
+      ?.organizationName ?? user?.organizationId ?? "—";
 
   const [pricing, setPricing] = useState<PublicPricingResponse | null>(null);
   const [pending, setPending] = useState<Set<string>>(new Set());
@@ -224,11 +229,15 @@ export default function SubscriptionPage() {
   const totalModules = snapshot?.activeModules?.length ?? 0;
 
   return (
-    <>
+    <div className="mx-auto max-w-4xl space-y-4 p-4 sm:p-6">
+      <PlatformAppsShell>
+      <PageHeader
+        title={tSub("billingFor", { name: orgName })}
+        subtitle={tSub("billingSubtitle")}
+      />
       <Link href="/settings" className={SECONDARY_BUTTON_CLASS}>
         {t("title")}
       </Link>
-      <h1 className="mt-4 text-xl font-semibold text-[#34495E]">{tSub("title")}</h1>
 
       {loading ? (
         <p className="mt-4 text-sm text-[#7F8C8D]">{tSub("loading")}</p>
@@ -571,6 +580,7 @@ export default function SubscriptionPage() {
           </section>
         </div>
       ) : null}
-    </>
+      </PlatformAppsShell>
+    </div>
   );
 }

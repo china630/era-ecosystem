@@ -165,16 +165,15 @@ export class AuthService {
         data: { organizationRoleId: ownerRole.id },
       });
     }
-    const hasHome = await this.prisma.organizationMembership.findFirst({
-      where: { userId, isHome: true, deletedAt: null },
-      select: { organizationId: true },
+    // Newly registered company becomes home (matches “active org = new”).
+    await this.prisma.organizationMembership.updateMany({
+      where: { userId, deletedAt: null, NOT: { organizationId } },
+      data: { isHome: false },
     });
-    if (!hasHome) {
-      await this.prisma.organizationMembership.update({
-        where: { userId_organizationId: { userId, organizationId } },
-        data: { isHome: true },
-      });
-    }
+    await this.prisma.organizationMembership.update({
+      where: { userId_organizationId: { userId, organizationId } },
+      data: { isHome: true },
+    });
     return this.switchOrganization(userId, organizationId);
   }
 

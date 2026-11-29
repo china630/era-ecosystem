@@ -3,13 +3,13 @@ import type { PricingStorefrontUiCopy } from "./pricing-storefront-copy";
 export const uiEn: PricingStorefrontUiCopy = {
   heroTitle: "ERA: module builder 19 / 29 / 39 / 99 AZN",
   heroSubtitle:
-    "Foundation 29 AZN + industry products (Gate) and modules. Bank CBS in the list is Sandbox / Pilot; production — Custom Quote.",
+    "ERA Core 29 AZN + industry products (Base access) and modules. Bank CBS in the list is Sandbox / Pilot; production — Custom Quote.",
   ctaRegister: "Start 3 months free",
   ctaLogin: "Sign in",
   coreSuiteTitle: "ERA Core",
   coreSuiteIntro:
-    "ERA Core (Foundation) — NAS/MMUS accounting. Standard modules — 19/29/39 AZN palette. Invoices count as documents (pack of 1000), not a separate 0.10 meter.",
-  foundationTitle: "ERA Core (Foundation)",
+    "ERA Core (ERA Core) — NAS/MMUS accounting. Standard modules — 19/29/39 AZN palette. Invoices count as documents (pack of 1000), not a separate 0.10 meter.",
+  foundationTitle: "ERA Core (ERA Core)",
   foundationDescription:
     "Accounting, postings, period close, and MMUS/MHBS compliance.",
   trialPromoText:
@@ -33,7 +33,7 @@ export const uiEn: PricingStorefrontUiCopy = {
   matrixHint:
     "Pay for actual usage; tier ceiling is accumulated spend for the month (Baku).",
   spendTierMatrixHint:
-    "3 months: ERA Core (Foundation) = 0 AZN; metered usage is billed. At tier ceiling — invoice same day; otherwise — 1st of month for prior month.",
+    "3 months: ERA Core (ERA Core) = 0 AZN; metered usage is billed. At tier ceiling — invoice same day; otherwise — 1st of month for prior month.",
   trialMeterMayBillLine:
     "Metered: documents (5 AZN / 1000 above NAS limit), OCR 0.02, WhatsApp 0.05, storage 0.50/GB. Invoices count as documents.",
   tierSpendCeilingTemplate: "up to {{amount}} / mo",
@@ -45,7 +45,7 @@ export const uiEn: PricingStorefrontUiCopy = {
   tierCustom: "Custom",
   tierPerMonth: "/ month",
   tierTrialLine: "0 AZN / first 3 mo",
-  resourceUsers: "Foundation ERP login (above 1 × 2 AZN)",
+  resourceUsers: "ERA Core ERP login (above 1 × 2 AZN)",
   resourceInvoices: "Invoices (included in documents)",
   resourceDocuments: "Documents / 1000 pcs",
   resourceStorage: "Storage (above 20 GB)",
@@ -201,8 +201,8 @@ export const uiEn: PricingStorefrontUiCopy = {
   },
   industriesTitle: "Industry products",
   industriesIntro:
-    "Gate 29 AZN (bank — 99) opens the app. Most verticals include 1 capacity unit in Gate. Clinic counts cabinets and beds on EMR / sanatorium / inpatient modules.",
-  industryCapacityTemplate: "In Gate: {{included}} {{unit}}, then {{price}} per unit.",
+    "Base access 29 AZN (bank — 99) opens the app. Most verticals include 1 capacity unit in Base access. Clinic counts cabinets and beds on EMR / sanatorium / inpatient modules.",
+  industryCapacityTemplate: "In Base access: {{included}} {{unit}}, then {{price}} per unit.",
   bankingSandboxNote:
     "CBS prices are Sandbox / Pilot. Production contour (AzeriCard / AZIPS) — Custom Quote, setup from 25 000 AZN.",
   platformAddonsTitle: "Platform add-ons",
@@ -214,62 +214,62 @@ export const uiEn: PricingStorefrontUiCopy = {
     industry_hotel_pms: {
       title: "Hotel PMS",
       intro: "Front office, HK, Channel Manager, SPA. Resort list 232 AZN × 15% = 197.20 AZN.",
-      gateLabel: "Hotel PMS Gate (app + 5 rooms)",
+      gateLabel: "Hotel PMS Base access (app + 5 rooms)",
       capacityUnit: "room",
     },
     industry_clinic: {
       title: "Clinic",
       intro:
         "EMR 39 (5 cabinets), lab 29, sanatorium 99 (5 cabinets), nurse post 19, inpatient 39 (5 beds), telehealth 39, insurance 39. Overage 19 AZN. Rooms count once.",
-      gateLabel: "Clinic Gate (app, no cabinet quota on Gate)",
+      gateLabel: "Clinic Base access (app, no cabinet quota on Base access)",
       capacityUnit: "cabinet",
     },
     industry_fnb_pos: {
       title: "F&B POS",
       intro: "Kitchen KDS, waiter PIN, recipes. XOR: platform_delivery vs fnb_delivery_hub.",
-      gateLabel: "F&B Gate (1 POS)",
+      gateLabel: "F&B Base access (1 POS)",
       capacityUnit: "POS",
     },
     industry_retail: {
       title: "Retail POS",
       intro: "Promo and omni. XOR: platform_loyalty vs retail_promotions.",
-      gateLabel: "Retail Gate (1 POS)",
+      gateLabel: "Retail Base access (1 POS)",
       capacityUnit: "POS",
     },
     industry_auto_service: {
       title: "Auto Service",
       intro: "B2B parts and TecDoc norms.",
-      gateLabel: "Auto Gate (1 bay)",
+      gateLabel: "Auto Base access (1 bay)",
       capacityUnit: "bay",
     },
     industry_logistics: {
       title: "Logistics",
       intro: "Trip sheets, fuel, driver mobile.",
-      gateLabel: "Logistics Gate (2 vehicles)",
+      gateLabel: "Logistics Base access (2 vehicles)",
       capacityUnit: "vehicle",
     },
     industry_construction: {
       title: "Construction",
       intro: "Sites, progress acts, subcontractors.",
-      gateLabel: "Construction Gate (1 site)",
+      gateLabel: "Construction Base access (1 site)",
       capacityUnit: "site",
     },
     industry_wholesale: {
       title: "Wholesale",
       intro: "Distribution warehouse.",
-      gateLabel: "Wholesale Gate (1 warehouse)",
+      gateLabel: "Wholesale Base access (1 warehouse)",
       capacityUnit: "warehouse",
     },
     industry_crm: {
       title: "CRM",
-      intro: "Field sales. CRM seat 5 AZN above 1 in Gate.",
-      gateLabel: "CRM Gate (1 seat)",
+      intro: "Field sales. CRM seat 5 AZN above 1 in Base access.",
+      gateLabel: "CRM Base access (1 seat)",
       capacityUnit: "seat",
     },
     industry_banking: {
       title: "Bank CBS",
-      intro: "Fintech gateway and 1 branch in Gate 99. Not a commercial ABS.",
-      gateLabel: "Banking Gate (Sandbox / Pilot, 1 branch)",
+      intro: "Fintech gateway and 1 branch in Base access 99. Not a commercial ABS.",
+      gateLabel: "Banking Base access (Sandbox / Pilot, 1 branch)",
       capacityUnit: "branch",
     },
   },

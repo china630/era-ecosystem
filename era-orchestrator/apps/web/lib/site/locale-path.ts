@@ -41,6 +41,9 @@ const PUBLIC_MARKETING_PREFIXES = [
   "/contact",
   "/help",
   "/terms",
+  "/privacy",
+  "/status",
+  "/partners",
 ] as const;
 
 export function isPublicMarketingPath(pathname: string): boolean {

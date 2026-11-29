@@ -1,6 +1,7 @@
 import type { Locale } from "@era/i18n-common";
 import type { CalcState } from "../pricing/quote-calculator";
 import { serializeCalcState } from "../pricing/quote-selection";
+import { calcWizardHref } from "./calc-wizard-href";
 import type { CalcPrefillJson, PublicSiteIndustry } from "./site-catalog-types";
 
 function calcQueryFromPrefill(prefill: CalcPrefillJson | null): string | null {
@@ -11,19 +12,27 @@ function calcQueryFromPrefill(prefill: CalcPrefillJson | null): string | null {
   if (prefill.capacity && typeof prefill.capacity === "object") {
     payload.capacity = prefill.capacity;
   }
+  if (typeof prefill.foundation === "boolean") {
+    payload.foundation = prefill.foundation;
+  }
   return serializeCalcState(payload as CalcState);
 }
 
-/** Unprefixed `/calc` (CalcPageView owns `?q=` history). Locale via cookie. */
+/** Unprefixed `/calc` (expert CalcPageView owns `?q=` history). Locale via cookie. */
 export function calcPublicHref(query?: string | null): string {
   if (query) return `/calc?q=${encodeURIComponent(query)}`;
   return "/calc";
 }
 
-/** `/calc?q=` from industry `calcPrefill`, or bare `/calc`. */
+/** Marketing entry: wizard pick mode for industry (+ optional `?q=` from calcPrefill). */
 export function calcHrefForIndustry(
-  _locale: Locale,
+  locale: Locale,
   industry: Pick<PublicSiteIndustry, "slug" | "calcPrefill">,
 ): string {
-  return calcPublicHref(calcQueryFromPrefill(industry.calcPrefill));
+  const q = calcQueryFromPrefill(industry.calcPrefill);
+  return calcWizardHref(locale, {
+    mode: "pick",
+    industry: industry.slug,
+    ...(q ? { q } : {}),
+  });
 }

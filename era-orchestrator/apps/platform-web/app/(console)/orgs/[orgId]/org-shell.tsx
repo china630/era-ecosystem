@@ -144,6 +144,12 @@ export function OrgShell({ children }: { children: ReactNode }) {
     void reloadHeader();
   }, [reloadHeader]);
 
+  useEffect(() => {
+    if (!flash) return;
+    const id = window.setTimeout(() => setFlash(""), 2500);
+    return () => window.clearTimeout(id);
+  }, [flash]);
+
   const copyUuid = () => {
     void navigator.clipboard.writeText(orgId);
     setFlash(t("copiedUuid"));
@@ -274,7 +280,14 @@ export function OrgShell({ children }: { children: ReactNode }) {
           })}
         </nav>
 
-        {flash ? <p className="text-sm text-emerald-700">{flash}</p> : null}
+        {flash ? (
+          <p
+            className="rounded-lg border border-emerald-100 bg-emerald-50 px-3 py-2 text-sm text-emerald-800"
+            role="status"
+          >
+            {flash}
+          </p>
+        ) : null}
 
         {children}
       </div>

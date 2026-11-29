@@ -26,10 +26,10 @@ const COPY: Record<Locale, ArchitectureMapCopy> = {
   ru: {
     mapTitle: "Схема архитектуры ERA 365",
     mapDesc:
-      "Оркестратор — платформа. Два ядра: ERA Core и Bank CBS. Сплошная линия — связь в коде, пунктир — в разработке.",
+      "Оркестратор — платформа. Два ядра: ERA Core и Bank CBS. Сплошная линия — работает, пунктир — в разработке.",
     platformBand: "Оркестратор — платформа · идентичность · биллинг · каталог",
     filterAll: "Все",
-    legendLive: "есть в коде",
+    legendLive: "работает",
     legendPartial: "частично",
     legendPlanned: "в разработке",
     legendFolio: "фолио / жизненный цикл",
@@ -47,10 +47,10 @@ const COPY: Record<Locale, ArchitectureMapCopy> = {
   az: {
     mapTitle: "ERA 365 arxitektura sxemi",
     mapDesc:
-      "Orkestrator — platforma. İki nüvə: ERA Core və Bank CBS. Tam xətt — kodda əlaqə, nöqtəli — hazırlanır.",
+      "Orkestrator — platforma. İki nüvə: ERA Core və Bank CBS. Tam xətt — işlək inteqrasiya, nöqtəli — hazırlanır.",
     platformBand: "Orkestrator — platforma · identiklik · billing · kataloq",
     filterAll: "Hamısı",
-    legendLive: "kodda var",
+    legendLive: "işləyir",
     legendPartial: "qismən",
     legendPlanned: "hazırlanır",
     legendFolio: "folio / həyat dövrü",
@@ -71,7 +71,7 @@ const COPY: Record<Locale, ArchitectureMapCopy> = {
       "Orchestrator is the platform band. Two cores: ERA Core and Bank CBS. Solid line — live integration; dashed — planned.",
     platformBand: "Orchestrator — platform · identity · billing · catalog",
     filterAll: "All",
-    legendLive: "live in code",
+    legendLive: "live",
     legendPartial: "partial",
     legendPlanned: "planned",
     legendFolio: "folio / lifecycle",

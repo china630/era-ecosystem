@@ -906,6 +906,8 @@
     "addSatellite": "Добавить",
     "addSatelliteTitle": "Добавить сателлит",
     "addSatelliteSubtitle": "Подключите любой сателлит ERA к этой компании. Оплата начинается при включении его модулей.",
+    "emptySystemsHint": "Сателлиты ещё не подключены. Нажмите «Добавить», чтобы подключить Finance, CRM, Hotel и другие системы.",
+    "launchUrlMissing": "URL сателлита не настроен. Подключите снова или попросите поддержку задать SHARED pool URL.",
     "close": "Закрыть",
     "modulesModal": {
       "title": "{system} — модули",
@@ -1014,7 +1016,10 @@
     "appStructure": "Структура",
     "appCommsHub": "Comms Hub",
     "structureSummary": "1 орг · {departments} департаментов · {systems} систем · {outlets} outlets",
-    "manageStructure": "Управлять структурой"
+    "manageStructure": "Управлять структурой",
+    "contextOrg": "Активна: {name}",
+    "outletsOnStructure": "{count} outlets · Структура",
+    "manageOutlets": "Outlets · Структура"
   },
   "settings": {
     "title": "Настройки",
@@ -1136,7 +1141,9 @@
       "ceilingAmount": "Снятие потолка AZN",
       "unlockCeiling": "Снять потолок spend",
       "ceilingFailed": "Снятие потолка не удалось",
-      "ceilingOk": "Заказ на снятие потолка создан."
+      "ceilingOk": "Заказ на снятие потолка создан.",
+      "billingFor": "Биллинг: {name}",
+      "billingSubtitle": "Модули и trial активной организации"
     },
     "invoices": {
       "title": "Платформенные счета",
@@ -2519,7 +2526,28 @@
     "contactKind": "Тип",
     "purpose": "Назначение",
     "contactValue": "Значение",
-    "addressKind": "Тип"
+    "addressKind": "Тип",
+    "sectionLegal": "Юридическое",
+    "sectionContacts": "Контакты",
+    "sectionAddresses": "Адреса",
+    "sectionBranding": "Брендинг",
+    "kindPhone": "Телефон",
+    "kindMobile": "Мобильный",
+    "kindEmail": "Email",
+    "kindWebsite": "Сайт",
+    "kindWhatsapp": "WhatsApp",
+    "kindTelegram": "Telegram",
+    "kindFax": "Факс",
+    "addrLegal": "Юридический",
+    "addrPostal": "Почтовый",
+    "addrSite": "Объект",
+    "addrBranch": "Филиал",
+    "purposeGeneral": "Общий",
+    "purposeLegal": "Юридический",
+    "purposeBilling": "Биллинг",
+    "purposeBooking": "Бронирование",
+    "purposeEmergency": "Экстренный",
+    "purposePrint": "Печать"
   },
   "workforceJobArchitecture": {
     "title": "Архитектура должностей",
@@ -2631,7 +2659,21 @@
     "confirmDeleteOutlet": "Удалить регистрацию commercial outlet?",
     "openInSatellite": "Открыть в {name}",
     "openSatelliteShort": "Открыть сателлит",
-    "openFailed": "Не удалось открыть сателлит. Повторите или войдите снова."
+    "openFailed": "Не удалось открыть сателлит. Повторите или войдите снова.",
+    "addDepartment": "Добавить департамент",
+    "addDepartmentTitle": "Добавить департамент",
+    "addDepartmentSubtitle": "Создаёт дочернюю организацию под этой компанией. Переключитесь в неё, чтобы Connect своих систем (например второй F&B).",
+    "deptNameLabel": "Название департамента",
+    "createDepartment": "Создать",
+    "departmentCreated": "Департамент создан",
+    "departmentFailed": "Не удалось создать департамент",
+    "deptOnlyOnRoot": "Чтобы добавить департамент, переключитесь на родительскую компанию",
+    "guideTitle": "Outlet и департамент",
+    "guideOutlet": "Тот же F&B/Retail, другой зал или касса → Add outlet у системы.",
+    "guideDept": "Отдельное подразделение со своим Connect / деньгами → Add department, затем switch и Connect.",
+    "zeroOutletsHint": "У этой системы ещё нет outlets. Добавьте outlet для billing.",
+    "contextSwitched": "Контекст: {name}",
+    "sectionGuidance": "Как строить"
   },
   "documentsOffice": {
     "title": "Реестр документов",
@@ -2772,7 +2814,9 @@
     "membersLoadFailed": "Не удалось загрузить участников",
     "loading": "Загрузка…",
     "unreadBadge": "новое",
-    "authorYou": "вы"
+    "authorYou": "вы",
+    "emptyTitle": "Пока нет переписок",
+    "emptyHint": "Напишите людям в этой организации."
   },
   "guestAppPreview": {
     "hint": "Живой превью телефона (состояние формы до Save)",
@@ -2806,5 +2850,15 @@
     "careEmpty": "Расписание лечения из клиники (превью).",
     "hotelEmpty": "Добавьте catalog JSON для списка отеля.",
     "liveNote": "Честная оболочка — без вызовов hotel Nest из оркестратора."
+  },
+  "platformApps": {
+    "navLabel": "Приложения платформы",
+    "navProfile": "Профиль",
+    "navStructure": "Структура",
+    "navBilling": "Биллинг",
+    "navComms": "Comms",
+    "navDocuments": "Документы",
+    "unknownOrg": "Организация",
+    "departmentOfParent": "Департамент родительской компании"
   }
 }

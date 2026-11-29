@@ -315,6 +315,8 @@ exports.Prisma.PricingModulePublicProfileScalarFieldEnum = {
   body: 'body',
   imageUrl: 'imageUrl',
   showAsSubsection: 'showAsSubsection',
+  groupKey: 'groupKey',
+  groupNames: 'groupNames',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -342,6 +344,21 @@ exports.Prisma.SiteIndustryItemScalarFieldEnum = {
   role: 'role',
   assumed: 'assumed',
   sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.SiteIndustryPresetScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  industrySlug: 'industrySlug',
+  visibility: 'visibility',
+  sortOrder: 'sortOrder',
+  isDefault: 'isDefault',
+  names: 'names',
+  descriptions: 'descriptions',
+  calcPrefill: 'calcPrefill',
+  scalePresets: 'scalePresets',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -2476,6 +2493,7 @@ exports.Prisma.ModelName = {
   PricingModulePublicProfile: 'PricingModulePublicProfile',
   SiteIndustry: 'SiteIndustry',
   SiteIndustryItem: 'SiteIndustryItem',
+  SiteIndustryPreset: 'SiteIndustryPreset',
   SiteArchitectureEdge: 'SiteArchitectureEdge',
   OrganizationSatelliteEntitlement: 'OrganizationSatelliteEntitlement',
   SatelliteEndpoint: 'SatelliteEndpoint',

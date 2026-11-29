@@ -1,6 +1,7 @@
 import { bakuCivilUtcDate, todayBakuYmd } from '@era/satellite-kit/time';
 import { isNightAuditPosting } from '@/lib/night-audit-posting';
 import { prisma } from '@/lib/prisma';
+import { requestOrganizationId } from '@/lib/request-organization';
 
 function dateOnly(d: Date): Date {
   return bakuCivilUtcDate(d.toISOString().slice(0, 10));
@@ -18,7 +19,11 @@ function parseIntegrationSettings(json: string | null | undefined): {
 }
 
 export async function getHotelProfile() {
-  return prisma.hotelProfile.findFirst({ orderBy: { createdAt: 'asc' } });
+  const organizationId = requestOrganizationId();
+  return prisma.hotelProfile.findFirst({
+    where: { organizationId },
+    orderBy: { createdAt: 'asc' },
+  });
 }
 
 export async function getCurrentBusinessDate(): Promise<Date> {
@@ -26,8 +31,9 @@ export async function getCurrentBusinessDate(): Promise<Date> {
   if (profile?.currentBusinessDate) {
     return dateOnly(profile.currentBusinessDate);
   }
+  const organizationId = requestOrganizationId();
   const openDay = await prisma.businessDay.findFirst({
-    where: { status: 'OPEN' },
+    where: { organizationId, status: 'OPEN' },
     orderBy: { date: 'desc' },
   });
   if (openDay) return dateOnly(openDay.date);
@@ -42,11 +48,16 @@ export async function isStrictBusinessDateGate(): Promise<boolean> {
 
 /** The hotel date is set, but nobody created the day row yet. Open it. Night audit closes a day; it does not create today's row. */
 export async function ensureCurrentBusinessDayOpen(): Promise<void> {
+  const organizationId = requestOrganizationId();
   const bizDate = await getCurrentBusinessDate();
-  const existing = await prisma.businessDay.findFirst({ where: { date: bizDate } });
+  const existing = await prisma.businessDay.findFirst({
+    where: { organizationId, date: bizDate },
+  });
   if (existing) return;
   try {
-    await prisma.businessDay.create({ data: { date: bizDate, status: 'OPEN' } });
+    await prisma.businessDay.create({
+      data: { organizationId, date: bizDate, status: 'OPEN' },
+    });
   } catch {
     // Another request created the same organizationId+date row.
   }
@@ -60,12 +71,17 @@ export async function assertBusinessDayOpenForPosting(): Promise<void> {
     throw new Error('Business date is locked during night audit');
   }
 
+  const organizationId = requestOrganizationId();
   const bizDate = await getCurrentBusinessDate();
   const ymd = bizDate.toISOString().slice(0, 10);
-  let day = await prisma.businessDay.findFirst({ where: { date: bizDate } });
+  let day = await prisma.businessDay.findFirst({
+    where: { organizationId, date: bizDate },
+  });
   if (!day) {
     await ensureCurrentBusinessDayOpen();
-    day = await prisma.businessDay.findFirst({ where: { date: bizDate } });
+    day = await prisma.businessDay.findFirst({
+      where: { organizationId, date: bizDate },
+    });
   }
   if (!day || day.status !== 'OPEN') {
     throw new Error(
@@ -79,10 +95,15 @@ export async function advanceBusinessDate(): Promise<Date> {
   const next = new Date(current);
   next.setUTCDate(next.getUTCDate() + 1);
 
+  const organizationId = requestOrganizationId();
   await prisma.$transaction(async (tx) => {
-    const existing = await tx.businessDay.findFirst({ where: { date: next } });
+    const existing = await tx.businessDay.findFirst({
+      where: { organizationId, date: next },
+    });
     if (!existing) {
-      await tx.businessDay.create({ data: { date: next, status: 'OPEN' } });
+      await tx.businessDay.create({
+        data: { organizationId, date: next, status: 'OPEN' },
+      });
     } else if (existing.status === 'CLOSED') {
       await tx.businessDay.update({
         where: { id: existing.id },
@@ -90,7 +111,10 @@ export async function advanceBusinessDate(): Promise<Date> {
       });
     }
 
-    const profile = await tx.hotelProfile.findFirst({ orderBy: { createdAt: 'asc' } });
+    const profile = await tx.hotelProfile.findFirst({
+      where: { organizationId },
+      orderBy: { createdAt: 'asc' },
+    });
     if (profile) {
       await tx.hotelProfile.update({
         where: { id: profile.id },
@@ -128,7 +152,10 @@ export async function getBusinessDateStatus() {
   const current = await getCurrentBusinessDate();
   const wall = bakuCivilUtcDate(todayBakuYmd());
   const lagDays = Math.round((wall.getTime() - current.getTime()) / 86400000);
-  const day = await prisma.businessDay.findFirst({ where: { date: current } });
+  const organizationId = requestOrganizationId();
+  const day = await prisma.businessDay.findFirst({
+    where: { organizationId, date: current },
+  });
 
   return {
     currentBusinessDate: current.toISOString().slice(0, 10),

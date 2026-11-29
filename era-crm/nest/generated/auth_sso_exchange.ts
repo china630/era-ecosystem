@@ -5,6 +5,7 @@ import { ensureSystemRoles } from "@/lib/auth/ensure-system-crm-roles";
 import { OWNER_ROLE_CODE } from "@/lib/auth/permission-check";
 import { grantsForUser } from "@/lib/auth/crm-permission.service";
 import { findUserWithRoleById } from "@/lib/users.service";
+import { ensureCrmTenant } from "@/lib/ensure-crm-tenant";
 import { enterCrmStaff, crmNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithCrmTenant, runWithNestHttp, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError, sendWebResponse } from "../bridge";
 
 /**
@@ -48,6 +49,7 @@ export function register(http: { get: Function; post: Function; put: Function; p
     }
 
     enterSatelliteTenant({ organizationId: body.organizationId });
+    await ensureCrmTenant(body.organizationId);
     await ensureSystemRoles(prisma, body.organizationId);
 
     const { user } = await executeSatelliteSsoExchange({ ...body, financeRole }, prisma);

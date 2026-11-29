@@ -18,6 +18,10 @@ jest.mock('@/lib/prisma', () => ({
   },
 }));
 
+jest.mock('@/lib/request-organization', () => ({
+  requestOrganizationId: jest.fn().mockReturnValue('test-org'),
+}));
+
 describe('listReservationsForGrid pagination', () => {
   beforeEach(() => {
     jest.resetModules();

@@ -7,6 +7,8 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
+**Closeout (2026-11-29 first-org SSO):** `provisionFromControlPlane` always uses/provisions `claims.organizationId` (unit: `provision-from-control-plane.spec.ts`). No oldest-org fallback. Does **not** reopen any Finance Scaffold ✅. Gate/Pilot/`finance.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-11-20 commercial budget second-pass):** CP toggle `mgmt_budget_pro` + Sidebar/i18n + `hardGate` `@IsBoolean`. AC-FIN-BUDGET-COMM stays 🟡 **out of W6 BE rollup**. No Scaffold ✅. Gate/Pilot/`finance.yaml` untouched.
 
 **Closeout (2026-11-20 commercial budget MVP):** AC-FIN-BUDGET-COMM 🟡 **out of W6 BE rollup** (`mgmt_budget_pro`; MANAGEMENT mode; reserve; `/gov-budget` UI). No Scaffold ✅. Gate/Pilot/`finance.yaml` untouched.

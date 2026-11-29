@@ -83,13 +83,13 @@ export type PricingStorefrontUiCopy = {
 const uiRu: PricingStorefrontUiCopy = {
   heroTitle: "ERA: конструктор модулей 19 / 29 / 39 / 99 AZN",
   heroSubtitle:
-    "Foundation 29 AZN + отраслевые продукты (Gate) и модули. Банк CBS в списке — Sandbox / Pilot; промышленный контур — Custom Quote.",
+    "ERA Core 29 AZN + отраслевые продукты (Base access) и модули. Банк CBS в списке — Sandbox / Pilot; промышленный контур — Custom Quote.",
   ctaRegister: "Начать 3 месяца бесплатно",
   ctaLogin: "Войти",
   coreSuiteTitle: "ERA Core",
   coreSuiteIntro:
-    "ERA Core (Foundation) — учёт NAS/MMUS. Стандартные модули — палитра 19/29/39 AZN. Счета считаются документами (пачка 1000), не отдельным метром 0.10.",
-  foundationTitle: "ERA Core (Foundation)",
+    "ERA Core — учёт NAS/MMUS. Стандартные модули — палитра 19/29/39 AZN. Счета считаются документами (пачка 1000), не отдельным метром 0.10.",
+  foundationTitle: "ERA Core (ERA Core)",
   foundationDescription:
     "Учёт, проводки, закрытие периода и соответствие MMUS/MHBS.",
   trialPromoText:
@@ -113,7 +113,7 @@ const uiRu: PricingStorefrontUiCopy = {
   matrixHint:
     "Оплата по факту использования; потолок tier — лимит накопленного расхода за месяц (Baku).",
   spendTierMatrixHint:
-    "3 месяца: ERA Core (Foundation) = 0 AZN; metered-расход начисляется. При достижении потолка tier — счёт в тот же день; иначе — 1-го числа за прошлый месяц.",
+    "3 месяца: ERA Core = 0 AZN; metered-расход начисляется. При достижении потолка tier — счёт в тот же день; иначе — 1-го числа за прошлый месяц.",
   trialMeterMayBillLine:
     "Metered: документы (5 AZN / 1000 сверх лимита NAS), OCR 0.02, WhatsApp 0.05, хранение 0.50/GB. Счета входят в документы.",
   tierSpendCeilingTemplate: "до {{amount}} / мес.",
@@ -125,7 +125,7 @@ const uiRu: PricingStorefrontUiCopy = {
   tierCustom: "Кастомный",
   tierPerMonth: "/ месяц",
   tierTrialLine: "0 AZN / первые 3 мес.",
-  resourceUsers: "ERP-логин Foundation (сверх 1 × 2 AZN)",
+  resourceUsers: "ERP-логин ERA Core (сверх 1 × 2 AZN)",
   resourceInvoices: "Счета (входят в документы)",
   resourceDocuments: "Документы / 1000 шт.",
   resourceStorage: "Хранилище (сверх 20 GB)",
@@ -281,8 +281,8 @@ const uiRu: PricingStorefrontUiCopy = {
   },
   industriesTitle: "Отраслевые продукты",
   industriesIntro:
-    "Gate 29 AZN (банк — 99) открывает приложение. У большинства вертикалей 1 единица ёмкости в Gate. Клиника считает кабинеты и койки на модулях EMR / санаторий / стационар.",
-  industryCapacityTemplate: "В Gate: {{included}} {{unit}}, далее {{price}} за единицу.",
+    "Базовый доступ 29 AZN (банк — 99) открывает приложение. У большинства вертикалей 1 единица ёмкости в базовом доступе. Клиника считает кабинеты и койки на модулях EMR / санаторий / стационар.",
+  industryCapacityTemplate: "В Base access: {{included}} {{unit}}, далее {{price}} за единицу.",
   bankingSandboxNote:
     "Цены CBS — Sandbox / Pilot. Промышленный контур (AzeriCard / AZIPS) — Custom Quote, setup от 25 000 AZN.",
   platformAddonsTitle: "Платформенные add-on",
@@ -294,62 +294,62 @@ const uiRu: PricingStorefrontUiCopy = {
     industry_hotel_pms: {
       title: "Hotel PMS",
       intro: "Front office, HK, Channel Manager, SPA. Resort list 232 AZN × 15% = 197.20 AZN.",
-      gateLabel: "Hotel PMS Gate (приложение + 5 номеров)",
+      gateLabel: "Hotel PMS Базовый доступ (приложение + 5 номеров)",
       capacityUnit: "номер",
     },
     industry_clinic: {
       title: "Clinic",
       intro:
         "EMR 39 (5 кабинетов), лаборатория 29, санаторий 99 (5 кабинетов), пост 19, стационар 39 (5 коек), телемедицина 39, страховка 39. Сверхлимит 19 AZN. Комнаты считаются один раз.",
-      gateLabel: "Clinic Gate (приложение, без квоты кабинетов)",
+      gateLabel: "Clinic Базовый доступ (приложение, без квоты кабинетов)",
       capacityUnit: "кабинет",
     },
     industry_fnb_pos: {
       title: "F&B POS",
       intro: "Кухня KDS, PIN официанта, рецепты. XOR: platform_delivery vs fnb_delivery_hub.",
-      gateLabel: "F&B Gate (1 касса)",
+      gateLabel: "F&B Базовый доступ (1 касса)",
       capacityUnit: "касса",
     },
     industry_retail: {
       title: "Retail POS",
       intro: "Промо и omni. XOR: platform_loyalty vs retail_promotions.",
-      gateLabel: "Retail Gate (1 касса)",
+      gateLabel: "Retail Базовый доступ (1 касса)",
       capacityUnit: "касса",
     },
     industry_auto_service: {
       title: "Auto Service",
       intro: "Запчасти B2B и нормы/TecDoc.",
-      gateLabel: "Auto Gate (1 пост)",
+      gateLabel: "Auto Базовый доступ (1 пост)",
       capacityUnit: "пост",
     },
     industry_logistics: {
       title: "Logistics",
       intro: "Путевые, топливо, мобильный водитель.",
-      gateLabel: "Logistics Gate (2 ТС)",
+      gateLabel: "Logistics Базовый доступ (2 ТС)",
       capacityUnit: "ТС",
     },
     industry_construction: {
       title: "Construction",
       intro: "Площадки, акты, субподряд.",
-      gateLabel: "Construction Gate (1 объект)",
+      gateLabel: "Construction Базовый доступ (1 объект)",
       capacityUnit: "объект",
     },
     industry_wholesale: {
       title: "Wholesale",
       intro: "Склад дистрибуции.",
-      gateLabel: "Wholesale Gate (1 склад)",
+      gateLabel: "Wholesale Базовый доступ (1 склад)",
       capacityUnit: "склад",
     },
     industry_crm: {
       title: "CRM",
-      intro: "Полевые продажи. Место CRM 5 AZN сверх 1 в Gate.",
-      gateLabel: "CRM Gate (1 место)",
+      intro: "Полевые продажи. Место CRM 5 AZN сверх 1 в базовом доступе.",
+      gateLabel: "CRM Базовый доступ (1 место)",
       capacityUnit: "место",
     },
     industry_banking: {
       title: "Bank CBS",
-      intro: "Финтех-шлюз и 1 филиал в Gate 99. Не коммерческий ABS.",
-      gateLabel: "Banking Gate (Sandbox / Pilot, 1 филиал)",
+      intro: "Финтех-шлюз и 1 филиал в Базовый доступ 99. Не коммерческий ABS.",
+      gateLabel: "Banking Базовый доступ (Sandbox / Pilot, 1 филиал)",
       capacityUnit: "филиал",
     },
   },
@@ -395,13 +395,13 @@ const uiRu: PricingStorefrontUiCopy = {
 const uiAz: PricingStorefrontUiCopy = {
   heroTitle: "ERA: modul konstruktoru 19 / 29 / 39 / 99 AZN",
   heroSubtitle:
-    "Foundation 29 AZN + sənaye məhsulları (Gate) və modullar. Bank CBS siyahıda Sandbox / Pilot-dur; istehsal konturu — Custom Quote.",
+    "ERA Core 29 AZN + sənaye məhsulları (Base access) və modullar. Bank CBS siyahıda Sandbox / Pilot-dur; istehsal konturu — Custom Quote.",
   ctaRegister: "3 ay tam pulsuz başla",
   ctaLogin: "Daxil ol",
   coreSuiteTitle: "ERA Core",
   coreSuiteIntro:
-    "ERA Core (Foundation) — NAS/MMUS uçotu. Standart modullar — 19/29/39 AZN palitrası. Qaimələr sənəd paketindədir (1000), ayrıca 0.10 metrik yoxdur.",
-  foundationTitle: "ERA Core (Foundation)",
+    "ERA Core (ERA Core) — NAS/MMUS uçotu. Standart modullar — 19/29/39 AZN palitrası. Qaimələr sənəd paketindədir (1000), ayrıca 0.10 metrik yoxdur.",
+  foundationTitle: "ERA Core (ERA Core)",
   foundationDescription:
     "Uçot, yazılışlar, dövr bağlanması, MMUS/MHBS uyğunluğu.",
   trialPromoText:
@@ -425,7 +425,7 @@ const uiAz: PricingStorefrontUiCopy = {
   matrixHint:
     "Faktiki istifadəyə görə ödəniş; tier tavanı — Bakı ayı üzrə yığılmış xərc limiti.",
   spendTierMatrixHint:
-    "3 ay: ERA Core (Foundation) = 0 AZN; metered xərc hesablanır. Tavan çatanda — eyni gün faktura; əks halda — keçən ay üçün ayın 1-də.",
+    "3 ay: ERA Core (ERA Core) = 0 AZN; metered xərc hesablanır. Tavan çatanda — eyni gün faktura; əks halda — keçən ay üçün ayın 1-də.",
   trialMeterMayBillLine:
     "Metered: sənədlər (NAS limitindən sonra 5 AZN / 1000), OCR 0.02, WhatsApp 0.05, yaddaş 0.50/GB. Qaimələr sənədlərə daxildir.",
   tierSpendCeilingTemplate: "{{amount}} / ay qədər",
@@ -437,7 +437,7 @@ const uiAz: PricingStorefrontUiCopy = {
   tierCustom: "Fərdi",
   tierPerMonth: "/ ay",
   tierTrialLine: "0 AZN / ilk 3 ay",
-  resourceUsers: "Foundation ERP login (1-dən artıq × 2 AZN)",
+  resourceUsers: "ERA Core ERP login (1-dən artıq × 2 AZN)",
   resourceInvoices: "Qaimələr (sənədlərə daxildir)",
   resourceDocuments: "Sənədlər / 1000 əd.",
   resourceStorage: "Yaddaş (20 GB-dan artıq)",
@@ -452,7 +452,7 @@ const uiAz: PricingStorefrontUiCopy = {
   calculatorDueTodayLabel:
     "Bu gün (trial): {{amount}}",
   calculatorPostpaidLabel:
-    "Trial-dan sonra modullar (metrsiz, tutumsuz): {{amount}}",
+    "Trial-dan sonra modullar (ölçüsüz modullar): {{amount}}",
   calculatorBakuNotice:
     "Bütün limit hesablamaları və billing dövrünün bağlanması ayın 1-də cədvəl vaxtı ilə Bakı (Asia/Baku) üzrə aparılır.",
   standardModules: {
@@ -593,8 +593,8 @@ const uiAz: PricingStorefrontUiCopy = {
   },
   industriesTitle: "Sənaye məhsulları",
   industriesIntro:
-    "Gate 29 AZN (bank — 99) tətbiqi açır. Əksər vertikallarda Gate-də 1 tutum vahidi var. Klinika kabinet və çarpayıları EMR / sanatoriya / stasionar modullarında sayır.",
-  industryCapacityTemplate: "Gate-də: {{included}} {{unit}}, sonra vahid {{price}}.",
+    "Əsas giriş 29 AZN (bank — 99) tətbiqi açır. Əksər vertikallarda əsas girişdə 1 tutum vahidi var. Klinika kabinet və çarpayıları EMR / sanatoriya / stasionar modullarında sayır.",
+  industryCapacityTemplate: "əsas girişdə: {{included}} {{unit}}, sonra vahid {{price}}.",
   bankingSandboxNote:
     "CBS qiymətləri Sandbox / Pilot-dur. İstehsal konturu (AzeriCard / AZIPS) — Custom Quote, setup 25 000 AZN-dən.",
   platformAddonsTitle: "Platforma add-on-ları",
@@ -606,62 +606,62 @@ const uiAz: PricingStorefrontUiCopy = {
     industry_hotel_pms: {
       title: "Hotel PMS",
       intro: "Front office, HK, Channel Manager, SPA. Resort siyahı 232 AZN × 15% = 197.20 AZN.",
-      gateLabel: "Hotel PMS Gate (tətbiq + 5 otaq)",
+      gateLabel: "Hotel PMS Əsas giriş (tətbiq + 5 otaq)",
       capacityUnit: "otaq",
     },
     industry_clinic: {
       title: "Clinic",
       intro:
         "EMR 39 (5 kabinet), laboratoriya 29, sanatoriya 99 (5 kabinet), post 19, stasionar 39 (5 çarpayı), telehealth 39, sığorta 39. Limitdən artıq 19 AZN. Otaqlar bir dəfə sayılır.",
-      gateLabel: "Clinic Gate (tətbiq, kabinet kvotası yoxdur)",
+      gateLabel: "Clinic Əsas giriş (tətbiq, kabinet kvotası yoxdur)",
       capacityUnit: "kabinet",
     },
     industry_fnb_pos: {
       title: "F&B POS",
       intro: "Mətbəx KDS, ofisiant PIN, reseptlər. XOR: platform_delivery vs fnb_delivery_hub.",
-      gateLabel: "F&B Gate (1 kassa)",
+      gateLabel: "F&B Base access (1 kassa)",
       capacityUnit: "kassa",
     },
     industry_retail: {
       title: "Retail POS",
       intro: "Promo və omni. XOR: platform_loyalty vs retail_promotions.",
-      gateLabel: "Retail Gate (1 kassa)",
+      gateLabel: "Retail Base access (1 kassa)",
       capacityUnit: "kassa",
     },
     industry_auto_service: {
       title: "Auto Service",
       intro: "B2B ehtiyat hissələri və TecDoc normaları.",
-      gateLabel: "Auto Gate (1 post)",
+      gateLabel: "Auto Base access (1 post)",
       capacityUnit: "post",
     },
     industry_logistics: {
       title: "Logistics",
       intro: "Yol vərəqələri, yanacaq, sürücü mobil.",
-      gateLabel: "Logistics Gate (2 NQ)",
+      gateLabel: "Logistics Base access (2 NQ)",
       capacityUnit: "NQ",
     },
     industry_construction: {
       title: "Construction",
       intro: "Sahələr, aktlar, subpodrat.",
-      gateLabel: "Construction Gate (1 obyekt)",
+      gateLabel: "Construction Base access (1 obyekt)",
       capacityUnit: "obyekt",
     },
     industry_wholesale: {
       title: "Wholesale",
       intro: "Distribusiya anbarı.",
-      gateLabel: "Wholesale Gate (1 anbar)",
+      gateLabel: "Wholesale Base access (1 anbar)",
       capacityUnit: "anbar",
     },
     industry_crm: {
       title: "CRM",
-      intro: "Sahə satışları. CRM yeri Gate-dən sonra 5 AZN.",
-      gateLabel: "CRM Gate (1 yer)",
+      intro: "Sahə satışları. CRM yeri əsas girişdən sonra 5 AZN.",
+      gateLabel: "CRM Base access (1 yer)",
       capacityUnit: "yer",
     },
     industry_banking: {
       title: "Bank CBS",
-      intro: "Fintech şlüz və Gate 99-da 1 filial. Kommersiya ABS deyil.",
-      gateLabel: "Banking Gate (Sandbox / Pilot, 1 filial)",
+      intro: "Fintech şlüz və Əsas giriş 99-da 1 filial. Kommersiya ABS deyil.",
+      gateLabel: "Banking Base access (Sandbox / Pilot, 1 filial)",
       capacityUnit: "filial",
     },
   },

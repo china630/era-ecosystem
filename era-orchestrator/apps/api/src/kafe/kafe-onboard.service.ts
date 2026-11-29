@@ -25,16 +25,9 @@ export class KafeOnboardService {
     private readonly bindSync: SatelliteOrgBindSyncService,
   ) {}
 
-  private poolBaseUrl(): string {
-    const keys = [
-      "NEXT_PUBLIC_SATELLITE_FNB_POS_URL",
-      "NEXT_PUBLIC_SATELLITE_FB_POS_URL",
-      "ERA_FNB_POS_ORIGIN",
-    ];
-    for (const k of keys) {
-      const raw = this.config.get<string>(k)?.trim() || process.env[k]?.trim();
-      if (raw) return raw.replace(/\/$/, "");
-    }
+  private async poolBaseUrl(): Promise<string> {
+    const pool = await this.endpoints.resolveSharedPoolBaseUrl(FNB_KEY);
+    if (pool?.baseUrl) return pool.baseUrl;
     throw new ServiceUnavailableException(
       "F&B SHARED pool URL is not configured (ERA_FNB_POS_ORIGIN)",
     );
@@ -105,7 +98,7 @@ export class KafeOnboardService {
       },
     });
 
-    const baseUrl = this.poolBaseUrl();
+    const baseUrl = await this.poolBaseUrl();
     await this.endpoints.upsertEndpoint({
       organizationId,
       satelliteKey: FNB_KEY,
@@ -144,7 +137,7 @@ export class KafeOnboardService {
     extraSlugs: Record<string, boolean>,
   ): Promise<void> {
     const resolved = await this.endpoints.resolveEndpoint(organizationId, FNB_KEY);
-    const base = (resolved?.baseUrl || this.poolBaseUrl()).replace(/\/$/, "");
+    const base = (resolved?.baseUrl || (await this.poolBaseUrl())).replace(/\/$/, "");
     const token =
       this.config.get<string>("SATELLITE_EVENT_SERVICE_TOKEN")?.trim() ||
       process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ||

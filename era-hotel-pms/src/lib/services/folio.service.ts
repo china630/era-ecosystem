@@ -1081,7 +1081,10 @@ export async function voidCharge(
   const { hotelDateKey } = await import('@/lib/hotel-calendar');
   const { bakuCivilUtcDate } = await import('@era/satellite-kit/time');
   const postedDay = await prisma.businessDay.findFirst({
-    where: { date: bakuCivilUtcDate(hotelDateKey(charge.businessDate)) },
+    where: {
+      organizationId: requestOrganizationId(),
+      date: bakuCivilUtcDate(hotelDateKey(charge.businessDate)),
+    },
   });
   const housePair = charge.externalRef?.startsWith('house-use:')
     ? await prisma.folioCharge.findUnique({

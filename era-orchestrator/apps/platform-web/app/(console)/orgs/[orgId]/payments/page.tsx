@@ -1,19 +1,25 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
-  CARD_CONTAINER_CLASS,
   CatalogField,
+  Field,
   GHOST_BUTTON_CLASS,
-  MODAL_INPUT_CLASS,
   ModalShell,
-  PageHeader,
   PRIMARY_BUTTON_CLASS,
 } from "@era/satellite-kit/ui";
 import { useAuth } from "@/lib/auth-context";
 import { orchFetch } from "@/lib/orch-api";
-import type { FiscalDeviceRow, OperatingMode, PaymentMethodRow } from "@/lib/org-hub-shared";
+import {
+  tenderDisplayName,
+  type FiscalDeviceRow,
+  type OperatingMode,
+  type PaymentMethodRow,
+} from "@/lib/org-hub-shared";
+import { OrgTabFrame } from "@/components/orgs/org-tab-frame";
+import { OrgSectionCard } from "@/components/orgs/org-section-card";
+import { OrgListRow } from "@/components/orgs/org-list-row";
 import { useOrgShell } from "../org-shell";
 
 const PAY_SAT_OPTIONS = [
@@ -60,6 +66,7 @@ export default function OrgPaymentsPage() {
   const { orgId, mode: shellMode } = useOrgShell();
   const { token } = useAuth();
   const t = useTranslations("superAdmin.orgHub");
+  const locale = useLocale();
   const [pane, setPane] = useState<"methods" | "fiscal">("methods");
   const [mode, setMode] = useState<OperatingMode | null>(shellMode);
   const [fiscalDevices, setFiscalDevices] = useState<FiscalDeviceRow[]>([]);
@@ -215,30 +222,32 @@ export default function OrgPaymentsPage() {
   }
 
   return (
-    <div className="space-y-4">
-      <PageHeader
-        title={t("payPageTitle")}
-        subtitle={pane === "fiscal" ? t("fiscalHint") : t("payHint")}
-        actions={
-          pane === "methods" && !parentCash ? (
-            <button
-              type="button"
-              className={PRIMARY_BUTTON_CLASS}
-              onClick={() => {
-                setPayDraft(EMPTY_PAY);
-                setPayModalOpen(true);
-              }}
-            >
-              {t("payAdd")}
-            </button>
-          ) : pane === "fiscal" ? (
-            <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={() => setFiscalOpen(true)}>
-              {t("fiscalAdd")}
-            </button>
-          ) : null
-        }
-      />
-      <div className="flex gap-2 text-sm">
+    <OrgTabFrame
+      title={t("payPageTitle")}
+      subtitle={pane === "fiscal" ? t("fiscalHint") : t("payHint")}
+      loading={loading}
+      loadingLabel={t("loading")}
+      message={message || null}
+      actions={
+        pane === "methods" && !parentCash ? (
+          <button
+            type="button"
+            className={PRIMARY_BUTTON_CLASS}
+            onClick={() => {
+              setPayDraft(EMPTY_PAY);
+              setPayModalOpen(true);
+            }}
+          >
+            {t("payAdd")}
+          </button>
+        ) : pane === "fiscal" ? (
+          <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={() => setFiscalOpen(true)}>
+            {t("fiscalAdd")}
+          </button>
+        ) : null
+      }
+    >
+      <div className="flex flex-wrap gap-2">
         <button
           type="button"
           className={pane === "methods" ? PRIMARY_BUTTON_CLASS : GHOST_BUTTON_CLASS}
@@ -254,75 +263,124 @@ export default function OrgPaymentsPage() {
           {t("fiscalTitle")}
         </button>
       </div>
-      {loading ? <p className="text-sm text-[#7F8C8D]">{t("loading")}</p> : null}
-      {message ? <p className="text-sm text-emerald-700">{message}</p> : null}
       {parentCash ? <p className="text-xs text-[#2980B9]">{t("payParentCash")}</p> : null}
 
       {pane === "methods" ? (
-        <section className={`${CARD_CONTAINER_CLASS} p-4`}>
-          <ul className="space-y-1 text-sm">
+        <OrgSectionCard title={t("payTitle")} hint={t("payCatalogHint")}>
+          <ul className="space-y-2">
             {paymentMethods.map((row) => (
-              <li key={row.id} className="flex flex-wrap items-center gap-2">
-                <code className="font-mono text-[#2980B9]">{row.code}</code>
-                <span>
-                  {row.nameRu || row.nameEn}
-                  {!row.active ? ` · ${t("payOff")}` : ""}
-                </span>
-                {!parentCash ? (
+              <OrgListRow
+                key={row.id}
+                title={tenderDisplayName(row, locale)}
+                code={row.code}
+                subtitle={
+                  row.satellites?.length
+                    ? row.satellites.join(" · ")
+                    : undefined
+                }
+                badges={
                   <>
-                    <button
-                      type="button"
-                      className="text-xs text-[#2980B9]"
-                      onClick={() => {
-                        setPayDraft({
-                          id: row.id,
-                          code: row.code,
-                          nameAz: row.nameAz,
-                          nameRu: row.nameRu,
-                          nameEn: row.nameEn,
-                          fiscalHint: (row.fiscalHint as PayDraft["fiscalHint"]) || "NONE",
-                          satellites: row.satellites ?? [],
-                          active: row.active,
-                        });
-                        setPayModalOpen(true);
-                      }}
-                    >
-                      {t("payEdit")}
-                    </button>
-                    {row.active ? (
-                      <button type="button" className="text-xs text-[#E74C3C]" onClick={() => void deactivatePay(row.id)}>
-                        {t("payDisable")}
-                      </button>
+                    {!row.active ? (
+                      <span className="rounded-full bg-[#FDEDEC] px-2 py-0.5 text-[11px] font-medium text-[#C0392B]">
+                        {t("payOff")}
+                      </span>
+                    ) : (
+                      <span className="rounded-full bg-[#E8F8F0] px-2 py-0.5 text-[11px] font-medium text-[#1E8449]">
+                        {t("payOn")}
+                      </span>
+                    )}
+                    {row.fiscalHint && row.fiscalHint !== "NONE" ? (
+                      <span className="rounded-full bg-[#F4F6F7] px-2 py-0.5 text-[11px] text-[#7F8C8D]">
+                        {row.fiscalHint}
+                      </span>
                     ) : null}
                   </>
-                ) : null}
-              </li>
+                }
+                actions={
+                  parentCash
+                    ? undefined
+                    : [
+                        {
+                          label: t("payEdit"),
+                          tone: "secondary" as const,
+                          onClick: () => {
+                            setPayDraft({
+                              id: row.id,
+                              code: row.code,
+                              nameAz: row.nameAz,
+                              nameRu: row.nameRu,
+                              nameEn: row.nameEn,
+                              fiscalHint: (row.fiscalHint as PayDraft["fiscalHint"]) || "NONE",
+                              satellites: row.satellites ?? [],
+                              active: row.active,
+                            });
+                            setPayModalOpen(true);
+                          },
+                        },
+                        ...(row.active
+                          ? [
+                              {
+                                label: t("payDisable"),
+                                tone: "danger" as const,
+                                onClick: () => void deactivatePay(row.id),
+                              },
+                            ]
+                          : []),
+                      ]
+                }
+              />
             ))}
-            {paymentMethods.length === 0 ? <li className="text-[#7F8C8D]">{t("payEmpty")}</li> : null}
+            {paymentMethods.length === 0 ? (
+              <li className="text-sm text-[#7F8C8D]">{t("payEmpty")}</li>
+            ) : null}
           </ul>
-        </section>
+        </OrgSectionCard>
       ) : (
-        <section className={`${CARD_CONTAINER_CLASS} p-4`}>
-          <ul className="space-y-1 text-sm">
+        <OrgSectionCard title={t("fiscalTitle")} hint={t("fiscalHint")}>
+          <ul className="space-y-2">
             {fiscalDevices.map((d) => (
-              <li key={d.id} className="flex flex-wrap items-center gap-2">
-                <span>
-                  {d.label} · {d.kind} · {d.providerId}
-                  {d.isOrgDefault ? ` · ${t("fiscalDefaultMark")}` : ""}
-                  {d.hasSecrets ? ` · ${t("fiscalSecretsMark")}` : ""}
-                </span>
-                <button type="button" className="text-xs text-[#E74C3C]" onClick={() => void retireFiscalDevice(d.id)}>
-                  {t("fiscalRetire")}
-                </button>
-              </li>
+              <OrgListRow
+                key={d.id}
+                title={d.label}
+                code={`${d.kind} · ${d.providerId}`}
+                subtitle={[
+                  d.outletCode ? `outlet ${d.outletCode}` : null,
+                  d.registerCode ? `reg ${d.registerCode}` : null,
+                ]
+                  .filter(Boolean)
+                  .join(" · ") || undefined}
+                badges={
+                  <>
+                    {d.isOrgDefault ? (
+                      <span className="rounded-full bg-[#EBF5FB] px-2 py-0.5 text-[11px] text-[#1A5276]">
+                        {t("fiscalDefaultMark")}
+                      </span>
+                    ) : null}
+                    {d.hasSecrets ? (
+                      <span className="rounded-full bg-[#F4F6F7] px-2 py-0.5 text-[11px] text-[#7F8C8D]">
+                        {t("fiscalSecretsMark")}
+                      </span>
+                    ) : null}
+                  </>
+                }
+                actions={[
+                  {
+                    label: t("fiscalRetire"),
+                    tone: "danger",
+                    onClick: () => void retireFiscalDevice(d.id),
+                  },
+                ]}
+              />
             ))}
-            {fiscalDevices.length === 0 ? <li className="text-[#7F8C8D]">{t("fiscalEmpty")}</li> : null}
+            {fiscalDevices.length === 0 ? (
+              <li className="text-sm text-[#7F8C8D]">{t("fiscalEmpty")}</li>
+            ) : null}
           </ul>
-        </section>
+        </OrgSectionCard>
       )}
 
       <ModalShell open={fiscalOpen} onClose={() => setFiscalOpen(false)} title={t("fiscalAdd")}>
-        <div className="grid gap-2 p-1 sm:grid-cols-2">
+        <div className="grid gap-3 p-1 sm:grid-cols-2">
           <CatalogField
             kind="CLOSED_SMALL"
             label={t("fiscalKind")}
@@ -345,59 +403,95 @@ export default function OrgPaymentsPage() {
               { value: "cybernet", label: "cybernet" },
             ]}
           />
-          <label className="text-xs font-medium text-[#7F8C8D]">
-            {t("fiscalLabel")}
-            <input className={`${MODAL_INPUT_CLASS} mt-1 w-full`} value={fiscalDraft.label} onChange={(e) => setFiscalDraft((d) => ({ ...d, label: e.target.value }))} />
-          </label>
-          <label className="text-xs font-medium text-[#7F8C8D]">
-            {t("fiscalOutlet")}
-            <input className={`${MODAL_INPUT_CLASS} mt-1 w-full`} value={fiscalDraft.outletCode} onChange={(e) => setFiscalDraft((d) => ({ ...d, outletCode: e.target.value }))} />
-          </label>
-          <label className="text-xs font-medium text-[#7F8C8D]">
-            {t("fiscalRegister")}
-            <input className={`${MODAL_INPUT_CLASS} mt-1 w-full`} value={fiscalDraft.registerCode} onChange={(e) => setFiscalDraft((d) => ({ ...d, registerCode: e.target.value }))} />
-          </label>
-          <label className="text-xs font-medium text-[#7F8C8D]">
-            {t("fiscalEndpoint")}
-            <input className={`${MODAL_INPUT_CLASS} mt-1 w-full`} value={fiscalDraft.endpoint} onChange={(e) => setFiscalDraft((d) => ({ ...d, endpoint: e.target.value }))} />
-          </label>
-          <label className="text-xs font-medium text-[#7F8C8D] sm:col-span-2">
-            {t("fiscalSecrets")}
-            <input className={`${MODAL_INPUT_CLASS} mt-1 w-full`} value={fiscalDraft.secrets} onChange={(e) => setFiscalDraft((d) => ({ ...d, secrets: e.target.value }))} />
-          </label>
+          <Field
+            preset="shortText"
+            label={t("fiscalLabel")}
+            value={fiscalDraft.label}
+            onChange={(e) => setFiscalDraft((d) => ({ ...d, label: e.target.value }))}
+          />
+          <Field
+            preset="shortText"
+            label={t("fiscalOutlet")}
+            value={fiscalDraft.outletCode}
+            onChange={(e) => setFiscalDraft((d) => ({ ...d, outletCode: e.target.value }))}
+          />
+          <Field
+            preset="shortText"
+            label={t("fiscalRegister")}
+            value={fiscalDraft.registerCode}
+            onChange={(e) => setFiscalDraft((d) => ({ ...d, registerCode: e.target.value }))}
+          />
+          <Field
+            preset="longText"
+            label={t("fiscalEndpoint")}
+            value={fiscalDraft.endpoint}
+            onChange={(e) => setFiscalDraft((d) => ({ ...d, endpoint: e.target.value }))}
+          />
+          <div className="sm:col-span-2">
+            <Field
+              preset="longText"
+              label={t("fiscalSecrets")}
+              value={fiscalDraft.secrets}
+              onChange={(e) => setFiscalDraft((d) => ({ ...d, secrets: e.target.value }))}
+            />
+          </div>
           <label className="flex items-center gap-2 text-sm sm:col-span-2">
-            <input type="checkbox" checked={fiscalDraft.isOrgDefault} onChange={(e) => setFiscalDraft((d) => ({ ...d, isOrgDefault: e.target.checked }))} />
+            <input
+              type="checkbox"
+              checked={fiscalDraft.isOrgDefault}
+              onChange={(e) => setFiscalDraft((d) => ({ ...d, isOrgDefault: e.target.checked }))}
+            />
             {t("fiscalOrgDefault")}
           </label>
-          <button type="button" className={PRIMARY_BUTTON_CLASS} disabled={savingFiscal} onClick={() => void addFiscalDevice()}>
+          <button
+            type="button"
+            className={PRIMARY_BUTTON_CLASS}
+            disabled={savingFiscal}
+            onClick={() => void addFiscalDevice()}
+          >
             {savingFiscal ? t("saving") : t("save")}
           </button>
         </div>
       </ModalShell>
 
-      <ModalShell open={payModalOpen} onClose={() => setPayModalOpen(false)} title={payDraft.id ? t("payEditTitle") : t("payAdd")}>
+      <ModalShell
+        open={payModalOpen}
+        onClose={() => setPayModalOpen(false)}
+        title={payDraft.id ? t("payEditTitle") : t("payAdd")}
+      >
         <div className="space-y-3 p-1">
-          <label className="block text-xs font-medium text-[#7F8C8D]">
-            {t("payCode")}
-            <input className={`${MODAL_INPUT_CLASS} mt-1 w-full`} value={payDraft.code} disabled={Boolean(payDraft.id)} onChange={(e) => setPayDraft((d) => ({ ...d, code: e.target.value }))} />
-          </label>
-          <label className="block text-xs font-medium text-[#7F8C8D]">
-            {t("payNameRu")}
-            <input className={`${MODAL_INPUT_CLASS} mt-1 w-full`} value={payDraft.nameRu} onChange={(e) => setPayDraft((d) => ({ ...d, nameRu: e.target.value }))} />
-          </label>
-          <label className="block text-xs font-medium text-[#7F8C8D]">
-            {t("payNameAz")}
-            <input className={`${MODAL_INPUT_CLASS} mt-1 w-full`} value={payDraft.nameAz} onChange={(e) => setPayDraft((d) => ({ ...d, nameAz: e.target.value }))} />
-          </label>
-          <label className="block text-xs font-medium text-[#7F8C8D]">
-            {t("payNameEn")}
-            <input className={`${MODAL_INPUT_CLASS} mt-1 w-full`} value={payDraft.nameEn} onChange={(e) => setPayDraft((d) => ({ ...d, nameEn: e.target.value }))} />
-          </label>
+          <Field
+            preset="code"
+            label={t("payCode")}
+            value={payDraft.code}
+            disabled={Boolean(payDraft.id)}
+            onChange={(e) => setPayDraft((d) => ({ ...d, code: e.target.value }))}
+          />
+          <Field
+            preset="shortText"
+            label={t("payNameAz")}
+            value={payDraft.nameAz}
+            onChange={(e) => setPayDraft((d) => ({ ...d, nameAz: e.target.value }))}
+          />
+          <Field
+            preset="shortText"
+            label={t("payNameRu")}
+            value={payDraft.nameRu}
+            onChange={(e) => setPayDraft((d) => ({ ...d, nameRu: e.target.value }))}
+          />
+          <Field
+            preset="shortText"
+            label={t("payNameEn")}
+            value={payDraft.nameEn}
+            onChange={(e) => setPayDraft((d) => ({ ...d, nameEn: e.target.value }))}
+          />
           <CatalogField
             kind="CLOSED_SMALL"
             label={t("payFiscalHint")}
             value={payDraft.fiscalHint}
-            onChange={(next) => setPayDraft((d) => ({ ...d, fiscalHint: next as PayDraft["fiscalHint"] }))}
+            onChange={(next) =>
+              setPayDraft((d) => ({ ...d, fiscalHint: next as PayDraft["fiscalHint"] }))
+            }
             options={[
               { value: "CASH", label: t("fiscalHintCash") },
               { value: "CARD", label: t("fiscalHintCard") },
@@ -408,18 +502,32 @@ export default function OrgPaymentsPage() {
             kind="MULTI"
             label={t("paySatellites")}
             value={payDraft.satellites}
-            onChange={(next) => setPayDraft((d) => ({ ...d, satellites: Array.isArray(next) ? next.map(String) : [] }))}
+            onChange={(next) =>
+              setPayDraft((d) => ({
+                ...d,
+                satellites: Array.isArray(next) ? next.map(String) : [],
+              }))
+            }
             options={PAY_SAT_OPTIONS}
           />
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={payDraft.active} onChange={(e) => setPayDraft((d) => ({ ...d, active: e.target.checked }))} />
+            <input
+              type="checkbox"
+              checked={payDraft.active}
+              onChange={(e) => setPayDraft((d) => ({ ...d, active: e.target.checked }))}
+            />
             {t("payActive")}
           </label>
-          <button type="button" className={PRIMARY_BUTTON_CLASS} disabled={savingPay} onClick={() => void savePay()}>
+          <button
+            type="button"
+            className={PRIMARY_BUTTON_CLASS}
+            disabled={savingPay}
+            onClick={() => void savePay()}
+          >
             {savingPay ? t("saving") : t("save")}
           </button>
         </div>
       </ModalShell>
-    </div>
+    </OrgTabFrame>
   );
 }

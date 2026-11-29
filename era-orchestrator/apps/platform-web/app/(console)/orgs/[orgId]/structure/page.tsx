@@ -1,15 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
-  CARD_CONTAINER_CLASS,
   CatalogField,
+  Field,
   GHOST_BUTTON_CLASS,
-  MODAL_INPUT_CLASS,
   ModalShell,
-  PageHeader,
   PRIMARY_BUTTON_CLASS,
   useDebouncedValue,
 } from "@era/satellite-kit/ui";
@@ -17,6 +15,9 @@ import { useAuth } from "@/lib/auth-context";
 import { orchFetch } from "@/lib/orch-api";
 import { cpAdminFetch } from "@/lib/cp-admin-fetch";
 import type { DepartmentRow, OperatingMode } from "@/lib/org-hub-shared";
+import { OrgTabFrame } from "@/components/orgs/org-tab-frame";
+import { OrgSectionCard } from "@/components/orgs/org-section-card";
+import { OrgListRow } from "@/components/orgs/org-list-row";
 import { useOrgShell } from "../org-shell";
 
 type OrgSearchHit = {
@@ -28,6 +29,7 @@ type OrgSearchHit = {
 export default function OrgStructurePage() {
   const { orgId, mode: shellMode, reloadHeader, setFlash } = useOrgShell();
   const { token } = useAuth();
+  const router = useRouter();
   const t = useTranslations("superAdmin.orgHub");
   const [mode, setMode] = useState<OperatingMode | null>(shellMode);
   const [draftMode, setDraftMode] = useState<"STANDALONE" | "DEPARTMENT">(
@@ -184,15 +186,16 @@ export default function OrgStructurePage() {
   }
 
   return (
-    <div className="space-y-6">
-      <PageHeader title={t("structurePageTitle")} subtitle={t("structurePageHint")} />
-      {loading ? <p className="text-sm text-[#7F8C8D]">{t("loading")}</p> : null}
-      {message ? <p className="text-sm text-emerald-700">{message}</p> : null}
-
-      <section className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}>
-        <h2 className="font-medium text-[#34495E]">{t("operatingModeTitle")}</h2>
+    <OrgTabFrame
+      title={t("structurePageTitle")}
+      subtitle={t("structurePageHint")}
+      loading={loading}
+      loadingLabel={t("loading")}
+      message={message || null}
+    >
+      <OrgSectionCard title={t("operatingModeTitle")} hint={t("operatingModeHint")}>
         {mode ? (
-          <p className="text-sm text-[#7F8C8D]">
+          <p className="text-sm text-[#5D6D7E]">
             {t("operatingModeCurrent", {
               mode: mode.mode === "DEPARTMENT" ? t("setDepartment") : t("setStandalone"),
               parent: mode.parentOrgId ? ` · ${parentLabel || mode.parentOrgId}` : "",
@@ -215,9 +218,12 @@ export default function OrgStructurePage() {
         />
         {draftMode === "DEPARTMENT" ? (
           <div className="space-y-2">
-            <label className="block text-xs font-medium text-[#7F8C8D]">{t("parentOrgLabel")}</label>
             {parentOrgId ? (
               <p className="text-sm text-[#34495E]">
+                <span className="text-xs font-semibold uppercase tracking-wide text-[#95A5A6]">
+                  {t("parentOrgLabel")}
+                </span>
+                <br />
                 {parentLabel || parentOrgId}
                 <button
                   type="button"
@@ -233,12 +239,12 @@ export default function OrgStructurePage() {
               </p>
             ) : (
               <>
-                <input
-                  className={`${MODAL_INPUT_CLASS} max-w-md`}
+                <Field
+                  preset="longText"
+                  label={t("parentOrgLabel")}
                   value={parentQuery}
                   onChange={(e) => setParentQuery(e.target.value)}
                   placeholder={t("parentOrgSearchPlaceholder")}
-                  aria-label={t("parentOrgLabel")}
                 />
                 {parentHits.length > 0 ? (
                   <ul className="max-w-md divide-y divide-[#ECF0F1] rounded border border-[#ECF0F1] text-sm">
@@ -282,46 +288,56 @@ export default function OrgStructurePage() {
             </button>
           ) : null}
         </div>
-      </section>
+      </OrgSectionCard>
 
-      <section className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}>
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="font-medium text-[#34495E]">{t("departmentsTitle")}</h2>
+      <OrgSectionCard
+        title={t("departmentsTitle")}
+        hint={t("departmentsHint")}
+        actions={
           <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={() => setDeptOpen(true)}>
             {t("createDepartment")}
           </button>
-        </div>
-        <ul className="space-y-1 text-sm">
+        }
+      >
+        <ul className="space-y-2">
           {departments.map((d) => (
-            <li key={d.id} className="flex flex-wrap items-center gap-2">
-              <Link href={`/orgs/${d.id}`} className="font-medium text-[#2980B9] hover:underline">
-                {d.name}
-              </Link>
-              <code className="font-mono text-sm font-semibold text-[#2980B9]">{d.publicOrgNumber}</code>
-              <button type="button" className="text-xs text-[#7F8C8D]" onClick={() => copyUuid(d.id)}>
-                {t("copy")}
-              </button>
-            </li>
+            <OrgListRow
+              key={d.id}
+              title={d.name}
+              code={`ERA ${d.publicOrgNumber}`}
+              actions={[
+                {
+                  label: t("openDepartment"),
+                  tone: "secondary",
+                  onClick: () => router.push(`/orgs/${d.id}`),
+                },
+                {
+                  label: t("copy"),
+                  tone: "ghost",
+                  onClick: () => copyUuid(d.id),
+                },
+              ]}
+            />
           ))}
-          {departments.length === 0 ? <li className="text-[#7F8C8D]">{t("noDepartments")}</li> : null}
+          {departments.length === 0 ? (
+            <li className="text-sm text-[#7F8C8D]">{t("noDepartments")}</li>
+          ) : null}
         </ul>
-      </section>
+      </OrgSectionCard>
 
       <ModalShell open={deptOpen} onClose={() => setDeptOpen(false)} title={t("createDepartment")}>
         <div className="space-y-3 p-1">
-          <label className="block text-xs font-medium text-[#7F8C8D]">
-            {t("departmentNameLabel")}
-            <input
-              className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
-              value={deptName}
-              onChange={(e) => setDeptName(e.target.value)}
-            />
-          </label>
+          <Field
+            preset="shortText"
+            label={t("departmentNameLabel")}
+            value={deptName}
+            onChange={(e) => setDeptName(e.target.value)}
+          />
           <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={() => void createDepartment()}>
             {t("save")}
           </button>
         </div>
       </ModalShell>
-    </div>
+    </OrgTabFrame>
   );
 }

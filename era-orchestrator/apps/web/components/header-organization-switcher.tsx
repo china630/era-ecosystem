@@ -1,13 +1,51 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { HeaderOrganization } from "@era/satellite-kit/ui";
-import { useAuth } from "../lib/auth-context";
+import { useAuth, type MembershipRow } from "../lib/auth-context";
 
 function modeBadge(mode: string | null | undefined): "ORG" | "DEPT" {
   return mode === "DEPARTMENT" ? "DEPT" : "ORG";
+}
+
+/** STANDALONE roots first; each followed by DEPT children (indent). */
+function groupMemberships(memberships: MembershipRow[]): MembershipRow[] {
+  const byId = new Map(memberships.map((m) => [m.organizationId, m]));
+  const roots = memberships.filter(
+    (m) =>
+      m.operatingMode !== "DEPARTMENT" ||
+      !m.parentOrgId ||
+      !byId.has(m.parentOrgId),
+  );
+  const ordered: MembershipRow[] = [];
+  const seen = new Set<string>();
+  for (const root of roots) {
+    if (seen.has(root.organizationId)) continue;
+    ordered.push(root);
+    seen.add(root.organizationId);
+    const children = memberships
+      .filter(
+        (m) =>
+          m.operatingMode === "DEPARTMENT" &&
+          m.parentOrgId === root.organizationId,
+      )
+      .sort((a, b) =>
+        (a.organizationName ?? a.organizationId).localeCompare(
+          b.organizationName ?? b.organizationId,
+        ),
+      );
+    for (const child of children) {
+      if (seen.has(child.organizationId)) continue;
+      ordered.push(child);
+      seen.add(child.organizationId);
+    }
+  }
+  for (const m of memberships) {
+    if (!seen.has(m.organizationId)) ordered.push(m);
+  }
+  return ordered;
 }
 
 export function HeaderOrganizationSwitcher() {
@@ -18,6 +56,8 @@ export function HeaderOrganizationSwitcher() {
   const wrapRef = useRef<HTMLDivElement>(null);
 
   const pickDone = useCallback(() => setOpen(false), []);
+
+  const grouped = useMemo(() => groupMemberships(memberships), [memberships]);
 
   useEffect(() => {
     if (!open) return;
@@ -79,9 +119,11 @@ export function HeaderOrganizationSwitcher() {
             className="absolute right-0 z-50 mt-1 max-h-72 w-80 overflow-auto rounded-xl border border-gray-200 bg-white py-1 shadow-lg"
             role="listbox"
           >
-            {memberships.map((m) => {
+            {grouped.map((m) => {
               const rowBadge = modeBadge(m.operatingMode);
               const active = m.organizationId === user.organizationId;
+              const isChild =
+                m.operatingMode === "DEPARTMENT" && Boolean(m.parentOrgId);
               return (
                 <li
                   key={m.organizationId}
@@ -91,7 +133,9 @@ export function HeaderOrganizationSwitcher() {
                 >
                   <button
                     type="button"
-                    className="flex min-w-0 flex-1 flex-col gap-0.5 rounded-lg px-2 py-2 text-left text-sm hover:bg-action/10"
+                    className={`flex min-w-0 flex-1 flex-col gap-0.5 rounded-lg px-2 py-2 text-left text-sm hover:bg-action/10 ${
+                      isChild ? "pl-5" : ""
+                    }`}
                     onClick={() => {
                       if (active) {
                         pickDone();

@@ -10,11 +10,12 @@ import {
   DatePicker,
   GHOST_BUTTON_CLASS,
   MODAL_INPUT_CLASS,
-  PageHeader,
   PRIMARY_BUTTON_CLASS,
 } from "@era/satellite-kit/ui";
 import { useAuth } from "@/lib/auth-context";
 import { orchFetch } from "@/lib/orch-api";
+import { OrgTabFrame } from "@/components/orgs/org-tab-frame";
+import { OrgSectionCard } from "@/components/orgs/org-section-card";
 import { useOrgShell } from "../org-shell";
 
 type Topology = "SHARED" | "DEDICATED" | "ONPREM";
@@ -279,14 +280,16 @@ export default function OrgSubscriptionAdminPage() {
       : "—";
 
   return (
-    <div className="space-y-4">
-      <PageHeader title={t("pageTitle")} subtitle={t("pageHint")} />
-      {loading ? <p className="text-sm text-[#7F8C8D]">{t("loading")}</p> : null}
-      {error ? <p className="text-sm text-red-600">{error}</p> : null}
+    <OrgTabFrame
+      title={t("pageTitle")}
+      subtitle={t("pageHint")}
+      loading={loading}
+      loadingLabel={t("loading")}
+      error={error}
+    >
       {tree ? (
         <>
-          <section className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}>
-            <h2 className="text-sm font-semibold text-[#34495E]">{t("summaryTitle")}</h2>
+          <OrgSectionCard title={t("summaryTitle")} hint={t("summaryHint")}>
             <p className="text-sm text-[#34495E]">
               {t("accessUntil")}: <strong>{untilLabel}</strong>
               {tree.org.isTrial ? ` · ${t("trial")}` : ` · ${t("paid")}`}
@@ -345,10 +348,9 @@ export default function OrgSubscriptionAdminPage() {
                 {t("minusMonth")}
               </button>
             </div>
-          </section>
+          </OrgSectionCard>
 
-          <section className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}>
-            <h2 className="text-sm font-semibold text-[#34495E]">{t("topologyTitle")}</h2>
+          <OrgSectionCard title={t("topologyTitle")} hint={t("topologyHint")}>
             <CatalogField
               kind="CLOSED_SMALL"
               label={t("topologyLabel")}
@@ -367,22 +369,17 @@ export default function OrgSubscriptionAdminPage() {
               />
               {t("applyTopologyDefault")}
             </label>
-            <p className="text-xs text-[#95A5A6]">{t("topologyHint")}</p>
             <button
               type="button"
-              className={GHOST_BUTTON_CLASS}
+              className={PRIMARY_BUTTON_CLASS}
               disabled={saving}
               onClick={() => void saveTopology()}
             >
               {t("saveTopology")}
             </button>
-          </section>
+          </OrgSectionCard>
 
-          <section
-            className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}
-            data-testid="billing-coverage"
-          >
-            <h2 className="text-sm font-semibold text-[#34495E]">{tc("title")}</h2>
+          <OrgSectionCard title={tc("title")} hint={tc("hint")} data-testid="billing-coverage">
             <p className="text-sm text-[#34495E]">
               {tc("status")}:{" "}
               <strong
@@ -405,7 +402,6 @@ export default function OrgSubscriptionAdminPage() {
                   : tc("notCovered")}
               </strong>
             </p>
-            <p className="text-xs text-[#95A5A6]">{tc("hint")}</p>
             <DatePicker
               label={tc("dateLabel")}
               value={coverageDate}
@@ -432,10 +428,9 @@ export default function OrgSubscriptionAdminPage() {
                 </button>
               ) : null}
             </div>
-          </section>
+          </OrgSectionCard>
 
-          <section className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}>
-            <h2 className="text-sm font-semibold text-[#34495E]">{t("blockTierTitle")}</h2>
+          <OrgSectionCard title={t("blockTierTitle")} hint={t("blockTierHint")}>
             <label className="flex items-center gap-2 text-sm text-[#34495E]">
               <input
                 type="checkbox"
@@ -459,7 +454,7 @@ export default function OrgSubscriptionAdminPage() {
             >
               {t("saveBlockTier")}
             </button>
-          </section>
+          </OrgSectionCard>
 
           <details className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}>
             <summary className="cursor-pointer text-sm font-semibold text-[#34495E]">
@@ -497,6 +492,6 @@ export default function OrgSubscriptionAdminPage() {
           </details>
         </>
       ) : null}
-    </div>
+    </OrgTabFrame>
   );
 }

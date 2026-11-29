@@ -78,4 +78,22 @@ export class AdminSiteCatalogController {
   patchEdge(@Param("id") id: string, @Body() body: Record<string, unknown>) {
     return this.catalog.patchEdge(id, body as never);
   }
+
+  @Get("presets")
+  listPresets() {
+    return this.catalog.listAdminPresets();
+  }
+
+  @Post("presets")
+  createPreset(@Body() body: Record<string, unknown>) {
+    return this.catalog.createPreset(body as never);
+  }
+
+  @Patch("presets/:slug")
+  patchPreset(
+    @Param("slug") slug: string,
+    @Body() body: Record<string, unknown>,
+  ) {
+    return this.catalog.patchPreset(slug, body as never);
+  }
 }

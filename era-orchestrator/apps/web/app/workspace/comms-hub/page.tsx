@@ -14,6 +14,7 @@ import { bakuDateTimeDisplay } from "@era/satellite-kit/time";
 import { useRequireAuth } from "../../../lib/use-require-auth";
 import { useAuth } from "../../../lib/auth-context";
 import { getOrchAccessToken, orchFetch } from "../../../lib/orch-api";
+import { PlatformAppsShell } from "../../../components/platform/platform-apps-shell";
 
 type Recipient = { userId: string; email: string | null };
 
@@ -202,15 +203,16 @@ export default function CommsHubPage() {
     }
   }
 
+  const authorLabel = (authorUserId: string) => {
+    if (authorUserId === user.id) return t("authorYou");
+    const hit = recipients.find((r) => r.userId === authorUserId);
+    return hit?.email?.trim() || authorUserId.slice(0, 8);
+  };
+
   return (
     <div className="mx-auto max-w-5xl space-y-4 p-4 sm:p-6">
+      <PlatformAppsShell>
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
-      <p className="text-xs text-[#7F8C8D]">
-        {t("scopedOrg")}{" "}
-        <span className="font-mono text-[12px] text-[#34495E]">
-          {user.organizationId}
-        </span>
-      </p>
       <p className="text-sm text-[#5D6D7E]">{t("shellHint")}</p>
       {error ? <p className="text-sm text-red-600">{error}</p> : null}
       {loading ? (
@@ -249,7 +251,11 @@ export default function CommsHubPage() {
               </li>
             ))}
             {threads.length === 0 ? (
-              <li className="text-sm text-[#7F8C8D]">{t("inboxEmpty")}</li>
+              <li className="space-y-1 text-sm text-[#7F8C8D]">
+                <p className="font-medium text-[#34495E]">{t("emptyTitle")}</p>
+                <p>{t("emptyHint")}</p>
+                <p>{t("inboxEmpty")}</p>
+              </li>
             ) : null}
           </ul>
 
@@ -263,9 +269,7 @@ export default function CommsHubPage() {
                     className="rounded-lg border border-[#EBEDF0] bg-[#F8F9FA] px-3 py-2"
                   >
                     <p className="text-[11px] text-[#95A5A6]">
-                      {m.authorUserId === user.id
-                        ? t("authorYou")
-                        : m.authorUserId.slice(0, 8)}
+                      {authorLabel(m.authorUserId)}
                       {" · "}
                       {bakuDateTimeDisplay(m.createdAt)}
                     </p>
@@ -360,6 +364,7 @@ export default function CommsHubPage() {
           </form>
         </section>
       </div>
+      </PlatformAppsShell>
     </div>
   );
 }

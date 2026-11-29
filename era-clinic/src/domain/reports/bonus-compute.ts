@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { requireRequestTenant } from "@/lib/request-tenant";
 import { bakuDayBounds } from "@/lib/baku-day";
 import {
   type BonusCategory,
@@ -8,7 +9,7 @@ import {
 } from "@/domain/reports/bonus-schedule";
 
 export async function loadBonusSchedule(): Promise<BonusSchedule> {
-  const tenant = await prisma.tenant.findFirst({ orderBy: { createdAt: "asc" } });
+  const tenant = await requireRequestTenant();
   if (!tenant?.bonusScheduleJson) return normalizeSchedule(null);
   try {
     return normalizeSchedule(JSON.parse(tenant.bonusScheduleJson));
@@ -18,7 +19,7 @@ export async function loadBonusSchedule(): Promise<BonusSchedule> {
 }
 
 export async function saveBonusSchedule(schedule: BonusSchedule): Promise<void> {
-  const tenant = await prisma.tenant.findFirst({ orderBy: { createdAt: "asc" } });
+  const tenant = await requireRequestTenant();
   if (!tenant) return;
   await prisma.tenant.update({
     where: { id: tenant.id },

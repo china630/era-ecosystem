@@ -10,6 +10,8 @@ import { CommercialOutletStatus, OrgOperatingMode } from "@era365/database";
 import { AccessControlService } from "../access/access-control.service";
 import { SatelliteChannelsService } from "../channels/satellite-channels.service";
 import { PrismaService } from "../prisma/prisma.service";
+import { OrgDepartmentsService } from "../admin/org-departments.service";
+import type { CreateDepartmentOrgDto } from "../admin/dto/create-department-org.dto";
 import type { CreateCommercialOutletDto } from "./dto/structure-outlet.dto";
 import type { UpdateCommercialOutletDto } from "./dto/structure-outlet.dto";
 
@@ -224,6 +226,41 @@ export class StructureService {
         ...(satelliteKey ? { satelliteKey } : {}),
       },
       orderBy: [{ satelliteKey: "asc" }, { code: "asc" }],
+    });
+  }
+
+  /**
+   * Owner creates a DEPARTMENT under the active STANDALONE org.
+   * Forbidden when the session org is already a department.
+   */
+  async createDepartment(
+    userId: string,
+    organizationId: string,
+    dto: CreateDepartmentOrgDto,
+  ) {
+    await this.assertOwner(userId, organizationId);
+    const org = await this.prisma.organization.findUnique({
+      where: { id: organizationId },
+      select: { id: true, operatingMode: true },
+    });
+    if (!org) throw new NotFoundException("Organization not found");
+    if (org.operatingMode === OrgOperatingMode.DEPARTMENT) {
+      throw new BadRequestException(
+        "Switch to the parent company before adding a department",
+      );
+    }
+
+    let departments: OrgDepartmentsService | undefined;
+    try {
+      departments = this.moduleRef.get(OrgDepartmentsService, { strict: false });
+    } catch {
+      departments = undefined;
+    }
+    if (!departments) {
+      throw new BadRequestException("Department provision is unavailable");
+    }
+    return departments.createUnderParent(organizationId, dto, {
+      actorUserId: userId,
     });
   }
 

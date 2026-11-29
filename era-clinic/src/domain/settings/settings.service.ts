@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { requireRequestTenant } from "@/lib/request-tenant";
 import {
   ALL_CLINIC_PRESETS,
   CLINIC_PRESET,
@@ -29,30 +30,9 @@ function clampCardLimit(n: number | undefined, fallback: number, max = 100): num
   return Math.min(max, Math.max(1, Math.floor(n)));
 }
 
+/** Request-scoped tenant (SHARED-safe). Prefer over code="default" without org. */
 export async function getDefaultTenant() {
-  let tenant = await prisma.tenant.findFirst({
-    where: { code: DEFAULT_TENANT_CODE },
-  });
-  if (!tenant) {
-    tenant = await prisma.tenant.create({
-      data: {
-        code: DEFAULT_TENANT_CODE,
-        name: "Nafta Clinic",
-        enabledPresets: [CLINIC_PRESET.SANATORIUM_CLINICAL],
-        programSchedulingMode: SANATORIUM_DEFAULT_SETTINGS.programSchedulingMode,
-        schedulingSlotMinutes: SANATORIUM_DEFAULT_SETTINGS.schedulingSlotMinutes,
-        defaultAppointmentSlotMinutes:
-          SANATORIUM_DEFAULT_SETTINGS.defaultAppointmentSlotMinutes,
-        procedureOverQuotaPolicy: SANATORIUM_DEFAULT_SETTINGS.procedureOverQuotaPolicy,
-        defaultBathMode: SANATORIUM_DEFAULT_SETTINGS.defaultBathMode,
-        closedDaySpendsOwedRest: SANATORIUM_DEFAULT_SETTINGS.closedDaySpendsOwedRest,
-        closedDayResetsOpenStreak: SANATORIUM_DEFAULT_SETTINGS.closedDayResetsOpenStreak,
-        weeklyNaftalanCap: SANATORIUM_DEFAULT_SETTINGS.weeklyNaftalanCap,
-      },
-    });
-  }
-  if (!tenant) throw new Error("Failed to ensure default tenant");
-  return tenant;
+  return requireRequestTenant();
 }
 
 export async function getClinicSettings() {
@@ -281,11 +261,15 @@ export async function updateClinicSettings(input: {
       ? Math.min(120, Math.max(5, Math.floor(input.defaultAppointmentSlotMinutes)))
       : undefined;
 
+  const organizationId = (await requireRequestTenant()).organizationId;
   return prisma.tenant.upsert({
-    where: { code: DEFAULT_TENANT_CODE } as never,
+    where: {
+      organizationId_code: { organizationId, code: DEFAULT_TENANT_CODE },
+    },
     create: {
+      organizationId,
       code: DEFAULT_TENANT_CODE,
-      name: input.clinicName ?? "Nafta Clinic",
+      name: input.clinicName ?? "Clinic",
       enabledPresets: presets ?? [CLINIC_PRESET.OUTPATIENT],
       dayStartHour: dayStartHour ?? 9,
       dayEndHour: dayEndHour ?? 18,

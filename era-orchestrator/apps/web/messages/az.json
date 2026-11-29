@@ -906,6 +906,8 @@
     "addSatellite": "Əlavə et",
     "addSatelliteTitle": "Satellit əlavə et",
     "addSatelliteSubtitle": "İstənilən ERA satellitini bu şirkətə qoşun. Ödəniş modulları aktiv etdikdə başlayır.",
+    "emptySystemsHint": "Hələ heç bir satellit qoşulmayıb. Finance, CRM, Hotel və digər sistemləri qoşmaq üçün Əlavə et düyməsindən istifadə edin.",
+    "launchUrlMissing": "Satellit URL konfiqurasiya olunmayıb. Yenidən qoşun və ya SHARED pool URL üçün dəstəyə müraciət edin.",
     "close": "Bağla",
     "modulesModal": {
       "title": "{system} — modullar",
@@ -1014,7 +1016,10 @@
     "appStructure": "Struktur",
     "appCommsHub": "Comms Hub",
     "structureSummary": "1 təşkilat · {departments} departament · {systems} sistem · {outlets} outlet",
-    "manageStructure": "Strukturu idarə et"
+    "manageStructure": "Strukturu idarə et",
+    "contextOrg": "Aktiv: {name}",
+    "outletsOnStructure": "{count} outlet · Struktur",
+    "manageOutlets": "Outlet-lər · Struktur"
   },
   "settings": {
     "title": "Parametrlər",
@@ -1136,7 +1141,9 @@
       "ceilingAmount": "Ceiling unlock AZN",
       "unlockCeiling": "Spend ceiling aç",
       "ceilingFailed": "Ceiling unlock alınmadı",
-      "ceilingOk": "Ceiling unlock sifarişi yaradıldı."
+      "ceilingOk": "Ceiling unlock sifarişi yaradıldı.",
+      "billingFor": "Billing: {name}",
+      "billingSubtitle": "Aktiv təşkilatın modulları və trial"
     },
     "invoices": {
       "title": "Platforma fakturaları",
@@ -2520,7 +2527,28 @@
     "contactKind": "Növ",
     "purpose": "Məqsəd",
     "contactValue": "Dəyər",
-    "addressKind": "Növ"
+    "addressKind": "Növ",
+    "sectionLegal": "Hüquqi",
+    "sectionContacts": "Kontaktlar",
+    "sectionAddresses": "Ünvanlar",
+    "sectionBranding": "Brendinq",
+    "kindPhone": "Telefon",
+    "kindMobile": "Mobil",
+    "kindEmail": "Email",
+    "kindWebsite": "Vebsayt",
+    "kindWhatsapp": "WhatsApp",
+    "kindTelegram": "Telegram",
+    "kindFax": "Faks",
+    "addrLegal": "Hüquqi",
+    "addrPostal": "Poçt",
+    "addrSite": "Obyekt",
+    "addrBranch": "Filial",
+    "purposeGeneral": "Ümumi",
+    "purposeLegal": "Hüquqi",
+    "purposeBilling": "Billing",
+    "purposeBooking": "Rezervasiya",
+    "purposeEmergency": "Təcili",
+    "purposePrint": "Çap"
   },
   "workforceJobArchitecture": {
     "title": "Vəzifə arxitekturası",
@@ -2632,7 +2660,21 @@
     "confirmDeleteOutlet": "Bu commercial outlet qeydini silək?",
     "openInSatellite": "{name} içində aç",
     "openSatelliteShort": "Satelliti aç",
-    "openFailed": "Satellit açıla bilmədi. Yenidən cəhd edin və ya yenidən daxil olun."
+    "openFailed": "Satellit açıla bilmədi. Yenidən cəhd edin və ya yenidən daxil olun.",
+    "addDepartment": "Departament əlavə et",
+    "addDepartmentTitle": "Departament əlavə et",
+    "addDepartmentSubtitle": "Bu şirkət altında uşaq təşkilat yaradır. Öz sistemlərini Connect etmək üçün ona keçin (məs. ikinci F&B).",
+    "deptNameLabel": "Departament adı",
+    "createDepartment": "Yarat",
+    "departmentCreated": "Departament yaradıldı",
+    "departmentFailed": "Departament yaradılmadı",
+    "deptOnlyOnRoot": "Departament əlavə etmək üçün ana şirkətə keçin",
+    "guideTitle": "Outlet və departament",
+    "guideOutlet": "Eyni F&B/Retail, başqa zal və ya kassa → sistem altında Add outlet.",
+    "guideDept": "Ayrı vahid, öz Connect/pul sərhədi → Add department, sonra keçib Connect.",
+    "zeroOutletsHint": "Bu sistem üçün outlet yoxdur. Billing üçün outlet əlavə edin.",
+    "contextSwitched": "Kontekst: {name}",
+    "sectionGuidance": "Necə qurmaq"
   },
   "documentsOffice": {
     "title": "Sənəd reyestri",
@@ -2773,7 +2815,9 @@
     "membersLoadFailed": "Üzvlər yüklənmədi",
     "loading": "Yüklənir…",
     "unreadBadge": "yeni",
-    "authorYou": "siz"
+    "authorYou": "siz",
+    "emptyTitle": "Hələ thread yoxdur",
+    "emptyHint": "Bu təşkilatdakı insanlara mesaj yazın."
   },
   "guestAppPreview": {
     "hint": "Telefon önizləməsi (forma, Saxlamadan əvvəl)",
@@ -2807,5 +2851,15 @@
     "careEmpty": "Müalicə cədvəli klinikadan (önizləmə).",
     "hotelEmpty": "Otel siyahısı üçün catalog JSON əlavə edin.",
     "liveNote": "Dürüst qabıq — orkestratordan hotel Nest çağırışı yoxdur."
+  },
+  "platformApps": {
+    "navLabel": "Platform tətbiqləri",
+    "navProfile": "Profil",
+    "navStructure": "Struktur",
+    "navBilling": "Billing",
+    "navComms": "Comms",
+    "navDocuments": "Sənədlər",
+    "unknownOrg": "Təşkilat",
+    "departmentOfParent": "Ana şirkətin departamenti"
   }
 }

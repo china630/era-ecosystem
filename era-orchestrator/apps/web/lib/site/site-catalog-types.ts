@@ -27,8 +27,29 @@ export type PublicSiteArchitectureEdge = {
 };
 
 export type CalcPrefillJson = {
+  foundation?: boolean;
   moduleKeys?: string[];
   capacity?: Record<string, number>;
+};
+
+export type PublicSiteIndustryScalePreset = {
+  key: string;
+  name: string;
+  names: { az?: string; ru?: string; en?: string };
+  capacity: Record<string, number>;
+};
+
+export type PublicSiteIndustryPreset = {
+  slug: string;
+  industrySlug: string;
+  sortOrder: number;
+  isDefault: boolean;
+  name: string;
+  description: string;
+  names: { az?: string; ru?: string; en?: string };
+  descriptions: { az?: string; ru?: string; en?: string };
+  calcPrefill: CalcPrefillJson;
+  scalePresets: PublicSiteIndustryScalePreset[];
 };
 
 export type PublicSiteModule = {
@@ -36,6 +57,8 @@ export type PublicSiteModule = {
   name: string;
   description: string;
   maturity: SiteCatalogMaturity | null;
+  groupKey?: string | null;
+  groupName?: string;
 };
 
 export type PublicSiteSatellite = {
@@ -86,6 +109,7 @@ export type SiteCatalogResponse = {
   cacheVersion: number;
   satellites: PublicSiteSatellite[];
   industries: PublicSiteIndustry[];
+  industryPresets: PublicSiteIndustryPreset[];
   edges: PublicSiteArchitectureEdge[];
   contact?: SiteCatalogContact;
   unavailable?: true;
@@ -96,6 +120,7 @@ export function emptySiteCatalog(): SiteCatalogResponse {
     cacheVersion: 0,
     satellites: [],
     industries: [],
+    industryPresets: [],
     edges: [],
     contact: {
       phoneDisplay: "+994 77 350 70 70",

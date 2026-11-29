@@ -3,16 +3,17 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
-  CARD_CONTAINER_CLASS,
-  GHOST_BUTTON_CLASS,
-  MODAL_INPUT_CLASS,
-  PageHeader,
+  Field,
   PRIMARY_BUTTON_CLASS,
   labelSatelliteKey,
 } from "@era/satellite-kit/ui";
 import { useAuth } from "@/lib/auth-context";
 import { orchFetch } from "@/lib/orch-api";
 import { ENDPOINT_PRESETS, type SatelliteEndpoint } from "@/lib/org-hub-shared";
+import { orgHubSatelliteLabel } from "@/lib/org-sat-label";
+import { OrgTabFrame } from "@/components/orgs/org-tab-frame";
+import { OrgSectionCard } from "@/components/orgs/org-section-card";
+import { OrgListRow } from "@/components/orgs/org-list-row";
 import { useOrgShell } from "../org-shell";
 
 export default function OrgEndpointsPage() {
@@ -28,22 +29,7 @@ export default function OrgEndpointsPage() {
   const [message, setMessage] = useState("");
 
   const satLabel = useCallback(
-    (key: string) => {
-      switch (key) {
-        case "industry_hotel_pms":
-          return t("satHotel");
-        case "industry_clinic":
-          return t("satClinic");
-        case "industry_fnb_pos":
-          return t("satFnb");
-        case "industry_retail":
-          return t("satRetail");
-        case "finance_core":
-          return t("satFinance");
-        default:
-          return labelSatelliteKey(key);
-      }
-    },
+    (key: string) => orgHubSatelliteLabel(key, t, labelSatelliteKey),
     [t],
   );
 
@@ -135,66 +121,98 @@ export default function OrgEndpointsPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title={t("endpointsTitle")}
-        subtitle={t("endpointsHint")}
-        actions={
-          <button
-            type="button"
-            className={PRIMARY_BUTTON_CLASS}
-            disabled={syncing || !token}
-            onClick={() => void syncSatelliteBindings()}
-          >
-            {syncing ? t("syncing") : t("syncBindings")}
-          </button>
+    <OrgTabFrame
+      title={t("endpointsTitle")}
+      subtitle={t("endpointsHint")}
+      loading={loading}
+      loadingLabel={t("loading")}
+      message={message || null}
+      actions={
+        <button
+          type="button"
+          className={PRIMARY_BUTTON_CLASS}
+          disabled={syncing || !token}
+          onClick={() => void syncSatelliteBindings()}
+        >
+          {syncing ? t("syncing") : t("syncBindings")}
+        </button>
+      }
+    >
+      <OrgSectionCard
+        title={t("endpointsListTitle")}
+        hint={
+          endpoints.length > 0
+            ? t("endpointsRegistered", { count: endpoints.length })
+            : t("endpointsEmptyHint")
         }
-      />
-      {loading ? <p className="text-sm text-[#7F8C8D]">{t("loading")}</p> : null}
-      {message ? <p className="text-sm text-emerald-700">{message}</p> : null}
-      <section className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}>
-        {ENDPOINT_PRESETS.map((key) => (
-          <div key={key} className="flex flex-wrap items-center gap-2 border-b border-[#ECF0F1] py-2 text-sm">
-            <span className="w-40 text-sm font-medium text-[#34495E]">{satLabel(key)}</span>
-            <label className="flex min-w-[16rem] flex-1 flex-col text-xs text-[#7F8C8D]">
-              {t("endpointUrlLabel")}
-              <input
-                className={`${MODAL_INPUT_CLASS} mt-1`}
-                value={endpointDraft[key]?.baseUrl ?? ""}
-                onChange={(e) =>
-                  setEndpointDraft((prev) => ({
-                    ...prev,
-                    [key]: {
-                      ...prev[key],
-                      baseUrl: e.target.value,
-                      enabled: prev[key]?.enabled ?? true,
-                    },
-                  }))
+      >
+        <ul className="space-y-2">
+          {ENDPOINT_PRESETS.map((key) => {
+            const enabled = endpointDraft[key]?.enabled ?? false;
+            const url = endpointDraft[key]?.baseUrl ?? "";
+            return (
+              <OrgListRow
+                key={key}
+                title={satLabel(key)}
+                code={key}
+                badges={
+                  enabled ? (
+                    <span className="rounded-full bg-[#E8F8F0] px-2 py-0.5 text-[11px] font-medium text-[#1E8449]">
+                      {t("enabled")}
+                    </span>
+                  ) : (
+                    <span className="rounded-full bg-[#F4F6F7] px-2 py-0.5 text-[11px] text-[#7F8C8D]">
+                      {t("endpointInactive")}
+                    </span>
+                  )
                 }
-              />
-            </label>
-            <label className="flex items-center gap-1 text-xs">
-              <input
-                type="checkbox"
-                checked={endpointDraft[key]?.enabled ?? false}
-                onChange={(e) =>
-                  setEndpointDraft((prev) => ({
-                    ...prev,
-                    [key]: { baseUrl: prev[key]?.baseUrl ?? "", enabled: e.target.checked },
-                  }))
+                controls={
+                  <div className="flex flex-wrap items-end gap-3">
+                    <Field
+                      preset="longText"
+                      label={t("endpointUrlLabel")}
+                      value={url}
+                      onChange={(e) =>
+                        setEndpointDraft((prev) => ({
+                          ...prev,
+                          [key]: {
+                            ...prev[key],
+                            baseUrl: e.target.value,
+                            enabled: prev[key]?.enabled ?? true,
+                          },
+                        }))
+                      }
+                    />
+                    <label className="mb-1 flex items-center gap-1.5 text-xs text-[#5D6D7E]">
+                      <input
+                        type="checkbox"
+                        checked={enabled}
+                        onChange={(e) =>
+                          setEndpointDraft((prev) => ({
+                            ...prev,
+                            [key]: {
+                              baseUrl: prev[key]?.baseUrl ?? "",
+                              enabled: e.target.checked,
+                            },
+                          }))
+                        }
+                      />
+                      {t("enabled")}
+                    </label>
+                  </div>
                 }
+                actions={[
+                  {
+                    label: t("save"),
+                    tone: "ghost",
+                    onClick: () => void saveEndpoint(key),
+                  },
+                ]}
               />
-              {t("enabled")}
-            </label>
-            <button type="button" className={GHOST_BUTTON_CLASS} onClick={() => void saveEndpoint(key)}>
-              {t("save")}
-            </button>
-          </div>
-        ))}
-        {endpoints.length > 0 ? (
-          <p className="text-xs text-[#7F8C8D]">{t("endpointsRegistered", { count: endpoints.length })}</p>
-        ) : null}
-      </section>
-    </div>
+            );
+          })}
+        </ul>
+      </OrgSectionCard>
+    </OrgTabFrame>
   );
 }

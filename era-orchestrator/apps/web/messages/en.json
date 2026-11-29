@@ -907,6 +907,8 @@
     "addSatellite": "Add",
     "addSatelliteTitle": "Add a satellite",
     "addSatelliteSubtitle": "Connect any ERA satellite to this company. Billing starts when you enable its modules.",
+    "emptySystemsHint": "No satellites connected yet. Use Add to connect Finance, CRM, Hotel, or other systems.",
+    "launchUrlMissing": "Satellite URL is not configured. Connect again or ask platform support to set the SHARED pool URL.",
     "close": "Close",
     "modulesModal": {
       "title": "{system} — modules",
@@ -1015,7 +1017,10 @@
     "appStructure": "Structure",
     "appCommsHub": "Comms Hub",
     "structureSummary": "1 org · {departments} departments · {systems} systems · {outlets} outlets",
-    "manageStructure": "Manage structure"
+    "manageStructure": "Manage structure",
+    "contextOrg": "Active: {name}",
+    "outletsOnStructure": "{count} outlets · Structure",
+    "manageOutlets": "Outlets · Structure"
   },
   "settings": {
     "title": "Settings",
@@ -1137,7 +1142,9 @@
       "ceilingAmount": "Ceiling unlock AZN",
       "unlockCeiling": "Unlock spend ceiling",
       "ceilingFailed": "Ceiling unlock failed",
-      "ceilingOk": "Ceiling unlock order created."
+      "ceilingOk": "Ceiling unlock order created.",
+      "billingFor": "Billing for {name}",
+      "billingSubtitle": "Modules and trial for the active organization"
     },
     "invoices": {
       "title": "Platform invoices",
@@ -2522,7 +2529,28 @@
     "contactKind": "Kind",
     "purpose": "Purpose",
     "contactValue": "Value",
-    "addressKind": "Kind"
+    "addressKind": "Kind",
+    "sectionLegal": "Legal",
+    "sectionContacts": "Contacts",
+    "sectionAddresses": "Addresses",
+    "sectionBranding": "Branding",
+    "kindPhone": "Phone",
+    "kindMobile": "Mobile",
+    "kindEmail": "Email",
+    "kindWebsite": "Website",
+    "kindWhatsapp": "WhatsApp",
+    "kindTelegram": "Telegram",
+    "kindFax": "Fax",
+    "addrLegal": "Legal",
+    "addrPostal": "Postal",
+    "addrSite": "Site",
+    "addrBranch": "Branch",
+    "purposeGeneral": "General",
+    "purposeLegal": "Legal",
+    "purposeBilling": "Billing",
+    "purposeBooking": "Booking",
+    "purposeEmergency": "Emergency",
+    "purposePrint": "Print"
   },
   "workforceJobArchitecture": {
     "title": "Job architecture",
@@ -2634,7 +2662,21 @@
     "confirmDeleteOutlet": "Delete this commercial outlet registration?",
     "openInSatellite": "Open in {name}",
     "openSatelliteShort": "Open satellite",
-    "openFailed": "Could not open satellite. Try again or re-login."
+    "openFailed": "Could not open satellite. Try again or re-login.",
+    "addDepartment": "Add department",
+    "addDepartmentTitle": "Add a department",
+    "addDepartmentSubtitle": "Creates a child organization under this company. Switch into it to Connect its own systems (for example a second F&B).",
+    "deptNameLabel": "Department name",
+    "createDepartment": "Create department",
+    "departmentCreated": "Department created",
+    "departmentFailed": "Could not create department",
+    "deptOnlyOnRoot": "Switch to the parent company to add a department",
+    "guideTitle": "Outlet vs department",
+    "guideOutlet": "Same F&B or Retail product, another hall or till → Add outlet under that system.",
+    "guideDept": "Separate unit with its own Connect / money boundary → Add department, then switch and Connect.",
+    "zeroOutletsHint": "No outlets yet for this system. Add an outlet for billing and allowlist.",
+    "contextSwitched": "Context: {name}",
+    "sectionGuidance": "How to structure"
   },
   "documentsOffice": {
     "title": "Document register",
@@ -2775,7 +2817,9 @@
     "membersLoadFailed": "Could not load members",
     "loading": "Loading…",
     "unreadBadge": "new",
-    "authorYou": "you"
+    "authorYou": "you",
+    "emptyTitle": "No threads yet",
+    "emptyHint": "Start a message to people in this organization."
   },
   "guestAppPreview": {
     "hint": "Live phone preview (form state, before Save)",
@@ -2809,5 +2853,15 @@
     "careEmpty": "Care timetable from clinic when linked (preview shell).",
     "hotelEmpty": "Add catalog JSON strings to preview hotel list.",
     "liveNote": "Honest shell only — no hotel Nest calls from orchestrator."
+  },
+  "platformApps": {
+    "navLabel": "Platform apps",
+    "navProfile": "Profile",
+    "navStructure": "Structure",
+    "navBilling": "Billing",
+    "navComms": "Comms",
+    "navDocuments": "Documents",
+    "unknownOrg": "Organization",
+    "departmentOfParent": "Department of parent company"
   }
 }

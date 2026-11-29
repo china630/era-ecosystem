@@ -1,3 +1,4 @@
+import type { CalcPrefillJson } from "../site/site-catalog-types";
 import type { PublicPricingResponse } from "../public-pricing-types";
 import {
   applyCatalogMutex,
@@ -222,6 +223,59 @@ export function setWorkforcePackage(state: CalcState, rank: 0 | 1 | 2 | 3): Calc
   if (rank === 0) return { ...state, moduleKeys: stripped, workforceHeadcount: 0 };
   const slug = WORKFORCE_SLUG[rank];
   return { ...state, moduleKeys: applyCatalogMutex([...stripped, slug], slug) };
+}
+
+/** Apply `PublicSiteIndustryPreset.calcPrefill` (or industry JSON) without inventing prices. */
+export function applyCatalogPreset(
+  prefill: CalcPrefillJson,
+  catalog: QuoteCatalog,
+): CalcState {
+  const moduleKeys = Array.isArray(prefill.moduleKeys)
+    ? prefill.moduleKeys.filter((k): k is string => typeof k === "string" && k.length > 0)
+    : [];
+  let state: CalcState = {
+    ...emptyCalcState(),
+    foundation: prefill.foundation !== false,
+    kafeWaiver: false,
+  };
+  for (const key of moduleKeys) {
+    if (!state.moduleKeys.includes(key)) {
+      state = toggleModule(state, key, catalog);
+    }
+  }
+  const satKeys = new Set(
+    moduleKeys
+      .map((k) => inferSatelliteKeyFromModuleKey(k) ?? (k.startsWith("industry_") ? k : null))
+      .filter((k): k is string => Boolean(k)),
+  );
+  for (const sat of satKeys) {
+    const satModules = state.moduleKeys.filter(
+      (k) => inferSatelliteKeyFromModuleKey(k) === sat || k === sat,
+    );
+    const bundle =
+      findBundle(
+        catalog,
+        satModules.filter((k) => k !== sat && !k.startsWith("industry_")),
+      ) ??
+      catalog.bundles.find((b) => {
+        if (bundleSatelliteKey(b.moduleKeys) !== sat) return false;
+        const want = new Set(satModules.filter((k) => !k.startsWith("industry_")));
+        return (
+          b.moduleKeys.length > 0 && b.moduleKeys.every((k) => want.has(k)) && want.size === b.moduleKeys.length
+        );
+      }) ??
+      null;
+    if (bundle && !state.bundleIds.includes(bundle.marketingId)) {
+      state = toggleBundle(state, bundle.marketingId, catalog);
+    }
+  }
+  if (prefill.capacity && typeof prefill.capacity === "object") {
+    state = {
+      ...state,
+      capacity: { ...state.capacity, ...prefill.capacity },
+    };
+  }
+  return normalizeCalcState(state);
 }
 
 export function serializeCalcState(state: CalcState): string {

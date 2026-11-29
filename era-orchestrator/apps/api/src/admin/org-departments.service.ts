@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
+import { UserRole } from "@era365/database";
 import { PrismaService } from "../prisma/prisma.service";
 import {
   OrgOperatingModeDto,
@@ -50,24 +55,40 @@ export class OrgDepartmentsService {
     return rows;
   }
 
+  /**
+   * Create a child DEPARTMENT under a STANDALONE parent.
+   * Upserts OWNER membership for parent.ownerId and optional actorUserId
+   * so the owner switcher sees the new dept.
+   */
   async createUnderParent(
     parentOrgId: string,
     dto: CreateDepartmentOrgDto,
+    opts?: { actorUserId?: string | null },
   ): Promise<DepartmentOrgView> {
     const parent = await this.prisma.organization.findUnique({
       where: { id: parentOrgId },
-      select: { id: true, operatingMode: true, ownerId: true, deploymentTopology: true },
+      select: {
+        id: true,
+        operatingMode: true,
+        ownerId: true,
+        deploymentTopology: true,
+      },
     });
     if (!parent) throw new NotFoundException("Parent organization not found");
     if (parent.operatingMode === "DEPARTMENT") {
-      throw new NotFoundException("Parent cannot be a department org");
+      throw new BadRequestException("Parent cannot be a department org");
+    }
+
+    const name = dto.name.trim();
+    if (!name) {
+      throw new BadRequestException("Department name is required");
     }
 
     const publicOrgNumber = await allocatePublicOrgNumber(this.prisma);
 
     const org = await this.prisma.organization.create({
       data: {
-        name: dto.name.trim(),
+        name,
         ownerId: parent.ownerId,
         operatingMode: "STANDALONE",
         deploymentTopology: parent.deploymentTopology,
@@ -91,6 +112,40 @@ export class OrgDepartmentsService {
       fiscalRouting: OrgRoutingDto.PARENT,
       revenueRouting: OrgRoutingDto.PARENT,
     });
+
+    await this.prisma.organizationProfile.upsert({
+      where: { organizationId: org.id },
+      create: {
+        organizationId: org.id,
+        tradeName: name,
+        nameEn: name,
+      },
+      update: {
+        tradeName: name,
+        nameEn: name,
+      },
+    });
+
+    const memberIds = new Set<string>();
+    if (parent.ownerId) memberIds.add(parent.ownerId);
+    if (opts?.actorUserId) memberIds.add(opts.actorUserId);
+    for (const userId of memberIds) {
+      await this.prisma.organizationMembership.upsert({
+        where: {
+          userId_organizationId: { userId, organizationId: org.id },
+        },
+        create: {
+          userId,
+          organizationId: org.id,
+          role: UserRole.OWNER,
+          isHome: false,
+        },
+        update: {
+          deletedAt: null,
+          role: UserRole.OWNER,
+        },
+      });
+    }
 
     const updated = await this.prisma.organization.findUniqueOrThrow({
       where: { id: org.id },

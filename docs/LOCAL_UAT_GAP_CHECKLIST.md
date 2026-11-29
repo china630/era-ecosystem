@@ -3,9 +3,17 @@
 Living checklist for **«потыкать систему на локалке»**: what exists today vs product target.  
 Not a delivery % score — use [`READINESS_MATRIX.md`](./READINESS_MATRIX.md) for API levels.
 
-**Last updated:** 2026-06-10
+**Last updated:** 2026-11-29
 
-**Last verified:** 2026-06-10 — platform trial hierarchy (org-only register, owner Connect, super-admin trial UI); see [ADR platform-trial-hierarchy](./adr/platform-trial-hierarchy.md).
+**Last verified:** 2026-11-29 — first-org SHARED multi-tenant (empty launcher, Connect pool URL, Finance SSO org = CP UUID); see [ADR platform-trial-hierarchy](./adr/platform-trial-hierarchy.md) · [INTEGRATION_SSO_EVENTS.md](./INTEGRATION_SSO_EVENTS.md).
+
+### First-org smoke (ERA-365 style)
+
+1. Register new email → create org (new VÖEN) → `/workspace` shows **no** satellite cards (Add only; Workforce hub may offer Enable).
+2. **Add → Connect Finance** (and optionally CRM). Platform `/orgs/:id/connections` should show pool Base URLs without hand-typing (SHARED).
+3. Open Finance → company name = **your** org (not Autosanatorium/Nafta). If previously glued to demo: remove bad Finance membership, reconnect.
+4. Open CRM → SSO into `crm.*` (not `/industry/crm` landing).
+5. Sync button / Connect `synced:false` means bind targets missing — fix pool URL env / system_config, not hand-type per org on SHARED.
 
 **Related:** [SETUP_AND_RUN.md](./SETUP_AND_RUN.md) · [CONTROL_PLANE_ARCHITECTURE.md](./CONTROL_PLANE_ARCHITECTURE.md) · [SATELLITE_DOCUMENTATION.md](./SATELLITE_DOCUMENTATION.md) · [INTEGRATION_SSO_EVENTS.md](./INTEGRATION_SSO_EVENTS.md) (SP8 hybrid RBAC)
 

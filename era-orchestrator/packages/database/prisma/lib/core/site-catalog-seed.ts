@@ -3,6 +3,7 @@ import {
   ensureAutoArchitectureEdges,
   seedSiteArchitectureEdges,
 } from "./site-architecture-edges-seed";
+import { seedSiteIndustryPresets } from "./site-industry-presets-seed";
 
 type LocaleMap = { az?: string; ru?: string; en?: string };
 
@@ -713,6 +714,7 @@ export async function seedSiteCatalog(prisma: PrismaClient): Promise<void> {
   await seedSiteIndustries(prisma);
   await seedSiteArchitectureEdges(prisma);
   await ensureAutoArchitectureEdges(prisma);
+  await seedSiteIndustryPresets(prisma);
   await seedSiteSystemConfigDefaults(prisma);
 }
 

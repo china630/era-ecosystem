@@ -3,6 +3,7 @@
  * ADR: docs/adr/clinic-open-attendance.md
  */
 import { prisma } from "@/lib/prisma";
+import { requireRequestTenant } from "@/lib/request-tenant";
 import {
   addBakuDays,
   bakuDateKey,
@@ -71,7 +72,7 @@ export async function resolveCheckInWindowSettings(now = new Date()): Promise<{
   dayStartHour: number;
   dayEndHour: number;
 }> {
-  const tenant = await prisma.tenant.findFirst({ orderBy: { createdAt: "asc" } });
+  const tenant = await requireRequestTenant();
   const mode: ProcedureCheckInWindowMode =
     tenant?.procedureCheckInWindow === "SAME_DAY" ? "SAME_DAY" : "STRICT";
   const sameDayUntil = tenant?.procedureCheckInSameDayUntil ?? null;

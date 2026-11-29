@@ -117,6 +117,7 @@ export const ENDPOINT_PRESETS = [
   "industry_crm",
   "industry_auto_service",
   "industry_wholesale",
+  "industry_banking",
   "finance_core",
 ] as const;
 
@@ -218,4 +219,29 @@ export function resolveCutoverIndustries(input: {
     industries.push("clinic");
   }
   return industries;
+}
+
+/** `audit_hub` → `Audit hub` for SA list UIs. */
+export function humanizeRegistryKey(key: string): string {
+  const raw = key.trim();
+  if (!raw) return key;
+  const spaced = raw.replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+  return spaced.replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+/** Prefer locale name for tender rows; fall back across az/ru/en then code. */
+export function tenderDisplayName(
+  row: { code: string; nameAz?: string | null; nameRu?: string | null; nameEn?: string | null },
+  locale: string,
+): string {
+  const lang = locale.slice(0, 2).toLowerCase();
+  if (lang === "az" && row.nameAz?.trim()) return row.nameAz.trim();
+  if (lang === "ru" && row.nameRu?.trim()) return row.nameRu.trim();
+  if (lang === "en" && row.nameEn?.trim()) return row.nameEn.trim();
+  return (
+    row.nameAz?.trim() ||
+    row.nameRu?.trim() ||
+    row.nameEn?.trim() ||
+    row.code
+  );
 }

@@ -14,6 +14,9 @@ const STATIC = [
   "/contact",
   "/help",
   "/terms",
+  "/privacy",
+  "/status",
+  "/partners",
 ] as const;
 
 function catalogPath(path: string): string {

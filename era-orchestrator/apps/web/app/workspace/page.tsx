@@ -7,7 +7,6 @@ import { toast } from "sonner";
 import { Plus, Settings, SlidersHorizontal } from "lucide-react";
 import { bakuDateDisplay } from "@era/satellite-kit/time";
 import {
-  SANATORIUM_SYSTEM_KEYS,
   WORKSPACE_SYSTEMS,
   type WorkspaceSystemKey,
 } from "@era/satellite-kit/platform/workspace-system-catalog";
@@ -42,7 +41,6 @@ import {
 import {
   industryNavItemForKey,
   workforceHubStatus,
-  workspaceOpenHref,
   workspaceSatelliteKey,
   workspaceSystemStatus,
   type WorkspaceSystemStatus,
@@ -110,6 +108,7 @@ function SystemCard({
   priceAzn,
   activePriceAzn,
   trialDaysLeft,
+  outletCount,
   onConnect,
   connecting,
   onManageModules,
@@ -121,6 +120,7 @@ function SystemCard({
   priceAzn: number | null;
   activePriceAzn: number | null;
   trialDaysLeft: number | null;
+  outletCount?: number | null;
   onConnect?: () => void;
   connecting?: boolean;
   onManageModules?: () => void;
@@ -185,7 +185,7 @@ function SystemCard({
       const base = fromRegistry?.baseUrl ?? satelliteUrlForItem(item);
       if (!base) {
         popup?.close();
-        window.open(workspaceOpenHref(systemKey) ?? "/industry", "_blank");
+        toast.error(t("launchUrlMissing"));
         return;
       }
       const ticket = await fetchSatelliteSsoTicket(token, organizationId);
@@ -270,6 +270,16 @@ function SystemCard({
             >
               <Settings className="h-4 w-4" aria-hidden />
             </button>
+            {systemKey === "FNB_POS" || systemKey === "RETAIL" ? (
+              <Link
+                href="/workspace/structure"
+                className="text-xs font-medium text-[#2980B9] underline-offset-2 hover:underline"
+              >
+                {outletCount != null && outletCount > 0
+                  ? t("outletsOnStructure", { count: outletCount })
+                  : t("manageOutlets")}
+              </Link>
+            ) : null}
           </div>
         ) : status === "read_only" ? (
           <Link href="/settings/subscription" className={PRIMARY_BUTTON_CLASS}>
@@ -302,35 +312,61 @@ type StructureSummary = {
   departments: number;
   systems: number;
   outlets: number;
+  /** Outlet counts for the active org only, keyed by satelliteKey. */
+  activeOutletsBySatellite: Record<string, number>;
 };
 
 function countStructure(tree: {
-  organization?: { satellites?: { outlets?: unknown[] }[] };
-  departments?: { satellites?: { outlets?: unknown[] }[] }[];
+  activeOrganizationId?: string;
+  organization?: {
+    organizationId?: string;
+    satellites?: { satelliteKey?: string; outlets?: unknown[] }[];
+  };
+  departments?: {
+    organizationId?: string;
+    satellites?: { satelliteKey?: string; outlets?: unknown[] }[];
+  }[];
 }): StructureSummary {
   const orgs = [tree.organization, ...(tree.departments ?? [])].filter(Boolean) as {
-    satellites?: { outlets?: unknown[] }[];
+    organizationId?: string;
+    satellites?: { satelliteKey?: string; outlets?: unknown[] }[];
   }[];
   let systems = 0;
   let outlets = 0;
+  const activeOutletsBySatellite: Record<string, number> = {};
+  const activeId = tree.activeOrganizationId;
   for (const o of orgs) {
     const sats = o.satellites ?? [];
     systems += sats.length;
-    for (const s of sats) outlets += (s.outlets ?? []).length;
+    for (const s of sats) {
+      const n = (s.outlets ?? []).length;
+      outlets += n;
+      if (activeId && o.organizationId === activeId && s.satelliteKey) {
+        activeOutletsBySatellite[s.satelliteKey] = n;
+      }
+    }
   }
   return {
     departments: (tree.departments ?? []).length,
     systems,
     outlets,
+    activeOutletsBySatellite,
   };
 }
 
 export default function WorkspacePage() {
   const { ready, user } = useRequireAuth();
+  const { memberships } = useAuth();
   const { snapshot, loading, refresh } = useSubscription();
   const t = useTranslations("workspace");
   const tCommon = useTranslations("common");
   const tMods = useTranslations("workspace.modulesModal");
+  const activeMembership =
+    memberships.find((m) => m.organizationId === user?.organizationId) ?? null;
+  const activeOrgBadge =
+    activeMembership?.operatingMode === "DEPARTMENT" ? "DEPT" : "ORG";
+  const activeOrgName =
+    activeMembership?.organizationName ?? user?.organizationId ?? null;
   const [pricing, setPricing] = useState<PublicPricingResponse | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   const [addingWorkforce, setAddingWorkforce] = useState(false);
@@ -365,7 +401,11 @@ export default function WorkspacePage() {
     };
   }, [ready, user?.organizationId, snapshot?.satelliteEntitlements?.length]);
 
-  const primaryKeys = SANATORIUM_SYSTEM_KEYS;
+  /** Only connected/active satellites on the home grid; discovery via Add modal. */
+  const primaryKeys = WORKSPACE_SYSTEMS.map((s) => s.key).filter(
+    (key) => workspaceSystemStatus(snapshot, key) === "active",
+  );
+  const workforceEntitled = workforceHubStatus(snapshot) === "active";
 
   const trialDaysLeft =
     snapshot?.isTrial && snapshot.trialDaysLeft != null ? snapshot.trialDaysLeft : null;
@@ -480,6 +520,12 @@ export default function WorkspacePage() {
       }
     }
 
+    const satKey = workspaceSatelliteKey(key);
+    const outletCount =
+      satKey && structureSummary
+        ? structureSummary.activeOutletsBySatellite[satKey] ?? 0
+        : null;
+
     return (
       <SystemCard
         key={key}
@@ -489,6 +535,7 @@ export default function WorkspacePage() {
         priceAzn={priceForModule(pricing, meta.pricingModuleKey, key)}
         activePriceAzn={activeSatellitePriceAzn(pricing, snapshot?.activeModules, key)}
         trialDaysLeft={trialDaysLeft}
+        outletCount={outletCount}
         onConnect={() => void connectSatellite()}
         connecting={connectingKey === key}
         onManageModules={() => setModulesModalKey(key)}
@@ -506,9 +553,11 @@ export default function WorkspacePage() {
       <section className="mb-6">
         <h2 className="mb-2 text-sm font-semibold text-[#34495E]">{t("platformAppsSection")}</h2>
         <div className="flex flex-wrap gap-2">
-          <Link href="/workspace/workforce/employments" className={SECONDARY_BUTTON_CLASS}>
-            {t("appWorkforce")}
-          </Link>
+          {workforceEntitled ? (
+            <Link href="/workspace/workforce/employments" className={SECONDARY_BUTTON_CLASS}>
+              {t("appWorkforce")}
+            </Link>
+          ) : null}
           <Link href="/settings/subscription" className={SECONDARY_BUTTON_CLASS}>
             {t("appBilling")}
           </Link>
@@ -522,8 +571,16 @@ export default function WorkspacePage() {
             {t("appCommsHub")}
           </Link>
         </div>
-        {structureSummary ? (
-          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#5D6D7E]">
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#5D6D7E]">
+          {activeOrgName ? (
+            <span className="inline-flex items-center gap-1.5 font-medium text-[#34495E]">
+              {t("contextOrg", { name: activeOrgName })}
+              <span className="rounded bg-[#EBEDF0] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[#5D6D7E]">
+                {activeOrgBadge}
+              </span>
+            </span>
+          ) : null}
+          {structureSummary ? (
             <span>
               {t("structureSummary", {
                 departments: structureSummary.departments,
@@ -531,14 +588,14 @@ export default function WorkspacePage() {
                 outlets: structureSummary.outlets,
               })}
             </span>
-            <Link
-              href="/workspace/structure"
-              className="font-medium text-[#2980B9] underline-offset-2 hover:underline"
-            >
-              {t("manageStructure")}
-            </Link>
-          </div>
-        ) : null}
+          ) : null}
+          <Link
+            href="/workspace/structure"
+            className="font-medium text-[#2980B9] underline-offset-2 hover:underline"
+          >
+            {t("manageStructure")}
+          </Link>
+        </div>
       </section>
       <section>
         <div className="mb-3 flex items-center justify-between gap-2">
@@ -559,6 +616,9 @@ export default function WorkspacePage() {
               adding={addingWorkforce}
               onAdd={() => void enableWorkforce()}
             />
+          ) : null}
+          {primaryKeys.length === 0 ? (
+            <p className="col-span-full text-sm text-[#7F8C8D]">{t("emptySystemsHint")}</p>
           ) : null}
           {primaryKeys.map(renderSystem)}
         </div>

@@ -124,6 +124,7 @@ export default function DocumentsPage() {
       <DocumentsNav />
       {error ? <p className="text-sm text-red-600">{error}</p> : null}
       <form onSubmit={onCreate} className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}>
+        <h2 className="text-sm font-semibold text-[#34495E]">{t("create")}</h2>
         <CatalogField kind="CLOSED_SMALL" label={t("fieldKind")} value={kind} onChange={(v) => setKind(String(v))} options={kinds} />
         <CatalogField
           kind="SEARCHABLE"

@@ -1,4 +1,4 @@
-import { computeTrialExpiresAtUtc } from "./trial-package.util";
+import { computeTrialExpiresEndOfMonthBaku } from "./trial-package.util";
 
 export const DEPLOYMENT_TOPOLOGIES = ["SHARED", "DEDICATED", "ONPREM"] as const;
 export type DeploymentTopologyCode = (typeof DEPLOYMENT_TOPOLOGIES)[number];
@@ -15,6 +15,7 @@ export type LicenseProvisionPlan = {
 /**
  * First-provision license clock from placement.
  * Super-admin may override later (shrink, extend, perpetual = null).
+ * SHARED trial wall-clock = Baku end-of-month for ~trialPeriodDays/30 months.
  */
 export function licenseProvisionPlan(
   topology: DeploymentTopologyCode,
@@ -22,9 +23,14 @@ export function licenseProvisionPlan(
   trialPeriodDays: number,
 ): LicenseProvisionPlan {
   if (topology === "SHARED") {
+    const days =
+      Number.isFinite(trialPeriodDays) && trialPeriodDays > 0
+        ? Math.floor(trialPeriodDays)
+        : 90;
+    const months = Math.max(1, Math.round(days / 30));
     return {
       isTrial: true,
-      expiresAt: computeTrialExpiresAtUtc(signupAt, trialPeriodDays),
+      expiresAt: computeTrialExpiresEndOfMonthBaku(signupAt, months),
     };
   }
   return { isTrial: false, expiresAt: null };

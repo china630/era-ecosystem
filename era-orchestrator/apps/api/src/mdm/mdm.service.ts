@@ -239,6 +239,7 @@ export class MdmService {
       data: {
         name,
         taxIdBlindIndex,
+        taxIdCipher: encryptText(taxId),
         ownerId: input.ownerUserId ?? null,
         publicOrgNumber,
       },
@@ -250,6 +251,19 @@ export class MdmService {
         taxIdCipher: encryptText(taxId),
         nameCipher: encryptText(name),
         organizationId: org.id,
+      },
+    });
+
+    await this.controlPlane.organizationProfile.upsert({
+      where: { organizationId: org.id },
+      create: {
+        organizationId: org.id,
+        tradeName: name,
+        nameEn: name,
+      },
+      update: {
+        tradeName: name,
+        nameEn: name,
       },
     });
 

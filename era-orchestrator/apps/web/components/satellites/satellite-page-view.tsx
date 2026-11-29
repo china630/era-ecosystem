@@ -143,7 +143,13 @@ export function SatellitePageView({
           </ul>
           {group?.capacity ? (
             <p className="mt-4 m-0 text-[13px] text-[#7F8C8D]">
-              Gate: {group.capacity.includedInGate} {group.capacity.unit}, {group.capacity.unitAzn} AZN / {group.capacity.unit}
+              {locale === "ru"
+                ? "Базовый доступ"
+                : locale === "en"
+                  ? "Base access"
+                  : "Əsas giriş"}
+              : {group.capacity.includedInGate} {group.capacity.unit}, {group.capacity.unitAzn} AZN /{" "}
+              {group.capacity.unit}
             </p>
           ) : null}
           <XorChips title={copy.xorTitle} chips={copy.xorChips} />

@@ -18,6 +18,10 @@ export {
   ARCHITECTURE_PLATFORM_ORCHESTRATOR_KEY,
   ARCHITECTURE_CONNECTED_PRODUCTS_KEY,
 } from "./prisma/lib/core/site-architecture-edges-seed";
+export {
+  seedSiteIndustryPresets,
+  SITE_INDUSTRY_PRESET_SEEDS,
+} from "./prisma/lib/core/site-industry-presets-seed";
 export * from "./prisma/lib/core/pricing-module-keys";
 export * from "./prisma/lib/core/hotel-module-keys";
 export * from "./prisma/lib/core/pricing-catalog-canon";

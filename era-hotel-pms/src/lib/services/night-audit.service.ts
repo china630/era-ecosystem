@@ -41,17 +41,17 @@ export async function getNightAuditStatus() {
   const openShift = await findOpenCashShift();
   const posShiftStatus = await getPosShiftStatus();
   const currentBiz = await getCurrentBusinessDate();
+  const organizationId = requestOrganizationId();
   const businessDay = await prisma.businessDay.findFirst({
-    where: { date: currentBiz },
+    where: { organizationId, date: currentBiz },
     include: { nightRuns: { orderBy: { createdAt: 'desc' }, take: 1 } },
   });
   const inHouseCount = await prisma.reservation.count({ where: { status: 'IN_HOUSE' } });
   const pendingSummary = await getPendingSummary(currentBiz);
   const { getBusinessDateStatus } = await import('@/lib/services/business-date.service');
   const bizStatus = await getBusinessDateStatus();
-  const orgId = requestOrganizationId();
-  const settlementPolicy = orgId
-    ? await resolveSettlementPolicy(orgId)
+  const settlementPolicy = organizationId
+    ? await resolveSettlementPolicy(organizationId)
     : { pendingSettlementNaPolicy: 'BLOCK' as const };
 
   const { start: dayStart, end: dayEnd } = bakuDayBounds(hotelDateKey(currentBiz));
@@ -366,9 +366,14 @@ export async function runNightAudit(audit?: {
 
 async function executeLockedNightAudit() {
   const date = await getCurrentBusinessDate();
-  let businessDay = await prisma.businessDay.findFirst({ where: { date } });
+  const organizationId = requestOrganizationId();
+  let businessDay = await prisma.businessDay.findFirst({
+    where: { organizationId, date },
+  });
   if (!businessDay) {
-    businessDay = await prisma.businessDay.create({ data: { date, status: 'OPEN' } });
+    businessDay = await prisma.businessDay.create({
+      data: { organizationId, date, status: 'OPEN' },
+    });
   }
   if (!businessDay) throw new Error('Business day missing');
   if (businessDay.status === 'CLOSED') {
@@ -376,7 +381,12 @@ async function executeLockedNightAudit() {
   }
 
   const run = await prisma.nightAuditRun.create({
-    data: { businessDayId: businessDay.id, status: 'RUNNING', stepsJson: '[]' },
+    data: {
+      organizationId,
+      businessDayId: businessDay.id,
+      status: 'RUNNING',
+      stepsJson: '[]',
+    },
   });
 
   const steps: string[] = [];

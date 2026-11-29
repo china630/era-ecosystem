@@ -9,6 +9,7 @@ import { getPricingStorefrontUiCopy } from "../../lib/i18n/pricing-storefront-co
 import { getPricingMetersCopy } from "../../lib/i18n/pricing-meters-copy";
 import type { PublicPricingResponse } from "../../lib/public-pricing-types";
 import { calcNavLabel } from "../../lib/i18n/calc-copy";
+import { siteLocalePath } from "../../lib/site/locale-path";
 import { LandingLanguageToggle } from "../locale/landing-language-toggle";
 import { PublicLegalFooter } from "@era/satellite-kit/ui";
 import { PricingBundlesSection } from "./pricing-bundles-section";
@@ -113,7 +114,7 @@ export function PricingPageView({
         </p>
       ) : null}
 
-      <main className="pb-36">
+      <main className="pb-10">
         <PricingHeroSection hero={view.hero} />
         <PricingToc copy={metersCopy} showSkuSections={showSku} />
 
@@ -198,7 +199,12 @@ export function PricingPageView({
           <div className="px-4 pb-8">
             <PublicLegalFooter
               locale={locale}
-              faqHref="/help"
+              faqHref={siteLocalePath(locale, "/help")}
+              urls={{
+                terms: siteLocalePath(locale, "/terms"),
+                privacy: siteLocalePath(locale, "/privacy"),
+                status: siteLocalePath(locale, "/status"),
+              }}
               labels={{
                 navAria:
                   locale === "ru"
@@ -224,13 +230,15 @@ export function PricingPageView({
             />
           </div>
         ) : null}
-      </main>
 
-      <PricingCheckoutBar
-        dueTodayLabel={totals.dueTodayLabel}
-        postpaidLabel={totals.postpaidLabel}
-        bakuNotice={view.calculator.bakuNotice}
-      />
+        <div className="px-4">
+          <PricingCheckoutBar
+            dueTodayLabel={totals.dueTodayLabel}
+            postpaidLabel={totals.postpaidLabel}
+            bakuNotice={view.calculator.bakuNotice}
+          />
+        </div>
+      </main>
     </>
   );
 

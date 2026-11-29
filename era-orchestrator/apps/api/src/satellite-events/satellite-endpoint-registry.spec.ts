@@ -15,6 +15,9 @@ describe("SatelliteEndpointRegistryService", () => {
     organizationSatelliteEntitlement: {
       findUnique: jest.fn(),
     },
+    systemConfig: {
+      findUnique: jest.fn(),
+    },
   };
 
   function svc(env: Record<string, string | undefined> = {}) {
@@ -161,6 +164,33 @@ describe("SatelliteEndpointRegistryService", () => {
       source: "env",
       satelliteKey: "industry_hotel_pms",
     });
+  });
+
+  it("resolveLaunchBaseUrl uses site.crm_origin when env unset", async () => {
+    prisma.satelliteEndpoint.findUnique.mockResolvedValue(null);
+    prisma.systemConfig.findUnique.mockResolvedValue({
+      value: "https://crm.era-365.online/",
+    });
+    const r = await svc({}).resolveLaunchBaseUrl("org-1", "industry_crm");
+    expect(r).toEqual({
+      baseUrl: "https://crm.era-365.online",
+      source: "system_config",
+      satelliteKey: "industry_crm",
+    });
+  });
+
+  it("resolveSharedPoolBaseUrl prefers env over system_config", async () => {
+    prisma.systemConfig.findUnique.mockResolvedValue({
+      value: "https://crm.era-365.online",
+    });
+    const r = await svc({
+      ERA_CRM_ORIGIN: "http://127.0.0.1:3207/",
+    }).resolveSharedPoolBaseUrl("industry_crm");
+    expect(r).toEqual({
+      baseUrl: "http://127.0.0.1:3207",
+      source: "env",
+    });
+    expect(prisma.systemConfig.findUnique).not.toHaveBeenCalled();
   });
 
   it("resolveLaunchBaseUrl returns null for unknown satelliteKey", async () => {

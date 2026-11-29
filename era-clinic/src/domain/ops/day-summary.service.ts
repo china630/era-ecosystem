@@ -4,6 +4,7 @@ import { listOverdueScheduledProcedures } from "@/domain/procedure/procedure-att
 import { bakuDayBounds, todayBakuYmd } from "@/lib/baku-day";
 import { labOrderLaneWhere } from "@/domain/lab/lab-order-lane";
 import { loadDiagnosticLaneCodes, loadMenuSurfaceCodes } from "@/domain/lab/lab-order-lane.server";
+import { requireRequestTenant } from "@/lib/request-tenant";
 
 export { bakuDayBounds, todayBakuYmd } from "@/lib/baku-day";
 
@@ -139,7 +140,7 @@ export async function getOpsDaySummary(
     prisma.queueTicket.count({ where: { status: "WAITING" } }),
     prisma.queueTicket.count({ where: { status: "CALLED" } }),
     listOverdueScheduledProcedures(),
-    prisma.tenant.findFirst({ select: { enabledPresets: true } }),
+    requireRequestTenant().then((t) => ({ enabledPresets: t.enabledPresets })),
   ]);
 
   const appointmentByStatus = countsByKey(appointmentGroups);

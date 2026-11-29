@@ -7,7 +7,8 @@ import { ALL_PERMISSIONS, effectiveRolePermissions, permissionsForRole, serializ
 import { hasBankPermissionBypass } from "@/lib/auth/permission-check";
 import { enterBankStaff, bankNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithBankTenant, runWithNestHttp, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError, sendWebResponse } from "../bridge";
 
-const DEMO_BRANCH_ID = "demo-branch-hq";
+/** Default HQ branch label for owner SSO (org-scoped via OpsUser.organizationId). */
+const DEFAULT_HQ_BRANCH_ID = "hq";
 
 export function register(http: { get: Function; post: Function; put: Function; patch: Function; delete: Function }) {
   http.post("/api/auth/sso/exchange", async (httpReq, httpRes) => {
@@ -65,7 +66,7 @@ export function register(http: { get: Function; post: Function; put: Function; p
       permissionCatalogVersion: BANK_PERMISSION_CATALOG_VERSION,
       username,
       fullName: body.fullName,
-      branchId: DEMO_BRANCH_ID,
+      branchId: DEFAULT_HQ_BRANCH_ID,
     });
 
     const bypass = hasBankPermissionBypass({

@@ -76,6 +76,21 @@ export const SATELLITE_LOGIN_ORIGIN: Record<string, string> = {
   [SATELLITE_KEY_CONSTRUCTION]:
     process.env.NEXT_PUBLIC_SATELLITE_CONSTRUCTION_URL?.replace(/\/$/, "") ||
     "https://construction.era-365.online",
+  industry_crm:
+    process.env.NEXT_PUBLIC_SATELLITE_CRM_URL?.replace(/\/$/, "") ||
+    "https://crm.era-365.online",
+  industry_logistics:
+    process.env.NEXT_PUBLIC_SATELLITE_LOGISTICS_URL?.replace(/\/$/, "") ||
+    "https://logistics.era-365.online",
+  industry_auto_service:
+    process.env.NEXT_PUBLIC_SATELLITE_AUTO_URL?.replace(/\/$/, "") ||
+    "https://auto-service.era-365.online",
+  industry_wholesale:
+    process.env.NEXT_PUBLIC_SATELLITE_WHOLESALE_URL?.replace(/\/$/, "") ||
+    "https://wholesale.era-365.online",
+  industry_banking:
+    process.env.NEXT_PUBLIC_SATELLITE_BANK_URL?.replace(/\/$/, "") ||
+    "https://bank.era-365.online",
 };
 
 export function satelliteLoginHref(

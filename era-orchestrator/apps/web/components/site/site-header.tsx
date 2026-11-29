@@ -21,7 +21,8 @@ import type {
   PublicSiteSatellite,
   SiteCatalogResponse,
 } from "../../lib/site/site-catalog-types";
-import { calcHrefForIndustry, calcPublicHref } from "../../lib/site/calc-href-for-industry";
+import { calcHrefForIndustry } from "../../lib/site/calc-href-for-industry";
+import { calcWizardHref } from "../../lib/site/calc-wizard-href";
 import { siteProductIcon } from "../../lib/site/site-product-icons";
 import { PilotBadge } from "./pilot-badge";
 import { SiteLocaleLinks } from "./site-locale-links";
@@ -63,6 +64,7 @@ export function SiteHeader({ locale, catalog, labels }: Props) {
   const mobilePanelId = useId();
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const headerRef = useRef<HTMLElement>(null);
+  const triggerRefs = useRef<Partial<Record<NonNullable<DesktopMenu>, HTMLButtonElement>>>({});
   const { core, industry } = groupSatellites(catalog);
   const previewIndustry =
     catalog.industries.find((i) => i.slug === previewSlug) ?? catalog.industries[0] ?? null;
@@ -75,9 +77,13 @@ export function SiteHeader({ locale, catalog, labels }: Props) {
   }, []);
 
   const closeMenus = useCallback(() => {
+    const prev = openMenu;
     clearCloseTimer();
     setOpenMenu(null);
-  }, [clearCloseTimer]);
+    if (prev && triggerRefs.current[prev]) {
+      triggerRefs.current[prev]?.focus();
+    }
+  }, [clearCloseTimer, openMenu]);
 
   const scheduleClose = useCallback(() => {
     clearCloseTimer();
@@ -132,13 +138,22 @@ export function SiteHeader({ locale, catalog, labels }: Props) {
 
   useEffect(() => () => clearCloseTimer(), [clearCloseTimer]);
 
-  const calcHref = calcPublicHref();
+  const calcHref = calcWizardHref(locale, { mode: "pick" });
 
   return (
     <header
       ref={headerRef}
       className="sticky top-0 z-30 border-b border-[#D5DADF]/80 bg-white/90 backdrop-blur-md"
     >
+      {openMenu ? (
+        <button
+          type="button"
+          className="fixed inset-x-0 bottom-0 top-16 z-20 hidden cursor-default border-0 bg-[rgba(52,73,94,0.38)] lg:block"
+          aria-label="Close menu"
+          tabIndex={-1}
+          onClick={closeMenus}
+        />
+      ) : null}
       <div className="relative mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 lg:gap-4">
         <Link
           href={siteLocalePath(locale, "/")}
@@ -158,6 +173,9 @@ export function SiteHeader({ locale, catalog, labels }: Props) {
             id={`${menuId}-solutions`}
             open={openMenu === "solutions"}
             label={labels.solutions}
+            buttonRef={(el) => {
+              triggerRefs.current.solutions = el ?? undefined;
+            }}
             onOpen={() => openDesktop("solutions")}
             onToggle={() => toggleDesktop("solutions")}
           />
@@ -165,19 +183,42 @@ export function SiteHeader({ locale, catalog, labels }: Props) {
             id={`${menuId}-industries`}
             open={openMenu === "industries"}
             label={labels.industries}
+            buttonRef={(el) => {
+              triggerRefs.current.industries = el ?? undefined;
+            }}
             onOpen={() => openDesktop("industries")}
             onToggle={() => toggleDesktop("industries")}
           />
           <Link href={siteLocalePath(locale, "/pricing")} className={NAV_LINK}>
             {labels.pricing}
           </Link>
-          <MegaTrigger
-            id={`${menuId}-resources`}
-            open={openMenu === "resources"}
-            label={labels.resources}
-            onOpen={() => openDesktop("resources")}
-            onToggle={() => toggleDesktop("resources")}
-          />
+          <div className="relative">
+            <MegaTrigger
+              id={`${menuId}-resources`}
+              open={openMenu === "resources"}
+              label={labels.resources}
+              buttonRef={(el) => {
+                triggerRefs.current.resources = el ?? undefined;
+              }}
+              onOpen={() => openDesktop("resources")}
+              onToggle={() => toggleDesktop("resources")}
+            />
+            {openMenu === "resources" ? (
+              <MegaPanel
+                labelledBy={`${menuId}-resources`}
+                anchor="trigger"
+                onMouseEnter={clearCloseTimer}
+                onMouseLeave={scheduleClose}
+              >
+                <ul className="m-0 list-none space-y-0.5 p-0 text-sm">
+                  <ResourceItem locale={locale} href="/help" label={labels.faq} />
+                  <ResourceItem locale={locale} href="/partners" label={labels.partner} />
+                  <ResourceItem locale={locale} href="/contact" label={labels.contact} />
+                  <ResourceItem locale={locale} href="/terms" label={labels.terms} />
+                </ul>
+              </MegaPanel>
+            ) : null}
+          </div>
 
         </nav>
 
@@ -187,16 +228,23 @@ export function SiteHeader({ locale, catalog, labels }: Props) {
             onMouseEnter={clearCloseTimer}
             onMouseLeave={scheduleClose}
           >
-            <div className="grid gap-6 lg:grid-cols-[1fr_1fr_0.85fr]">
+            <div className="grid items-start gap-5 lg:grid-cols-[180px_1fr]">
               <PanelSection title={labels.platformCore}>
-                <ProductList locale={locale} items={core} labels={labels} menu="solutions" />
+                <ProductList locale={locale} items={core} labels={labels} menu="solutions" quietPilot />
               </PanelSection>
               <PanelSection title={labels.industryProducts}>
-                <ProductList locale={locale} items={industry} labels={labels} menu="solutions" />
+                <ProductList
+                  locale={locale}
+                  items={industry}
+                  labels={labels}
+                  menu="solutions"
+                  quietPilot
+                  twoColumns
+                />
               </PanelSection>
-              <CalcPromo href={calcHref} labels={labels} location="megamenu_solutions" />
             </div>
-            <div className="mt-5 border-t border-[#D5DADF]/80 pt-3">
+            <CalcPromoStrip href={calcHref} labels={labels} location="megamenu_solutions" />
+            <div className="mt-4 border-t border-[#D5DADF]/80 pt-3">
               <Link
                 href={siteLocalePath(locale, "/satellites")}
                 className="text-sm font-medium text-[#2980B9] no-underline hover:text-[#2471A3]"
@@ -213,7 +261,7 @@ export function SiteHeader({ locale, catalog, labels }: Props) {
             onMouseEnter={clearCloseTimer}
             onMouseLeave={scheduleClose}
           >
-            <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr_0.85fr]">
+            <div className="grid items-start gap-6 lg:grid-cols-[1.1fr_1fr]">
               <PanelSection title={labels.industries}>
                 <ul className="m-0 grid list-none gap-0.5 p-0 sm:grid-cols-2">
                   {catalog.industries.map((ind) => (
@@ -236,7 +284,9 @@ export function SiteHeader({ locale, catalog, labels }: Props) {
                       >
                         <span className="font-medium">{ind.name}</span>
                         {ind.maturity === "pilot" || ind.maturity === "in_development" ? (
-                          <PilotBadge label={labels.pilot} />
+                          <span className="text-[11px] font-semibold text-[#5A6A75]">
+                            {labels.pilot.toLowerCase()}
+                          </span>
                         ) : null}
                       </Link>
                     </li>
@@ -248,17 +298,17 @@ export function SiteHeader({ locale, catalog, labels }: Props) {
               ) : (
                 <div />
               )}
-              <CalcPromo
-                href={
-                  previewIndustry
-                    ? calcHrefForIndustry(locale, previewIndustry)
-                    : calcHref
-                }
-                labels={labels}
-                location="megamenu_industries"
-              />
             </div>
-            <div className="mt-5 border-t border-[#D5DADF]/80 pt-3">
+            <CalcPromoStrip
+              href={
+                previewIndustry
+                  ? calcHrefForIndustry(locale, previewIndustry)
+                  : calcHref
+              }
+              labels={labels}
+              location="megamenu_industries"
+            />
+            <div className="mt-4 border-t border-[#D5DADF]/80 pt-3">
               <Link
                 href={siteLocalePath(locale, "/industries")}
                 className="text-sm font-medium text-[#2980B9] no-underline hover:text-[#2471A3]"
@@ -266,29 +316,6 @@ export function SiteHeader({ locale, catalog, labels }: Props) {
                 {labels.allIndustries}
               </Link>
             </div>
-          </MegaPanel>
-        ) : null}
-
-        {openMenu === "resources" ? (
-          <MegaPanel
-            labelledBy={`${menuId}-resources`}
-            narrow
-            onMouseEnter={clearCloseTimer}
-            onMouseLeave={scheduleClose}
-          >
-            <ul className="m-0 list-none space-y-0.5 p-0 text-sm">
-              <ResourceItem locale={locale} href="/help" label={labels.faq} />
-              <li>
-                <a
-                  href={appUrl("/partner")}
-                  className="block rounded-lg px-2 py-2 text-[#34495E] no-underline hover:bg-[#EBEDF0]"
-                >
-                  {labels.partner}
-                </a>
-              </li>
-              <ResourceItem locale={locale} href="/contact" label={labels.contact} />
-              <ResourceItem locale={locale} href="/terms" label={labels.terms} />
-            </ul>
           </MegaPanel>
         ) : null}
 
@@ -367,6 +394,7 @@ export function SiteHeader({ locale, catalog, labels }: Props) {
                 labels={labels}
                 menu="mobile_solutions"
                 onNavigate={closeMobile}
+                quietPilot
               />
             </MobileAccordion>
             <MobileAccordion
@@ -422,13 +450,13 @@ export function SiteHeader({ locale, catalog, labels }: Props) {
                   </Link>
                 </li>
                 <li>
-                  <a
-                    href={appUrl("/partner")}
+                  <Link
+                    href={siteLocalePath(locale, "/partners")}
                     className="block rounded-lg px-2 py-2 text-[#34495E] no-underline hover:bg-[#EBEDF0]"
                     onClick={closeMobile}
                   >
                     {labels.partner}
-                  </a>
+                  </Link>
                 </li>
                 <li>
                   <Link
@@ -477,18 +505,21 @@ function MegaTrigger({
   label,
   onOpen,
   onToggle,
+  buttonRef,
 }: {
   id: string;
   open: boolean;
   label: string;
   onOpen: () => void;
   onToggle: () => void;
+  buttonRef?: (el: HTMLButtonElement | null) => void;
 }) {
   return (
     <button
       type="button"
       id={id}
-      className={`${NAV_LINK} ${open ? NAV_LINK_OPEN : ""} cursor-pointer border-0 bg-transparent`}
+      ref={buttonRef}
+      className={`${NAV_LINK} ${open ? `${NAV_LINK_OPEN} bg-[#EBF5FB]` : ""} cursor-pointer border-0 bg-transparent`}
       aria-expanded={open}
       aria-haspopup="true"
       onMouseEnter={onOpen}
@@ -507,16 +538,31 @@ function MegaTrigger({
 function MegaPanel({
   labelledBy,
   children,
-  narrow,
+  anchor = "full",
   onMouseEnter,
   onMouseLeave,
 }: {
   labelledBy: string;
   children: ReactNode;
-  narrow?: boolean;
+  anchor?: "full" | "trigger";
   onMouseEnter?: () => void;
   onMouseLeave?: () => void;
 }) {
+  if (anchor === "trigger") {
+    return (
+      <div
+        role="region"
+        aria-labelledby={labelledBy}
+        className="absolute left-0 top-[calc(100%+6px)] z-40 hidden w-[min(16rem,calc(100vw-2rem))] lg:block"
+        onMouseEnter={onMouseEnter}
+        onMouseLeave={onMouseLeave}
+      >
+        <div className="rounded-2xl border border-[#D5DADF]/90 bg-white px-4 py-4 shadow-[0_12px_40px_rgba(52,73,94,0.08)]">
+          {children}
+        </div>
+      </div>
+    );
+  }
   return (
     <div
       role="region"
@@ -525,13 +571,8 @@ function MegaPanel({
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
     >
-      {/* Hover bridge: padding catches pointer events (no mt-* gap). */}
       <div className="px-4 pt-2">
-        <div
-          className={`rounded-2xl border border-[#D5DADF]/90 bg-white px-6 py-5 shadow-[0_12px_40px_rgba(52,73,94,0.08)] ${
-            narrow ? "ml-auto w-[min(100%,16rem)]" : "w-full"
-          }`}
-        >
+        <div className="w-full rounded-2xl border border-[#D5DADF]/90 bg-white px-6 py-5 shadow-[0_12px_40px_rgba(52,73,94,0.08)]">
           {children}
         </div>
       </div>
@@ -542,7 +583,7 @@ function MegaPanel({
 function PanelSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div>
-      <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[#7F8C8D]">
+      <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[#5A6A75]">
         {title}
       </p>
       {children}
@@ -556,15 +597,21 @@ function ProductList({
   labels,
   menu,
   onNavigate,
+  quietPilot,
+  twoColumns,
 }: {
   locale: Locale;
   items: PublicSiteSatellite[];
   labels: SiteNavLabels;
   menu: string;
   onNavigate?: () => void;
+  quietPilot?: boolean;
+  twoColumns?: boolean;
 }) {
   return (
-    <ul className="m-0 list-none space-y-0.5 p-0">
+    <ul
+      className={`m-0 list-none space-y-0.5 p-0 ${twoColumns ? "grid gap-x-6 sm:grid-cols-2" : ""}`}
+    >
       {items.map((s) => {
         const Icon = siteProductIcon(s.publicSlug);
         const blurb = oneLine(s.tagline || s.description);
@@ -584,12 +631,17 @@ function ProductList({
               <span className="min-w-0">
                 <span className="flex flex-wrap items-center gap-1.5 text-sm font-medium">
                   {s.name}
-                  {s.maturity === "pilot" || s.maturity === "in_development" ? (
+                  {!quietPilot && (s.maturity === "pilot" || s.maturity === "in_development") ? (
                     <PilotBadge label={labels.pilot} />
+                  ) : null}
+                  {quietPilot && (s.maturity === "pilot" || s.maturity === "in_development") ? (
+                    <span className="text-[11px] font-semibold text-[#5A6A75]">
+                      {labels.pilot.toLowerCase()}
+                    </span>
                   ) : null}
                 </span>
                 {blurb ? (
-                  <span className="mt-0.5 block truncate text-[12px] text-[#7F8C8D]">
+                  <span className="mt-0.5 block truncate text-[12px] text-[#5A6A75]">
                     {blurb}
                   </span>
                 ) : null}
@@ -627,7 +679,11 @@ function IndustryBundle({
                     <Icon className="h-3.5 w-3.5" aria-hidden />
                   </span>
                   <span>{item.name}</span>
-                  {item.maturity === "pilot" ? <PilotBadge label={labels.pilot} /> : null}
+                  {item.maturity === "pilot" ? (
+                    <span className="text-[11px] font-semibold text-[#5A6A75]">
+                      {labels.pilot.toLowerCase()}
+                    </span>
+                  ) : null}
                 </Link>
               ) : (
                 <span className="flex items-center gap-2 px-2 py-1.5 text-sm text-[#34495E]">
@@ -642,7 +698,7 @@ function IndustryBundle({
   );
 }
 
-function CalcPromo({
+function CalcPromoStrip({
   href,
   labels,
   location,
@@ -652,16 +708,16 @@ function CalcPromo({
   location: string;
 }) {
   return (
-    <div className="flex flex-col justify-between rounded-2xl border border-[#2980B9]/30 bg-[#EBF5FB] p-4">
-      <div>
-        <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-white text-[#2980B9]">
-          <Calculator className="h-5 w-5" aria-hidden />
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#2980B9]/25 bg-[#EBF5FB] px-4 py-3">
+      <div className="flex min-w-0 items-center gap-3">
+        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-[#2980B9]">
+          <Calculator className="h-4 w-4" aria-hidden />
         </span>
-        <p className="mt-3 m-0 text-sm font-semibold text-[#34495E]">{labels.calcCardTitle}</p>
+        <p className="m-0 text-sm font-semibold text-[#34495E]">{labels.calcCardTitle}</p>
       </div>
       <Link
         href={href}
-        className={`${PRIMARY_BUTTON_CLASS} mt-4 inline-flex justify-center text-center text-xs no-underline`}
+        className={`${PRIMARY_BUTTON_CLASS} inline-flex shrink-0 justify-center text-center text-xs no-underline`}
         onClick={() => track("cta_calc_click", { location })}
       >
         {labels.calcCardCta}

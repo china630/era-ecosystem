@@ -52,7 +52,7 @@ export async function fetchSatelliteSsoTicket(
 export async function fetchSatelliteLaunchUrl(
   accessToken: string,
   satelliteKey: string,
-): Promise<{ baseUrl: string; source: "registry" | "env" } | null> {
+): Promise<{ baseUrl: string; source: "registry" | "env" | "system_config" } | null> {
   try {
     const q = encodeURIComponent(satelliteKey);
     const res = await orchFetch(`/v1/satellites/launch-url?satelliteKey=${q}`, {
@@ -62,12 +62,18 @@ export async function fetchSatelliteLaunchUrl(
     if (!res.ok) return null;
     const data = (await res.json()) as {
       baseUrl?: string;
-      source?: "registry" | "env";
+      source?: "registry" | "env" | "system_config";
     };
     if (!data.baseUrl) return null;
+    const source =
+      data.source === "registry"
+        ? "registry"
+        : data.source === "system_config"
+          ? "system_config"
+          : "env";
     return {
       baseUrl: data.baseUrl.replace(/\/$/, ""),
-      source: data.source === "registry" ? "registry" : "env",
+      source,
     };
   } catch {
     return null;

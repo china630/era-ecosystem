@@ -45,9 +45,23 @@ type ModRow = {
     maturity: string | null;
     sortOrder: number;
     showAsSubsection: boolean;
+    groupKey: string | null;
+    groupNames: LocaleMap;
     names: LocaleMap;
     descriptions: LocaleMap;
   } | null;
+};
+
+type PresetRow = {
+  slug: string;
+  industrySlug: string;
+  visibility: string;
+  sortOrder: number;
+  isDefault: boolean;
+  names: LocaleMap;
+  descriptions: LocaleMap;
+  calcPrefill: unknown;
+  scalePresets: unknown;
 };
 
 type IndustryItem = {
@@ -94,7 +108,13 @@ type EdgeRow = {
   labels: LocaleMap;
 };
 
-type Tab = "products" | "modules" | "industries" | "edges" | "settings";
+type Tab =
+  | "products"
+  | "modules"
+  | "industries"
+  | "presets"
+  | "edges"
+  | "settings";
 
 function asMap(v: unknown): LocaleMap {
   if (!v || typeof v !== "object") return {};
@@ -110,9 +130,11 @@ export default function SiteCatalogAdminPage() {
   const [keys, setKeys] = useState<CommercialKeys>({ satellites: [], modules: [] });
   const [settings, setSettings] = useState<SiteConfigRow[]>([]);
   const [edges, setEdges] = useState<EdgeRow[]>([]);
+  const [presets, setPresets] = useState<PresetRow[]>([]);
   const [selectedSat, setSelectedSat] = useState("");
   const [selectedMod, setSelectedMod] = useState("");
   const [selectedInd, setSelectedInd] = useState("");
+  const [selectedPreset, setSelectedPreset] = useState("");
   const [selectedEdge, setSelectedEdge] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -161,6 +183,26 @@ export default function SiteCatalogAdminPage() {
   const [modDescRu, setModDescRu] = useState("");
   const [modDescEn, setModDescEn] = useState("");
   const [modSubsection, setModSubsection] = useState(true);
+  const [modGroupKey, setModGroupKey] = useState("");
+  const [modGroupNameAz, setModGroupNameAz] = useState("");
+  const [modGroupNameRu, setModGroupNameRu] = useState("");
+  const [modGroupNameEn, setModGroupNameEn] = useState("");
+
+  // Preset form
+  const [presetVis, setPresetVis] = useState("VISIBLE");
+  const [presetSort, setPresetSort] = useState("0");
+  const [presetDefault, setPresetDefault] = useState(false);
+  const [presetIndustrySlug, setPresetIndustrySlug] = useState("");
+  const [presetNameAz, setPresetNameAz] = useState("");
+  const [presetNameRu, setPresetNameRu] = useState("");
+  const [presetNameEn, setPresetNameEn] = useState("");
+  const [presetDescAz, setPresetDescAz] = useState("");
+  const [presetDescRu, setPresetDescRu] = useState("");
+  const [presetDescEn, setPresetDescEn] = useState("");
+  const [presetCalcJson, setPresetCalcJson] = useState("{}");
+  const [presetScaleJson, setPresetScaleJson] = useState("[]");
+  const [newPresetSlug, setNewPresetSlug] = useState("");
+  const [newPresetIndustry, setNewPresetIndustry] = useState("");
 
   // Industry form
   const [indNames, setIndNames] = useState<LocaleMap>({});
@@ -174,13 +216,14 @@ export default function SiteCatalogAdminPage() {
     setLoading(true);
     setError(null);
     try {
-      const [sRes, mRes, iRes, kRes, cRes, eRes] = await Promise.all([
+      const [sRes, mRes, iRes, kRes, cRes, eRes, pRes] = await Promise.all([
         cpAdminFetch("site-catalog/satellites"),
         cpAdminFetch("site-catalog/modules"),
         cpAdminFetch("site-catalog/industries"),
         cpAdminFetch("site-catalog/commercial-keys"),
         cpAdminFetch("system-config"),
         cpAdminFetch("site-catalog/edges"),
+        cpAdminFetch("site-catalog/presets"),
       ]);
       if (!sRes.ok || !mRes.ok || !iRes.ok) {
         setError(t("loadFailed"));
@@ -194,9 +237,11 @@ export default function SiteCatalogAdminPage() {
         : { satellites: [], modules: [] };
       const cData = cRes.ok ? ((await cRes.json()) as SiteConfigRow[]) : [];
       const eData = eRes.ok ? ((await eRes.json()) as EdgeRow[]) : [];
+      const pData = pRes.ok ? ((await pRes.json()) as PresetRow[]) : [];
       setSats(Array.isArray(sData) ? sData : []);
       setMods(Array.isArray(mData) ? mData : []);
       setIndustries(Array.isArray(iData) ? iData : []);
+      setPresets(Array.isArray(pData) ? pData : []);
       setKeys(kData);
       setSettings(
         Array.isArray(cData)
@@ -229,6 +274,39 @@ export default function SiteCatalogAdminPage() {
     () => edges.find((e) => e.id === selectedEdge) ?? null,
     [edges, selectedEdge],
   );
+  const preset = useMemo(
+    () => presets.find((p) => p.slug === selectedPreset) ?? null,
+    [presets, selectedPreset],
+  );
+
+  function jsonFieldError(field: string): string {
+    return `${field}: invalid JSON`;
+  }
+
+  function parseJsonObject(text: string, field: string): Record<string, unknown> | null {
+    const trimmed = text.trim() || "{}";
+    try {
+      const v = JSON.parse(trimmed) as unknown;
+      if (!v || typeof v !== "object" || Array.isArray(v)) {
+        setError(jsonFieldError(field));
+        return null;
+      }
+      return v as Record<string, unknown>;
+    } catch {
+      setError(jsonFieldError(field));
+      return null;
+    }
+  }
+
+  function parseJsonValue(text: string, field: string): unknown | null {
+    const trimmed = text.trim() || "[]";
+    try {
+      return JSON.parse(trimmed) as unknown;
+    } catch {
+      setError(jsonFieldError(field));
+      return null;
+    }
+  }
 
   function selectEdge(row: EdgeRow) {
     setSelectedEdge(row.id);
@@ -310,6 +388,11 @@ export default function SiteCatalogAdminPage() {
     setModMat(row.profile?.maturity ?? "");
     setModSort(String(row.profile?.sortOrder ?? 0));
     setModSubsection(row.profile?.showAsSubsection ?? true);
+    setModGroupKey(row.profile?.groupKey ?? "");
+    const gn = asMap(row.profile?.groupNames);
+    setModGroupNameAz(gn.az ?? "");
+    setModGroupNameRu(gn.ru ?? "");
+    setModGroupNameEn(gn.en ?? "");
     const n = asMap(row.profile?.names);
     const d = asMap(row.profile?.descriptions);
     setModNameAz(n.az ?? row.commercialName);
@@ -318,6 +401,28 @@ export default function SiteCatalogAdminPage() {
     setModDescAz(d.az ?? "");
     setModDescRu(d.ru ?? "");
     setModDescEn(d.en ?? "");
+  }
+
+  function selectPreset(row: PresetRow) {
+    setSelectedPreset(row.slug);
+    setPresetVis(row.visibility);
+    setPresetSort(String(row.sortOrder ?? 0));
+    setPresetDefault(Boolean(row.isDefault));
+    setPresetIndustrySlug(row.industrySlug);
+    const n = asMap(row.names);
+    const d = asMap(row.descriptions);
+    setPresetNameAz(n.az ?? "");
+    setPresetNameRu(n.ru ?? "");
+    setPresetNameEn(n.en ?? "");
+    setPresetDescAz(d.az ?? "");
+    setPresetDescRu(d.ru ?? "");
+    setPresetDescEn(d.en ?? "");
+    setPresetCalcJson(
+      JSON.stringify(row.calcPrefill ?? {}, null, 2),
+    );
+    setPresetScaleJson(
+      JSON.stringify(row.scalePresets ?? [], null, 2),
+    );
   }
 
   function selectInd(row: IndustryRow) {
@@ -392,6 +497,12 @@ export default function SiteCatalogAdminPage() {
             showAsSubsection: modSubsection,
             names: { az: modNameAz, ru: modNameRu, en: modNameEn },
             descriptions: { az: modDescAz, ru: modDescRu, en: modDescEn },
+            groupKey: modGroupKey.trim() || null,
+            groupNames: {
+              az: modGroupNameAz.trim() || undefined,
+              ru: modGroupNameRu.trim() || undefined,
+              en: modGroupNameEn.trim() || undefined,
+            },
           }),
         },
       );
@@ -399,6 +510,97 @@ export default function SiteCatalogAdminPage() {
         setError(t("saveFailed"));
         return;
       }
+      setMsg(t("saveOk"));
+      await load();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function savePreset(e: React.FormEvent) {
+    e.preventDefault();
+    if (!selectedPreset) return;
+    setBusy(true);
+    setError(null);
+    setMsg(null);
+    const calcPrefill = parseJsonObject(presetCalcJson, t("calcPrefill"));
+    if (calcPrefill === null) {
+      setBusy(false);
+      return;
+    }
+    const scalePresets = parseJsonValue(presetScaleJson, t("scalePresets"));
+    if (scalePresets === null) {
+      setBusy(false);
+      return;
+    }
+    try {
+      const res = await cpAdminFetch(
+        `site-catalog/presets/${encodeURIComponent(selectedPreset)}`,
+        {
+          method: "PATCH",
+          body: JSON.stringify({
+            visibility: presetVis,
+            sortOrder: Number(presetSort) || 0,
+            isDefault: presetDefault,
+            industrySlug: presetIndustrySlug.trim() || undefined,
+            names: {
+              az: presetNameAz,
+              ru: presetNameRu,
+              en: presetNameEn,
+            },
+            descriptions: {
+              az: presetDescAz,
+              ru: presetDescRu,
+              en: presetDescEn,
+            },
+            calcPrefill,
+            scalePresets,
+          }),
+        },
+      );
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        setError(
+          typeof (body as { message?: string }).message === "string"
+            ? (body as { message: string }).message
+            : t("saveFailed"),
+        );
+        return;
+      }
+      setMsg(t("saveOk"));
+      await load();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function createPreset() {
+    const slug = newPresetSlug.trim().toLowerCase();
+    const industrySlug = newPresetIndustry.trim();
+    if (!slug || !industrySlug) return;
+    setBusy(true);
+    setError(null);
+    setMsg(null);
+    try {
+      const res = await cpAdminFetch("site-catalog/presets", {
+        method: "POST",
+        body: JSON.stringify({
+          slug,
+          industrySlug,
+          names: { az: slug, ru: slug, en: slug },
+          visibility: "DRAFT",
+        }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        setError(
+          typeof (body as { message?: string }).message === "string"
+            ? (body as { message: string }).message
+            : t("saveFailed"),
+        );
+        return;
+      }
+      setNewPresetSlug("");
       setMsg(t("saveOk"));
       await load();
     } finally {
@@ -496,6 +698,7 @@ export default function SiteCatalogAdminPage() {
     { id: "products", label: t("tabProducts") },
     { id: "modules", label: t("tabModules") },
     { id: "industries", label: t("tabIndustries") },
+    { id: "presets", label: t("tabPresets") },
     { id: "edges", label: t("tabEdges") },
     { id: "settings", label: t("tabSettings") },
   ];
@@ -751,6 +954,32 @@ export default function SiteCatalogAdminPage() {
                 />
                 {t("showAsSubsection")}
               </label>
+              <label className="block text-xs font-medium text-[#7F8C8D]">
+                {t("groupKey")}
+                <input
+                  className={`${MODAL_INPUT_CLASS} mt-1`}
+                  value={modGroupKey}
+                  onChange={(e) => setModGroupKey(e.target.value)}
+                  placeholder="operations"
+                />
+              </label>
+              <div className="grid gap-2 sm:grid-cols-3">
+                {(
+                  [
+                    ["az", modGroupNameAz, setModGroupNameAz],
+                    ["ru", modGroupNameRu, setModGroupNameRu],
+                    ["en", modGroupNameEn, setModGroupNameEn],
+                  ] as const
+                ).map(([loc, val, setVal]) => (
+                  <input
+                    key={`grp-${loc}`}
+                    className={MODAL_INPUT_CLASS}
+                    value={val}
+                    onChange={(e) => setVal(e.target.value)}
+                    placeholder={`${loc} ${t("groupNames")}`}
+                  />
+                ))}
+              </div>
               <p className="text-xs font-semibold text-[#7F8C8D]">{t("modDescriptions")}</p>
               {(
                 [
@@ -968,6 +1197,199 @@ export default function SiteCatalogAdminPage() {
             </form>
           ) : (
             <p className="text-sm text-[#7F8C8D]">{t("selectIndustry")}</p>
+          )}
+        </div>
+      ) : null}
+
+      {tab === "presets" ? (
+        <div className="grid gap-4 lg:grid-cols-[18rem_1fr]">
+          <div className="space-y-3">
+            <div className={CARD_CONTAINER_CLASS}>
+              <p className="border-b border-[#EBEDF0] px-3 py-2 text-xs text-[#7F8C8D]">
+                {t("presetsHint")}
+              </p>
+              <ul className="max-h-[55vh] divide-y divide-[#EBEDF0] overflow-auto">
+                {presets.map((row) => {
+                  const n = asMap(row.names);
+                  const label =
+                    n.en || n.ru || n.az || row.slug;
+                  return (
+                    <li key={row.slug}>
+                      <button
+                        type="button"
+                        className={`w-full px-3 py-2 text-left text-sm ${
+                          selectedPreset === row.slug
+                            ? "bg-[#EBF5FB] font-medium text-[#2980B9]"
+                            : "text-[#34495E]"
+                        }`}
+                        onClick={() => selectPreset(row)}
+                      >
+                        <span className="block">{label}</span>
+                        <span className="block text-xs text-[#7F8C8D]">
+                          {row.slug} · {row.industrySlug}
+                          {row.isDefault ? ` · ${t("isDefault")}` : ""}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              {presets.length === 0 ? (
+                <p className="p-3 text-sm text-[#7F8C8D]">{t("emptyPresets")}</p>
+              ) : null}
+            </div>
+            <div className={`${CARD_CONTAINER_CLASS} space-y-2 p-3`}>
+              <input
+                className={MODAL_INPUT_CLASS}
+                value={newPresetSlug}
+                onChange={(e) => setNewPresetSlug(e.target.value)}
+                placeholder="slug"
+              />
+              <select
+                className={MODAL_INPUT_CLASS}
+                value={newPresetIndustry}
+                onChange={(e) => setNewPresetIndustry(e.target.value)}
+              >
+                <option value="">{t("selectIndustry")}</option>
+                {industries.map((indRow) => (
+                  <option key={indRow.slug} value={indRow.slug}>
+                    {asMap(indRow.names).en ||
+                      asMap(indRow.names).ru ||
+                      indRow.slug}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                className={SECONDARY_BUTTON_CLASS}
+                disabled={
+                  busy || !newPresetSlug.trim() || !newPresetIndustry.trim()
+                }
+                onClick={() => void createPreset()}
+              >
+                {t("createPreset")}
+              </button>
+            </div>
+          </div>
+          {preset ? (
+            <form
+              onSubmit={(e) => void savePreset(e)}
+              className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}
+            >
+              <p className="text-sm font-semibold text-[#34495E]">{preset.slug}</p>
+              <label className="block text-xs font-medium text-[#7F8C8D]">
+                {t("selectIndustry")}
+                <select
+                  className={`${MODAL_INPUT_CLASS} mt-1`}
+                  value={presetIndustrySlug}
+                  onChange={(e) => setPresetIndustrySlug(e.target.value)}
+                  required
+                >
+                  {industries.map((indRow) => (
+                    <option key={indRow.slug} value={indRow.slug}>
+                      {indRow.slug}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <label className="block text-xs font-medium text-[#7F8C8D]">
+                  {t("visibility")}
+                  <select
+                    className={`${MODAL_INPUT_CLASS} mt-1`}
+                    value={presetVis}
+                    onChange={(e) => setPresetVis(e.target.value)}
+                  >
+                    <option value="VISIBLE">VISIBLE</option>
+                    <option value="HIDDEN">HIDDEN</option>
+                    <option value="DRAFT">DRAFT</option>
+                  </select>
+                </label>
+                <label className="block text-xs font-medium text-[#7F8C8D]">
+                  {t("sortOrder")}
+                  <input
+                    className={`${MODAL_INPUT_CLASS} mt-1`}
+                    value={presetSort}
+                    onChange={(e) => setPresetSort(e.target.value)}
+                  />
+                </label>
+                <label className="flex items-end gap-2 pb-2 text-xs text-[#34495E]">
+                  <input
+                    type="checkbox"
+                    className={MODAL_CHECKBOX_CLASS}
+                    checked={presetDefault}
+                    onChange={(e) => setPresetDefault(e.target.checked)}
+                  />
+                  {t("isDefault")}
+                </label>
+              </div>
+              {(
+                [
+                  [
+                    "az",
+                    presetNameAz,
+                    setPresetNameAz,
+                    presetDescAz,
+                    setPresetDescAz,
+                  ],
+                  [
+                    "ru",
+                    presetNameRu,
+                    setPresetNameRu,
+                    presetDescRu,
+                    setPresetDescRu,
+                  ],
+                  [
+                    "en",
+                    presetNameEn,
+                    setPresetNameEn,
+                    presetDescEn,
+                    setPresetDescEn,
+                  ],
+                ] as const
+              ).map(([loc, n, sn, d, sd]) => (
+                <div key={loc} className="space-y-2 border-t border-[#EBEDF0] pt-3">
+                  <p className="text-xs font-semibold uppercase text-[#7F8C8D]">
+                    {loc}
+                  </p>
+                  <input
+                    className={MODAL_INPUT_CLASS}
+                    value={n}
+                    onChange={(e) => sn(e.target.value)}
+                    placeholder={t("name")}
+                  />
+                  <textarea
+                    className={`${MODAL_INPUT_CLASS} min-h-[2.5rem]`}
+                    value={d}
+                    onChange={(e) => sd(e.target.value)}
+                    placeholder={t("description")}
+                  />
+                </div>
+              ))}
+              <label className="block text-xs font-medium text-[#7F8C8D]">
+                {t("calcPrefill")}
+                <textarea
+                  className={`${MODAL_INPUT_CLASS} mt-1 min-h-[8rem] font-mono text-xs`}
+                  value={presetCalcJson}
+                  onChange={(e) => setPresetCalcJson(e.target.value)}
+                  spellCheck={false}
+                />
+              </label>
+              <label className="block text-xs font-medium text-[#7F8C8D]">
+                {t("scalePresets")}
+                <textarea
+                  className={`${MODAL_INPUT_CLASS} mt-1 min-h-[6rem] font-mono text-xs`}
+                  value={presetScaleJson}
+                  onChange={(e) => setPresetScaleJson(e.target.value)}
+                  spellCheck={false}
+                />
+              </label>
+              <button type="submit" className={PRIMARY_BUTTON_CLASS} disabled={busy}>
+                {t("save")}
+              </button>
+            </form>
+          ) : (
+            <p className="text-sm text-[#7F8C8D]">{t("selectPreset")}</p>
           )}
         </div>
       ) : null}

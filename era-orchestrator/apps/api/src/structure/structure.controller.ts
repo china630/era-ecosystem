@@ -14,6 +14,7 @@ import {
 import { CurrentUser } from "../common/decorators/current-user.decorator";
 import { JwtAuthGuard } from "../common/guards/jwt-auth.guard";
 import type { EraJwtPayload } from "../auth/jwt-payload.type";
+import { CreateDepartmentOrgDto } from "../admin/dto/create-department-org.dto";
 import {
   CreateCommercialOutletDto,
   SuspendSatelliteDto,
@@ -52,6 +53,15 @@ export class StructureController {
       satelliteKey,
       body.suspend === true,
     );
+  }
+
+  @Post("departments")
+  createDepartment(
+    @CurrentUser() user: EraJwtPayload,
+    @Body() dto: CreateDepartmentOrgDto,
+  ) {
+    const orgId = this.requireOrgId(user);
+    return this.structure.createDepartment(user.sub, orgId, dto);
   }
 
   @Get("outlets")

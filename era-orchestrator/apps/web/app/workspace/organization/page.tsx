@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   CatalogField,
@@ -13,6 +13,7 @@ import { useRequireAuth } from "../../../lib/use-require-auth";
 import { orchFetch } from "../../../lib/orch-api";
 import { useAuth } from "../../../lib/auth-context";
 import { GuestAppSection } from "../../../components/organization/guest-app-section";
+import { PlatformAppsShell } from "../../../components/platform/platform-apps-shell";
 
 type Contact = {
   id?: string;
@@ -49,27 +50,6 @@ type Profile = {
   print?: Record<string, string>;
 };
 
-const CONTACT_KIND_OPTIONS = [
-  "PHONE",
-  "MOBILE",
-  "EMAIL",
-  "WEBSITE",
-  "WHATSAPP",
-  "TELEGRAM",
-  "FAX",
-].map((code) => ({ value: code, label: code }));
-const ADDRESS_KIND_OPTIONS = ["LEGAL", "POSTAL", "SITE", "BRANCH"].map(
-  (code) => ({ value: code, label: code }),
-);
-const PURPOSE_OPTIONS = [
-  "GENERAL",
-  "LEGAL",
-  "BILLING",
-  "BOOKING",
-  "EMERGENCY",
-  "PRINT",
-].map((code) => ({ value: code, label: code }));
-
 export default function OrganizationProfilePage() {
   const { ready } = useRequireAuth();
   const { token } = useAuth();
@@ -78,6 +58,48 @@ export default function OrganizationProfilePage() {
   const savingLabel = t("saving");
   const removeLabel = t("remove");
   const reloadLabel = t("reload");
+
+  const CONTACT_KIND_OPTIONS = useMemo(
+    () =>
+      (
+        [
+          ["PHONE", "kindPhone"],
+          ["MOBILE", "kindMobile"],
+          ["EMAIL", "kindEmail"],
+          ["WEBSITE", "kindWebsite"],
+          ["WHATSAPP", "kindWhatsapp"],
+          ["TELEGRAM", "kindTelegram"],
+          ["FAX", "kindFax"],
+        ] as const
+      ).map(([value, key]) => ({ value, label: t(key) })),
+    [t],
+  );
+  const ADDRESS_KIND_OPTIONS = useMemo(
+    () =>
+      (
+        [
+          ["LEGAL", "addrLegal"],
+          ["POSTAL", "addrPostal"],
+          ["SITE", "addrSite"],
+          ["BRANCH", "addrBranch"],
+        ] as const
+      ).map(([value, key]) => ({ value, label: t(key) })),
+    [t],
+  );
+  const PURPOSE_OPTIONS = useMemo(
+    () =>
+      (
+        [
+          ["GENERAL", "purposeGeneral"],
+          ["LEGAL", "purposeLegal"],
+          ["BILLING", "purposeBilling"],
+          ["BOOKING", "purposeBooking"],
+          ["EMERGENCY", "purposeEmergency"],
+          ["PRINT", "purposePrint"],
+        ] as const
+      ).map(([value, key]) => ({ value, label: t(key) })),
+    [t],
+  );
 
   const [profile, setProfile] = useState<Profile | null>(null);
   const [tradeName, setTradeName] = useState("");
@@ -161,6 +183,7 @@ export default function OrganizationProfilePage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4 p-4">
+      <PlatformAppsShell>
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
 
       {profile?.operatingMode === "DEPARTMENT" ? (
@@ -179,7 +202,7 @@ export default function OrganizationProfilePage() {
       ) : null}
 
       <section className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}>
-        <h2 className="text-sm font-semibold">{t("legalBlock")}</h2>
+        <h2 className="text-sm font-semibold">{t("sectionLegal")}</h2>
         <label className="block text-xs text-[#7F8C8D]">
           {t("legalName")}
           <input
@@ -215,6 +238,10 @@ export default function OrganizationProfilePage() {
             />
           </label>
         </div>
+      </section>
+
+      <section className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}>
+        <h2 className="text-sm font-semibold">{t("sectionBranding")}</h2>
         <label className="block text-xs text-[#7F8C8D]">
           {t("logoUrl")}
           <input
@@ -236,7 +263,7 @@ export default function OrganizationProfilePage() {
 
       <section className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}>
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold">{t("contacts")}</h2>
+          <h2 className="text-sm font-semibold">{t("sectionContacts")}</h2>
           <button
             type="button"
             className={SECONDARY_BUTTON_CLASS}
@@ -330,7 +357,7 @@ export default function OrganizationProfilePage() {
 
       <section className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}>
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold">{t("addresses")}</h2>
+          <h2 className="text-sm font-semibold">{t("sectionAddresses")}</h2>
           <button
             type="button"
             className={SECONDARY_BUTTON_CLASS}
@@ -406,6 +433,7 @@ export default function OrganizationProfilePage() {
         </button>
       </div>
       {token ? <GuestAppSection token={token} /> : null}
+      </PlatformAppsShell>
     </div>
   );
 }

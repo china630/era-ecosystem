@@ -17,11 +17,16 @@ async function fetchSiteCatalogRaw(locale: string): Promise<SiteCatalogResponse>
     const res = await fetch(url, { next: { revalidate: 120 } });
     if (!res.ok) return emptySiteCatalog();
     const body = (await res.json()) as SiteCatalogResponse;
-    if (body.unavailable) return { ...emptySiteCatalog(), ...body, unavailable: true };
-    return {
+    const normalized: SiteCatalogResponse = {
+      ...emptySiteCatalog(),
       ...body,
       edges: body.edges ?? [],
+      industryPresets: body.industryPresets ?? [],
+      satellites: body.satellites ?? [],
+      industries: body.industries ?? [],
     };
+    if (body.unavailable) return { ...normalized, unavailable: true };
+    return normalized;
   } catch {
     return emptySiteCatalog();
   }

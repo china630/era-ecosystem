@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { requestOrganizationId } from '@/lib/request-organization';
 import { getCalendarDaysRange } from '@era/satellite-kit';
 import { bakuCivilUtcDate } from '@era/satellite-kit/time';
 import { PDF_FONT_UNICODE, registerUnicodeFonts } from '@/lib/reports/pdf-font';
@@ -1351,10 +1352,7 @@ export async function ensureNaftaLaundryCatalog() {
 }
 
 async function orgId(): Promise<string> {
-  const first = await prisma.laundryItem.findFirst({ select: { organizationId: true } });
-  if (first) return first.organizationId;
-  const hk = await prisma.hkHotelPolicy.findFirst({ select: { organizationId: true } });
-  return hk?.organizationId ?? 'default';
+  return requestOrganizationId();
 }
 
 export function inventoryOooCount(rooms: { inventoryStatus?: string | null; status?: string | null }[]) {

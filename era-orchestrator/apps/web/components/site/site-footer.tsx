@@ -3,8 +3,7 @@ import Link from "next/link";
 import type { Locale } from "@era/i18n-common";
 import { PRIMARY_BUTTON_CLASS, PublicLegalFooter, SECONDARY_BUTTON_CLASS } from "@era/satellite-kit/ui";
 import type { SiteNavLabels } from "../../lib/i18n/site-nav-copy";
-import { appUrl } from "../../lib/site/site-origins";
-import { calcPublicHref } from "../../lib/site/calc-href-for-industry";
+import { calcWizardHref } from "../../lib/site/calc-wizard-href";
 import { siteLocalePath } from "../../lib/site/locale-path";
 import type { SiteCatalogResponse } from "../../lib/site/site-catalog-types";
 import { PilotBadge } from "./pilot-badge";
@@ -102,11 +101,7 @@ export function SiteFooter({ locale, catalog, labels, contactExtras }: Props) {
         <FooterColumn title={labels.resources}>
           <ul className="m-0 list-none space-y-1.5 p-0 text-sm">
             <FooterLink locale={locale} href="/help" label={labels.faq} />
-            <li>
-              <a href={appUrl("/partner")} className="text-[#34495E] no-underline hover:text-[#2980B9]">
-                {labels.partner}
-              </a>
-            </li>
+            <FooterLink locale={locale} href="/partners" label={labels.partner} />
             <FooterLink locale={locale} href="/contact" label={labels.contact} />
             <FooterLink locale={locale} href="/terms" label={labels.terms} />
             <FooterLink locale={locale} href="/pricing" label={labels.pricing} />
@@ -144,12 +139,12 @@ export function SiteFooter({ locale, catalog, labels, contactExtras }: Props) {
             ) : null}
           </ul>
           <div className="flex flex-col gap-2">
-            <a
-              href={appUrl("/register-org")}
+            <Link
+              href={siteLocalePath(locale, "/register-org")}
               className={`${PRIMARY_BUTTON_CLASS} text-center text-xs no-underline`}
             >
               {labels.ctaTrial}
-            </a>
+            </Link>
             <Link
               href={siteLocalePath(locale, "/demo")}
               className="text-center text-sm font-medium text-[#34495E] no-underline hover:text-[#2980B9]"
@@ -157,7 +152,7 @@ export function SiteFooter({ locale, catalog, labels, contactExtras }: Props) {
               {labels.ctaDemo}
             </Link>
             <Link
-              href={calcPublicHref()}
+              href={calcWizardHref(locale, { mode: "pick" })}
               className={`${SECONDARY_BUTTON_CLASS} text-center text-xs text-[#2980B9] no-underline`}
             >
               {labels.calculator}
@@ -167,10 +162,16 @@ export function SiteFooter({ locale, catalog, labels, contactExtras }: Props) {
       </div>
 
       <div className="border-t border-[#EBEDF0]">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-4 text-sm text-[#7F8C8D] sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-4 text-sm text-[#5A6A75] sm:flex-row sm:items-center sm:justify-between">
           <span>© {year} ERA 365</span>
           <PublicLegalFooter
             locale={locale}
+            faqHref={siteLocalePath(locale, "/help")}
+            urls={{
+              terms: siteLocalePath(locale, "/terms"),
+              privacy: siteLocalePath(locale, "/privacy"),
+              status: siteLocalePath(locale, "/status"),
+            }}
             labels={{
               navAria: legal.navAria,
               faq: legal.faq,

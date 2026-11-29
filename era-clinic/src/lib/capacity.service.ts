@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { requireRequestTenant } from "@/lib/request-tenant";
 import { getResourceCalendar } from "@/lib/procedure-scheduling.service";
 import { dispatchSatelliteEvent } from "@/lib/dispatch-satellite-event";
 import {
@@ -189,7 +190,7 @@ export async function getCapacitySummary(
 /** Publish capacity changed event when risk level differs from last published. */
 export async function evaluateAndPublishCapacity(refDate = new Date()) {
   const summary = await getCapacitySummary(refDate);
-  const tenant = await prisma.tenant.findFirst({ orderBy: { createdAt: "asc" } });
+  const tenant = await requireRequestTenant();
   const prev = tenant?.lastCapacityRiskLevel ?? null;
 
   if (prev === summary.riskLevel) {

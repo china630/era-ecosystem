@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ERA 365 — макет калькулятора v3.1</title>
+<style>
+:root{--ink:#34495E;--blue:#2980B9;--blue-dark:#2471A3;--muted:#5A6A75;--line:#D5DADF;--tint:#EBF5FB;--bg:#F7F9FA;--white:#fff;--ok:#1E7A45;--warn:#8A6A12;--overlay:rgba(52,73,94,.38);--shadow:0 10px 32px rgba(52,73,94,.08);--radius:16px}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.5;color:var(--ink);background:var(--bg)}
+a{color:var(--blue)}:focus-visible{outline:2px solid var(--blue-dark);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.mock-note{font-size:12px;color:var(--muted);padding:8px 24px;text-align:center;background:#fff;border-bottom:1px solid var(--line)}
+.exmark{color:var(--muted);font-weight:650;font-size:11px}
+header.site{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid rgba(213,218,223,.85)}
+.header-inner{max-width:1120px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;gap:8px;position:relative}
+.logo{font-weight:700;font-size:18px;letter-spacing:-.03em;color:var(--ink);text-decoration:none;margin-right:8px}
+nav.main{display:flex;align-items:center;gap:2px;flex:1}
+nav.main a,nav.main .navlink{color:var(--ink);text-decoration:none;font-size:14px;font-weight:500;padding:8px 12px;border-radius:8px;background:0;border:0;cursor:pointer;font-family:inherit}
+nav.main a:hover,nav.main .navlink:hover{color:var(--blue)}
+nav.main .navlink.is-open{color:var(--blue);background:var(--tint)}
+.header-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+.lang{font-size:12px;font-weight:600;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 8px;color:var(--ink)}
+.link-quiet{font-size:14px;font-weight:500;color:var(--ink);text-decoration:none;padding:6px 8px}
+.link-quiet:hover{color:var(--blue)}
+.burger{display:none;width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:#fff;align-items:center;justify-content:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;border-radius:10px;font-weight:600;font-size:14px;text-decoration:none;padding:10px 16px;border:1px solid transparent;cursor:pointer;font-family:inherit;line-height:1.2;white-space:nowrap}
+.btn-primary{background:var(--blue);color:#fff}.btn-primary:hover{background:var(--blue-dark)}
+.btn-secondary{background:#fff;color:var(--blue);border-color:var(--blue)}
+.btn-ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn-lg{padding:13px 22px;font-size:15px}
+h1{font-size:52px;line-height:1.08;letter-spacing:-.035em;margin:0 0 18px;font-weight:700;color:var(--ink)}
+h2{font-size:30px;line-height:1.2;letter-spacing:-.025em;margin:0 0 12px;font-weight:700}
+h3{font-size:17px;margin:0 0 6px;font-weight:650}
+.lead{font-size:18px;color:var(--muted);margin:0 0 16px;max-width:38rem}
+.muted{color:var(--muted)}.fine{font-size:13px;color:var(--muted)}
+.section{padding:80px 0}.section.alt{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.kicker{margin:0 0 8px;font-size:12px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
+.hero-actions{display:flex;flex-wrap:nowrap;gap:12px;align-items:center;margin:28px 0 12px}
+.hero-actions .btn{white-space:nowrap}
+.grid-2{display:grid;grid-template-columns:minmax(400px,.95fr) 1.25fr;gap:36px;align-items:center}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.industries{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 16px;text-decoration:none;color:inherit;display:block}
+a.card:hover{border-color:rgba(41,128,185,.45)}
+.icon-box{width:36px;height:36px;border-radius:10px;background:var(--tint);color:var(--blue);display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.icon-box svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tile-name{font-weight:650;margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tile-line{margin:0;font-size:14px;color:var(--muted);line-height:1.4}
+.pilot-quiet{font-size:11px;font-weight:650;color:var(--muted);letter-spacing:.02em}
+.price-row{font-size:15px;margin:0 0 8px}
+.price-row b,.price-strong{font-size:22px;font-weight:700;white-space:nowrap;letter-spacing:-.02em}
+.formula{background:var(--tint);border-radius:12px;padding:14px 18px;font-size:15px}
+.step-num{width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;margin-bottom:10px}
+footer.site{background:#fff;border-top:1px solid var(--line);padding:40px 0 24px}
+.footer-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:24px}
+footer a{color:var(--ink);text-decoration:none;font-size:14px}footer a:hover{color:var(--blue)}
+.footer-col h3{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+.footer-col p,.footer-col a,.footer-col li{margin:0 0 8px}.footer-col ul{list-style:none;margin:0;padding:0}
+.footer-bottom{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.cta-band{background:var(--blue);color:#fff;padding:64px 0;text-align:center}
+.cta-band h2{color:#fff}.cta-band .lead{color:rgba(255,255,255,.88);margin-left:auto;margin-right:auto}
+.cta-band .btn-primary{background:#fff;color:var(--blue)}
+.cta-band .btn-secondary{border-color:#fff;color:#fff;background:transparent}
+.cta-band .hero-actions{justify-content:center}
+.status{font-size:11px;font-weight:650;border-radius:999px;padding:2px 8px;display:inline-flex;align-items:center}
+.status-live{background:#E8F6EE;color:var(--ok)}.status-partial{background:#FEF6E4;color:var(--warn)}.status-planned{background:#EEF0F2;color:var(--muted)}
+.pill{font-size:11px;font-weight:650;border-radius:999px;padding:2px 8px;background:var(--tint);color:var(--blue-dark)}
+.pill-mute{background:#EEF0F2;color:var(--muted)}
+.mod-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mod{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:start}
+.mod .en{margin:0;font-size:12px;color:var(--muted)}.mod .desc{margin:2px 0 0;font-size:14px;grid-column:1/-1}
+.mod .model{margin:8px 0 0;font-size:12px;color:var(--muted);grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mod .amt{font-weight:700;font-size:16px;white-space:nowrap;letter-spacing:-.02em}
+.group{margin:0 0 18px}
+.group summary{font-size:16px;font-weight:650;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0 12px}
+.group summary::-webkit-details-marker{display:none}
+.group summary::after{content:"Свернуть";font-size:13px;font-weight:500;color:var(--blue)}
+.group:not([open]) summary::after{content:"Развернуть"}
+.group .count{font-weight:500;color:var(--muted);font-size:13px}
+.stack-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin:20px 0}
+.stack-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.stack-card.hi{border-color:rgba(41,128,185,.45);background:var(--tint)}
+.stack-card .k{font-size:12px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--blue);margin:0 0 8px}
+.sum-box{background:#fff;border:1px dashed var(--line);border-radius:var(--radius);padding:18px 20px;margin-top:8px}
+.sum-row{display:grid;grid-template-columns:1fr auto;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.sum-row:last-of-type{border-bottom:0}.sum-row.total{font-weight:700;font-size:16px;padding-top:12px}.sum-today{color:var(--ok)}
+.int-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+a.int{text-decoration:none;color:inherit}a.int:hover{border-color:rgba(41,128,185,.45)}
+.int h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.int .go{font-size:13px;color:var(--blue);margin:8px 0 0;font-weight:600}
+.faq{max-width:720px;margin:0 auto}details.faq-item{border-bottom:1px solid var(--line);padding:14px 0}
+details.faq-item summary{cursor:pointer;font-weight:650}details.faq-item p{color:var(--muted);margin:8px 0 0}
+.mega-overlay{position:fixed;left:0;right:0;bottom:0;top:64px;background:var(--overlay);z-index:25}
+.mega-anchor{position:relative}
+.mega-panel{position:absolute;top:calc(100% + 8px);left:0;width:min(760px,calc(100vw - 48px));background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:20px 22px 16px;z-index:35;text-align:left}
+.mega-cols{display:grid;grid-template-columns:180px 1fr;gap:20px;align-items:start}
+.mega-ind{display:grid;grid-template-columns:1fr 1fr;gap:2px 24px}
+.mega-panel a{display:block;padding:7px 0;color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
+.mega-panel a:hover{color:var(--blue)}
+.mega-h{font-size:11px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.mega-promo{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;padding:12px 14px;background:var(--tint);border-radius:12px}
+.mega-promo p{margin:0;font-size:14px}
+.calc-shell{display:grid;grid-template-columns:1fr 320px;gap:28px;align-items:start}
+.sticky-quote{position:sticky;top:88px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.mode-switch{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px;margin:0 0 24px}
+.mode-switch span,.mode-switch a{padding:8px 16px;border-radius:9px;font-weight:600;font-size:14px;color:var(--ink);text-decoration:none}
+.mode-switch .on{background:var(--blue);color:#fff}
+.steps-h{display:flex;gap:8px;margin:0 0 20px;flex-wrap:wrap;padding:0}
+.steps-h li{list-style:none;font-size:13px;color:var(--muted);padding:6px 10px;border-radius:999px;background:#fff;border:1px solid var(--line)}
+.steps-h li.on{background:var(--tint);border-color:rgba(41,128,185,.4);color:var(--blue-dark);font-weight:650}
+.choice{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-size:14px}
+.chip.on{border-color:var(--blue);background:var(--tint);color:var(--blue-dark);font-weight:650}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;font-size:14px}
+.quote-zero{font-size:13px;color:var(--ok);font-weight:650}
+.quote-x{font-size:28px;font-weight:700;letter-spacing:-.03em;margin:0 0 4px}
+.quote-actions{display:flex;flex-direction:column;gap:8px;margin-top:14px}.quote-actions .btn{width:100%}
+.scale{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:8px 0 16px}
+.stage{position:relative;background:#fff;border:1px solid var(--line);border-radius:20px;padding:8px 8px 4px;box-shadow:var(--shadow);overflow:hidden}
+.stage svg{width:100%;height:auto;display:block}
+.map-card{position:absolute;right:16px;top:16px;width:min(240px,46%);background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px 12px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .18s ease}
+.map-card.is-open{opacity:1;pointer-events:auto}
+.map-card h2{margin:0 0 4px;font-size:15px}.map-card .tag{margin:0 0 8px;font-size:13px;line-height:1.4;color:var(--muted)}
+.map-card ul{margin:0;padding:0;list-style:none}.map-card li{font-size:12px;line-height:1.45;padding:2px 0}
+.map-card .mods-label{margin:0 0 4px;font-size:11px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:12px 20px;margin-top:12px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:26px;height:0;border-top:2px solid #a9c7db;display:inline-block}
+.sw.partial{border-color:#2980B9;border-top-style:dashed}.sw.planned{border-color:#7F8C8D;border-top-style:dotted}
+.stage-hero .edge-caption{display:none}.stage-hero .name{font-size:13px}.stage-hero .core-name{font-size:14.5px}
+.crumb{font-size:13px;color:var(--muted);margin:0 0 16px}.crumb a{color:var(--muted);text-decoration:none}
+.placeholder-proof{border:1.5px dashed #C5CDD3;border-radius:16px;padding:32px 24px;text-align:center;background:#fff}
+@media (prefers-reduced-motion:reduce){.pulse,.core-ring{animation:none}}
+@media (max-width:900px){
+h1{font-size:34px}
+.grid-2,.grid-3,.grid-4,.industries,.mod-grid,.int-grid,.stack-3,.footer-grid,.mega-cols,.mega-ind{grid-template-columns:1fr 1fr}
+.calc-shell{grid-template-columns:1fr}.sticky-quote{position:static}
+nav.main,.link-quiet,header .btn-secondary{display:none}
+.burger{display:inline-flex}
+.hero-actions{flex-wrap:wrap}.hero-actions .btn{width:100%}
+.section{padding:48px 0}.stage{overflow-x:auto}.stage svg{min-width:620px}
+}
+@media (max-width:640px){
+.industries,.grid-2,.grid-3,.grid-4,.mod-grid,.int-grid,.stack-3,.footer-grid,.mega-cols,.mega-ind,.scale{grid-template-columns:1fr;width:100%;max-width:100%}
+.grid-2>*,.wrap,.hero-actions,h1,.lead{min-width:0;max-width:100%}
+.wrap,.header-inner{padding:0 16px}h1{font-size:30px;letter-spacing:-.03em;overflow-wrap:anywhere}h2{font-size:24px}.lead{font-size:16px}
+.hero-actions{flex-direction:column;align-items:stretch}
+.hero-actions .btn{width:100%}
+}
+
+.lead-wide,.section#hero .lead{max-width:44rem}
+
+body.menu-page #hero{min-height:calc(100vh - 96px);padding-bottom:80px}
+html,body{max-width:100%;}
+@media(max-width:900px){html,body,.wrap{overflow-x:hidden;max-width:100%}}
+
+.stage { position: relative; border: 1px solid var(--line); border-radius: 16px; background: linear-gradient(180deg, #f8fafb 0%, #ffffff 55%); overflow: hidden; }
+svg.map { display: block; width: 100%; height: auto; }
+.platform { fill: #EBF5FB; fill-opacity: 0.55; stroke: #D5DADF; stroke-width: 1; }
+.platform-label { font-size: 10px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; fill: #7F8C8D; }
+.ring-crm { fill: none; stroke: #2980B9; stroke-opacity: 0.28; stroke-width: 1.15; }
+.ring-hr { fill: none; stroke: #7F8C8D; stroke-opacity: 0.32; stroke-width: 1.15; }
+.cluster-wash { fill: #2980B9; fill-opacity: 0.04; stroke: none; }
+.cluster-wash.bank { fill: #2980B9; fill-opacity: 0.06; }
+.cluster-label { font-size: 10px; font-weight: 600; letter-spacing: 0.04em; fill: #7F8C8D; }
+.edge { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.edge.live.revenue { stroke: #a9c7db; stroke-width: 1.3; }
+.edge.live.folio { stroke: #2980B9; stroke-width: 1.35; stroke-opacity: 0.55; }
+.edge.live.life { stroke: #2980B9; stroke-width: 1.35; stroke-opacity: 0.7; }
+.edge.live.gl { stroke: #a9c7db; stroke-width: 1.6; }
+.edge.live.crm { stroke: #a9c7db; stroke-width: 1.3; }
+.edge.live.hr { stroke: #7F8C8D; stroke-width: 1.2; stroke-opacity: 0.5; }
+.edge.partial { stroke: #2980B9; stroke-width: 1.25; stroke-opacity: 0.5; stroke-dasharray: 8 4; }
+.edge.partial.ref { stroke: #7F8C8D; }
+.edge.planned { stroke: #7F8C8D; stroke-width: 1.15; stroke-opacity: 0.38; stroke-dasharray: 2 5; }
+.edge-caption { font-size: 8.5px; font-weight: 600; fill: #7F8C8D; }
+.pulse { fill: none; stroke: #2980B9; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 10 260; animation: travel 5s linear infinite; opacity: 0.85; pointer-events: none; }
+.pulse.p2 { animation-delay: -2.5s; stroke: #34495E; opacity: 0.4; }
+@keyframes travel { to { stroke-dashoffset: -270; } }
+.node { cursor: pointer; }
+.node:focus { outline: none; }
+.node:focus-visible { outline: 2px solid #2471A3; outline-offset: 4px; }
+.node:focus .sat, .node:focus .core-ring { stroke: #2471A3; }
+.sat { fill: #fff; stroke: #D5DADF; stroke-width: 1.25; }
+.icon-bg { fill: #EBF5FB; }
+.name { font-size: 11.5px; font-weight: 650; fill: #34495E; }
+.meta { font-size: 9.5px; fill: #7F8C8D; }
+.core-ring { fill: #EBF5FB; stroke: #2980B9; stroke-width: 1.6; transform-origin: 0 0; transform-box: fill-box; animation: breathe 4.8s ease-in-out infinite; }
+.core-dot { fill: #2980B9; }
+.core-name { font-size: 13px; font-weight: 700; fill: #34495E; }
+.core-meta { font-size: 10px; fill: #7F8C8D; }
+@keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.045); } }
+.badge-pill { fill: #fff; stroke: #2980B9; stroke-width: 1.2; stroke-opacity: 0.45; }
+.badge-pill.hr { stroke: #7F8C8D; }
+.pilot-bg { fill: #EBF5FB; stroke: rgba(41,128,185,.35); }
+.pilot { font-size: 8px; font-weight: 700; fill: #2471A3; }
+.spoke { fill: none; stroke: #7F8C8D; stroke-width: 1.1; stroke-opacity: 0.32; stroke-dasharray: 2 5; stroke-linecap: round; }
+.stage.is-hover .edge, .stage.is-hover .spoke { opacity: 0.14; }
+.stage.is-hover .edge.is-on, .stage.is-hover .spoke.is-on { opacity: 1; }
+.stage.is-hover .node { opacity: 0.28; }
+.stage.is-hover .node.is-on { opacity: 1; }
+.stage.is-filter .node { opacity: 0.22; }
+.stage.is-filter .node.is-in { opacity: 1; }
+.stage.is-filter .edge, .stage.is-filter .spoke { opacity: 0.1; }
+.stage.is-filter .edge.is-in, .stage.is-filter .spoke.is-in { opacity: 1; }
+.stage.is-hover.is-filter .node.is-in { opacity: 0.22; }
+.stage.is-hover.is-filter .node.is-on { opacity: 1; }
+.map-card {
+  position: absolute; right: 16px; bottom: 16px; width: 280px;
+  background: #fff; border: 1px solid var(--line); border-radius: 16px;
+  padding: 14px 16px 12px; box-shadow: 0 8px 24px rgba(52,73,94,0.08);
+  opacity: 0; pointer-events: none; transition: opacity .18s ease;
+}
+.map-card.is-open { opacity: 1; pointer-events: auto; }
+.map-card h2 { margin: 0 0 4px; font-size: 15px; letter-spacing: -0.02em; color: var(--ink); }
+.map-card .tag { margin: 0 0 8px; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.map-card ul { margin: 0; padding: 0; list-style: none; }
+.map-card li { font-size: 12px; color: var(--ink); line-height: 1.45; padding: 2px 0; }
+.map-card .mods-label { margin: 0 0 4px; font-size: 11px; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 12px; font-size: 12px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 26px; height: 0; border-top: 2px solid #a9c7db; display: inline-block; }
+.sw.partial { border-color: #2980B9; border-top-style: dashed; }
+.sw.planned { border-color: #7F8C8D; border-top-style: dotted; }
+@media (prefers-reduced-motion: reduce) { .pulse, .core-ring { animation: none; } }
+
+
+@media (max-width: 900px) {
+  .stage { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+  .stage svg, svg.map { min-width: 560px; width: 560px; max-width: none; height: auto; }
+}
+
+</style>
+</head>
+<body class="">
+<div class="mock-note">Макет калькулятора v3.1 · два режима на одной странице, общая смета 231,40 AZN для городского отеля на 20 номеров (живой расчёт). Пресеты масштаба «мало/средне/много» помечены как пример.</div>
+
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="#">ERA 365</a>
+    <nav class="main" aria-label="Основное меню">
+      <div class="mega-anchor">
+        <button type="button" class="navlink" aria-expanded="false">Решения</button>
+        
+      </div>
+      <button type="button" class="navlink">Отрасли</button>
+      <a href="#prices">Цены</a>
+      <button type="button" class="navlink">Ресурсы</button>
+    </nav>
+    <div class="header-actions">
+      <span class="lang">RU</span>
+      <a class="link-quiet" href="#">Войти</a>
+      <a class="btn btn-secondary" href="#">Калькулятор</a>
+      <a class="btn btn-primary" href="#">3 месяца бесплатно</a>
+      <button class="burger" type="button" aria-label="Открыть меню"><svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><path d="M1 1h16M1 7h16M1 13h16" stroke="#34495E" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    </div>
+  </div>
+</header>
+<section class="section" id="mode-pick" style="padding-top:40px;padding-bottom:72px;">
+  <div class="wrap">
+    <p class="kicker">Калькулятор</p>
+    <h1 style="font-size:36px;">Соберите подписку под свой объект</h1>
+    <p class="lead">Два входа, один расчёт. Смета справа всегда показывает «сегодня 0, после триала — X».</p>
+    <div class="mode-switch" role="tablist" aria-label="Режим калькулятора">
+      <span class="on">Подобрать за меня</span>
+      <a href="#mode-build">Собрать самому</a>
+    </div>
+    <div class="calc-shell">
+      <div>
+        <ol class="steps-h"><li class="on">1. Отрасль</li><li class="on">2. Тип</li><li class="on">3. Масштаб</li><li class="on">4. Нужды</li></ol>
+        <h3>Отрасль</h3>
+        <div class="choice"><span class="chip on">Отели</span><span class="chip">Санатории</span><span class="chip">Рестораны и кафе</span><span class="chip">Клиники</span><span class="chip">Розница</span><span class="chip">Ещё отрасли…</span></div>
+        <h3>Тип бизнеса</h3>
+        <p class="fine">Пресеты будут редактироваться в админке. «Санаторий» ведёт в отдельную отрасль.</p>
+        <div class="choice"><span class="chip on">Городской отель</span><span class="chip">Курортный отель</span><a class="chip" href="#">Санаторий →</a></div>
+        <h3>Масштаб</h3>
+        <p class="fine">Пресеты «мало / средне / много» — пример для макета; в базе их ещё нет. Для отеля считаются номера (5 входят в доступ, каждый следующий — 4 AZN/мес).</p>
+        <div class="scale">
+          <span class="chip">Мало · 10 номеров <span class="exmark">*</span></span>
+          <span class="chip on">Средне · 20 номеров <span class="exmark">*</span></span>
+          <span class="chip">Много · 50 номеров <span class="exmark">*</span></span>
+        </div>
+        <h3>Что нужно, кроме базы</h3>
+        <div class="card">
+          <label class="check"><input type="checkbox" checked disabled> Стойка и ночной аудит (ядро PMS)</label>
+          <label class="check"><input type="checkbox" checked disabled> Горничные и шахматка</label>
+          <label class="check"><input type="checkbox" checked disabled> Channel Manager</label>
+          <label class="check"><input type="checkbox" checked disabled> Миграционный учёт</label>
+          <label class="check"><input type="checkbox" disabled> СПА и процедуры</label>
+          <label class="check"><input type="checkbox" disabled> Банкеты</label>
+          <label class="check"><input type="checkbox" disabled> Трансферы</label>
+        </div>
+        <div class="card" style="margin-top:14px;">
+          <h3>Рекомендуемый набор</h3>
+          <p class="tile-line">Городской отель, 20 номеров: ERA Core + базовый доступ Hotel PMS + пакет Hotel City. Состав совпадает с живым пресетом калькулятора.</p>
+        </div>
+      </div>
+      
+<aside class="sticky-quote" aria-label="Смета">
+  <p class="fine">Сегодня</p>
+  <p class="quote-zero">0 AZN</p>
+  <p class="fine" style="margin-top:12px;">После триала</p>
+  <p class="quote-x">231,40 AZN/мес</p>
+  <div class="sum-row"><span>ERA Core</span><span>29</span></div>
+  <div class="sum-row"><span>Доступ Hotel PMS</span><span>29</span></div>
+  <div class="sum-row"><span>Пакет Hotel City</span><span>113,40</span></div>
+  <div class="sum-row"><span>Номера сверх 5 (15)</span><span>60</span></div>
+  <div class="quote-actions">
+    <a class="btn btn-primary" href="#">3 месяца бесплатно</a>
+    <a class="btn btn-secondary" href="#">Получить предложение</a>
+    <a class="btn btn-ghost" href="#">Настроить детально</a>
+    <a class="btn btn-ghost" href="#">Скопировать ссылку</a>
+  </div>
+  <p class="fine" style="margin-top:10px;">Тот же расчёт, что и в калькуляторе. PDF и письмо — позже.</p>
+</aside>
+
+    </div>
+  </div>
+</section>
+<section class="section alt" id="mode-build" style="padding-bottom:80px;">
+  <div class="wrap">
+    <div class="mode-switch" role="tablist" aria-label="Режим калькулятора">
+      <a href="#mode-pick">Подобрать за меня</a>
+      <span class="on">Собрать самому</span>
+    </div>
+    <p class="lead">Прямой выбор продукта и модулей. Со страницы Hotel PMS этот режим открывается уже с выбранным продуктом.</p>
+    <div class="calc-shell">
+      <div>
+        <h3>Продукт</h3>
+        <div class="choice"><span class="chip">ERA Core</span><span class="chip on">Hotel PMS</span><span class="chip">F&amp;B POS</span><span class="chip">Clinic</span><span class="chip">Workforce</span></div>
+        <div class="card" style="margin-bottom:16px;"><p class="fine">Базовый доступ Hotel PMS</p><p class="price-row"><span class="price-strong">29 AZN/мес</span> · приложение и 5 номеров, далее 4 AZN/номер</p></div>
+        <h3>Модули Hotel PMS</h3>
+        <details class="group" open><summary><span>Стойка и проживание <span class="count">· выбрано 2 из 4</span></span></summary>
+          <div class="card">
+            <label class="check"><input type="checkbox" checked disabled> Ядро PMS — 29 AZN/мес · фикс</label>
+            <label class="check"><input type="checkbox" checked disabled> Горничные и шахматка — 19 AZN/мес · фикс</label>
+            <label class="check"><input type="checkbox" disabled> Профили гостей — 29 AZN/мес · расширенный</label>
+            <label class="check"><input type="checkbox" disabled> Сканирование паспорта — 19 AZN/мес · расширенный</label>
+          </div>
+        </details>
+        <details class="group" open><summary><span>Каналы продаж <span class="count">· выбрано 2 из 3</span></span></summary>
+          <div class="card">
+            <label class="check"><input type="checkbox" checked disabled> Channel Manager — 39 AZN/мес · расширенный</label>
+            <label class="check"><input type="checkbox" disabled> Агентский портал — 39 AZN/мес · расширенный</label>
+            <label class="check"><input type="checkbox" checked disabled> Миграционный учёт — 39 AZN/мес · расширенный</label>
+          </div>
+        </details>
+        <details class="group"><summary><span>Услуги гостю <span class="count">· 0 из 4</span></span></summary>
+          <div class="card"><p class="fine">СПА, трансферы, банкеты, медицина — свёрнуто, в этом примере не выбраны.</p></div>
+        </details>
+        <details class="group"><summary><span>Лимиты</span></summary>
+          <div class="card"><p class="tile-line">Номера Hotel PMS: <strong>20</strong> (по умолчанию подставлено 5, здесь выставлено 20). Сверх лимита: 15 × 4 = 60 AZN.</p></div>
+        </details>
+        <p class="fine">Набор совпал с пакетом Hotel City, поэтому модули считаются как 113,40 вместо 126.</p>
+      </div>
+      
+<aside class="sticky-quote" aria-label="Смета">
+  <p class="fine">Сегодня</p>
+  <p class="quote-zero">0 AZN</p>
+  <p class="fine" style="margin-top:12px;">После триала</p>
+  <p class="quote-x">231,40 AZN/мес</p>
+  <div class="sum-row"><span>ERA Core</span><span>29</span></div>
+  <div class="sum-row"><span>Доступ Hotel PMS</span><span>29</span></div>
+  <div class="sum-row"><span>Пакет Hotel City</span><span>113,40</span></div>
+  <div class="sum-row"><span>Номера сверх 5 (15)</span><span>60</span></div>
+  <div class="quote-actions">
+    <a class="btn btn-primary" href="#">3 месяца бесплатно</a>
+    <a class="btn btn-secondary" href="#">Получить предложение</a>
+    <a class="btn btn-ghost" href="#">Настроить детально</a>
+    <a class="btn btn-ghost" href="#">Скопировать ссылку</a>
+  </div>
+  <p class="fine" style="margin-top:10px;">Тот же расчёт, что и в калькуляторе. PDF и письмо — позже.</p>
+</aside>
+
+    </div>
+  </div>
+</section>
+<footer class="site">
+  <div class="wrap footer-grid">
+    <div class="footer-col"><a class="logo" href="#">ERA 365</a><p class="fine">Учёт и отраслевые решения на одной платформе.</p></div>
+    <div class="footer-col"><h3>Решения</h3><ul><li><a href="#">ERA Core</a></li><li><a href="#">Hotel PMS</a></li><li><a href="#">F&amp;B POS</a></li><li><a href="#">Clinic <span class="pilot-quiet">пилот</span></a></li></ul></div>
+    <div class="footer-col"><h3>Отрасли</h3><ul><li><a href="#">Отели</a></li><li><a href="#">Рестораны и кафе</a></li><li><a href="#">Санатории</a></li><li><a href="#">Все отрасли</a></li></ul></div>
+    <div class="footer-col"><h3>Контакты</h3><p><a href="tel:+994773507070">+994 77 350 70 70</a></p><p><a href="#">WhatsApp</a></p><p><a href="mailto:chingiz@era-365.online">chingiz@era-365.online</a></p></div>
+  </div>
+  <div class="wrap footer-bottom"><span>© 2026 ERA 365</span><span>Макет, не живой сайт</span></div>
+</footer>
+
+<script>
+
+const MODULES = {
+  finance_core: { name: "ERA Core", tag: "Учёт, склад, кадры и налоги — одна платформа.", mods: ["Касса и банк","Главная книга (NAS)","Склад","Производство","Кадры и зарплата","IFRS","Основные средства"] },
+  industry_banking: { name: "Bank CBS", tag: "Банковское ядро. Статус: пилот.", mods: ["Ядро CBS","Кредиты","Инкассация","ДБО"] },
+  industry_hotel_pms: { name: "Hotel PMS", tag: "Бронь, стойка, номера и счета гостей.", mods: ["Ядро PMS (стойка, касса, ночной аудит)","Горничные и шахматка","Channel Manager","Профили гостей","СПА","Трансферы","Банкеты","Медицина и санаторий"] },
+  industry_fnb_pos: { name: "F&B POS", tag: "Касса ресторана и бара.", mods: ["Кухонный KDS","Рецепты","Доставка"] },
+  industry_clinic: { name: "Clinic", tag: "Клиника и санаторное лечение. Пилот.", mods: ["EMR / протоколы визита","Лаборатория","Стационар","Телемедицина","Санаторная карта"] },
+  industry_construction: { name: "Construction", tag: "Площадки, акты, подряд. Пилот.", mods: ["Дневники и акты","Сметы"] },
+  industry_auto_service: { name: "Auto Service", tag: "Наряды автосервиса.", mods: ["Запчасти B2B","Нормы TecDoc"] },
+  industry_wholesale: { name: "Wholesale", tag: "Оптовые заказы и склад.", mods: ["Кредитные лимиты"] },
+  industry_logistics: { name: "Logistics", tag: "Рейсы, путевые, топливо.", mods: ["Путевые и топливо"] },
+  industry_retail: { name: "Retail POS", tag: "Розничная касса. Пилот.", mods: ["Акции и омни"] },
+  industry_crm: { name: "CRM", tag: "Клиенты, лиды, полевые продажи.", mods: ["Геовизиты"] },
+  platform_workforce: { name: "Workforce", tag: "Штат и табель для всей платформы.", mods: ["Essential","Professional","Premium"] },
+  platform_datahub: { name: "Data HUB", tag: "Справочники платформы. Пилот.", mods: ["Bronze","Silver","Gold"] },
+  banking_dbo: { name: "ДБО", tag: "Модуль Bank CBS. Пилот.", mods: [] },
+  banking_apps: { name: "Клиентские приложения", tag: "Каналы Bank CBS. Пилот.", mods: [] }
+};
+function wireMap(stageId, cardId) {
+  const stage = document.getElementById(stageId);
+  const card = document.getElementById(cardId);
+  if (!stage || !card) return;
+  const nodes = [...stage.querySelectorAll(".node")];
+  const edges = [...stage.querySelectorAll(".edge, .spoke")];
+  function incident(a, b) {
+    return edges.some(e => (e.dataset.nodes || "").split(/\s+/).includes(a) && (e.dataset.nodes || "").split(/\s+/).includes(b));
+  }
+  function render(key) {
+    const c = MODULES[key];
+    if (!c) { card.classList.remove("is-open"); card.innerHTML = ""; return; }
+    const mods = (c.mods || []).map(m => `<li>${m}</li>`).join("");
+    card.innerHTML = `<h2>${c.name}</h2><p class="tag">${c.tag}</p>${mods ? `<p class="mods-label">Модули</p><ul>${mods}</ul>` : ""}`;
+    card.classList.add("is-open");
+  }
+  function setHover(key) {
+    nodes.forEach(n => n.classList.toggle("is-on", n.dataset.key === key || incident(n.dataset.key, key)));
+    edges.forEach(e => e.classList.toggle("is-on", (e.dataset.nodes || "").split(/\s+/).includes(key)));
+    stage.classList.add("is-hover"); render(key);
+  }
+  function clearHover() {
+    stage.classList.remove("is-hover");
+    nodes.forEach(n => n.classList.remove("is-on"));
+    edges.forEach(e => e.classList.remove("is-on"));
+    card.classList.remove("is-open");
+  }
+  nodes.forEach(n => {
+    n.addEventListener("mouseenter", () => setHover(n.dataset.key));
+    n.addEventListener("focus", () => setHover(n.dataset.key));
+    n.addEventListener("mouseleave", clearHover);
+    n.addEventListener("blur", clearHover);
+    n.addEventListener("click", (e) => { e.preventDefault(); setHover(n.dataset.key); });
+    n.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setHover(n.dataset.key); }
+      if (e.key === "Escape") clearHover();
+    });
+  });
+}
+
+
+</script>
+</body>
+</html>

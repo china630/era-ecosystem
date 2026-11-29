@@ -1,5 +1,6 @@
 import type { ProcedureCheckInChannel, ProcedureOrder } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { requireRequestTenant } from "@/lib/request-tenant";
 import { recordClinicAudit } from "@/lib/satellite-audit";
 import { verifyGuestQrToken } from "@era/satellite-kit";
 import { rescheduleProcedureOrder } from "@/lib/procedure-scheduling.service";
@@ -109,7 +110,7 @@ export type AttendanceActor = {
 
 async function getGrace() {
   try {
-    const tenant = await prisma.tenant.findFirst({ orderBy: { createdAt: "asc" } });
+    const tenant = await requireRequestTenant();
     const derivedMode: "QR" | "MANUAL" =
       tenant?.checkInRequiresQr === false ? "MANUAL" : "QR";
     const procedureCheckInMode: "QR" | "CODE" | "MANUAL" =

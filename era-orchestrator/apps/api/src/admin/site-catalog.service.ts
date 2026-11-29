@@ -8,10 +8,12 @@ import {
   seedSiteCatalog,
   seedSiteArchitectureEdges,
   ensureAutoArchitectureEdges,
+  seedSiteIndustryPresets,
   type SiteCatalogMaturity,
   type SiteCatalogVisibility,
   type SiteIndustryItemRole,
 } from "@era365/database";
+
 import { PrismaService } from "../prisma/prisma.service";
 import { SystemConfigService } from "../system-config/system-config.service";
 
@@ -46,12 +48,15 @@ export class SiteCatalogService {
     const n = await this.prisma.satellitePublicProfile.count();
     if (n === 0) {
       await seedSiteCatalog(this.prisma);
-      return;
     }
     const edges = await this.prisma.siteArchitectureEdge.count();
     if (edges === 0) {
       await seedSiteArchitectureEdges(this.prisma);
       await ensureAutoArchitectureEdges(this.prisma);
+    }
+    const presets = await this.prisma.siteIndustryPreset.count();
+    if (presets === 0) {
+      await seedSiteIndustryPresets(this.prisma);
     }
   }
 
@@ -89,7 +94,7 @@ export class SiteCatalogService {
 
   async getPublicCatalog(locale?: string) {
     await this.ensureSeeded();
-    const [profiles, modules, industries, moduleProfiles, edgeRows] =
+    const [profiles, modules, industries, moduleProfiles, edgeRows, presetRows] =
       await Promise.all([
       this.prisma.satellitePublicProfile.findMany({
         where: { visibility: "VISIBLE", showOnSite: true },
@@ -127,6 +132,10 @@ export class SiteCatalogService {
       this.prisma.siteArchitectureEdge.findMany({
         where: { visibility: "VISIBLE" },
         orderBy: [{ sortOrder: "asc" }, { fromKey: "asc" }, { toKey: "asc" }],
+      }),
+      this.prisma.siteIndustryPreset.findMany({
+        where: { visibility: "VISIBLE" },
+        orderBy: [{ sortOrder: "asc" }, { slug: "asc" }],
       }),
     ]);
 
@@ -240,10 +249,62 @@ export class SiteCatalogService {
     const legalName = await asStr("site.legal_name");
     const voen = await asStr("site.voen");
 
+    const industryPresets = presetRows.map((p) => {
+      const names = asLocaleMap(p.names);
+      const descriptions = asLocaleMap(p.descriptions);
+      const scaleRaw = Array.isArray(p.scalePresets) ? p.scalePresets : [];
+      const scalePresets = scaleRaw
+        .flatMap((raw) => {
+          if (!raw || typeof raw !== "object" || Array.isArray(raw)) return [];
+          const s = raw as Record<string, unknown>;
+          const sn = asLocaleMap(s.names);
+          const key = typeof s.key === "string" ? s.key : "";
+          if (!key) return [];
+          return [
+            {
+              key,
+              name: pickLocale(sn, locale) || key,
+              names: sn,
+              capacity:
+                s.capacity &&
+                typeof s.capacity === "object" &&
+                !Array.isArray(s.capacity)
+                  ? (s.capacity as Record<string, number>)
+                  : {},
+            },
+          ];
+        });
+      const prefill =
+        p.calcPrefill && typeof p.calcPrefill === "object" && !Array.isArray(p.calcPrefill)
+          ? (p.calcPrefill as {
+              foundation?: boolean;
+              moduleKeys?: string[];
+              capacity?: Record<string, number>;
+            })
+          : {};
+      return {
+        slug: p.slug,
+        industrySlug: p.industrySlug,
+        sortOrder: p.sortOrder,
+        isDefault: p.isDefault,
+        name: pickLocale(names, locale) || p.slug,
+        description: pickLocale(descriptions, locale),
+        names,
+        descriptions,
+        calcPrefill: {
+          foundation: prefill.foundation,
+          moduleKeys: Array.isArray(prefill.moduleKeys) ? prefill.moduleKeys : [],
+          capacity: prefill.capacity ?? {},
+        },
+        scalePresets,
+      };
+    });
+
     return {
       cacheVersion: typeof cacheVersion === "number" ? cacheVersion : 0,
       satellites,
       industries: industryItems,
+      industryPresets,
       edges,
       contact: {
         phoneDisplay: contactPhone,
@@ -313,12 +374,15 @@ export class SiteCatalogService {
         imageUrl: string | null;
         showAsSubsection: boolean;
         sortOrder: number;
+        groupKey?: string | null;
+        groupNames?: unknown;
       } | null;
     },
     locale?: string,
   ) {
     const names = asLocaleMap(m.publicProfile?.names);
     const descriptions = asLocaleMap(m.publicProfile?.descriptions);
+    const groupNames = asLocaleMap(m.publicProfile?.groupNames);
     return {
       key: m.key,
       satelliteKey: m.satelliteKey,
@@ -326,6 +390,9 @@ export class SiteCatalogService {
       maturity: m.publicProfile?.maturity ?? null,
       imageUrl: m.publicProfile?.imageUrl ?? null,
       showAsSubsection: m.publicProfile?.showAsSubsection ?? true,
+      groupKey: m.publicProfile?.groupKey ?? null,
+      groupName: pickLocale(groupNames, locale) || undefined,
+      groupNames,
       name: pickLocale(names, locale) || m.name,
       description: pickLocale(descriptions, locale),
       names,
@@ -543,6 +610,8 @@ export class SiteCatalogService {
       body?: LocaleMap;
       imageUrl?: string | null;
       showAsSubsection?: boolean;
+      groupKey?: string | null;
+      groupNames?: LocaleMap;
     },
   ) {
     await this.ensureModuleProfileRow(moduleKey);
@@ -568,6 +637,109 @@ export class SiteCatalogService {
         ...(dto.showAsSubsection !== undefined
           ? { showAsSubsection: dto.showAsSubsection }
           : {}),
+        ...(dto.groupKey !== undefined ? { groupKey: dto.groupKey } : {}),
+        ...(dto.groupNames !== undefined
+          ? { groupNames: dto.groupNames as Prisma.InputJsonValue }
+          : {}),
+      },
+    });
+    await this.bumpCatalogCache();
+    return row;
+  }
+
+  async listAdminPresets() {
+    await this.ensureSeeded();
+    return this.prisma.siteIndustryPreset.findMany({
+      orderBy: [{ sortOrder: "asc" }, { slug: "asc" }],
+    });
+  }
+
+  async patchPreset(
+    slug: string,
+    dto: {
+      visibility?: SiteCatalogVisibility;
+      sortOrder?: number;
+      isDefault?: boolean;
+      names?: LocaleMap;
+      descriptions?: LocaleMap;
+      calcPrefill?: Record<string, unknown>;
+      scalePresets?: unknown;
+      industrySlug?: string;
+    },
+  ) {
+    await this.ensureSeeded();
+    const existing = await this.prisma.siteIndustryPreset.findUnique({
+      where: { slug },
+    });
+    if (!existing) throw new NotFoundException(`preset ${slug}`);
+    if (dto.industrySlug) {
+      const ind = await this.prisma.siteIndustry.findUnique({
+        where: { slug: dto.industrySlug },
+        select: { slug: true },
+      });
+      if (!ind) {
+        throw new BadRequestException(`Unknown industry ${dto.industrySlug}`);
+      }
+    }
+    const row = await this.prisma.siteIndustryPreset.update({
+      where: { slug },
+      data: {
+        ...(dto.visibility !== undefined ? { visibility: dto.visibility } : {}),
+        ...(dto.sortOrder !== undefined ? { sortOrder: dto.sortOrder } : {}),
+        ...(dto.isDefault !== undefined ? { isDefault: dto.isDefault } : {}),
+        ...(dto.industrySlug !== undefined
+          ? { industrySlug: dto.industrySlug }
+          : {}),
+        ...(dto.names !== undefined
+          ? { names: dto.names as Prisma.InputJsonValue }
+          : {}),
+        ...(dto.descriptions !== undefined
+          ? { descriptions: dto.descriptions as Prisma.InputJsonValue }
+          : {}),
+        ...(dto.calcPrefill !== undefined
+          ? { calcPrefill: dto.calcPrefill as Prisma.InputJsonValue }
+          : {}),
+        ...(dto.scalePresets !== undefined
+          ? { scalePresets: dto.scalePresets as Prisma.InputJsonValue }
+          : {}),
+      },
+    });
+    await this.bumpCatalogCache();
+    return row;
+  }
+
+  async createPreset(dto: {
+    slug: string;
+    industrySlug: string;
+    names?: LocaleMap;
+    descriptions?: LocaleMap;
+    calcPrefill?: Record<string, unknown>;
+    scalePresets?: unknown;
+    sortOrder?: number;
+    isDefault?: boolean;
+    visibility?: SiteCatalogVisibility;
+  }) {
+    await this.ensureSeeded();
+    const slug = dto.slug?.trim();
+    if (!slug) throw new BadRequestException("slug required");
+    const ind = await this.prisma.siteIndustry.findUnique({
+      where: { slug: dto.industrySlug },
+      select: { slug: true },
+    });
+    if (!ind) {
+      throw new BadRequestException(`Unknown industry ${dto.industrySlug}`);
+    }
+    const row = await this.prisma.siteIndustryPreset.create({
+      data: {
+        slug,
+        industrySlug: dto.industrySlug,
+        names: (dto.names ?? {}) as Prisma.InputJsonValue,
+        descriptions: (dto.descriptions ?? {}) as Prisma.InputJsonValue,
+        calcPrefill: (dto.calcPrefill ?? {}) as Prisma.InputJsonValue,
+        scalePresets: (dto.scalePresets ?? []) as Prisma.InputJsonValue,
+        sortOrder: dto.sortOrder ?? 0,
+        isDefault: Boolean(dto.isDefault),
+        visibility: dto.visibility ?? "VISIBLE",
       },
     });
     await this.bumpCatalogCache();

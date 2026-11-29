@@ -435,7 +435,7 @@
       "routingParent": "на родителя",
       "routingOwn": "своя",
       "structurePageTitle": "Структура",
-      "structurePageHint": "Режим работы и дочерние подразделения.",
+      "structurePageHint": "Режим работы и дочерние департаменты. Outlet — у владельца / в сателлите.",
       "payPageTitle": "Оплата и касса",
       "fiscalKindKkm": "Кассовый аппарат",
       "fiscalKindPos": "Банковский терминал",
@@ -569,7 +569,23 @@
       "copyOrgNoHint": "Скопировать номер ERA",
       "fiscalDefaultMark": "по умолчанию",
       "fiscalSecretsMark": "секреты",
-      "payValidation": "Нужны код (при создании), имена AZ/RU/EN и хотя бы один сателлит."
+      "payValidation": "Нужны код (при создании), имена AZ/RU/EN и хотя бы один сателлит.",
+      "payOn": "Вкл",
+      "payCatalogHint": "Каталог tender гостя уходит в сателлиты по Sync. Не биллинг подписки платформы.",
+      "satLogistics": "Логистика",
+      "satConstruction": "Строительство",
+      "satCrm": "CRM",
+      "satAuto": "Автосервис",
+      "satWholesale": "Опт",
+      "satBanking": "Банк",
+      "endpointsListTitle": "Base URL сателлитов",
+      "endpointsEmptyHint": "Endpoint ещё нет — укажите URL, включите, Sync.",
+      "endpointInactive": "Выкл",
+      "operatingModeHint": "Компания vs департамент (деньги / фискал). Не VM placement.",
+      "departmentsHint": "Дочерние DEPARTMENT под этой компанией.",
+      "openDepartment": "Открыть",
+      "cutoverTabTitle": "Миграция Elektraweb",
+      "cutoverPageHint": "Vendor bridge и dual-run клиники. Не placement hop."
     },
     "referrals": {
       "title": "Реферальные партнёры",
@@ -607,7 +623,7 @@
     },
     "orgCard": {
       "title": "Карточка",
-      "subtitle": "Сводка. Правки — на отдельных вкладках.",
+      "subtitle": "Только обзор. Структура, лицензия и адреса — на своих вкладках.",
       "legalTitle": "Юридические данные",
       "legalName": "Юридическое имя",
       "tradeName": "Вывеска",
@@ -627,7 +643,10 @@
       "products": "Продукты",
       "openLicense": "Лицензия",
       "openModules": "Модули",
-      "openEndpoints": "Адреса приложений"
+      "openEndpoints": "Адреса приложений",
+      "loading": "Загрузка…",
+      "legalEmptyHint": "Юр. поля почти пустые — владелец заполняет профиль организации в Control Home.",
+      "moreDepartments": "+ещё {count}"
     },
     "orgShell": {
       "backOrgs": "← Организации",
@@ -716,7 +735,9 @@
         "ELEKTRAWEB": "Elektraweb",
         "CHANNEX": "Channex — код объекта",
         "SMS": "SMS организации"
-      }
+      },
+      "title": "Ключи доступа",
+      "active": "Активен"
     },
     "orgLicense": {
       "loading": "Загрузка…",
@@ -768,7 +789,14 @@
       "satellitesEmpty": "Нет подключений",
       "modulesTitle": "Модули",
       "overridden": "переопределено",
-      "save": "Сохранить"
+      "save": "Сохранить",
+      "satellitesHint": "Конец trial подключённых сателлитов. Connect владельца отдельно.",
+      "modulesHint": "Override trial SKU. Snake_case — вторичный код.",
+      "trialEnd": "Конец trial",
+      "savedRow": "Сохранено",
+      "modulesEmpty": "На подписке пока нет модулей.",
+      "summaryHint": "Коммерческий доступ org. Не tender гостя / KKM.",
+      "blockTierHint": "Ручная блокировка и коммерческий tier."
     },
     "orgPlacement": {
       "hint": "Старт: клон SHARED→DEDICATED → configure → freeze → export/import → cutover → smoke. Журнал пишет каждый шаг. Не продаваемая миграция. SHARED↔ONPREM отклоняется.",
@@ -797,7 +825,8 @@
       "to": "Куда",
       "packaging": "Упаковка",
       "targetHost": "Целевой хост",
-      "cancel": "Отмена"
+      "cancel": "Отмена",
+      "title": "Сервис: перенос"
     },
     "siteCatalog": {
       "title": "Каталог сайта",
@@ -847,7 +876,17 @@
       "body": "Текст (длинный)",
       "imageUrl": "URL картинки",
       "showAsSubsection": "Показывать как подраздел",
-      "modDescriptions": "Описания"
+      "modDescriptions": "Описания",
+      "tabPresets": "Пресеты",
+      "presetsHint": "Сценарии калькулятора по отрасли — calcPrefill и scale chips.",
+      "selectPreset": "Выберите пресет из списка",
+      "emptyPresets": "Пресетов нет — выполните сид или создайте новый.",
+      "calcPrefill": "Calc prefill (JSON)",
+      "scalePresets": "Scale presets (JSON)",
+      "isDefault": "По умолчанию",
+      "createPreset": "Создать пресет",
+      "groupKey": "Ключ группы",
+      "groupNames": "Название группы"
     }
   },
   "auth": {

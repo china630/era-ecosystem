@@ -34,6 +34,7 @@ import {
   industryNavItemForKey,
   workspaceOpenHref,
 } from "../../../lib/workspace-access";
+import { PlatformAppsShell } from "../../../components/platform/platform-apps-shell";
 
 type OutletRow = {
   id: string;
@@ -80,7 +81,7 @@ function systemKeyForSatellite(satelliteKey: string): WorkspaceSystemKey | null 
 
 export default function StructurePage() {
   const { ready } = useRequireAuth();
-  const { token, user, switchOrganization } = useAuth();
+  const { token, user, switchOrganization, refreshMemberships } = useAuth();
   const t = useTranslations("structure");
   const tSystems = useTranslations("workspace.systems");
 
@@ -102,6 +103,8 @@ export default function StructurePage() {
   const [loading, setLoading] = useState(false);
   const [switching, setSwitching] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
+  const [deptOpen, setDeptOpen] = useState(false);
+  const [deptName, setDeptName] = useState("");
   const [editOutlet, setEditOutlet] = useState<OutletRow | null>(null);
   const [outletForm, setOutletForm] = useState({
     satelliteKey: "",
@@ -173,14 +176,58 @@ export default function StructurePage() {
   async function onSwitchOrg(organizationId: string) {
     if (!organizationId || switching) return;
     if (tree && organizationId === tree.activeOrganizationId) return;
+    const label =
+      tree?.organization.organizationId === organizationId
+        ? tree.organization.name
+        : tree?.departments.find((d) => d.organizationId === organizationId)?.name;
     setSwitching(true);
     try {
       await switchOrganization(organizationId);
       await load();
+      if (label) toast.success(t("contextSwitched", { name: label }));
     } catch {
       toast.error(t("switchFailed"));
     } finally {
       setSwitching(false);
+    }
+  }
+
+  async function createDepartment() {
+    const access = getOrchAccessToken() ?? token;
+    if (!access) return;
+    const name = deptName.trim();
+    if (!name) {
+      toast.error(t("nameRequired"));
+      return;
+    }
+    if (viewingDepartment) {
+      toast.error(t("deptOnlyOnRoot"));
+      return;
+    }
+    setBusy(true);
+    try {
+      const res = await orchFetch("/v1/structure/departments", {
+        token: access,
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name }),
+      });
+      if (!res.ok) {
+        toast.error(t("departmentFailed"));
+        return;
+      }
+      const created = (await res.json()) as { id?: string; name?: string };
+      setDeptOpen(false);
+      setDeptName("");
+      toast.success(t("departmentCreated"));
+      await load();
+      // New OWNER membership must appear in the header switcher before/without switch.
+      await refreshMemberships();
+      if (created.id) {
+        await onSwitchOrg(created.id);
+      }
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -387,11 +434,23 @@ export default function StructurePage() {
   const root = tree?.organization;
   const parentBlocked = Boolean(activeOrg?.isBlocked || activeOrg?.effectiveBlocked);
 
+  const canAddDepartment =
+    Boolean(root) && root?.operatingMode !== "DEPARTMENT" && !viewingDepartment;
+
   return (
     <div className="mx-auto max-w-4xl space-y-6 p-4 sm:p-6">
+      <PlatformAppsShell>
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
 
-      <p className="text-sm text-[#5D6D7E]">{t("deptHelp")}</p>
+      <div className={`${CARD_CONTAINER_CLASS} space-y-2 p-4`}>
+        <h2 className="text-sm font-semibold text-[#34495E]">{t("sectionGuidance")}</h2>
+        <p className="text-sm font-medium text-[#2C3E50]">{t("guideTitle")}</p>
+        <ul className="list-disc space-y-1 pl-5 text-sm text-[#5D6D7E]">
+          <li>{t("guideOutlet")}</li>
+          <li>{t("guideDept")}</li>
+        </ul>
+        <p className="text-sm text-[#5D6D7E]">{t("deptHelp")}</p>
+      </div>
 
       {viewingDepartment && activeOrg ? (
         <div className="flex flex-wrap items-center gap-2 rounded-lg border border-violet-200 bg-violet-50 px-3 py-2 text-sm text-[#6C3483]">
@@ -438,9 +497,28 @@ export default function StructurePage() {
             )}
           </div>
 
-          {(tree?.departments ?? []).length > 0 ? (
-            <div className="space-y-2 border-t border-[#EBEDF0] pt-3">
+          <div className="space-y-2 border-t border-[#EBEDF0] pt-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-semibold text-[#34495E]">{t("departmentsSection")}</h2>
+              <button
+                type="button"
+                className={SECONDARY_BUTTON_CLASS}
+                disabled={!canAddDepartment || busy}
+                title={!canAddDepartment ? t("deptOnlyOnRoot") : undefined}
+                onClick={() => {
+                  if (!canAddDepartment) {
+                    toast.error(t("deptOnlyOnRoot"));
+                    return;
+                  }
+                  setDeptOpen(true);
+                }}
+              >
+                {t("addDepartment")}
+              </button>
+            </div>
+            {(tree?.departments ?? []).length === 0 ? (
+              <p className="text-sm text-[#7F8C8D]">{t("guideDept")}</p>
+            ) : (
               <ul className="space-y-2">
                 {(tree?.departments ?? []).map((d) => {
                   const isActive = tree?.activeOrganizationId === d.organizationId;
@@ -475,8 +553,8 @@ export default function StructurePage() {
                   );
                 })}
               </ul>
-            </div>
-          ) : null}
+            )}
+          </div>
         </div>
       ) : null}
 
@@ -546,7 +624,10 @@ export default function StructurePage() {
                   </div>
 
                   {(s.outlets ?? []).length === 0 ? (
-                    <p className="text-sm text-[#7F8C8D]">{t("noOutlets")}</p>
+                    <div className="space-y-1">
+                      <p className="text-sm text-[#7F8C8D]">{t("zeroOutletsHint")}</p>
+                      <p className="text-sm text-[#7F8C8D]">{t("noOutlets")}</p>
+                    </div>
                   ) : (
                     <div className="overflow-x-auto">
                       <table className="w-full min-w-[28rem] text-left text-sm">
@@ -693,6 +774,42 @@ export default function StructurePage() {
       </ModalShell>
 
       <ModalShell
+        open={deptOpen}
+        title={t("addDepartmentTitle")}
+        subtitle={t("addDepartmentSubtitle")}
+        onClose={() => setDeptOpen(false)}
+        closeLabel={t("close")}
+        maxWidthClass="max-w-lg"
+      >
+        <div className="space-y-3 p-1">
+          <Field
+            preset="shortText"
+            label={t("deptNameLabel")}
+            value={deptName}
+            onChange={(e) => setDeptName(e.target.value)}
+            required
+          />
+          <div className="flex flex-wrap gap-2 pt-1">
+            <button
+              type="button"
+              className={PRIMARY_BUTTON_CLASS}
+              disabled={busy}
+              onClick={() => void createDepartment()}
+            >
+              {t("createDepartment")}
+            </button>
+            <button
+              type="button"
+              className={SECONDARY_BUTTON_CLASS}
+              onClick={() => setDeptOpen(false)}
+            >
+              {t("close")}
+            </button>
+          </div>
+        </div>
+      </ModalShell>
+
+      <ModalShell
         open={editOutlet != null}
         title={t("editOutlet")}
         onClose={() => setEditOutlet(null)}
@@ -731,6 +848,7 @@ export default function StructurePage() {
           </div>
         </div>
       </ModalShell>
+      </PlatformAppsShell>
     </div>
   );
 }

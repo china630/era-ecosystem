@@ -5,6 +5,10 @@ jest.mock('@/lib/prisma', () => ({
   },
 }));
 
+jest.mock('@/lib/request-organization', () => ({
+  requestOrganizationId: () => 'org-1',
+}));
+
 import { bakuCivilUtcDate, todayBakuYmd } from '@era/satellite-kit/time';
 import { hotelDateKey, hotelNightBounds, stayOccupiesHotelNight } from '@/lib/hotel-calendar';
 import { prisma } from '@/lib/prisma';

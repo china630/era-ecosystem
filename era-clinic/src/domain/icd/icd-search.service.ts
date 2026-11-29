@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { requireRequestTenant } from "@/lib/request-tenant";
 import {
   formatIcdLabel,
   IcdCatalogError,
@@ -102,13 +103,13 @@ export async function requireSelectableIcd(icdCodeId: string) {
 }
 
 export async function getTenantIcdFavorites(): Promise<string[]> {
-  const tenant = await prisma.tenant.findFirst({ orderBy: { createdAt: "asc" } });
+  const tenant = await requireRequestTenant();
   return tenant?.icdFavoriteCodes ?? [];
 }
 
 export async function setTenantIcdFavorites(codes: string[]) {
   const unique = [...new Set(codes.map((c) => c.trim()).filter(Boolean))];
-  const tenant = await prisma.tenant.findFirst({ orderBy: { createdAt: "asc" } });
+  const tenant = await requireRequestTenant();
   if (!tenant) throw new IcdCatalogError("Tenant not found", 404);
   return prisma.tenant.update({
     where: { id: tenant.id },

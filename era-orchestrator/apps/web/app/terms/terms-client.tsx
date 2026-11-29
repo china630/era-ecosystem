@@ -21,7 +21,7 @@ type Props = {
 
 export function TermsPageClient({ locale, content }: Props) {
   return (
-    <main className="mx-auto max-w-2xl px-6 py-10">
+    <div className="mx-auto max-w-2xl">
       <div className="mb-6 flex items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold text-[#34495E]">{content.title}</h1>
@@ -46,6 +46,6 @@ export function TermsPageClient({ locale, content }: Props) {
           <p className="mt-2 text-[#7F8C8D]">{content.section3Body}</p>
         </section>
       </article>
-    </main>
+    </div>
   );
 }

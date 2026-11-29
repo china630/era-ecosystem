@@ -536,6 +536,10 @@ model PricingModulePublicProfile {
   body         Json                 @default("{}")
   imageUrl     String?              @map("image_url")
   showAsSubsection Boolean          @default(true) @map("show_as_subsection")
+  /// Optional accordion group on product page (admin-editable).
+  groupKey     String?              @map("group_key")
+  /// Localized group titles `{az,ru,en}`.
+  groupNames   Json                 @default("{}") @map("group_names")
   createdAt    DateTime             @default(now()) @map("created_at")
   updatedAt    DateTime             @updatedAt @map("updated_at")
 
@@ -560,6 +564,7 @@ model SiteIndustry {
   createdAt         DateTime             @default(now()) @map("created_at")
   updatedAt         DateTime             @updatedAt @map("updated_at")
   items             SiteIndustryItem[]
+  presets           SiteIndustryPreset[]
 
   @@index([visibility, sortOrder])
   @@map("site_industries")
@@ -582,6 +587,31 @@ model SiteIndustryItem {
   @@unique([industrySlug, satelliteKey, moduleKey])
   @@index([industrySlug, sortOrder])
   @@map("site_industry_items")
+}
+
+/**
+ * Editable business-type / calc preset for industry pages and calculator wizard.
+ * Seeded from historical quote-selection presets; admin can change without redeploy.
+ */
+model SiteIndustryPreset {
+  id            String                @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  slug          String                @unique
+  industrySlug  String                @map("industry_slug")
+  industry      SiteIndustry          @relation(fields: [industrySlug], references: [slug], onDelete: Cascade)
+  visibility    SiteCatalogVisibility @default(VISIBLE)
+  sortOrder     Int                   @default(0) @map("sort_order")
+  isDefault     Boolean               @default(false) @map("is_default")
+  names         Json                  @default("{}")
+  descriptions  Json                  @default("{}")
+  /// CalcState-shaped payload: foundation, moduleKeys, capacity, scalePresets, …
+  calcPrefill   Json                  @default("{}") @map("calc_prefill")
+  /// Optional scale chips: [{ key, names, capacity }].
+  scalePresets  Json                  @default("[]") @map("scale_presets")
+  createdAt     DateTime              @default(now()) @map("created_at")
+  updatedAt     DateTime              @updatedAt @map("updated_at")
+
+  @@index([industrySlug, visibility, sortOrder])
+  @@map("site_industry_presets")
 }
 
 /** Public architecture diagram edge (integration map on marketing site). */

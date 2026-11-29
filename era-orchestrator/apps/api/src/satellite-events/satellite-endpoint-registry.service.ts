@@ -19,8 +19,8 @@ export type SatelliteEndpointListItem = {
   updatedAt: Date;
 };
 
-/** Owner launcher SoR vs local-dev compose fallback (Wave 8). */
-export type LaunchUrlSource = "registry" | "env";
+/** Owner launcher SoR vs local-dev compose / system_config fallback. */
+export type LaunchUrlSource = "registry" | "env" | "system_config";
 
 export type ResolvedLaunchUrl = {
   baseUrl: string;
@@ -51,6 +51,12 @@ const FANOUT_URL_ENV: Record<string, readonly string[]> = {
   industry_fnb_pos: ["FNB_POS_API_URL"],
   industry_retail: ["RETAIL_API_URL"],
   industry_construction: ["CONSTRUCTION_API_URL"],
+  industry_crm: ["CRM_API_URL"],
+  industry_logistics: ["LOGISTICS_API_URL"],
+  industry_auto_service: ["AUTO_SERVICE_API_URL"],
+  industry_wholesale: ["WHOLESALE_API_URL"],
+  industry_banking: ["BANK_API_URL", "BANK_CORE_API_URL"],
+  finance_core: ["FINANCE_API_URL"],
 };
 
 /**
@@ -59,6 +65,11 @@ const FANOUT_URL_ENV: Record<string, readonly string[]> = {
  * last-resort local bridge (may be docker-internal).
  */
 const LAUNCH_ENV_FALLBACKS: Record<string, readonly string[]> = {
+  finance_core: [
+    "NEXT_PUBLIC_FINANCE_WEB_URL",
+    "FINANCE_WEB_URL",
+    "ERA_FINANCE_ORIGIN",
+  ],
   industry_retail: ["NEXT_PUBLIC_SATELLITE_RETAIL_URL", "ERA_RETAIL_ORIGIN"],
   industry_logistics: [
     "NEXT_PUBLIC_SATELLITE_LOGISTICS_URL",
@@ -92,6 +103,11 @@ const LAUNCH_ENV_FALLBACKS: Record<string, readonly string[]> = {
     "ERA_FNB_POS_ORIGIN",
   ],
   industry_banking: ["NEXT_PUBLIC_SATELLITE_BANK_URL", "ERA_BANK_ORIGIN"],
+};
+
+/** system_config keys for SHARED pool public origins (after env). */
+const SITE_ORIGIN_CONFIG_KEYS: Record<string, readonly string[]> = {
+  industry_crm: ["site.crm_origin"],
 };
 
 @Injectable()
@@ -147,7 +163,10 @@ export class SatelliteEndpointRegistryService {
     satelliteKey: string,
   ): Promise<ResolvedLaunchUrl | null> {
     const key = satelliteKey.trim();
-    if (!(INDUSTRY_SATELLITE_KEYS as readonly string[]).includes(key)) {
+    const knownIndustry = (INDUSTRY_SATELLITE_KEYS as readonly string[]).includes(
+      key,
+    );
+    if (!knownIndustry && key !== "finance_core") {
       return null;
     }
 
@@ -180,13 +199,28 @@ export class SatelliteEndpointRegistryService {
       return null;
     }
 
-    const fromEnv = this.launchEnvFallback(key);
-    if (!fromEnv) return null;
+    const pool = await this.resolveSharedPoolBaseUrl(key);
+    if (!pool) return null;
     return {
-      baseUrl: fromEnv,
-      source: "env",
+      baseUrl: pool.baseUrl,
+      source: pool.source,
       satelliteKey: key,
     };
+  }
+
+  /**
+   * SHARED pool public base URL for Connect upsert / kafe / launch fallback.
+   * Order: env (LAUNCH_ENV_FALLBACKS) → system_config (site.*_origin).
+   */
+  async resolveSharedPoolBaseUrl(
+    satelliteKey: string,
+  ): Promise<{ baseUrl: string; source: "env" | "system_config" } | null> {
+    const key = satelliteKey.trim();
+    const fromEnv = this.launchEnvFallback(key);
+    if (fromEnv) return { baseUrl: fromEnv, source: "env" };
+    const fromConfig = await this.siteOriginConfigFallback(key);
+    if (fromConfig) return { baseUrl: fromConfig, source: "system_config" };
+    return null;
   }
 
   private launchEnvFallback(satelliteKey: string): string | null {
@@ -196,6 +230,29 @@ export class SatelliteEndpointRegistryService {
         this.config.get<string>(envKey)?.trim() ||
         process.env[envKey]?.trim();
       if (raw) return raw.replace(/\/$/, "");
+    }
+    return null;
+  }
+
+  private async siteOriginConfigFallback(
+    satelliteKey: string,
+  ): Promise<string | null> {
+    const configKeys = SITE_ORIGIN_CONFIG_KEYS[satelliteKey] ?? [];
+    for (const configKey of configKeys) {
+      const row = await this.prisma.systemConfig.findUnique({
+        where: { key: configKey },
+        select: { value: true },
+      });
+      const raw = row?.value;
+      const asString =
+        typeof raw === "string"
+          ? raw.trim()
+          : raw != null && typeof raw === "object" && !Array.isArray(raw)
+            ? null
+            : raw != null
+              ? String(raw).trim()
+              : "";
+      if (asString) return asString.replace(/\/$/, "");
     }
     return null;
   }

@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { requireRequestTenant } from "@/lib/request-tenant";
 import { getTenantWorkHours } from "@/domain/settings/scheduling-settings";
 import {
   bakuDayBounds,
@@ -21,7 +22,7 @@ export async function sweepNoShowScheduled(now = new Date()): Promise<{
   failed: number;
   errors: Array<{ id: string; error: string }>;
 }> {
-  const tenant = await prisma.tenant.findFirst({ orderBy: { createdAt: "asc" } });
+  const tenant = await requireRequestTenant();
   const autoAfter = tenant?.autoNoShowAfterMin ?? null;
   const hours = await getTenantWorkHours();
   const { start, end } = bakuDayBounds(todayBakuYmd(now));

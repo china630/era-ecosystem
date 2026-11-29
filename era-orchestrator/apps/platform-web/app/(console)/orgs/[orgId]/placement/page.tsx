@@ -18,6 +18,7 @@ import {
 } from "@era/satellite-kit/ui";
 import { useAuth } from "@/lib/auth-context";
 import { orchFetch } from "@/lib/orch-api";
+import { OrgTabFrame } from "@/components/orgs/org-tab-frame";
 
 type Topology = "SHARED" | "DEDICATED" | "ONPREM";
 type Packaging = "PER_SATELLITE" | "SINGLE_STACK";
@@ -228,7 +229,29 @@ export default function SuperAdminPlacementPage() {
   }
 
   return (
-    <div className="space-y-4">
+    <OrgTabFrame
+      title={t("title")}
+      subtitle={t("hint")}
+      loading={loading}
+      loadingLabel={t("loading")}
+      message={message || null}
+      error={error}
+      actions={
+        <>
+          <button
+            type="button"
+            className={PRIMARY_BUTTON_CLASS}
+            onClick={() => setCreateOpen(true)}
+            disabled={Boolean(activeBatch)}
+          >
+            {t("startBatch")}
+          </button>
+          <button type="button" className={GHOST_BUTTON_CLASS} onClick={() => void reload()}>
+            {t("refresh")}
+          </button>
+        </>
+      }
+    >
       {activeBatch ? (
         <div
           className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950"
@@ -240,28 +263,6 @@ export default function SuperAdminPlacementPage() {
           })}
         </div>
       ) : null}
-
-      <p className="text-sm text-[#7F8C8D]">{t("hint")}</p>
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          className={PRIMARY_BUTTON_CLASS}
-          onClick={() => setCreateOpen(true)}
-          disabled={Boolean(activeBatch)}
-        >
-          {t("startBatch")}
-        </button>
-        <button
-          type="button"
-          className={GHOST_BUTTON_CLASS}
-          onClick={() => void reload()}
-        >
-          {t("refresh")}
-        </button>
-      </div>
-      {loading ? <p className="text-sm text-[#7F8C8D]">{t("loading")}</p> : null}
-      {message ? <p className="text-sm text-emerald-700">{message}</p> : null}
-      {error ? <p className="text-sm text-red-600">{error}</p> : null}
 
       <div className={CARD_CONTAINER_CLASS}>
         <div className={DATA_TABLE_VIEWPORT_CLASS}>
@@ -439,6 +440,6 @@ export default function SuperAdminPlacementPage() {
           </div>
         </div>
       </ModalShell>
-    </div>
+    </OrgTabFrame>
   );
 }

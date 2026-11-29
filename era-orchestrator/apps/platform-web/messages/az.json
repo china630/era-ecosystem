@@ -435,7 +435,7 @@
       "routingParent": "valideynə",
       "routingOwn": "özü",
       "structurePageTitle": "Struktur",
-      "structurePageHint": "İş rejimi və bölmələr.",
+      "structurePageHint": "İş rejimi və uşaq departamentlər. Outlet-lər owner Structure / peykdədir.",
       "payPageTitle": "Ödəniş və kassa",
       "fiscalKindKkm": "Kassa aparatı",
       "fiscalKindPos": "Bank terminalı",
@@ -569,7 +569,23 @@
       "copyOrgNoHint": "ERA nömrəsini kopyala",
       "fiscalDefaultMark": "default",
       "fiscalSecretsMark": "secrets",
-      "payValidation": "Kod (yaradanda), AZ/RU/EN adlar və ən azı bir peyk tələb olunur."
+      "payValidation": "Kod (yaradanda), AZ/RU/EN adlar və ən azı bir peyk tələb olunur.",
+      "payOn": "Açıq",
+      "payCatalogHint": "Qonaq tender kataloqu Sync ilə peyklərə gedir. Platforma abunəliyi deyil.",
+      "satLogistics": "Logistika",
+      "satConstruction": "Tikinti",
+      "satCrm": "CRM",
+      "satAuto": "Avtoservis",
+      "satWholesale": "Topdan",
+      "satBanking": "Bank",
+      "endpointsListTitle": "Peyk base URL",
+      "endpointsEmptyHint": "Hələ endpoint yoxdur — URL yazın, aktiv edin, Sync edin.",
+      "endpointInactive": "Sönülü",
+      "operatingModeHint": "Şirkət vs departament (pul / fiskal). VM placement deyil.",
+      "departmentsHint": "Bu şirkət altında uşaq DEPARTMENT orglar.",
+      "openDepartment": "Aç",
+      "cutoverTabTitle": "Elektraweb köçürmə",
+      "cutoverPageHint": "Vendor bridge və klinika dual-run. Placement hop deyil."
     },
     "referrals": {
       "title": "Referal tərəfdaşlar",
@@ -607,7 +623,7 @@
     },
     "orgCard": {
       "title": "Kart",
-      "subtitle": "Xülasə. Dəyişikliklər ayrı bölmələrdədir.",
+      "subtitle": "Yalnız oxu. Struktur, lisenziya və ünvanların öz tabları var.",
       "legalTitle": "Hüquqi məlumat",
       "legalName": "Hüquqi ad",
       "tradeName": "Lövhə",
@@ -627,7 +643,10 @@
       "products": "Məhsullar",
       "openLicense": "Lisenziya",
       "openModules": "Modullar",
-      "openEndpoints": "Tətbiq ünvanları"
+      "openEndpoints": "Tətbiq ünvanları",
+      "loading": "Yüklənir…",
+      "legalEmptyHint": "Hüquqi sahələrin çoxu boşdur — sahibi Control Home-da təşkilat profilində doldurur.",
+      "moreDepartments": "+{count} daha"
     },
     "orgShell": {
       "backOrgs": "← Təşkilatlar",
@@ -716,7 +735,9 @@
         "ELEKTRAWEB": "Elektraweb",
         "CHANNEX": "Channex — obyekt kodu",
         "SMS": "Təşkilat SMS"
-      }
+      },
+      "title": "Giriş açarları",
+      "active": "Aktiv"
     },
     "orgLicense": {
       "loading": "Yüklənir…",
@@ -768,7 +789,14 @@
       "satellitesEmpty": "Qoşulma yoxdur",
       "modulesTitle": "Modullar",
       "overridden": "override",
-      "save": "Saxla"
+      "save": "Saxla",
+      "satellitesHint": "Qoşulmuş peyklərin trial sonu. Owner Connect ayrıdır.",
+      "modulesHint": "SKU trial override. Kodlar ikinci dərəcəlidir.",
+      "trialEnd": "Trial sonu",
+      "savedRow": "Saxlanıldı",
+      "modulesEmpty": "Bu abunəlikdə modul yoxdur.",
+      "summaryHint": "Org kommersiya girişi. Qonaq tender / KKM deyil.",
+      "blockTierHint": "Əl ilə blok və kommersiya səviyyəsi."
     },
     "orgPlacement": {
       "hint": "Start: SHARED→DEDICATED klon → configure → freeze → export/import → cutover → smoke. Proses jurnalı hər addımı yazır. Satılan migrate deyil. SHARED↔ONPREM rədd edilir.",
@@ -797,7 +825,8 @@
       "to": "Haraya",
       "packaging": "Qablaşdırma",
       "targetHost": "Hədəf host",
-      "cancel": "Ləğv et"
+      "cancel": "Ləğv et",
+      "title": "Xidməti: köçürmə"
     },
     "siteCatalog": {
       "title": "Sayt kataloqu",
@@ -847,7 +876,17 @@
       "body": "Mətn (uzun)",
       "imageUrl": "Şəkil URL",
       "showAsSubsection": "Alt bölmə kimi göstər",
-      "modDescriptions": "Təsvirlər"
+      "modDescriptions": "Təsvirlər",
+      "tabPresets": "Presetlər",
+      "presetsHint": "Sənaye kalkulyatoru ssenariləri — calcPrefill və scale chips.",
+      "selectPreset": "Siyahıdan preset seçin",
+      "emptyPresets": "Preset yoxdur — seed işlədin və ya yaradın.",
+      "calcPrefill": "Calc prefill (JSON)",
+      "scalePresets": "Scale presets (JSON)",
+      "isDefault": "Defolt",
+      "createPreset": "Preset yarat",
+      "groupKey": "Qrup açarı",
+      "groupNames": "Qrup adı"
     }
   },
   "auth": {

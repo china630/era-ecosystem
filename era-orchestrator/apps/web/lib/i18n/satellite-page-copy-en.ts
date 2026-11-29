@@ -4,7 +4,7 @@ export const satelliteCopyEn: SatelliteCopyPack = {
   index: {
     title: "ERA 365 products",
     intro:
-      "Each product is an industry workspace. Gate opens the app and base capacity; cores and meters are in the full catalog.",
+      "Each product is an industry workspace. Base access opens the app and base capacity; cores and meters are in the full catalog.",
     coreLabel: "Accounting",
     industryLabel: "Industry",
     platformLabel: "Platform",
@@ -14,10 +14,10 @@ export const satelliteCopyEn: SatelliteCopyPack = {
       kicker: "ERA Core",
       title: "Finance — NAS / MMUS accounting",
       tagline:
-        "General ledger, cash, warehouse, manufacturing, FA, and HR. Foundation 29 AZN: 1 ERP login, 1 legal entity, 50 OCR pages.",
-      gateTitle: "Foundation vs modules",
+        "General ledger, cash, warehouse, manufacturing, FA, and HR. ERA Core 29 AZN: 1 ERP login, 1 legal entity, 50 OCR pages.",
+      gateTitle: "ERA Core and modules",
       gateBullets: [
-        "Foundation 29 AZN — NAS/MMUS, period close, 1 login and 1 legal entity",
+        "ERA Core 29 AZN — NAS/MMUS, period close, 1 login and 1 legal entity",
         "Cash 39 · warehouse 19 · manufacturing 29 · FA 19 · HR/GL 29",
         "Extra ERP login 2 AZN · extra legal entity 19 AZN",
         "Premium: Tax / Trade / Compliance — on Core, not in trial list price",
@@ -32,10 +32,10 @@ export const satelliteCopyEn: SatelliteCopyPack = {
     hotel: {
       kicker: "Product",
       title: "Hotel PMS",
-      tagline: "Front office, HK, channel, SPA. Gate opens the app and 5 rooms.",
-      gateTitle: "Gate vs core",
+      tagline: "Front office, HK, channel, SPA. Base access opens the app and 5 rooms.",
+      gateTitle: "Base access and core",
       gateBullets: [
-        "Gate 29 AZN — app + 5 rooms, then 4 AZN / room",
+        "Base access 29 AZN — app + 5 rooms, then 4 AZN / room",
         "hotel_core (FO / Front Cash / Night Audit) — separate SKU 29",
         "HK, distribution, guests, SPA, banquets, transfers — palette modules",
         "Resort bundle: list 232 AZN × 15% = 197.20 AZN / mo",
@@ -50,10 +50,10 @@ export const satelliteCopyEn: SatelliteCopyPack = {
     clinic: {
       kicker: "Product",
       title: "Clinic",
-      tagline: "Schedule, visits, and POS on Gate. EMR, lab, and sanatorium — separate SKUs.",
-      gateTitle: "Gate vs core",
+      tagline: "Schedule, visits, and POS on Base access. EMR, lab, and sanatorium — separate SKUs.",
+      gateTitle: "Base access and core",
       gateBullets: [
-        "Gate 29 AZN — app; cabinet quota is on modules",
+        "Base access 29 AZN — app; cabinet quota is on modules",
         "EMR 39 · lab 29 · sanatorium 99 · insurance 39",
         "5 cabinets on EMR or sanatorium, 5 beds on inpatient, then 19 AZN",
       ],
@@ -67,10 +67,10 @@ export const satelliteCopyEn: SatelliteCopyPack = {
     fnb: {
       kicker: "Product",
       title: "F&B POS",
-      tagline: "Floor, kitchen KDS, and waiter PIN. 1 POS in Gate.",
-      gateTitle: "Gate vs capacity",
+      tagline: "Floor, kitchen KDS, and waiter PIN. 1 POS in Base access.",
+      gateTitle: "Base access and capacity",
       gateBullets: [
-        "Gate 29 AZN — app + 1 POS, then 19 AZN / POS",
+        "Base access 29 AZN — app + 1 POS, then 19 AZN / POS",
         "KDS and waiter PIN are in the F&B contour",
         "Delivery: platform_delivery XOR fnb_delivery_hub",
       ],
@@ -84,10 +84,10 @@ export const satelliteCopyEn: SatelliteCopyPack = {
     retail: {
       kicker: "Product",
       title: "Retail POS",
-      tagline: "Store POS and omni. 1 POS in Gate.",
-      gateTitle: "Gate vs capacity",
+      tagline: "Store POS and omni. 1 POS in Base access.",
+      gateTitle: "Base access and capacity",
       gateBullets: [
-        "Gate 29 AZN — app + 1 POS, then 19 AZN",
+        "Base access 29 AZN — app + 1 POS, then 19 AZN",
         "Promo: platform_loyalty XOR retail_promotions",
       ],
       catalogNote: "Oryantir. Kanon — /pricing#retail.",
@@ -101,9 +101,9 @@ export const satelliteCopyEn: SatelliteCopyPack = {
       kicker: "Product",
       title: "Auto Service",
       tagline: "Bays, work orders, B2B parts.",
-      gateTitle: "Gate vs capacity",
+      gateTitle: "Base access and capacity",
       gateBullets: [
-        "Gate 29 AZN — app + 1 bay, then 19 AZN / bay",
+        "Base access 29 AZN — app + 1 bay, then 19 AZN / bay",
         "B2B parts and TecDoc norms are product modules",
       ],
       catalogNote: "Oryantir. Kanon — /pricing#auto.",
@@ -117,9 +117,9 @@ export const satelliteCopyEn: SatelliteCopyPack = {
       kicker: "Product",
       title: "Logistics",
       tagline: "Trip sheet, fuel, driver POD.",
-      gateTitle: "Gate vs capacity",
+      gateTitle: "Base access and capacity",
       gateBullets: [
-        "Gate 29 AZN — app + 2 vehicles, then 5 AZN / vehicle",
+        "Base access 29 AZN — app + 2 vehicles, then 5 AZN / vehicle",
         "Driver mobile and POD are in the logistics contour",
       ],
       catalogNote: "Oryantir. Kanon — /pricing#logistics.",
@@ -133,9 +133,9 @@ export const satelliteCopyEn: SatelliteCopyPack = {
       kicker: "Product",
       title: "Construction",
       tagline: "Sites, estimates, acts, subcontractors.",
-      gateTitle: "Gate vs capacity",
+      gateTitle: "Base access and capacity",
       gateBullets: [
-        "Gate 29 AZN — app + 1 site, then 29 AZN / site",
+        "Base access 29 AZN — app + 1 site, then 29 AZN / site",
         "Estimates and acts are in the construction contour",
       ],
       catalogNote: "Oryantir. Kanon — /pricing#construction.",
@@ -149,9 +149,9 @@ export const satelliteCopyEn: SatelliteCopyPack = {
       kicker: "Product",
       title: "Wholesale",
       tagline: "Distribution and wholesale on one VÖEN.",
-      gateTitle: "Gate vs capacity",
+      gateTitle: "Base access and capacity",
       gateBullets: [
-        "Gate 29 AZN — app + 1 warehouse, then 19 AZN / warehouse",
+        "Base access 29 AZN — app + 1 warehouse, then 19 AZN / warehouse",
         "Do not mix wholesale with Retail POS",
       ],
       catalogNote: "Oryantir. Kanon — /pricing#wholesale.",
@@ -164,11 +164,11 @@ export const satelliteCopyEn: SatelliteCopyPack = {
     crm: {
       kicker: "Product",
       title: "CRM",
-      tagline: "Field sales. 1 seat in Gate, then 5 AZN.",
-      gateTitle: "Gate vs seat",
+      tagline: "Field sales. 1 seat in Base access, then 5 AZN.",
+      gateTitle: "Base access and seat",
       gateBullets: [
-        "Gate 29 AZN — app + 1 CRM seat, then 5 AZN / seat",
-        "Not the Notifications Pack or Foundation ERP login (2 AZN)",
+        "Base access 29 AZN — app + 1 CRM seat, then 5 AZN / seat",
+        "Not the Notifications Pack or ERA Core ERP login (2 AZN)",
       ],
       catalogNote: "Oryantir. Kanon — /pricing#crm.",
       pricingCta: "CRM pricing",
@@ -181,9 +181,9 @@ export const satelliteCopyEn: SatelliteCopyPack = {
       kicker: "Sandbox / Pilot",
       title: "Bank CBS",
       tagline: "Fintech gateway. Catalog prices are Sandbox / Pilot, not a commercial ABS.",
-      gateTitle: "Gate vs production",
+      gateTitle: "Base access and production",
       gateBullets: [
-        "Gate 99 AZN — 1 branch on the Sandbox / Pilot list",
+        "Base access 99 AZN — 1 branch on the Sandbox / Pilot list",
         "banking_core 99 — not industry CBS",
         "Production (AzeriCard / AZIPS) — Custom Quote, setup from 25 000 AZN",
       ],

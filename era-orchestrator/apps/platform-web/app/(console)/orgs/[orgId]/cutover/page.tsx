@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
-  CARD_CONTAINER_CLASS,
+  Field,
   GHOST_BUTTON_CLASS,
   MODAL_INPUT_CLASS,
   PRIMARY_BUTTON_CLASS,
@@ -25,6 +25,8 @@ import {
   type OperatingMode,
   type VendorBridgeBundle,
 } from "@/lib/org-hub-shared";
+import { OrgTabFrame } from "@/components/orgs/org-tab-frame";
+import { OrgSectionCard } from "@/components/orgs/org-section-card";
 import { useOrgShell } from "../org-shell";
 
 export default function OrgCutoverPage() {
@@ -188,12 +190,11 @@ export default function OrgCutoverPage() {
 
   if (!loading && !visible) {
     return (
-      <div className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}>
-        <p className="text-sm text-[#7F8C8D]">{t("cutoverUnavailable")}</p>
+      <OrgTabFrame title={t("cutoverTabTitle")} subtitle={t("cutoverUnavailable")}>
         <Link href={`/orgs/${orgId}`} className={GHOST_BUTTON_CLASS}>
           {t("backToOverview")}
         </Link>
-      </div>
+      </OrgTabFrame>
     );
   }
 
@@ -201,13 +202,14 @@ export default function OrgCutoverPage() {
   const showClinic = industries.includes("clinic");
 
   return (
-    <div className="space-y-6">
-      {loading ? <p className="text-sm text-[#7F8C8D]">{t("loading")}</p> : null}
-
+    <OrgTabFrame
+      title={t("cutoverTabTitle")}
+      subtitle={t("cutoverPageHint")}
+      loading={loading}
+      loadingLabel={t("loading")}
+    >
       {showHotel ? (
-        <section className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}>
-          <h2 className="font-medium text-[#34495E]">{t("bridgeTitle")}</h2>
-          <p className="text-xs text-[#7F8C8D]">{t("bridgeHint")}</p>
+        <OrgSectionCard title={t("bridgeTitle")} hint={t("bridgeHint")}>
           <div className="flex flex-wrap gap-4 text-sm">
             <label className="flex items-center gap-2">
               <input
@@ -324,13 +326,11 @@ export default function OrgCutoverPage() {
               {bridgeNotice.text}
             </p>
           ) : null}
-        </section>
+        </OrgSectionCard>
       ) : null}
 
       {showClinic ? (
-        <section className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}>
-          <h2 className="font-medium text-[#34495E]">{t("cutoverTitle")}</h2>
-          <p className="text-xs text-[#7F8C8D]">{t("cutoverHint")}</p>
+        <OrgSectionCard title={t("cutoverTitle")} hint={t("cutoverHint")}>
           <label className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"
@@ -344,19 +344,17 @@ export default function OrgCutoverPage() {
             />
             {t("elektrawebDualRun")}
           </label>
-          <label className="block text-xs text-[#7F8C8D]">
-            {t("hotelOrganizationId")}
-            <input
-              className={`${MODAL_INPUT_CLASS} mt-1 w-full min-w-[16rem]`}
-              value={cutoverDraft.hotelOrganizationId}
-              onChange={(e) =>
-                setCutoverDraft((prev) => ({
-                  ...prev,
-                  hotelOrganizationId: e.target.value,
-                }))
-              }
-            />
-          </label>
+          <Field
+            preset="longText"
+            label={t("hotelOrganizationId")}
+            value={cutoverDraft.hotelOrganizationId}
+            onChange={(e) =>
+              setCutoverDraft((prev) => ({
+                ...prev,
+                hotelOrganizationId: e.target.value,
+              }))
+            }
+          />
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
@@ -378,8 +376,8 @@ export default function OrgCutoverPage() {
               {cutoverNotice.text}
             </p>
           ) : null}
-        </section>
+        </OrgSectionCard>
       ) : null}
-    </div>
+    </OrgTabFrame>
   );
 }

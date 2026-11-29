@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { requireRequestTenant } from "@/lib/request-tenant";
 
 export async function findSessionUserWithRole(userId: string) {
   return prisma.user.findUnique({
@@ -8,8 +9,10 @@ export async function findSessionUserWithRole(userId: string) {
 }
 
 export async function findDefaultTenantCheckInSettings() {
-  return prisma.tenant.findFirst({
-    where: { code: "default" },
-    select: { name: true, checkInRequiresQr: true, procedureCheckInMode: true },
-  });
+  const tenant = await requireRequestTenant();
+  return {
+    name: tenant.name,
+    checkInRequiresQr: tenant.checkInRequiresQr,
+    procedureCheckInMode: tenant.procedureCheckInMode,
+  };
 }

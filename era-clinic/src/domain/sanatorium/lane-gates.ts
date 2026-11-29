@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { requireRequestTenant } from "@/lib/request-tenant";
 export {
   COMPLAINT_REQUIRED,
   DIAGNOSIS_REQUIRED,
@@ -15,7 +16,7 @@ import type { LaneDenial, LaneGatePolicy, LaneId } from "@/domain/sanatorium/lan
 import { laneDenied, normalizeLaneGate } from "@/domain/sanatorium/lane-gate-policy";
 
 export async function loadLaneGate(): Promise<LaneGatePolicy> {
-  const tenant = await prisma.tenant.findFirst({ orderBy: { createdAt: "asc" } });
+  const tenant = await requireRequestTenant();
   return normalizeLaneGate(tenant?.laneGateJson ?? null);
 }
 

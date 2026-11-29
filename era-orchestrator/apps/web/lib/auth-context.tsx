@@ -81,6 +81,8 @@ type AuthContextValue = {
   logout: () => void;
   switchOrganization: (organizationId: string) => Promise<void>;
   setHomeOrganization: (organizationId: string) => Promise<void>;
+  /** Reload org switcher rows (e.g. after owner creates a department). */
+  refreshMemberships: () => Promise<void>;
   applyAccessToken: (accessToken: string, refreshToken?: string | null) => void;
 };
 
@@ -243,12 +245,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
+  const refreshMemberships = useCallback(async () => {
+    const access = getOrchAccessToken() ?? token;
+    if (!access) return;
+    try {
+      const next = await loadMemberships(access);
+      setMemberships(next);
+    } catch {
+      /* keep prior list */
+    }
+  }, [token, loadMemberships]);
+
   const switchOrganization = useCallback(
     async (organizationId: string) => {
-      if (!token) return;
+      const access = getOrchAccessToken() ?? token;
+      if (!access) return;
       const res = await orchFetch("/auth/switch-organization", {
         method: "POST",
-        token,
+        token: access,
         body: JSON.stringify({ organizationId }),
       });
       if (!res.ok) throw new Error("Switch organization failed");
@@ -274,6 +288,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isOwner: data.claims.isOwner,
         permissions: data.claims.permissions ?? [],
       };
+      // login() reloads memberships (picker / DEPT grouping).
       login(data.accessToken, nextUser, data.refreshToken);
     },
     [token, login],
@@ -281,15 +296,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const setHomeOrganization = useCallback(
     async (organizationId: string) => {
-      if (!token) return;
+      const access = getOrchAccessToken() ?? token;
+      if (!access) return;
       const res = await orchFetch("/auth/home-organization", {
         method: "POST",
-        token,
+        token: access,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ organizationId }),
       });
       if (!res.ok) throw new Error("Set home organization failed");
-      const next = await loadMemberships(token);
+      const next = await loadMemberships(getOrchAccessToken() ?? access);
       setMemberships(next);
     },
     [token, loadMemberships],
@@ -318,6 +334,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logout,
       switchOrganization,
       setHomeOrganization,
+      refreshMemberships,
       applyAccessToken,
     }),
     [
@@ -331,6 +348,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logout,
       switchOrganization,
       setHomeOrganization,
+      refreshMemberships,
       applyAccessToken,
     ],
   );

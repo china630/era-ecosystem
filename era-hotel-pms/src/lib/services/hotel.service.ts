@@ -16,19 +16,29 @@ export interface HotelProfileInput {
 }
 
 export async function getHotelProfile() {
-  return prisma.hotelProfile.findFirst();
+  const organizationId = requestOrganizationId();
+  return prisma.hotelProfile.findFirst({
+    where: { organizationId },
+    orderBy: { createdAt: 'asc' },
+  });
 }
 
 /** Policies, letterhead, and the report pack all hang off this row. Create it when missing. */
 export async function ensureHotelProfile() {
-  const existing = await prisma.hotelProfile.findFirst();
-  if (existing) return existing;
   const organizationId = requestOrganizationId();
-  const roomCapacity = await prisma.room.count({ where: { deleted: false, disabled: false } });
+  const existing = await prisma.hotelProfile.findFirst({
+    where: { organizationId },
+    orderBy: { createdAt: 'asc' },
+  });
+  if (existing) return existing;
+  // SHARED-safe: never stamp Nafta deployment HOTEL_PROPERTY_* onto a new org.
+  const roomCapacity = await prisma.room.count({
+    where: { organizationId, deleted: false, disabled: false },
+  });
   return prisma.hotelProfile.create({
     data: {
-      name: process.env.HOTEL_PROPERTY_NAME?.trim() || 'Hotel',
-      propertyCode: process.env.HOTEL_PROPERTY_CODE?.trim() || 'ERA-HOTEL-001',
+      name: 'Hotel',
+      propertyCode: 'ERA-HOTEL-001',
       organizationId,
       roomCapacity,
     },
@@ -37,7 +47,10 @@ export async function ensureHotelProfile() {
 
 export async function upsertHotelProfile(input: HotelProfileInput) {
   const organizationId = requestOrganizationId();
-  const existing = await prisma.hotelProfile.findFirst();
+  const existing = await prisma.hotelProfile.findFirst({
+    where: { organizationId },
+    orderBy: { createdAt: 'asc' },
+  });
   if (existing) {
     return prisma.hotelProfile.update({
       where: { id: existing.id },
@@ -49,13 +62,16 @@ export async function upsertHotelProfile(input: HotelProfileInput) {
       },
     });
   }
-  // Without a profile, reports use the active room count and the env property code; keep both on first save.
+  // Without a profile, reports use this org's active room count; keep both on first save.
   const roomCapacity =
-    input.roomCapacity ?? (await prisma.room.count({ where: { deleted: false, disabled: false } }));
+    input.roomCapacity ??
+    (await prisma.room.count({
+      where: { organizationId, deleted: false, disabled: false },
+    }));
   return prisma.hotelProfile.create({
     data: {
       ...input,
-      propertyCode: input.propertyCode ?? process.env.HOTEL_PROPERTY_CODE ?? 'ERA-HOTEL-001',
+      propertyCode: input.propertyCode ?? 'ERA-HOTEL-001',
       roomCapacity,
       organizationId,
     },
