@@ -31,15 +31,30 @@ jest.mock("@/lib/request-organization", () => ({
   enterRequestTenant: jest.fn(),
 }));
 
+jest.mock("@/domain/procedure/procedure-attendance.service", () => ({
+  markProcedureNoShow: jest.fn().mockResolvedValue({}),
+  SYSTEM_ATTENDANCE_ACTOR: { userId: "system:cron", canOverrideCheckIn: false },
+}));
+
+jest.mock("@/domain/sanatorium/extras-assign.service", () => ({
+  closeUnpaidExtras: jest.fn().mockResolvedValue(undefined),
+  hardDeleteAbandonedExtraProposals: jest.fn().mockResolvedValue(0),
+}));
+
 import { prisma } from "@/lib/prisma";
 import {
   handleGuestDeparted,
   handleGuestMoved,
 } from "@/lib/lifecycle-consumer";
+import { markProcedureNoShow } from "@/domain/procedure/procedure-attendance.service";
 import {
   SATELLITE_HOTEL_GUEST_DEPARTED,
   SATELLITE_HOTEL_GUEST_MOVED,
 } from "@era/contracts";
+
+const mockedMarkNoShow = markProcedureNoShow as jest.MockedFunction<
+  typeof markProcedureNoShow
+>;
 
 const mockedEpisodes = prisma.clinicalEpisode as unknown as {
   findMany: jest.Mock;
@@ -71,7 +86,15 @@ describe("hotel person-level lifecycle (Depart / Move)", () => {
   it("handleGuestDeparted closes only matched OPEN episode", async () => {
     mockedEpisodes.findMany.mockResolvedValue([{ id: "ep-spouse" }]);
     mockedEpisodes.updateMany.mockResolvedValue({ count: 1 });
-    mockedOrders.findMany.mockResolvedValue([{ id: "ord-1" }]);
+    // Future SCHEDULED → CANCELLED path (past/today would go NO_SHOW).
+    mockedOrders.findMany.mockResolvedValue([
+      {
+        id: "ord-1",
+        status: "SCHEDULED",
+        schedulingMode: "FIXED",
+        scheduledAt: new Date("2099-06-01T10:00:00.000Z"),
+      },
+    ]);
     mockedOrders.updateMany.mockResolvedValue({ count: 1 });
     mockedOrders.deleteMany.mockResolvedValue({ count: 0 });
     mockedBookings.deleteMany.mockResolvedValue({ count: 1 });
@@ -116,7 +139,50 @@ describe("hotel person-level lifecycle (Depart / Move)", () => {
     });
     expect(mockedOrders.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({
+        where: expect.objectContaining({
+          id: { in: ["ord-1"] },
+          status: { in: ["SCHEDULED", "PROPOSED", "PENDING_PAY"] },
+        }),
         data: expect.objectContaining({ cancelReason: "hotel_guest_departed" }),
+      }),
+    );
+  });
+
+  it("handleGuestDeparted marks past/today SCHEDULED as NO_SHOW (keeps booking)", async () => {
+    mockedEpisodes.findMany.mockResolvedValue([{ id: "ep-past" }]);
+    mockedEpisodes.updateMany.mockResolvedValue({ count: 1 });
+    mockedOrders.findMany.mockResolvedValue([
+      {
+        id: "ord-past",
+        status: "SCHEDULED",
+        schedulingMode: "FIXED",
+        scheduledAt: new Date("2020-01-15T10:00:00.000Z"),
+      },
+    ]);
+    mockedOrders.updateMany.mockResolvedValue({ count: 0 });
+    mockedVisits.updateMany.mockResolvedValue({ count: 0 });
+    mockedLabs.updateMany.mockResolvedValue({ count: 0 });
+
+    await handleGuestDeparted({
+      type: SATELLITE_HOTEL_GUEST_DEPARTED,
+      organizationId: "org-1",
+      correlationId: "c-noshow",
+      occurredAt: new Date().toISOString(),
+      payload: {
+        reservationId: "res-past",
+        paxKey: "pax-1",
+        globalPersonId: "mdm-1",
+      },
+    });
+
+    expect(mockedMarkNoShow).toHaveBeenCalledWith(
+      "ord-past",
+      expect.objectContaining({ userId: "system:cron" }),
+    );
+    expect(mockedBookings.deleteMany).not.toHaveBeenCalled();
+    expect(mockedOrders.updateMany).not.toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ status: "CANCELLED" }),
       }),
     );
   });

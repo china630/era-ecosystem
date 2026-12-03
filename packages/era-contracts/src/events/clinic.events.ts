@@ -166,6 +166,8 @@ export const satelliteClinicCapacityChangedSchema =
       occupiedSlots: z.number().int(),
       bookingAllowed: z.boolean(),
       guestEquivalent: z.number(),
+      guestEqMode: z.enum(["off", "warn", "block"]).optional(),
+      riskDriver: z.enum(["slots", "guestEq", "both", "none"]).optional(),
       message: z.string(),
     }),
   });

@@ -1,5 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { NotificationSeverity, UserRole } from "@erafinance/database";
+import { AuditService } from "../audit/audit.service";
 import { PrismaService } from "../prisma/prisma.service";
 
 const DEMO_FINISHED_ACTION = "BILLING_DEMO_PERIOD_FINISHED_1ST";
@@ -14,7 +15,10 @@ function billingPeriodKey(d: Date): string {
 export class BillingNotificationService {
   private readonly logger = new Logger(BillingNotificationService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+  ) {}
 
   async notifyUpcomingInvoice(organizationId: string, now = new Date()): Promise<void> {
     const action = "BILLING_UPCOMING_INVOICE_25TH";
@@ -125,8 +129,8 @@ export class BillingNotificationService {
       });
       if (exists) return;
 
-      await tx.auditLog.create({
-        data: {
+      await this.audit.appendTenantAuditChainEntry(
+        {
           organizationId: input.organizationId,
           userId: null,
           entityType: "billing.notification",
@@ -136,8 +140,10 @@ export class BillingNotificationService {
             message: input.message,
             notifiedAt: input.now.toISOString(),
           },
+          changes: { source: "BillingNotificationService" },
         },
-      });
+        tx,
+      );
 
       if (userIds.length > 0) {
         await tx.notification.createMany({

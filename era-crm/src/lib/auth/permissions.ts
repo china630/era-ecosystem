@@ -11,6 +11,7 @@ export const PERMISSIONS = {
   SCREEN_INBOX: "screen:inbox",
   SCREEN_VISITS: "screen:visits",
   SCREEN_ADMIN_ACCESS: "screen:admin.access",
+  SCREEN_ADMIN_USERS: "screen:admin.users",
   SCREEN_ADMIN_INTEGRATIONS: "screen:admin.integrations",
   SCREEN_REPORTS: "screen:reports",
 
@@ -86,7 +87,7 @@ export const ROLE_ALIASES: Record<string, RoleCode> = {
   REP: ROLE_CODES.FIELD_REP,
 };
 
-export const PERMISSION_CATALOG_VERSION = 3;
+export const PERMISSION_CATALOG_VERSION = 4;
 
 export const READ_OF_WRITE: Readonly<Record<string, Permission>> = {
   [PERMISSIONS.INBOX]: PERMISSIONS.INBOX_READ,
@@ -129,6 +130,7 @@ export const PERMISSION_GROUPS: readonly PermissionGroup[] = [
       PERMISSIONS.SCREEN_VISITS,
       PERMISSIONS.SCREEN_REPORTS,
       PERMISSIONS.SCREEN_ADMIN_ACCESS,
+      PERMISSIONS.SCREEN_ADMIN_USERS,
       PERMISSIONS.SCREEN_ADMIN_INTEGRATIONS,
     ],
   },
@@ -222,13 +224,49 @@ export const ENTITY_ACCESS_MATRIX: {
     cells: {
       view: [PERMISSIONS.LEADS_READ, PERMISSIONS.SCREEN_LEADS, PERMISSIONS.SCREEN_LEADS_DETAIL, PERMISSIONS.SCREEN_HOME],
       change: [PERMISSIONS.LEADS_WRITE],
-      operate: [PERMISSIONS.LEADS_STAGE, PERMISSIONS.LEADS_CONVERT, PERMISSIONS.LEADS_FOLLOW_UP, PERMISSIONS.LEADS_ASSIGN],
+      operate: [
+        PERMISSIONS.LEADS_STAGE,
+        PERMISSIONS.LEADS_CONVERT,
+        PERMISSIONS.LEADS_FOLLOW_UP,
+        PERMISSIONS.LEADS_ASSIGN,
+        PERMISSIONS.LEADS_EXPORT,
+      ],
     },
   },
   { id: "inbox", cells: { view: [PERMISSIONS.INBOX_READ, PERMISSIONS.SCREEN_INBOX], change: [PERMISSIONS.INBOX] } },
+  {
+    id: "conversation",
+    cells: {
+      view: [PERMISSIONS.CONVERSATIONS_READ],
+      change: [PERMISSIONS.CONVERSATIONS_WRITE],
+    },
+  },
+  {
+    id: "call",
+    cells: {
+      view: [PERMISSIONS.CALLS_READ],
+      operate: [PERMISSIONS.CALLS_ORIGINATE, PERMISSIONS.CALLS_RECORDINGS],
+    },
+  },
+  {
+    id: "task",
+    cells: {
+      view: [PERMISSIONS.TASKS_READ],
+      change: [PERMISSIONS.TASKS_WRITE],
+    },
+  },
   { id: "visit", cells: { view: [PERMISSIONS.VISITS_READ, PERMISSIONS.SCREEN_VISITS], change: [PERMISSIONS.VISITS] } },
   { id: "lookup", cells: { view: [PERMISSIONS.LOOKUPS_READ], change: [PERMISSIONS.LOOKUPS] } },
   { id: "users", cells: { view: [PERMISSIONS.USERS_LIST] } },
+  { id: "reports", cells: { view: [PERMISSIONS.SCREEN_REPORTS] } },
   { id: "pipeline", cells: { admin: [PERMISSIONS.ADMIN_PIPELINE, PERMISSIONS.ADMIN_IMPORT] } },
+  {
+    id: "integrations",
+    cells: {
+      view: [PERMISSIONS.SCREEN_ADMIN_INTEGRATIONS],
+      admin: [PERMISSIONS.ADMIN_INTEGRATIONS],
+    },
+  },
   { id: "access", cells: { view: [PERMISSIONS.SCREEN_ADMIN_ACCESS], admin: [PERMISSIONS.ACCESS_MANAGE] } },
+  { id: "staff_users", cells: { view: [PERMISSIONS.SCREEN_ADMIN_USERS] } },
 ];

@@ -1,13 +1,15 @@
 /**
- * Max OPEN (and soft) seat qty = working days from today through day before checkout,
+ * Max seat qty = free working days in the stay tail (today … day before checkout),
  * minus days already holding this procedure code.
+ * Checkout morning is outside the default horizon; pass includeCheckoutMorning to
+ * count that civil day as one extra bucket (Saxla / checkout-ask preflight).
  */
 import { prisma } from "@/lib/prisma";
 import { addBakuDays, bakuDateKey, todayBakuYmd } from "@/lib/baku-day";
 import { resolveEpisodeScheduleBefore } from "@/domain/sanatorium/episode-schedule-horizon";
 
 export type StaySeatCap = {
-  /** Working days available for a new OPEN pin of this code (0 when none). */
+  /** Working days available for a new pin of this code (0 when none). */
   remainingSeatDays: number;
   /** Inclusive working-day horizon used (today … last). */
   horizonStartYmd: string;
@@ -15,10 +17,19 @@ export type StaySeatCap = {
   checkoutYmd: string | null;
 };
 
-/** Working days today … checkout−1 (Asia/Baku). Checkout day is not in the default pin horizon. */
+export type StaySeatCapOpts = {
+  /**
+   * When true, the checkout civil day is inside the horizon (until 12:00 seating).
+   * Default false — guest must agree via checkout-morning ask first.
+   */
+  includeCheckoutMorning?: boolean;
+};
+
+/** Working days today … checkout−1 (Asia/Baku). Checkout day only with includeCheckoutMorning. */
 export async function countRemainingOpenSeatDays(
   episodeId: string,
   procedureCode?: string | null,
+  opts?: StaySeatCapOpts,
 ): Promise<StaySeatCap> {
   const empty: StaySeatCap = {
     remainingSeatDays: 0,
@@ -30,24 +41,29 @@ export async function countRemainingOpenSeatDays(
   if (!endsOn) return empty;
   const checkoutYmd = bakuDateKey(endsOn);
   const today = todayBakuYmd();
-  const horizonEndYmd = addBakuDays(checkoutYmd, -1);
+  const horizonEndYmd = opts?.includeCheckoutMorning
+    ? checkoutYmd
+    : addBakuDays(checkoutYmd, -1);
   if (horizonEndYmd < today) {
     return { ...empty, checkoutYmd, horizonEndYmd };
   }
   const { listClinicDays } = await import("@/domain/planning/clinic-day");
-  const clinicDays = await listClinicDays(today, horizonEndYmd);
+  // listClinicDays is half-open [from, to) — pass day after last inclusive day.
+  const clinicDays = await listClinicDays(today, addBakuDays(horizonEndYmd, 1));
   const working = clinicDays.filter((d) => d.working).map((d) => d.ymd);
   if (working.length === 0) {
     return { remainingSeatDays: 0, horizonStartYmd: today, horizonEndYmd, checkoutYmd };
   }
   const occupied = new Set<string>();
   if (procedureCode) {
+    // Seated / day-pinned only — matches stay-plan marks (PROPOSED has no day yet).
     const live = await prisma.procedureOrder.findMany({
       where: {
         clinicalEpisodeId: episodeId,
         procedureCode,
-        status: { notIn: ["CANCELLED", "UNPAID_MISSED"] },
-        schedulingMode: "OPEN",
+        status: {
+          in: ["SCHEDULED", "CHECKED_IN", "COMPLETED", "NO_SHOW", "PENDING_PAY"],
+        },
       },
       select: { scheduledAt: true },
     });
@@ -65,7 +81,7 @@ export async function countRemainingOpenSeatDays(
   };
 }
 
-/** Soft calendar cap when code is FIXED (no per-day OPEN occupancy): working days left in horizon. */
+/** Soft calendar size: working days left in the default tail (no checkout morning). */
 export async function countRemainingStayWorkingDays(episodeId: string): Promise<number> {
   const cap = await countRemainingOpenSeatDays(episodeId, null);
   return cap.remainingSeatDays;
@@ -86,19 +102,15 @@ export async function countLiveProcedureOrders(
 }
 
 /**
- * How many more seats of this code may be added before hitting stay working days.
- * OPEN attendance uses free day-buckets; FIXED uses softMax − live headcount
- * (package blue + extras share one ceiling).
+ * How many more seats of this code may be added in the stay tail.
+ * OPEN and FIXED share one rule: free day-buckets today…checkout−1
+ * (optionally + checkout morning for Saxla preflight / ask path).
  */
 export async function remainingUnifiedStayQty(
   episodeId: string,
   procedureCode: string,
-  openAttendance: boolean,
+  _openAttendance: boolean,
+  opts?: StaySeatCapOpts,
 ): Promise<number> {
-  if (openAttendance) {
-    return (await countRemainingOpenSeatDays(episodeId, procedureCode)).remainingSeatDays;
-  }
-  const softMax = await countRemainingStayWorkingDays(episodeId);
-  const live = await countLiveProcedureOrders(episodeId, procedureCode);
-  return Math.max(0, softMax - live);
+  return (await countRemainingOpenSeatDays(episodeId, procedureCode, opts)).remainingSeatDays;
 }

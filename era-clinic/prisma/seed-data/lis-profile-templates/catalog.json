@@ -1,0 +1,773 @@
+[
+  {
+    "body": {
+      "astm": {
+        "lowLevel": "e1381",
+        "maxOutstandingQueries": 1,
+        "queryResponse": "orders"
+      },
+      "device": {
+        "category": "CHEMISTRY",
+        "model": "Alinity c / ci",
+        "vendor": "Abbott"
+      },
+      "dialect": "abbott-astm",
+      "driver": "astm-generic",
+      "schemaVersion": 2,
+      "selectors": {
+        "barcode": "O-3",
+        "flags": "R-7",
+        "observedAt": "R-13",
+        "testCode": "R-3.4",
+        "units": "R-5",
+        "value": "R-4"
+      },
+      "sendMode": "TECH_REVIEW",
+      "sources": [
+        "https://pdfcoffee.com/alinity-interfacing-mannual-astm-pdf-free.html"
+      ],
+      "status": "unverified",
+      "templateKey": "abbott.alinity.astm@1.0.0",
+      "transport": {
+        "allowedRemoteIps": [],
+        "maxConnections": 1,
+        "port": 0,
+        "type": "tcp-server"
+      }
+    },
+    "category": "CHEMISTRY",
+    "driver": "astm-generic",
+    "key": "abbott.alinity.astm@1.0.0",
+    "minConnectorVersion": "0.1.0",
+    "model": "Alinity c / ci",
+    "relativePath": "abbott/alinity.astm.yaml",
+    "signature": "",
+    "sources": [
+      "https://pdfcoffee.com/alinity-interfacing-mannual-astm-pdf-free.html"
+    ],
+    "status": "UNVERIFIED",
+    "vendor": "Abbott",
+    "version": "1.0.0"
+  },
+  {
+    "body": {
+      "astm": {
+        "lowLevel": "e1381",
+        "queryResponse": "orders"
+      },
+      "device": {
+        "category": "IMMUNO",
+        "model": "ARCHITECT",
+        "vendor": "Abbott"
+      },
+      "dialect": "abbott-astm",
+      "driver": "astm-generic",
+      "finalOnly": {
+        "equals": "F",
+        "field": "R-3.7"
+      },
+      "schemaVersion": 2,
+      "selectors": {
+        "barcode": "O-3",
+        "flags": "R-7",
+        "observedAt": "R-13",
+        "testCode": "R-3.4",
+        "testName": "R-3.5",
+        "units": "R-5",
+        "value": "R-4"
+      },
+      "sendMode": "TECH_REVIEW",
+      "sources": [
+        "https://yoctobe.com/wp-content/uploads/2025/08/architect1.pdf"
+      ],
+      "status": "unverified",
+      "templateKey": "abbott.architect.astm@1.0.0",
+      "transport": {
+        "baud": 9600,
+        "dataBits": 8,
+        "parity": "none",
+        "port": "COM1",
+        "stopBits": 1,
+        "type": "serial"
+      }
+    },
+    "category": "IMMUNO",
+    "driver": "astm-generic",
+    "key": "abbott.architect.astm@1.0.0",
+    "minConnectorVersion": "0.1.0",
+    "model": "ARCHITECT",
+    "relativePath": "abbott/architect.astm.yaml",
+    "signature": "",
+    "sources": [
+      "https://yoctobe.com/wp-content/uploads/2025/08/architect1.pdf"
+    ],
+    "status": "UNVERIFIED",
+    "vendor": "Abbott",
+    "version": "1.0.0"
+  },
+  {
+    "body": {
+      "astm": {
+        "lowLevel": "e1381",
+        "queryResponse": "orders"
+      },
+      "device": {
+        "category": "IMMUNO",
+        "model": "UniCel DxI 800 / Access 2",
+        "vendor": "Beckman Coulter"
+      },
+      "driver": "astm-generic",
+      "schemaVersion": 2,
+      "selectors": {
+        "barcode": "O-3",
+        "flags": "R-7",
+        "observedAt": "R-13",
+        "testCode": "R-3.4",
+        "units": "R-5",
+        "value": "R-4"
+      },
+      "sendMode": "TECH_REVIEW",
+      "sources": [
+        "https://www.beckmancoulter.com/download/file/wsr-228138/C03112AF?type=pdf"
+      ],
+      "status": "unverified",
+      "templateKey": "beckman.dxi.astm@1.0.0",
+      "transport": {
+        "baud": 9600,
+        "dataBits": 8,
+        "parity": "none",
+        "port": "COM1",
+        "stopBits": 1,
+        "type": "serial"
+      }
+    },
+    "category": "IMMUNO",
+    "driver": "astm-generic",
+    "key": "beckman.dxi.astm@1.0.0",
+    "minConnectorVersion": "0.1.0",
+    "model": "UniCel DxI 800 / Access 2",
+    "relativePath": "beckman/dxi.astm.yaml",
+    "signature": "",
+    "sources": [
+      "https://www.beckmancoulter.com/download/file/wsr-228138/C03112AF?type=pdf"
+    ],
+    "status": "UNVERIFIED",
+    "vendor": "Beckman Coulter",
+    "version": "1.0.0"
+  },
+  {
+    "body": {
+      "astm": {
+        "lowLevel": "e1381",
+        "queryResponse": "orders"
+      },
+      "device": {
+        "category": "HBA1C",
+        "model": "D-10",
+        "vendor": "Bio-Rad"
+      },
+      "driver": "astm-generic",
+      "schemaVersion": 2,
+      "selectors": {
+        "barcode": "O-3",
+        "flags": "R-7",
+        "observedAt": "R-13",
+        "testCode": "R-3.4",
+        "units": "R-5",
+        "value": "R-4"
+      },
+      "sendMode": "TECH_REVIEW",
+      "sources": [
+        "https://pdfcoffee.com/d-10-lis-manual-pdf-free.html"
+      ],
+      "status": "unverified",
+      "templateKey": "biorad.d-10.astm@1.0.0",
+      "transport": {
+        "baud": 9600,
+        "dataBits": 8,
+        "parity": "none",
+        "port": "COM1",
+        "stopBits": 1,
+        "type": "serial"
+      }
+    },
+    "category": "HBA1C",
+    "driver": "astm-generic",
+    "key": "biorad.d-10.astm@1.0.0",
+    "minConnectorVersion": "0.1.0",
+    "model": "D-10",
+    "relativePath": "biorad/d-10.astm.yaml",
+    "signature": "",
+    "sources": [
+      "https://pdfcoffee.com/d-10-lis-manual-pdf-free.html"
+    ],
+    "status": "UNVERIFIED",
+    "vendor": "Bio-Rad",
+    "version": "1.0.0"
+  },
+  {
+    "body": {
+      "ack": {
+        "code": "AA",
+        "messageType": "ACK^R01",
+        "type": "hl7-ack",
+        "when": "after-persist"
+      },
+      "device": {
+        "category": "HEMATOLOGY",
+        "model": "BC-6000 / BC-6200",
+        "vendor": "Mindray"
+      },
+      "dialect": "mindray-hl7",
+      "driver": "hl7-generic",
+      "graphics": "ignore",
+      "hostQuery": {
+        "deadlineSec": 10,
+        "enabled": false,
+        "request": "ORM^O01",
+        "respond": [
+          "ORR^O02"
+        ]
+      },
+      "pipeline": {
+        "framer": "mllp",
+        "hl7": {
+          "encoding": "utf-8",
+          "expectedVersion": "2.3.1"
+        },
+        "parser": "hl7v2"
+      },
+      "schemaVersion": 2,
+      "selectors": {
+        "barcode": "OBR-3 | OBR-2",
+        "flags": "OBX-8",
+        "refRange": "OBX-7",
+        "testCode": "OBX-3.2 | OBX-3.1",
+        "units": "OBX-6",
+        "value": "OBX-5"
+      },
+      "sendMode": "TECH_REVIEW",
+      "sources": [
+        "https://pdfcoffee.com/bc-6000-series-communication-protocol-v10-english-pdf-free.html"
+      ],
+      "status": "unverified",
+      "templateKey": "mindray.bc-6000.hl7@1.0.0",
+      "transport": {
+        "host": "127.0.0.1",
+        "port": 0,
+        "reconnectBackoff": "5s..60s",
+        "type": "tcp-client"
+      }
+    },
+    "category": "HEMATOLOGY",
+    "driver": "hl7-generic",
+    "key": "mindray.bc-6000.hl7@1.0.0",
+    "minConnectorVersion": "0.1.0",
+    "model": "BC-6000 / BC-6200",
+    "relativePath": "mindray/bc-6000.hl7.yaml",
+    "signature": "",
+    "sources": [
+      "https://pdfcoffee.com/bc-6000-series-communication-protocol-v10-english-pdf-free.html"
+    ],
+    "status": "UNVERIFIED",
+    "vendor": "Mindray",
+    "version": "1.0.0"
+  },
+  {
+    "body": {
+      "device": {
+        "category": "CHEMISTRY",
+        "model": "BS-240Pro",
+        "vendor": "Mindray"
+      },
+      "dialect": "mindray-hl7",
+      "displayName": "Mindray BS-240Pro (biochemistry)",
+      "driver": "hl7-generic",
+      "hostQuery": {
+        "barcodeField": "QRD-8",
+        "enabled": false
+      },
+      "mapping": [],
+      "pipeline": {
+        "framer": "mllp",
+        "parser": "hl7v2"
+      },
+      "schemaVersion": 2,
+      "selectors": {
+        "barcode": "OBR-2",
+        "deviceSampleId": "OBR-3",
+        "flags": "OBX-8",
+        "kind": {
+          "field": "MSH-16",
+          "map": {
+            "0": "patient",
+            "1": "calibration",
+            "2": "qc"
+          }
+        },
+        "testCode": "OBX-3.1",
+        "units": "OBX-6",
+        "value": "OBX-5"
+      },
+      "sendMode": "AUTO_SEND",
+      "status": "verified",
+      "templateKey": "mindray.bs-240pro.hl7v231",
+      "transport": {
+        "allowedRemoteIps": [],
+        "port": 7118,
+        "type": "tcp-server"
+      }
+    },
+    "category": "CHEMISTRY",
+    "driver": "hl7-generic",
+    "key": "mindray.bs-240pro.hl7v231",
+    "minConnectorVersion": "0.1.0",
+    "model": "BS-240Pro",
+    "relativePath": "mindray/bs-240pro.hl7v231.yaml",
+    "signature": "",
+    "sources": [],
+    "status": "VERIFIED",
+    "vendor": "Mindray",
+    "version": "1.0.0"
+  },
+  {
+    "body": {
+      "device": {
+        "category": "CHEMISTRY",
+        "model": "BS-480 / BS-800",
+        "vendor": "Mindray"
+      },
+      "extends": "mindray.bs-240pro.hl7v231",
+      "schemaVersion": 2,
+      "sendMode": "TECH_REVIEW",
+      "sources": [
+        "https://pdfcoffee.com/host-interface-manual-for-bs-800-v10-pdf-free.html"
+      ],
+      "status": "unverified",
+      "templateKey": "mindray.bs-480.hl7@1.0.0"
+    },
+    "category": "CHEMISTRY",
+    "driver": "",
+    "key": "mindray.bs-480.hl7@1.0.0",
+    "minConnectorVersion": "0.1.0",
+    "model": "BS-480 / BS-800",
+    "relativePath": "mindray/bs-480.hl7.yaml",
+    "signature": "",
+    "sources": [
+      "https://pdfcoffee.com/host-interface-manual-for-bs-800-v10-pdf-free.html"
+    ],
+    "status": "UNVERIFIED",
+    "vendor": "Mindray",
+    "version": "1.0.0"
+  },
+  {
+    "body": {
+      "device": {
+        "category": "HEMATOLOGY",
+        "model": "Mythic 18",
+        "vendor": "Orphee"
+      },
+      "displayName": "Orphee Mythic 18 (hematology)",
+      "driver": "mythic-c2",
+      "enabled": false,
+      "mapping": [],
+      "pipeline": {
+        "framer": "mythic-c2",
+        "parser": "mythic-c2"
+      },
+      "schemaVersion": 2,
+      "selectors": {
+        "barcode": "SID"
+      },
+      "sendMode": "AUTO_SEND",
+      "status": "draft",
+      "templateKey": "orphee.mythic18.c2",
+      "transport": {
+        "allowedRemoteIps": [],
+        "port": 8002,
+        "type": "tcp-server"
+      }
+    },
+    "category": "HEMATOLOGY",
+    "driver": "mythic-c2",
+    "key": "orphee.mythic18.c2",
+    "minConnectorVersion": "0.1.0",
+    "model": "Mythic 18",
+    "relativePath": "orphee/mythic18.c2.yaml",
+    "signature": "",
+    "sources": [],
+    "status": "DRAFT",
+    "vendor": "Orphee",
+    "version": "1.0.0"
+  },
+  {
+    "body": {
+      "astm": {
+        "frameMax": 247,
+        "lowLevel": "e1381",
+        "queryResponse": "orders"
+      },
+      "device": {
+        "category": "CHEMISTRY",
+        "model": "cobas 6000 / c 311",
+        "vendor": "Roche"
+      },
+      "dialect": "roche-astm",
+      "driver": "astm-generic",
+      "grouping": {
+        "bySampleKey": [
+          "O-3"
+        ],
+        "windowSec": 120
+      },
+      "schemaVersion": 2,
+      "selectors": {
+        "barcode": "O-3",
+        "flags": "R-7",
+        "observedAt": "R-13",
+        "testCode": "R-3.4",
+        "units": "R-5",
+        "value": "R-4"
+      },
+      "sendMode": "TECH_REVIEW",
+      "sources": [
+        "https://www.scribd.com/document/255263723/Cobas-6000-Host-Interface-Manual"
+      ],
+      "status": "unverified",
+      "templateKey": "roche.cobas-6000.astm@1.0.0",
+      "transport": {
+        "baud": 9600,
+        "dataBits": 8,
+        "parity": "none",
+        "port": "COM1",
+        "stopBits": 1,
+        "type": "serial"
+      }
+    },
+    "category": "CHEMISTRY",
+    "driver": "astm-generic",
+    "key": "roche.cobas-6000.astm@1.0.0",
+    "minConnectorVersion": "0.1.0",
+    "model": "cobas 6000 / c 311",
+    "relativePath": "roche/cobas-6000.astm.yaml",
+    "signature": "",
+    "sources": [
+      "https://www.scribd.com/document/255263723/Cobas-6000-Host-Interface-Manual"
+    ],
+    "status": "UNVERIFIED",
+    "vendor": "Roche",
+    "version": "1.0.0"
+  },
+  {
+    "body": {
+      "astm": {
+        "checksum": "verify",
+        "frameMax": 247,
+        "lowLevel": "e1381",
+        "queryResponse": "orders"
+      },
+      "device": {
+        "category": "IMMUNO",
+        "model": "cobas e 411",
+        "vendor": "Roche"
+      },
+      "dialect": "roche-astm",
+      "driver": "astm-generic",
+      "kind": [
+        {
+          "kind": "qc",
+          "when": "O-12 == Q"
+        }
+      ],
+      "schemaVersion": 2,
+      "selectors": {
+        "barcode": "O-3",
+        "devicePosition": "O-4",
+        "flags": "R-7",
+        "observedAt": "R-13",
+        "testCode": "R-3.4",
+        "units": "R-5",
+        "value": "R-4"
+      },
+      "sendMode": "TECH_REVIEW",
+      "sources": [
+        "https://www.bikalims.org/downloads/instrument-interface-specifications/cobas-e411-host-interface-manual-us-2016.pdf"
+      ],
+      "status": "unverified",
+      "templateKey": "roche.cobas-e411.astm@1.0.0",
+      "transport": {
+        "baud": 9600,
+        "dataBits": 8,
+        "handshake": "none",
+        "parity": "none",
+        "port": "COM1",
+        "stopBits": 1,
+        "type": "serial"
+      }
+    },
+    "category": "IMMUNO",
+    "driver": "astm-generic",
+    "key": "roche.cobas-e411.astm@1.0.0",
+    "minConnectorVersion": "0.1.0",
+    "model": "cobas e 411",
+    "relativePath": "roche/cobas-e411.astm.yaml",
+    "signature": "",
+    "sources": [
+      "https://www.bikalims.org/downloads/instrument-interface-specifications/cobas-e411-host-interface-manual-us-2016.pdf"
+    ],
+    "status": "UNVERIFIED",
+    "vendor": "Roche",
+    "version": "1.0.0"
+  },
+  {
+    "body": {
+      "astm": {
+        "lowLevel": "e1381",
+        "queryResponse": "orders"
+      },
+      "device": {
+        "category": "IMMUNO",
+        "model": "IMMULITE 2000",
+        "vendor": "Siemens"
+      },
+      "driver": "astm-generic",
+      "schemaVersion": 2,
+      "selectors": {
+        "barcode": "O-3",
+        "flags": "R-7",
+        "observedAt": "R-13",
+        "testCode": "R-3.4",
+        "units": "R-5",
+        "value": "R-4"
+      },
+      "sendMode": "TECH_REVIEW",
+      "sources": [
+        "https://pdfcoffee.com/immulite-2000xpi-lismanual-h-pdf-pdf-free.html"
+      ],
+      "status": "unverified",
+      "templateKey": "siemens.immulite-2000.astm@1.0.0",
+      "transport": {
+        "baud": 9600,
+        "dataBits": 8,
+        "parity": "none",
+        "port": "COM1",
+        "stopBits": 1,
+        "type": "serial"
+      }
+    },
+    "category": "IMMUNO",
+    "driver": "astm-generic",
+    "key": "siemens.immulite-2000.astm@1.0.0",
+    "minConnectorVersion": "0.1.0",
+    "model": "IMMULITE 2000",
+    "relativePath": "siemens/immulite-2000.astm.yaml",
+    "signature": "",
+    "sources": [
+      "https://pdfcoffee.com/immulite-2000xpi-lismanual-h-pdf-pdf-free.html"
+    ],
+    "status": "UNVERIFIED",
+    "vendor": "Siemens",
+    "version": "1.0.0"
+  },
+  {
+    "body": {
+      "astm": {
+        "lowLevel": "auto",
+        "queryResponse": "orders"
+      },
+      "device": {
+        "category": "IMMUNO",
+        "model": "MAGLUMI 800 / 2000 / X3",
+        "vendor": "Snibe"
+      },
+      "driver": "astm-generic",
+      "schemaVersion": 2,
+      "selectors": {
+        "barcode": "O-3",
+        "flags": "R-7",
+        "observedAt": "R-13",
+        "testCode": "R-3.4",
+        "units": "R-5",
+        "value": "R-4"
+      },
+      "sendMode": "TECH_REVIEW",
+      "sources": [
+        "https://pdfcoffee.com/1-host-interface-manual-version-11-pdf-free.html"
+      ],
+      "status": "unverified",
+      "templateKey": "snibe.maglumi.astm@1.0.0",
+      "transport": {
+        "baud": 9600,
+        "dataBits": 8,
+        "parity": "none",
+        "port": "COM1",
+        "stopBits": 1,
+        "type": "serial"
+      }
+    },
+    "category": "IMMUNO",
+    "driver": "astm-generic",
+    "key": "snibe.maglumi.astm@1.0.0",
+    "minConnectorVersion": "0.1.0",
+    "model": "MAGLUMI 800 / 2000 / X3",
+    "relativePath": "snibe/maglumi.astm.yaml",
+    "signature": "",
+    "sources": [
+      "https://pdfcoffee.com/1-host-interface-manual-version-11-pdf-free.html"
+    ],
+    "status": "UNVERIFIED",
+    "vendor": "Snibe",
+    "version": "1.0.0"
+  },
+  {
+    "body": {
+      "astm": {
+        "lowLevel": "auto",
+        "queryResponse": "orders"
+      },
+      "device": {
+        "category": "COAG",
+        "model": "CS-2500",
+        "vendor": "Sysmex"
+      },
+      "dialect": "sysmex-astm",
+      "driver": "astm-generic",
+      "schemaVersion": 2,
+      "selectors": {
+        "barcode": "O-3 | O-4.3",
+        "flags": "R-7",
+        "observedAt": "R-13",
+        "testCode": "R-3.5 | R-3.4",
+        "units": "R-5",
+        "value": "R-4"
+      },
+      "sendMode": "TECH_REVIEW",
+      "sources": [
+        "https://www.scribd.com/document/492142332/CS-2500-ASTM-Host-Interface-Specifications-for-out-of-US-2-00-DXDCM-0900ac6d80e03f8e-1502296444396"
+      ],
+      "status": "unverified",
+      "templateKey": "sysmex.cs-2500.astm@1.0.0",
+      "transport": {
+        "allowedRemoteIps": [],
+        "port": 0,
+        "type": "tcp-server"
+      }
+    },
+    "category": "COAG",
+    "driver": "astm-generic",
+    "key": "sysmex.cs-2500.astm@1.0.0",
+    "minConnectorVersion": "0.1.0",
+    "model": "CS-2500",
+    "relativePath": "sysmex/cs-2500.astm.yaml",
+    "signature": "",
+    "sources": [
+      "https://www.scribd.com/document/492142332/CS-2500-ASTM-Host-Interface-Specifications-for-out-of-US-2-00-DXDCM-0900ac6d80e03f8e-1502296444396"
+    ],
+    "status": "UNVERIFIED",
+    "vendor": "Sysmex",
+    "version": "1.0.0"
+  },
+  {
+    "body": {
+      "astm": {
+        "checksum": "verify",
+        "frameMax": 63993,
+        "lowLevel": "auto",
+        "queryResponse": "orders"
+      },
+      "device": {
+        "category": "HEMATOLOGY",
+        "model": "XN-550 / XN-350",
+        "vendor": "Sysmex"
+      },
+      "dialect": "sysmex-astm",
+      "driver": "astm-generic",
+      "graphics": "ignore",
+      "kind": [
+        {
+          "kind": "qc",
+          "when": "O-12 == Q"
+        }
+      ],
+      "mapping": [],
+      "schemaVersion": 2,
+      "selectors": {
+        "barcode": "O-4.3 | O-3",
+        "flags": "R-7",
+        "observedAt": "R-13",
+        "testCode": "R-3.5",
+        "units": "R-5",
+        "value": "R-4"
+      },
+      "sendMode": "TECH_REVIEW",
+      "sources": [
+        "https://pdfcoffee.com/xn-550-series-astm-host-interface-specifications-en-rev6-r315005-pdf-free.html"
+      ],
+      "status": "unverified",
+      "templateKey": "sysmex.xn-l.astm@1.0.0",
+      "transport": {
+        "allowedRemoteIps": [],
+        "port": 0,
+        "type": "tcp-server"
+      },
+      "valueSpecials": {
+        "++++": "OUT_OF_RANGE",
+        "----": "ERROR"
+      }
+    },
+    "category": "HEMATOLOGY",
+    "driver": "astm-generic",
+    "key": "sysmex.xn-l.astm@1.0.0",
+    "minConnectorVersion": "0.1.0",
+    "model": "XN-550 / XN-350",
+    "relativePath": "sysmex/xn-l.astm.yaml",
+    "signature": "",
+    "sources": [
+      "https://pdfcoffee.com/xn-550-series-astm-host-interface-specifications-en-rev6-r315005-pdf-free.html"
+    ],
+    "status": "UNVERIFIED",
+    "vendor": "Sysmex",
+    "version": "1.0.0"
+  },
+  {
+    "body": {
+      "captureMode": true,
+      "device": {
+        "category": "POCT",
+        "model": "Finecare Plus",
+        "vendor": "Wondfo"
+      },
+      "displayName": "Wondfo Finecare Plus (capture)",
+      "driver": "raw-capture",
+      "enabled": true,
+      "mapping": [],
+      "pipeline": {
+        "framer": "autodetect",
+        "parser": "autodetect"
+      },
+      "schemaVersion": 2,
+      "selectors": {
+        "barcode": ""
+      },
+      "sendMode": "CAPTURE_ONLY",
+      "status": "draft",
+      "templateKey": "wondfo.finecare-plus.capture",
+      "transport": {
+        "allowedRemoteIps": [],
+        "port": 8001,
+        "type": "tcp-server"
+      }
+    },
+    "category": "POCT",
+    "driver": "raw-capture",
+    "key": "wondfo.finecare-plus.capture",
+    "minConnectorVersion": "0.1.0",
+    "model": "Finecare Plus",
+    "relativePath": "wondfo/finecare-plus.capture.yaml",
+    "signature": "",
+    "sources": [],
+    "status": "DRAFT",
+    "vendor": "Wondfo",
+    "version": "1.0.0"
+  }
+]

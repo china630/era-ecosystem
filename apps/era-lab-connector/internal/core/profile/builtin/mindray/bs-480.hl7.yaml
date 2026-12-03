@@ -1,0 +1,8 @@
+templateKey: mindray.bs-480.hl7@1.0.0
+schemaVersion: 2
+status: unverified
+extends: mindray.bs-240pro.hl7v231
+sources:
+  - "https://pdfcoffee.com/host-interface-manual-for-bs-800-v10-pdf-free.html"
+device: { vendor: Mindray, model: "BS-480 / BS-800", category: CHEMISTRY }
+sendMode: TECH_REVIEW

@@ -3,6 +3,9 @@ import {
   clearExtraDraftForLane,
   cutAllPendingForLane,
   extraCutKey,
+  laneMinusDisabled,
+  lanePlusDisabled,
+  needsFirstPaidExtraConfirm,
 } from "@/domain/sanatorium/package-assign-lane-trash";
 
 describe("package-assign-lane-trash", () => {
@@ -45,5 +48,105 @@ describe("package-assign-lane-trash", () => {
     const next = cutAllPendingForLane({ "HG4|r1": 3, keep: 1 }, "HG4", "r1", 0);
     expect(next["HG4|r1"]).toBeUndefined();
     expect(next.keep).toBe(1);
+  });
+});
+
+describe("lanePlusDisabled / laneMinusDisabled / first paid confirm", () => {
+  it("plus stays enabled on locked when stay free > 0", () => {
+    expect(lanePlusDisabled({ freeStayAdds: 3 })).toBe(false);
+  });
+
+  it("plus disables only when stay free is 0 (pkgLocked irrelevant)", () => {
+    expect(lanePlusDisabled({ freeStayAdds: 0 })).toBe(true);
+  });
+
+  it("minus freezes at kept floor (locked consumed, no draft above)", () => {
+    expect(
+      laneMinusDisabled({
+        unpaidQty: 0,
+        totalGoal: 3,
+        minusFloor: 3,
+      }),
+    ).toBe(true);
+  });
+
+  it("minus peels unpaid even when package fact is at floor", () => {
+    expect(
+      laneMinusDisabled({
+        unpaidQty: 2,
+        totalGoal: 5,
+        minusFloor: 3,
+      }),
+    ).toBe(false);
+  });
+
+  it("minus peels package rem/draft above kept even on locked card", () => {
+    expect(
+      laneMinusDisabled({
+        unpaidQty: 0,
+        totalGoal: 4,
+        minusFloor: 3,
+      }),
+    ).toBe(false);
+  });
+
+  it("minus respects floor when no unpaid", () => {
+    expect(
+      laneMinusDisabled({
+        unpaidQty: 0,
+        totalGoal: 2,
+        minusFloor: 2,
+      }),
+    ).toBe(true);
+    expect(
+      laneMinusDisabled({
+        unpaidQty: 0,
+        totalGoal: 3,
+        minusFloor: 2,
+      }),
+    ).toBe(false);
+  });
+
+  it("first paid confirm once until acked or unpaid path exists", () => {
+    expect(
+      needsFirstPaidExtraConfirm({
+        acked: false,
+        hasUnpaidDraft: false,
+        hasPendingUnpaid: false,
+        restoringCut: false,
+      }),
+    ).toBe(true);
+    expect(
+      needsFirstPaidExtraConfirm({
+        acked: true,
+        hasUnpaidDraft: false,
+        hasPendingUnpaid: false,
+        restoringCut: false,
+      }),
+    ).toBe(false);
+    expect(
+      needsFirstPaidExtraConfirm({
+        acked: false,
+        hasUnpaidDraft: true,
+        hasPendingUnpaid: false,
+        restoringCut: false,
+      }),
+    ).toBe(false);
+    expect(
+      needsFirstPaidExtraConfirm({
+        acked: false,
+        hasUnpaidDraft: false,
+        hasPendingUnpaid: true,
+        restoringCut: false,
+      }),
+    ).toBe(false);
+    expect(
+      needsFirstPaidExtraConfirm({
+        acked: false,
+        hasUnpaidDraft: false,
+        hasPendingUnpaid: false,
+        restoringCut: true,
+      }),
+    ).toBe(false);
   });
 });

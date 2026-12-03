@@ -61,6 +61,27 @@ export class IntegrationSettlementConfirmedController {
       const labId = body.sourceRef.slice(4);
       const lab = await settleBridgeLabOrder(labId, body.pendingId);
       if (!lab.ok) throw new HttpException({ error: "Lab order not found" }, 404);
+      try {
+        const { fulfillOrderFromStorage } = await import(
+          "@/domain/lab/lab-order-fulfill-from-storage.service"
+        );
+        await fulfillOrderFromStorage(lab.labOrderId, { actorUserId: null });
+        const settledOrder = await import("@/lib/prisma").then(({ prisma }) =>
+          prisma.labOrder.findFirst({
+            where: { id: lab.labOrderId },
+            select: { patientRefId: true, organizationId: true },
+          }),
+        );
+        if (settledOrder?.patientRefId) {
+          const { hookLabOrderPaid } = await import("@/domain/lab/lab-distributor.service");
+          await hookLabOrderPaid(settledOrder.organizationId, settledOrder.patientRefId);
+        }
+      } catch (err) {
+        console.warn(
+          "[integration/settlement-confirmed] fulfillOrderFromStorage after lab bridge settle failed",
+          err,
+        );
+      }
       await recordWalkInPartySettlement(body.sourceRef, "Hotel cashier");
       return { ok: true, labOrderId: lab.labOrderId, settled: true };
     }

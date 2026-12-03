@@ -114,8 +114,16 @@ export class SanatoriumEpisodesController {
       session,
       CLINIC_PERMISSION.SCOPE_EPISODES_ALL,
     );
-    const result = await listOpenEpisodes({ ...query, dataScope });
-    return result;
+    try {
+      const result = await listOpenEpisodes({ ...query, dataScope });
+      return result;
+    } catch (err) {
+      console.error("[sanatorium/episodes] list failed", err);
+      throw new HttpException(
+        { error: "Episode list could not be loaded", code: "EPISODE_LIST_FAILED" },
+        500,
+      );
+    }
   
         });
   }

@@ -6,6 +6,7 @@ import type { SiteNavLabels } from "../../lib/i18n/site-nav-copy";
 import { calcWizardHref } from "../../lib/site/calc-wizard-href";
 import { siteLocalePath } from "../../lib/site/locale-path";
 import type { SiteCatalogResponse } from "../../lib/site/site-catalog-types";
+import { footerIndustriesByGroup } from "../../lib/site/industry-catalog-helpers";
 import { PilotBadge } from "./pilot-badge";
 
 const FAQ_LABELS = {
@@ -42,6 +43,7 @@ export function SiteFooter({ locale, catalog, labels, contactExtras }: Props) {
   const showLegalBlock = Boolean(
     address?.trim() || legalName?.trim() || voen?.trim(),
   );
+  const industryGroupsFooter = footerIndustriesByGroup(catalog);
   const contactTitle =
     locale === "ru" ? "Контакты / начать" : locale === "en" ? "Contact / get started" : "Əlaqə / başla";
 
@@ -75,27 +77,34 @@ export function SiteFooter({ locale, catalog, labels, contactExtras }: Props) {
         </FooterColumn>
 
         <FooterColumn title={labels.industries}>
-          <ul className="m-0 list-none space-y-1.5 p-0 text-sm">
-            {catalog.industries.map((ind) => (
-              <li key={ind.slug}>
-                <Link
-                  href={siteLocalePath(locale, `/industries/${ind.slug}`)}
-                  className="text-[#34495E] no-underline hover:text-[#2980B9]"
-                >
-                  {ind.name}
-                  {ind.maturity === "pilot" ? <PilotBadge label={labels.pilot} /> : null}
-                </Link>
-              </li>
+          <div className="space-y-4">
+            {industryGroupsFooter.map(({ group, industries }) => (
+              <div key={group.slug}>
+                <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-[#5A6A75]">
+                  {group.name}
+                </p>
+                <ul className="m-0 list-none space-y-1 p-0 text-sm">
+                  {industries.map((ind) => (
+                    <li key={ind.slug}>
+                      <Link
+                        href={siteLocalePath(locale, `/industries/${ind.slug}`)}
+                        className="text-[#34495E] no-underline hover:text-[#2980B9]"
+                      >
+                        {ind.name}
+                        {ind.maturity === "pilot" ? <PilotBadge label={labels.pilot} /> : null}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
-            <li>
-              <Link
-                href={siteLocalePath(locale, "/industries")}
-                className="font-medium text-[#2980B9] no-underline"
-              >
-                {labels.allIndustries}
-              </Link>
-            </li>
-          </ul>
+            <Link
+              href={siteLocalePath(locale, "/industries")}
+              className="inline-block font-medium text-[#2980B9] no-underline"
+            >
+              {labels.allIndustries}
+            </Link>
+          </div>
         </FooterColumn>
 
         <FooterColumn title={labels.resources}>
@@ -163,7 +172,16 @@ export function SiteFooter({ locale, catalog, labels, contactExtras }: Props) {
 
       <div className="border-t border-[#EBEDF0]">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-4 text-sm text-[#5A6A75] sm:flex-row sm:items-center sm:justify-between">
-          <span>© {year} ERA 365</span>
+          <span className="inline-flex items-center gap-2">
+            <img
+              src="/brand/logo.svg"
+              alt="ERA 365"
+              className="h-6 w-auto"
+              width={99}
+              height={24}
+            />
+            <span>© {year}</span>
+          </span>
           <PublicLegalFooter
             locale={locale}
             faqHref={siteLocalePath(locale, "/help")}

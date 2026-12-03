@@ -40,11 +40,11 @@ export default function PayrollComponentsPage() {
   const load = useCallback(async () => {
     const res = await apiFetch("/api/hr/payroll-components");
     if (!res.ok) {
-      toast.error("Failed to load components");
+      toast.error(t("payrollComponentsPage.loadErr"));
       return;
     }
     setRows((await res.json()) as ComponentRow[]);
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     if (token) void load();
@@ -130,10 +130,10 @@ export default function PayrollComponentsPage() {
         <table className={DATA_TABLE_CLASS}>
           <thead>
             <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
-              <th className={DATA_TABLE_TH_LEFT_CLASS}>Code</th>
-              <th className={DATA_TABLE_TH_LEFT_CLASS}>Kind</th>
-              <th className={DATA_TABLE_TH_LEFT_CLASS}>Name</th>
-              <th className={DATA_TABLE_TH_LEFT_CLASS}>Active</th>
+              <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("common.code")}</th>
+              <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("common.kind")}</th>
+              <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("common.name")}</th>
+              <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("common.active")}</th>
             </tr>
           </thead>
           <tbody>
@@ -142,7 +142,9 @@ export default function PayrollComponentsPage() {
                 <td className={DATA_TABLE_TD_CLASS}>{r.code}</td>
                 <td className={DATA_TABLE_TD_CLASS}>{r.kind}</td>
                 <td className={DATA_TABLE_TD_CLASS}>{r.nameEn || r.nameAz}</td>
-                <td className={DATA_TABLE_TD_CLASS}>{r.isActive ? "yes" : "no"}</td>
+                <td className={DATA_TABLE_TD_CLASS}>
+                  {r.isActive ? t("common.yes") : t("common.no")}
+                </td>
               </tr>
             ))}
           </tbody>

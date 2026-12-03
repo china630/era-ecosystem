@@ -17,7 +17,7 @@ export function LandingPremiumSection({ copy }: { copy: LandingMarketingCopy["pr
       <div className="relative mx-auto max-w-6xl">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="m-0 text-2xl font-bold text-[#34495E] md:text-3xl">{copy.title}</h2>
-          <p className="mt-3 text-[14px] leading-relaxed text-[#7F8C8D]">{copy.subtitle}</p>
+          <p className="mt-3 text-[14px] leading-relaxed text-[#5A6A75]">{copy.subtitle}</p>
         </div>
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {copy.items.map((item) => {
@@ -36,7 +36,7 @@ export function LandingPremiumSection({ copy }: { copy: LandingMarketingCopy["pr
                   </span>
                 </div>
                 <h3 className="mt-4 text-[15px] font-semibold leading-snug text-[#34495E]">{item.name}</h3>
-                <p className="mt-2 text-[13px] leading-relaxed text-[#7F8C8D]">{item.description}</p>
+                <p className="mt-2 text-[13px] leading-relaxed text-[#5A6A75]">{item.description}</p>
                 <ul className="mt-4 flex flex-wrap gap-2 p-0 list-none">
                   {item.highlights.map((h) => (
                     <li

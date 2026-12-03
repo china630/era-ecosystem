@@ -1,0 +1,12 @@
+templateKey: abbott.alinity.astm@1.0.0
+schemaVersion: 2
+status: unverified
+driver: astm-generic
+dialect: abbott-astm
+sources:
+  - "https://pdfcoffee.com/alinity-interfacing-mannual-astm-pdf-free.html"
+device: { vendor: Abbott, model: "Alinity c / ci", category: CHEMISTRY }
+transport: { type: tcp-server, port: 0, allowedRemoteIps: [], maxConnections: 1 }
+astm: { lowLevel: e1381, queryResponse: orders, maxOutstandingQueries: 1 }
+selectors: { barcode: "O-3", testCode: "R-3.4", value: "R-4", units: "R-5", flags: "R-7", observedAt: "R-13" }
+sendMode: TECH_REVIEW

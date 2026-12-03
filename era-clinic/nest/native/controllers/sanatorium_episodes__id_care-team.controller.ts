@@ -63,6 +63,7 @@ export class SanatoriumEpisodesIdCareTeamController {
     if (denied) return clinicBody(denied);
     const { id } = httpReq.params;
 
+    try {
     const episode = await findEpisodeOrganizationId(id);
     if (!episode) throw new HttpException({ error: "Episode not found" }, 404);
 
@@ -77,10 +78,23 @@ export class SanatoriumEpisodesIdCareTeamController {
 
     const items = await listEpisodeCareDoctors(id);
     const taken = new Set(items.map((i) => i.practitionerId));
-    const docs = await listActiveDoctorPractitioners(episode.organizationId);
-    const candidates = docs.filter((d) => !taken.has(d.id));
+    let candidates: Awaited<ReturnType<typeof listActiveDoctorPractitioners>> = [];
+    try {
+      const docs = await listActiveDoctorPractitioners(episode.organizationId);
+      candidates = docs.filter((d) => !taken.has(d.id));
+    } catch (err) {
+      console.error("[care-team] candidates load failed", id, err);
+    }
 
     return { items, candidates };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      console.error("[care-team] GET failed", id, err);
+      throw new HttpException(
+        { error: "Care team could not be loaded", code: "CARE_TEAM_LOAD_FAILED" },
+        500,
+      );
+    }
   
         });
   }

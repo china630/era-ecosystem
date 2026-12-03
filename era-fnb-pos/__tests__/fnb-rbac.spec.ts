@@ -261,6 +261,13 @@ describe("fnb rbac catalog", () => {
     expect(routePermissions("/admin/access")).toContain(
       PERMISSIONS.SCREEN_ADMIN_ACCESS,
     );
+    expect(routePermissions("/admin/fiscal-status")).toEqual([
+      PERMISSIONS.SCREEN_SALES,
+    ]);
+    expect(routePermissions("/reports/day-close")).toEqual([
+      PERMISSIONS.SCREEN_SALES,
+      PERMISSIONS.SCREEN_EXECUTIVE,
+    ]);
     expect(routePermissions("/unknown-path")).toBeNull();
   });
 });

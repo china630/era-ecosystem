@@ -11,6 +11,8 @@ import {
   PageHeader,
   PRIMARY_BUTTON_CLASS,
   SECONDARY_BUTTON_CLASS,
+  showApiError,
+  showSuccess,
 } from "@era/satellite-kit/ui";
 
 type ConvertSideEffects = {
@@ -36,14 +38,17 @@ const EMPTY_CONVERT: ConvertSideEffects = {
 export default function CrmSettingsPage() {
   const t = useTranslations("adminSettings");
   const tc = useTranslations("common");
-  const [teamName, setTeamName] = useState("Field sales");
+  const [teamName, setTeamName] = useState("");
   const [voen, setVoen] = useState("");
   const [mdmResult, setMdmResult] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState(teamName);
+  const [draft, setDraft] = useState("");
   const [convert, setConvert] = useState<ConvertSideEffects>(EMPTY_CONVERT);
-  const [convertMsg, setConvertMsg] = useState("");
   const [convertBusy, setConvertBusy] = useState(false);
+
+  useEffect(() => {
+    if (!teamName) setTeamName(t("teamLocalDefault"));
+  }, [t, teamName]);
 
   useEffect(() => {
     void (async () => {
@@ -55,32 +60,40 @@ export default function CrmSettingsPage() {
 
   async function saveConvert() {
     setConvertBusy(true);
-    setConvertMsg("");
     try {
       const res = await fetch("/api/admin/convert-settings", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(convert),
       });
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setConvertMsg(json.error ?? tc("saveFailed"));
+        showApiError(json, tc("saveFailed"));
         return;
       }
       setConvert({ ...EMPTY_CONVERT, ...json });
-      setConvertMsg(t("convertSaved"));
+      showSuccess(t("convertSaved"));
     } finally {
       setConvertBusy(false);
     }
   }
 
   return (
-    <div className="mx-auto max-w-3xl p-6">
+    <div className="space-y-4 p-4">
       <PageHeader
         title={t("title")}
         subtitle={t("subtitle")}
         actions={
           <div className="flex flex-wrap gap-2">
+            <Link href="/admin/users" className={SECONDARY_BUTTON_CLASS}>
+              {t("usersLink")}
+            </Link>
+            <Link href="/admin/access" className={SECONDARY_BUTTON_CLASS}>
+              {t("accessLink")}
+            </Link>
+            <Link href="/admin/integrations" className={SECONDARY_BUTTON_CLASS}>
+              {t("integrationsLink")}
+            </Link>
             <Link href="/admin/custom-fields" className={SECONDARY_BUTTON_CLASS}>
               {t("customFieldsLink")}
             </Link>
@@ -101,7 +114,10 @@ export default function CrmSettingsPage() {
         <tbody>
           <tr>
             <td className="p-3 font-medium">{t("teamName")}</td>
-            <td className="p-3">{teamName}</td>
+            <td className="p-3">
+              <div>{teamName}</div>
+              <p className="mt-1 text-[11px] text-[#7F8C8D]">{t("teamLocalHint")}</p>
+            </td>
             <td className="p-3 text-right">
               <button
                 type="button"
@@ -213,23 +229,30 @@ export default function CrmSettingsPage() {
         >
           {tc("save")}
         </button>
-        {convertMsg ? <p className="text-xs text-[#7F8C8D]">{convertMsg}</p> : null}
       </section>
 
-      <ModalShell open={open} title={t("editTeam")} onClose={() => setOpen(false)}>
+      <ModalShell
+        open={open}
+        title={t("editTeam")}
+        onClose={() => setOpen(false)}
+        closeLabel={tc("close")}
+        footer={
+          <ModalFooter
+            onCancel={() => setOpen(false)}
+            onSubmit={() => {
+              setTeamName(draft.trim() || teamName);
+              setOpen(false);
+            }}
+            submitLabel={tc("save")}
+            cancelLabel={tc("cancel")}
+          />
+        }
+      >
         <Field
           label={t("teamName")}
           preset="shortText"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-        />
-        <ModalFooter
-          onCancel={() => setOpen(false)}
-          onSubmit={() => {
-            setTeamName(draft.trim() || teamName);
-            setOpen(false);
-          }}
-          submitLabel={tc("save")}
         />
       </ModalShell>
     </div>

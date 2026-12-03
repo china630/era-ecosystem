@@ -32,11 +32,9 @@ export class HousekeepingSheetController {
       const floorRaw = sp.get('floor');
       const floorNum = floorRaw == null || floorRaw === '' ? undefined : Number(floorRaw);
       const buf = await generateFloorSheetPdf(date, lang, Number.isFinite(floorNum) ? floorNum : undefined);
-      return new Response(new Uint8Array(buf), {
-        headers: {
-          'Content-Type': 'application/pdf',
-          'Content-Disposition': `attachment; filename="floor-sheet-${date}.pdf"`,
-        },
+      return sendBytes(httpRes, Buffer.from(buf), {
+        'Content-Type': 'application/pdf',
+        'Content-Disposition': `attachment; filename="floor-sheet-${date}.pdf"`,
       });
     }
     if (sp.get('all') === '1') {

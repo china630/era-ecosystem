@@ -82,13 +82,17 @@ export class ProcedureAttendanceError extends Error {
       | "RESOURCE_BUSY"
       | "OVERRIDE_FORBIDDEN"
       | "TICKET_REQUIRED"
-      | "MIXED_PATIENT",
+      | "MIXED_PATIENT"
+      | "CABIN_REQUIRED",
     public details?: ResourceBusyDetails,
   ) {
     super(message);
     this.name = "ProcedureAttendanceError";
   }
 }
+
+/** Audit / overrideReason stamp for SA plan-fact check-in (matrix A check-in). */
+export const SA_PLAN_FACT_CHECK_IN_REASON = "SA_PLAN_FACT_CHECK_IN";
 
 /** Nest / BFF body for attendance errors (includes RESOURCE_BUSY details). */
 export function attendanceErrorBody(err: ProcedureAttendanceError): {
@@ -671,6 +675,176 @@ export async function checkInProcedureOrder(
   return updated;
 }
 
+/**
+ * Platform SuperAdmin only: check-in with **fact = plan** (no window, no rebase to now).
+ * `checkedInAt` = wall clock; `actualStartsAt`/`actualEndsAt` = scheduled window.
+ * When plan end is already past → complete immediately after check-in.
+ */
+export async function adminPlanCheckInProcedureOrder(
+  orderId: string,
+  actor: AttendanceActor & { isPlatformSuperAdmin: boolean },
+) {
+  if (!actor.isPlatformSuperAdmin) {
+    throw new ProcedureAttendanceError(
+      "Admin plan check-in requires platform super-admin",
+      "OVERRIDE_FORBIDDEN",
+    );
+  }
+
+  const order = await prisma.procedureOrder.findUnique({
+    where: { id: orderId },
+    include: {
+      procedureType: {
+        select: {
+          durationMin: true,
+          resourceKind: true,
+          requirements: { select: { role: true } },
+        },
+      },
+      allocations: {
+        where: { role: "STAFF", practitionerId: { not: null } },
+        select: { practitionerId: true },
+        take: 1,
+      },
+    },
+  });
+  if (!order) throw new ProcedureAttendanceError("Procedure not found", "NOT_FOUND");
+  if (order.status !== "SCHEDULED") {
+    throw new ProcedureAttendanceError(
+      `Cannot check in from status ${order.status}`,
+      "INVALID_TRANSITION",
+    );
+  }
+  if (!order.resourceId) {
+    throw new ProcedureAttendanceError(
+      "Admin plan check-in requires a seated cabin on the plan",
+      "CABIN_REQUIRED",
+    );
+  }
+
+  await clearFailedCheckInResidue(orderId);
+
+  const charge = await resolveProcedureCharge(order, { burnQuota: false });
+  if (
+    extraNeedsPaperTicket({
+      amountNet: charge.amountNet,
+      inPackage: order.inPackage === true,
+      packageIncluded: order.inPackage === true,
+    }) &&
+    !order.extraTicketIssuedAt
+  ) {
+    throw new ProcedureAttendanceError(
+      "Extra procedure requires an issued ticket (3 copies) before check-in",
+      "TICKET_REQUIRED",
+    );
+  }
+
+  const planEnds = await resolveOrderEndsAt(order);
+  const now = new Date();
+  const pastEnded = planEnds.getTime() <= now.getTime();
+  // Live occupancy only when fact stays CHECKED_IN. Past-end path completes
+  // immediately (historical plan fact) and must not refuse because the cabin
+  // is busy with today's guest.
+  if (!pastEnded && order.resourceId) {
+    await assertCabinFreeForCheckIn(order.resourceId, orderId);
+  }
+
+  const { replaceProcedureAllocations } = await import(
+    "@/domain/procedure/procedure-allocation.service"
+  );
+  const physicalReq = order.procedureType?.requirements?.find(
+    (req) => req.role === "LOCATION" || req.role === "EQUIPMENT",
+  );
+  const physicalRole: "LOCATION" | "EQUIPMENT" =
+    physicalReq?.role === "LOCATION"
+      ? "LOCATION"
+      : physicalReq?.role === "EQUIPMENT"
+        ? "EQUIPMENT"
+        : order.procedureType?.resourceKind === "ROOM"
+          ? "LOCATION"
+          : "EQUIPMENT";
+  const staffId = order.allocations[0]?.practitionerId ?? null;
+  try {
+    await replaceProcedureAllocations(orderId, [
+      {
+        role: physicalRole,
+        resourceId: order.resourceId,
+        startsAt: order.scheduledAt,
+        endsAt: planEnds,
+      },
+      ...(staffId
+        ? [
+            {
+              role: "STAFF" as const,
+              practitionerId: staffId,
+              startsAt: order.scheduledAt,
+              endsAt: planEnds,
+            },
+          ]
+        : []),
+    ]);
+
+    if (!pastEnded && order.resourceId) {
+      await assertCabinFreeForCheckIn(order.resourceId, orderId);
+    }
+
+    const checkedIn = await prisma.procedureOrder.update({
+      where: { id: orderId },
+      data: {
+        status: "CHECKED_IN",
+        checkedInAt: now,
+        checkedInByUserId: actor.userId,
+        checkInChannel: "OVERRIDE",
+        checkInOverrideReason: SA_PLAN_FACT_CHECK_IN_REASON,
+        actualStartsAt: order.scheduledAt,
+        actualEndsAt: planEnds,
+        endsAt: order.endsAt ?? planEnds,
+      },
+      include: { patientRef: true },
+    });
+
+    if (order.reservationId && order.extraTicketId) {
+      await stampHotelFolioReceived(order.extraTicketId);
+    }
+
+    await recordClinicAudit(
+      { userId: actor.userId },
+      "ProcedureOrder",
+      orderId,
+      "PROCEDURE_ADMIN_PLAN_CHECK_IN",
+      {
+        before: { status: "SCHEDULED" },
+        after: {
+          status: "CHECKED_IN",
+          mode: "plan_fact",
+          checkInChannel: "OVERRIDE",
+          checkInOverrideReason: SA_PLAN_FACT_CHECK_IN_REASON,
+          scheduledAt: order.scheduledAt.toISOString(),
+          actualStartsAt: order.scheduledAt.toISOString(),
+          actualEndsAt: planEnds.toISOString(),
+          resourceId: order.resourceId,
+          pastEnded,
+        },
+      },
+    );
+
+    if (pastEnded) {
+      const { completeProcedureOrder } = await import(
+        "@/domain/procedure/procedure-completion.service"
+      );
+      return completeProcedureOrder(orderId, actor, {});
+    }
+    return checkedIn;
+  } catch (err) {
+    await clearFailedCheckInResidue(orderId).catch(() => false);
+    if (err instanceof ProcedureAttendanceError) throw err;
+    throw new ProcedureAttendanceError(
+      err instanceof Error ? err.message : "Unable to apply plan-fact check-in",
+      "RESOURCE_BUSY",
+    );
+  }
+}
+
 export async function markProcedureNoShow(orderId: string, actor: AttendanceActor) {
   const order = await prisma.procedureOrder.findUnique({
     where: { id: orderId },
@@ -855,19 +1029,31 @@ export function mapAttendanceHttpStatus(err: ProcedureAttendanceError): number {
       return 400;
     case "OVERRIDE_FORBIDDEN":
       return 403;
+    case "CABIN_REQUIRED":
+      return 409;
     default:
       return 400;
   }
+}
+
+function overdueWhere(cutoff: Date) {
+  return {
+    status: "SCHEDULED" as const,
+    scheduledAt: { lt: cutoff },
+  };
+}
+
+export async function countOverdueScheduledProcedures(now = new Date()): Promise<number> {
+  const { afterMin } = await getGrace();
+  const cutoff = addMinutes(now, -afterMin);
+  return prisma.procedureOrder.count({ where: overdueWhere(cutoff) });
 }
 
 export async function listOverdueScheduledProcedures(now = new Date()) {
   const { afterMin } = await getGrace();
   const cutoff = addMinutes(now, -afterMin);
   return prisma.procedureOrder.findMany({
-    where: {
-      status: "SCHEDULED",
-      scheduledAt: { lt: cutoff },
-    },
+    where: overdueWhere(cutoff),
     include: { patientRef: true },
     orderBy: { scheduledAt: "asc" },
     take: 100,

@@ -77,6 +77,9 @@ async function main() {
 
   await ensureSystemFnbRoles(prisma, organizationId, "kafe");
 
+  const { ensureDefaultLineOpReasons } = await import("../src/lib/line-op-reason-seed");
+  await ensureDefaultLineOpReasons(organizationId);
+
   const managerRole = await prisma.role.findFirstOrThrow({
     where: { code: "FB_MANAGER" },
   });

@@ -27,7 +27,25 @@ export type CalcWizardCopy = {
   limitsExpand: string;
   limitsCollapse: string;
   selectedCount: (n: number, total: number) => string;
-  gateLine: (name: string, price: string, included: number, unitPrice: string) => string;
+  gateLine: (
+    productName: string,
+    price: string,
+    included: number,
+    unitPrice: string,
+    unitOne: string,
+  ) => string;
+  yearlyToggle: string;
+  yearlyDiscountLine: (amount: string) => string;
+  usageEstimateTitle: string;
+  industrySoonTitle: string;
+  industrySoonLead: string;
+  industrySoonCta: string;
+  exclusivityDataHub: string;
+  exclusivityDomain: string;
+  exclusivityLoyalty: string;
+  exclusivityDelivery: string;
+  exclusivityWorkforce: string;
+  workforceLine: (tier: string, headcount: number, rate: string, total: string) => string;
   todayLabel: string;
   todayZero: string;
   afterTrialLabel: string;
@@ -83,8 +101,20 @@ const ru: CalcWizardCopy = {
   limitsExpand: "Развернуть",
   limitsCollapse: "Свернуть",
   selectedCount: (n, total) => `· выбрано ${n} из ${total}`,
-  gateLine: (name, price, included, unitPrice) =>
-    `${name} · ${price}/мес · приложение и ${included} включено, далее ${unitPrice}`,
+  gateLine: (productName, price, included, unitPrice, unitOne) =>
+    `Доступ ${productName} — ${price}/мес · ${included} ${unitOne} включено, далее ${unitPrice} за ${unitOne}`,
+  yearlyToggle: "Оплата за год (−20%)",
+  yearlyDiscountLine: (amount) => `Годовая скидка ${amount}`,
+  usageEstimateTitle: "Расход (оценка)",
+  industrySoonTitle: "Отрасль в разработке",
+  industrySoonLead: "Калькулятор для этой отрасли пока недоступен. Оставьте заявку — подберём решение.",
+  industrySoonCta: "Запросить демо",
+  exclusivityDataHub: "Один тариф Data HUB. Предыдущий уровень снят.",
+  exclusivityDomain: "Один вариант домена. Предыдущий снят.",
+  exclusivityLoyalty: "Лояльность и промо Retail взаимозаменяемы. Оставили только что выбранное.",
+  exclusivityDelivery: "Платформенная доставка и F&B-хаб взаимозаменяемы. Оставили только что выбранное.",
+  exclusivityWorkforce: "Один пакет Workforce. Предыдущий тариф снят.",
+  workforceLine: (tier, headcount, rate, total) => `${tier}: ${headcount} × ${rate} = ${total}`,
   todayLabel: "Сегодня",
   todayZero: "0 AZN",
   afterTrialLabel: "После триала",
@@ -94,7 +124,7 @@ const ru: CalcWizardCopy = {
   expertCta: "Настроить детально",
   copyLink: "Скопировать ссылку",
   copied: "Скопировано",
-  quoteFootnote: "Тот же расчёт, что и в экспертном калькуляторе. PDF и письмо — позже.",
+  quoteFootnote: "Постоплата с 1-го числа по календарю Баку. Метры — оценка, не входят в годовую скидку.",
   unavailable: "Прайс временно недоступен. Попробуйте позже.",
   lineCore: "ERA Core",
   lineAccess: "Доступ",
@@ -147,7 +177,19 @@ const az: CalcWizardCopy = {
   expertCta: "Ətraflı tənzimlə",
   copyLink: "Linki kopyala",
   copied: "Kopyalandı",
-  quoteFootnote: "Ekspert kalkulyatoru ilə eyni hesab. PDF və məktub — sonra.",
+  quoteFootnote: "Ödəniş növbəti ayın 1-də Bakı təqviminə görə. Metrlər — təxmini, illik endirimə daxil deyil.",
+  yearlyToggle: "İllik ödəniş (−20%)",
+  yearlyDiscountLine: (amount) => `İllik endirim ${amount}`,
+  usageEstimateTitle: "Xərc (təxmini)",
+  industrySoonTitle: "Sənaye hazırlanır",
+  industrySoonLead: "Bu sənaye üçün kalkulyator hələ yoxdur. Sorğu göndərin — həll seçək.",
+  industrySoonCta: "Demo sorğu",
+  exclusivityDataHub: "Yalnız bir Data HUB tarifi. Əvvəlki səviyyə silindi.",
+  exclusivityDomain: "Yalnız bir domen variantı. Əvvəlki silindi.",
+  exclusivityLoyalty: "Loyallıq və Retail promo əvəzlənir. Son seçiləni saxladıq.",
+  exclusivityDelivery: "Platform çatdırılma və F&B hub əvəzlənir. Son seçiləni saxladıq.",
+  exclusivityWorkforce: "Bir Workforce paketi. Əvvəlki tarif silindi.",
+  workforceLine: (tier, headcount, rate, total) => `${tier}: ${headcount} × ${rate} = ${total}`,
   unavailable: "Qiymət müvəqqəti əlçatan deyil.",
   lineCore: "ERA Core",
   lineAccess: "Giriş",
@@ -162,6 +204,8 @@ const az: CalcWizardCopy = {
   premiumModel: "genişləndirilmiş",
   capacityIncluded: (included, unitPrice) =>
     `${included} daxildir, sonra ${unitPrice}`,
+  gateLine: (productName, price, included, unitPrice, unitOne) =>
+    `${productName} girişi — ${price}/ay · ${included} ${unitOne} daxildir, sonra ${unitPrice} hər ${unitOne}`,
 };
 
 const en: CalcWizardCopy = {
@@ -200,7 +244,19 @@ const en: CalcWizardCopy = {
   expertCta: "Advanced setup",
   copyLink: "Copy link",
   copied: "Copied",
-  quoteFootnote: "Same math as the expert calculator. PDF and email — later.",
+  quoteFootnote: "Postpaid on the 1st by Baku calendar. Meters are estimates and stay outside the yearly discount.",
+  yearlyToggle: "Pay yearly (−20%)",
+  yearlyDiscountLine: (amount) => `Yearly discount ${amount}`,
+  usageEstimateTitle: "Usage (estimate)",
+  industrySoonTitle: "Industry in development",
+  industrySoonLead: "The calculator is not available for this industry yet. Request a demo — we will suggest a stack.",
+  industrySoonCta: "Request demo",
+  exclusivityDataHub: "One Data HUB tier at a time. The previous tier was cleared.",
+  exclusivityDomain: "One domain option at a time. The previous one was cleared.",
+  exclusivityLoyalty: "Loyalty and Retail promotions replace each other. Kept the latest choice.",
+  exclusivityDelivery: "Platform delivery and the F&B hub replace each other. Kept the latest choice.",
+  exclusivityWorkforce: "One Workforce package at a time. The previous tier was cleared.",
+  workforceLine: (tier, headcount, rate, total) => `${tier}: ${headcount} × ${rate} = ${total}`,
   unavailable: "Pricing is temporarily unavailable.",
   lineCore: "ERA Core",
   lineAccess: "Access",
@@ -214,8 +270,8 @@ const en: CalcWizardCopy = {
   fixedModel: "fixed",
   premiumModel: "extended",
   selectedCount: (n, total) => `· ${n} of ${total} selected`,
-  gateLine: (name, price, included, unitPrice) =>
-    `${name} · ${price}/mo · app and ${included} included, then ${unitPrice}`,
+  gateLine: (productName, price, included, unitPrice, unitOne) =>
+    `Access ${productName} — ${price}/mo · ${included} ${unitOne} included, then ${unitPrice} per ${unitOne}`,
   capacityIncluded: (included, unitPrice) =>
     `${included} included, then ${unitPrice}`,
 };

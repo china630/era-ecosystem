@@ -1,17 +1,11 @@
 /** Lifted from era-hotel-pms/nest/generated/settlement_pending_basket_pay.ts. Domain body unchanged. */
 import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { z } from 'zod';
+import { pendingBasketPayBodySchema } from '@/lib/settlement-pending-pay.schema';
 import { assertPermission } from '@/lib/auth/require';
 import { PERMISSIONS } from '@/lib/auth/permissions';
 import { payPendingBasket } from '@/lib/services/settlement-hub.service';
 import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
-
-const schema = z.object({
-  basketRef: z.string().min(1).max(64),
-  paymentMethod: z.enum(['CASH', 'CARD']),
-});
-
 
 @Controller()
 export class SettlementPendingBasketPayController {
@@ -25,8 +19,12 @@ export class SettlementPendingBasketPayController {
 
   
     assertPermission(session, PERMISSIONS.FOLIO_PAYMENT);
-    const body = schema.parse(httpReq.body);
-    const paid = await payPendingBasket(body);
+    const body = pendingBasketPayBodySchema.parse(httpReq.body);
+    const paid = await payPendingBasket({
+      basketRef: body.basketRef,
+      paymentMethod: body.paymentMethod,
+      tenders: body.tenders,
+    });
     return sendJson(httpRes, paid);
   
       });

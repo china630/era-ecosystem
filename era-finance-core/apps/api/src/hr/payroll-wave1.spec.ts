@@ -90,6 +90,7 @@ describe("TimesheetService.markApprovedFromCpMirror", () => {
       {} as never,
       {} as never,
       {} as never,
+      { appendTenantAuditChainEntry: jest.fn() } as never,
     );
     const id = await svc.markApprovedFromCpMirror(
       "660e8400-e29b-41d4-a716-446655440001",
@@ -118,6 +119,7 @@ describe("TimesheetService.markApprovedFromCpMirror", () => {
       {} as never,
       {} as never,
       {} as never,
+      { appendTenantAuditChainEntry: jest.fn() } as never,
     );
     const id = await svc.markApprovedFromCpMirror(
       "660e8400-e29b-41d4-a716-446655440001",
@@ -141,6 +143,7 @@ describe("TimesheetService.summarizeForPayroll", () => {
       {} as never,
       {} as never,
       {} as never,
+      { appendTenantAuditChainEntry: jest.fn() } as never,
     );
     await expect(
       svc.summarizeForPayroll(

@@ -1,5 +1,6 @@
 import { CLINIC_PRESET } from "@/domain/presets/clinic-presets";
 import { buildClinicNav, CLINIC_NAV } from "@/domain/nav/clinic-nav";
+import { resolveClinicActiveWithLane } from "@/domain/nav/clinic-nav-active";
 import { CLINIC_PERMISSION, DEFAULT_ROLE_PERMISSIONS } from "@/lib/auth/clinic-permissions";
 import { CLINIC_ROLE } from "@/lib/clinic-roles";
 import { hasPresetInList, pathnameRequiresPreset } from "@/domain/presets/preset-cookie";
@@ -36,6 +37,14 @@ describe("clinic nav presets", () => {
     expect(links).toContain("/sanatorium");
     expect(links).toContain("/nurse");
     expect(links).toContain("/admin/program-templates");
+    expect(links).toContain("/admin/master-data");
+    expect(links).toContain("/admin/master-data?tab=rooms");
+    expect(links).toContain("/admin/master-data?tab=resources");
+    expect(links).toContain("/admin/master-data?tab=procedureTypes");
+    expect(links).toContain("/admin/working-hours");
+    expect(links).toContain("/admin/import");
+    expect(links).toContain("/admin/note-templates");
+    expect(links).toContain("/lis/connectors");
     expect(links).toContain("/admin/access");
     expect(links).toContain("/admin/users");
     expect(links).toContain("/admin/logins");
@@ -89,5 +98,29 @@ describe("clinic nav presets", () => {
     };
     walk(CLINIC_NAV);
     expect(CLINIC_PERMISSION.SCREEN_INPATIENT).toBe("screen:inpatient");
+  });
+
+  it("facility master-data tab hrefs light only the matching nav row", () => {
+    const path = "/admin/master-data";
+    expect(
+      resolveClinicActiveWithLane(path, "/admin/master-data", "lab", null),
+    ).toBe(true);
+    expect(
+      resolveClinicActiveWithLane(path, "/admin/master-data?tab=rooms", "lab", null),
+    ).toBe(false);
+    expect(
+      resolveClinicActiveWithLane(path, "/admin/master-data?tab=rooms", "lab", "rooms"),
+    ).toBe(true);
+    expect(
+      resolveClinicActiveWithLane(path, "/admin/master-data", "lab", "rooms"),
+    ).toBe(false);
+    expect(
+      resolveClinicActiveWithLane(
+        path,
+        "/admin/master-data?tab=procedureTypes",
+        "lab",
+        "procedureTypes",
+      ),
+    ).toBe(true);
   });
 });

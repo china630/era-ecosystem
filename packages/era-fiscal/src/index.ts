@@ -41,6 +41,7 @@ export type {
   FiscalContext,
   SaleLine,
   Tender,
+  TenderExternal,
   SaleInput,
   SaleResult,
   RefundInput,
@@ -57,6 +58,7 @@ export type {
 } from "./types";
 
 export { FiscalError, FISCAL_ERROR } from "./types";
+export { tendersNeedIntegratedBankAuth } from "./tender-auth";
 
 export {
   fiscalize,

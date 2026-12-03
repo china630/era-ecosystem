@@ -44,7 +44,8 @@
     "unsorted": "Unsorted",
     "parties": "Companies",
     "customFields": "Custom fields",
-    "pipelines": "Pipelines"
+    "pipelines": "Pipelines",
+    "users": "Users"
   },
   "login": {
     "title": "Sign in",
@@ -58,7 +59,7 @@
     "loading": "Loading…",
     "title": "ERA CRM Field",
     "subtitle": "ERA industry satellite",
-    "intro": "MVP operational shell per DESIGN.md.",
+    "intro": "Field sales workspace — tasks, pipeline, and inbox.",
     "healthLink": "Health API"
   },
   "homeTasks": {
@@ -147,8 +148,34 @@
     "failed": "Failed",
     "error": "Error",
     "loadingFailed": "Load failed",
+    "loadError": "Load failed",
     "saveFailed": "Save failed",
-    "check": "Check"
+    "check": "Check",
+    "filterReset": "Reset",
+    "required": "Required",
+    "busy": "…",
+    "dash": "—",
+    "close": "Close"
+  },
+  "adminUsers": {
+    "title": "Users",
+    "subtitle": "Local staff and bots — create login, assign role, disable access",
+    "createUser": "Create user",
+    "editUser": "Edit user",
+    "login": "Login",
+    "fullName": "Full name",
+    "role": "Role",
+    "password": "Password",
+    "passwordOptional": "New password (optional)",
+    "allRoles": "All roles",
+    "allStatuses": "All statuses",
+    "statusActive": "Active",
+    "statusDisabled": "Disabled",
+    "empty": "No users yet — create an agent or bot login.",
+    "userCreated": "User {login} created",
+    "userUpdated": "User {login} updated",
+    "workforceLocked": "Name and password come from workforce provision.",
+    "emptyCta": "Create user"
   },
   "leads": {
     "title": "ERA CRM Field",
@@ -190,7 +217,22 @@
     "finLinked": "Person linked via MDM",
     "pipelineBack": "Back to pipeline",
     "pipelineStage": "Stage",
-    "stageChangeFailed": "Stage change failed"
+    "stageChangeFailed": "Stage change failed",
+    "pipelineEmptyTitle": "No leads in the pipeline",
+    "pipelineEmptyHint": "Create the first lead or connect channels to receive inbound drafts.",
+    "columnEmpty": "No leads in this stage",
+    "loadFailed": "Could not load leads",
+    "createFailed": "Could not create lead",
+    "convertFailed": "Convert failed",
+    "followUpFailed": "Follow-up failed",
+    "assignFailed": "Assign failed",
+    "stageFailed": "Stage update failed",
+    "fin": "FIN",
+    "followUpDatePlaceholder": "dd.mm.yyyy",
+    "mergeFailed": "Merge failed",
+    "mergePickLead": "Select duplicate lead",
+    "channel": "Channel",
+    "mergeHint": "This lead stays. Pick the duplicate lead to rebind visits, calls, tasks, then delete the duplicate."
   },
   "visits": {
     "title": "Field visits",
@@ -206,19 +248,28 @@
     "selectLeadError": "Select lead",
     "logged": "Visit logged — event {title}",
     "recent": "Recent visits",
-    "empty": "No visits yet."
+    "empty": "No visits yet.",
+    "emptyTitle": "No field visits logged",
+    "emptyHint": "Log a site visit against an open lead to build the field history.",
+    "loadFailed": "Could not load visits",
+    "logFailed": "Could not log visit",
+    "allLeads": "All leads",
+    "addressPlaceholder": "Baku, Nizami st. 12",
+    "latPlaceholder": "40.4093",
+    "lngPlaceholder": "49.8671",
+    "notesPlaceholder": "Site visit notes"
   },
   "inbox": {
     "title": "Channel inbox",
-    "subtitle": "C2 — WA/IG metadata stub",
+    "subtitle": "Channel conversations",
     "pipeline": "Pipeline",
-    "newThread": "New thread stub",
+    "newThread": "New thread",
     "channel": "Channel",
     "contactRef": "Contact ref",
     "preview": "Preview",
-    "addThread": "Add thread stub",
+    "addThread": "Add thread",
     "contactRequired": "Contact ref required",
-    "threadCreated": "Thread stub created (metadata only)",
+    "threadCreated": "Thread created",
     "threads": "Threads",
     "empty": "Inbox is empty.",
     "linked": "linked",
@@ -232,7 +283,17 @@
     "send": "Send",
     "leadCard": "Lead",
     "status": "Status",
-    "selectConversation": "Select a conversation"
+    "selectConversation": "Select a conversation",
+    "emptyRailTitle": "No conversations yet",
+    "emptyRailHint": "Connect WhatsApp, Instagram, or telephony under Integrations.",
+    "connectIntegrations": "Open integrations",
+    "loading": "Loading inbox…",
+    "loadFailed": "Could not load conversations",
+    "loadMessagesFailed": "Could not load messages",
+    "sendFailed": "Send failed",
+    "linkFilter": "Lead link",
+    "linkedOnly": "Linked",
+    "unlinkedOnly": "Unlinked"
   },
   "leadCard": {
     "subtitle": "Stage: {stage}",
@@ -290,8 +351,8 @@
     "selectionItemAdded": "Selection item added",
     "selectionItemFailed": "Failed to add selection item",
     "mergeTitle": "Merge duplicate",
-    "mergeHint": "This lead stays. Enter the duplicate lead id to rebind visits, calls, tasks, and delete the duplicate.",
-    "mergeDupId": "Duplicate lead id",
+    "mergeHint": "This lead stays. Pick the duplicate lead to rebind visits, calls, tasks, then delete the duplicate.",
+    "mergeDupId": "Duplicate lead",
     "mergeRun": "Merge into this lead",
     "mergeConfirm": "Merge the duplicate into this lead? The duplicate will be deleted.",
     "mergeDone": "Leads merged",
@@ -312,7 +373,9 @@
     "paymentLink": "Payment link",
     "paymentNone": "No payment link yet",
     "paymentMarkPaid": "Mark paid",
-    "paymentMarkedPaid": "Marked paid"
+    "paymentMarkedPaid": "Marked paid",
+    "mergeFailed": "Merge failed",
+    "mergePickLead": "Select duplicate lead"
   },
   "customFields": {
     "adminTitle": "Custom fields",
@@ -346,7 +409,16 @@
     "email": "Email",
     "companyId": "Company id (optional)",
     "emptyCompanies": "No companies yet",
-    "emptyContacts": "No contacts yet"
+    "emptyContacts": "No contacts yet",
+    "emptyTitle": "No companies or contacts yet",
+    "emptyHint": "Add a company and at least one contact — they link to leads and visits.",
+    "companyLink": "Company",
+    "companyOptional": "No company",
+    "loadFailed": "Could not load parties",
+    "addCompany": "Add company",
+    "addContact": "Add contact",
+    "companyCreated": "Company created",
+    "contactCreated": "Contact created"
   },
   "import": {
     "title": "Prospect import",
@@ -366,9 +438,12 @@
   },
   "adminSettings": {
     "title": "CRM settings",
-    "subtitle": "UI playbook + MDM VÖEN lookup",
+    "subtitle": "Team, convert side effects, and admin links",
     "leads": "Leads",
     "customFieldsLink": "Custom fields",
+    "usersLink": "Users",
+    "accessLink": "Access",
+    "integrationsLink": "Integrations",
     "teamName": "Name team",
     "voenLookup": "VÖEN lookup",
     "lookup": "Search",
@@ -384,18 +459,30 @@
     "createPromotion": "Create promotion code",
     "promotionPercent": "Promotion percent",
     "bookingOffsetDays": "Booking offset (days)",
-    "convertSaved": "Convert settings saved"
+    "convertSaved": "Convert settings saved",
+    "teamLocalDefault": "Field team",
+    "teamLocalHint": "Team name is local UI label only (not synced to API)."
   },
   "unsorted": {
     "title": "Unsorted leads",
     "subtitle": "Accept, link, or reject inbound drafts",
     "pipeline": "Pipeline",
     "empty": "No unsorted leads",
+    "emptyTitle": "Unsorted queue is clear",
+    "emptyHint": "Inbound drafts from channels appear here until accepted into the pipeline.",
+    "ctaIntegrations": "Connect channels",
+    "ctaInbox": "Open inbox",
     "accept": "Accept",
     "reject": "Reject",
     "link": "Link to lead",
     "linkTarget": "Target lead id",
-    "linkTargetPlaceholder": "Lead id to merge into"
+    "linkTargetPlaceholder": "Lead id to merge into",
+    "loadFailed": "Could not load unsorted",
+    "channel": "Channel",
+    "lead": "Lead",
+    "accepted": "Accepted into pipeline",
+    "rejected": "Rejected",
+    "linked": "Linked to lead"
   },
   "admin": {
     "settings": {
@@ -414,13 +501,21 @@
     "col_admin": "Admin",
     "entity_lead": "Lead",
     "entity_inbox": "Inbox",
+    "entity_conversation": "Conversations",
+    "entity_call": "Calls",
+    "entity_task": "Tasks",
     "entity_visit": "Visit",
     "entity_lookup": "Lookups",
     "entity_users": "Users",
+    "entity_reports": "Reports",
     "entity_pipeline": "Pipeline",
+    "entity_integrations": "Integrations",
     "entity_access": "Access",
+    "entity_staff_users": "Staff users",
     "title": "Roles and access",
     "subtitle": "Role packages and the screens and actions they grant",
+    "manageUsers": "Manage users",
+    "manageUsersHint": "Create agents and bots on the Users screen, then assign roles here.",
     "loading": "Loading…",
     "loadFailed": "Could not load roles",
     "saveFailed": "Could not save",
@@ -456,6 +551,7 @@
       "screen_inbox": "Inbox",
       "screen_visits": "Visits",
       "screen_admin_access": "Access screen",
+      "screen_admin_users": "Users screen",
       "api_leads_read": "View leads",
       "api_leads_write": "Create and edit leads",
       "api_leads_stage": "Move pipeline stage",
@@ -472,7 +568,9 @@
       "admin_import": "Lead import",
       "admin_pipeline": "Pipeline rules and settings",
       "admin_access_manage": "Manage roles and access"
-    }
+    },
+    "readOnlyHint": "View only — Access manage required to edit.",
+    "deleteConfirm": "Delete role {code}? This cannot be undone."
   },
   "adminLinks": {
     "title": "Integration links",
@@ -557,12 +655,23 @@
     "periodStart": "Period start (YYYY-MM-DD)",
     "periodEnd": "Period end (YYYY-MM-DD)",
     "target": "Target WON count",
-    "goalsEmpty": "No goals yet"
+    "goalsEmpty": "No goals yet",
+    "chartNoData": "No funnel data yet — stage bars appear when leads move through the pipeline.",
+    "loadFailed": "Could not load reports",
+    "goalCreated": "Goal created",
+    "datePlaceholder": "dd.mm.yyyy"
   },
   "callsRealtime": {
     "incoming": "Incoming call",
     "unknown": "Unknown number",
     "openLead": "Open lead",
     "dismiss": "Dismiss"
+  },
+  "notifications": {
+    "bellAria": "Notifications",
+    "title": "Notifications",
+    "empty": "No notifications",
+    "markAll": "Mark all read",
+    "close": "Close"
   }
 }

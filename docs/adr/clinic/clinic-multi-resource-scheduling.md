@@ -6,7 +6,9 @@ Accepted — 2026-07-18
 
 Related: [clinic-procedure-day-ops.md](./clinic-procedure-day-ops.md) · [clinic-scheduling-time-layers.md](./clinic-scheduling-time-layers.md) · [clinic-product-lines-and-presets.md](./clinic-product-lines-and-presets.md) · [sanatorium-vnext.md](./sanatorium-vnext.md) (SV6)
 
-Amended 2026-08-21 — staff calendars stay independent of cabin resource gap.
+Amended 2026-08-21 — staff calendars stay independent of cabin resource gap.  
+Amended 2026-11-30 — optional duty-line **home cabin** binds a posted person to one LOCATION for that SKU; the seat search then takes the free **pair** (person + home cabin), not independent FIFO. Unset home cabin keeps the prior independent pick. See [clinic-staff-duty-roster.md](./clinic-staff-duty-roster.md).  
+Amended 2026-12-03 — SOFT pick is least **procedure-type** pass load, then overlap (planner seating + roster reseat); shared pools (e.g. 4-chamber) are not starved by other SOFT SKUs.
 
 ## Context
 
@@ -27,11 +29,12 @@ Equal multi-resource search for procedures:
 5. `ResourceBooking` is write-through from the LOCATION/EQUIPMENT allocation for legacy queries.
 6. **Staff modes (enforced):**
    - **HARD** — practitioner exclusivity: overlapping STAFF allocation blocks the slot.
-   - **SOFT** — shared nurse pool: any skilled practitioner may be assigned; concurrency is allowed (load-balanced to least-busy). **Ops model:** one nurse may cover several cabins in parallel; we do **not** model several nurses on one cabin. Physical `Resource.capacity` remains the scarce constraint (e.g. ozone cabin capacity=3; Halqa often 1).
+   - **SOFT** — shared nurse pool: any skilled practitioner may be assigned; concurrency is allowed (load-balanced). **Ops model:** one nurse may cover several cabins in parallel; we do **not** model several nurses on one cabin. Physical `Resource.capacity` remains the scarce constraint (e.g. ozone cabin capacity=3; Halqa often 1).
+   - **SOFT pick order (2026-12-03):** among eligible posted/skilled people — (1) least **pass load for this procedure type**, (2) least concurrent overlap, (3) duty `sortOrder` / id. Overlap never blocks SOFT (unlike HARD). Load is **per procedure type** so a shared pool (e.g. 4-chamber naftalan on all bath attendants) is not starved by Kişi/Qadın piles. Planner seating, `pickSoftStaff`, and roster Approve/Saxla reseat share this rule.
 
 Availability = AND(physical free by capacity **and resource gap**, skilled staff available under the type's STAFF `staffMode`). Resource gap is a property of the **procedure type** (cabin/device idle after occupancy), not of the nurse. **SOFT** staff may be assigned to overlapping LOCATION slots (shared pool, load-balanced). **HARD** staff is exclusive on `[startsAt, endsAt)` only — `countStaffHardBusy` does not add the cabin turnover minutes. Do not copy `resourceGapMinutes` onto SOFT nurses. See [clinic-scheduling-time-layers.md](./clinic-scheduling-time-layers.md).
 
-No skilled practitioner configured ⇒ slot unavailable (bootstrap: any active practitioner). New types default STAFF to **SOFT**; massage-style types may keep HARD.
+No skilled practitioner configured ⇒ slot unavailable (bootstrap: any active practitioner). New types default STAFF to **SOFT**; bath/massage sanatorium types stay SOFT when one person covers several cabins.
 
 ### Pattern B — Outpatient clinic (`outpatient` appointments)
 
@@ -40,8 +43,8 @@ Practitioner is the **primary** scarce calendar. Optional `Appointment.resourceI
 ### Explicitly not in this wave
 
 - Merging `Practitioner` into `Resource` kind=STAFF.
-- Soft-staff concurrency enforcement.
 - Staff timeline board (nurse/staff projection) — future; Location board UX is shipped.
+- (Removed 2026-12-03) Soft-staff concurrency enforcement — SOFT load-balance is implemented; exclusivity remains HARD-only.
 
 ## Consequences
 

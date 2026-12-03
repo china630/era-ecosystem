@@ -16,7 +16,6 @@ import {
 import { revenueCodeForServiceLine, tryResolveSellableSku } from "@/lib/billing-router";
 import { prisma } from "@/lib/prisma";
 import { requestOrganizationId } from "@/lib/request-organization";
-import { resolveExtraPrescriber } from "@/lib/extra-prescriber";
 import { PackageAssignError } from "@/domain/sanatorium/package-assign.service";
 import { parseBakuDateTime } from "@/lib/baku-day";
 
@@ -53,22 +52,10 @@ async function resolvePrescriber(
   episodeId: string,
   actorUserId?: string | null,
 ): Promise<string | null> {
-  const actor = actorUserId
-    ? await prisma.practitioner.findFirst({
-        where: { userId: actorUserId, active: true },
-        select: { id: true, staffKind: true },
-      })
-    : null;
-  const care = await prisma.episodeCareDoctor.findMany({
-    where: { episodeId },
-    orderBy: { assignedAt: "asc" },
-    select: { practitionerId: true },
-  });
-  return resolveExtraPrescriber({
-    actorPractitionerId: actor?.id ?? null,
-    actorIsDoctor: actor?.staffKind === "DOCTOR",
-    careDoctorIdsInAssignedOrder: care.map((row) => row.practitionerId),
-  });
+  const { resolveEpisodePrescriberId } = await import(
+    "@/domain/sanatorium/episode-care-team.service"
+  );
+  return resolveEpisodePrescriberId(episodeId, actorUserId);
 }
 
 async function catalogTitle(
@@ -739,6 +726,14 @@ export async function payDiagnosticsExtras(
               reservationId,
             },
           });
+          try {
+            const { fulfillOrderFromStorage } = await import(
+              "@/domain/lab/lab-order-fulfill-from-storage.service"
+            );
+            await fulfillOrderFromStorage(order.id, { actorUserId });
+          } catch {
+            /* storage buy-in is best-effort after pay */
+          }
           accepted.push({ id: order.id, kind: "lab", name });
         } else {
           const { postHotelSettlementPending } = await import("@/lib/settlement-hub-client");

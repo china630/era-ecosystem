@@ -1,0 +1,11 @@
+templateKey: biorad.d-10.astm@1.0.0
+schemaVersion: 2
+status: unverified
+driver: astm-generic
+sources:
+  - "https://pdfcoffee.com/d-10-lis-manual-pdf-free.html"
+device: { vendor: Bio-Rad, model: "D-10", category: HBA1C }
+transport: { type: serial, port: COM1, baud: 9600, dataBits: 8, parity: none, stopBits: 1 } # [уточнить]
+astm: { lowLevel: e1381, queryResponse: orders }
+selectors: { barcode: "O-3", testCode: "R-3.4", value: "R-4", units: "R-5", flags: "R-7", observedAt: "R-13" }
+sendMode: TECH_REVIEW

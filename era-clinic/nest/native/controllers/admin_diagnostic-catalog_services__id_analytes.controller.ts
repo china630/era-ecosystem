@@ -51,6 +51,8 @@ const createSchema = z.object({
       }),
     )
     .optional(),
+  stabilityHours: z.number().int().min(0).max(720).nullable().optional(),
+  autoPublish: z.boolean().nullable().optional(),
 });
 
 @Controller()

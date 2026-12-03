@@ -8,6 +8,7 @@ const client_1 = require("../../generated/client");
 const pricing_module_keys_1 = require("./pricing-module-keys");
 const hotel_module_keys_1 = require("./hotel-module-keys");
 const pricing_catalog_canon_1 = require("./pricing-catalog-canon");
+const site_catalog_seed_1 = require("./site-catalog-seed");
 const FINANCE_TRIAL_ELIGIBLE = new Set([
     "nas",
     "ifrs_mapping",
@@ -81,6 +82,7 @@ exports.PRICING_MODULE_SEED_DEFAULTS = [
         name: "Workforce Hub (CP)",
         pricePerMonth: 0,
         sortOrder: 3,
+        satelliteKey: "platform_workforce",
         trialEligibleInTrial: true,
     },
     {
@@ -88,6 +90,7 @@ exports.PRICING_MODULE_SEED_DEFAULTS = [
         name: "Workforce Essential (2 AZN / person)",
         pricePerMonth: 0,
         sortOrder: 31,
+        satelliteKey: "platform_workforce",
         trialEligibleInTrial: true,
     },
     {
@@ -95,6 +98,7 @@ exports.PRICING_MODULE_SEED_DEFAULTS = [
         name: "Workforce Professional (4 AZN / person)",
         pricePerMonth: 0,
         sortOrder: 32,
+        satelliteKey: "platform_workforce",
         trialEligibleInTrial: true,
     },
     {
@@ -102,6 +106,7 @@ exports.PRICING_MODULE_SEED_DEFAULTS = [
         name: "Workforce Premium (6 AZN / person)",
         pricePerMonth: 0,
         sortOrder: 33,
+        satelliteKey: "platform_workforce",
         trialEligibleInTrial: true,
     },
     {
@@ -216,6 +221,7 @@ exports.PRICING_MODULE_SEED_DEFAULTS = [
         pricePerMonth: 29,
         sortOrder: 23,
         isPremium: false,
+        satelliteKey: "platform_datahub",
     },
     {
         key: "platform_datahub_silver",
@@ -223,6 +229,7 @@ exports.PRICING_MODULE_SEED_DEFAULTS = [
         pricePerMonth: 39,
         sortOrder: 24,
         isPremium: false,
+        satelliteKey: "platform_datahub",
     },
     {
         key: "platform_datahub_gold",
@@ -230,6 +237,7 @@ exports.PRICING_MODULE_SEED_DEFAULTS = [
         pricePerMonth: 99,
         sortOrder: 25,
         isPremium: false,
+        satelliteKey: "platform_datahub",
     },
     {
         key: "platform_booking",
@@ -335,6 +343,14 @@ exports.PRICING_MODULE_SEED_DEFAULTS = [
         name: "Agency Portal (B2B extranet)",
         pricePerMonth: 39,
         sortOrder: 1125,
+        isPremium: true,
+        satelliteKey: "industry_hotel_pms",
+    },
+    {
+        key: "hotel_passport_scan",
+        name: "Passport MRZ scan",
+        pricePerMonth: 19,
+        sortOrder: 1126,
         isPremium: true,
         satelliteKey: "industry_hotel_pms",
     },
@@ -652,6 +668,14 @@ exports.PRICING_MODULE_SEED_DEFAULTS = [
         satelliteKey: "industry_fnb_pos",
     },
     {
+        key: "fnb_buffet_planner",
+        name: "F&B Buffet Planner",
+        pricePerMonth: 39,
+        sortOrder: 305,
+        satelliteKey: "industry_fnb_pos",
+        trialEligibleInTrial: true,
+    },
+    {
         key: "retail_promotions",
         name: "Retail promotions",
         pricePerMonth: 19,
@@ -855,6 +879,8 @@ async function ensureSatellites(prisma) {
             update: { name: s.name },
         });
     }
+    // Site-only product rows (Workforce / Data HUB). Not in INDUSTRY_SATELLITE_KEYS.
+    await (0, site_catalog_seed_1.ensurePlatformSiteSatellites)(prisma);
 }
 function moduleSeedData(m) {
     const catalogKind = (0, hotel_module_keys_1.inferPricingCatalogKind)(m.key);
@@ -1030,11 +1056,10 @@ async function syncPricingModuleCatalog(prisma) {
     await prisma.pricingModule.deleteMany({
         where: {
             key: {
-                in: [
-                    ...pricing_catalog_canon_1.RETIRED_CLINIC_MODULE_KEYS,
-                    ...pricing_catalog_canon_1.RETIRED_CONSTRUCTION_MODULE_KEYS,
-                ],
+                in: [...pricing_catalog_canon_1.RETIRED_CLINIC_MODULE_KEYS, ...pricing_catalog_canon_1.RETIRED_CONSTRUCTION_MODULE_KEYS],
             },
         },
     });
+    // Public marketing profiles / industries — idempotent; never wipes human texts.
+    await (0, site_catalog_seed_1.seedSiteCatalog)(prisma);
 }

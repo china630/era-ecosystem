@@ -152,7 +152,7 @@ function ModuleCard({
                 }`}
                 aria-hidden
               />
-              <span className={isPremiumSection ? "text-slate-300" : "text-[#7F8C8D]"}>{task}</span>
+              <span className={isPremiumSection ? "text-slate-300" : "text-[#5A6A75]"}>{task}</span>
             </li>
           ))}
         </ul>

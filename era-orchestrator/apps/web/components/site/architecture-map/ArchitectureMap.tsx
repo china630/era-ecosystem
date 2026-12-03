@@ -52,17 +52,17 @@ function edgeStroke(
   status: PublicSiteArchitectureEdge["realizationStatus"],
 ): { stroke: string; width: number; opacity: number; dash?: string } {
   if (status === "planned") {
-    return { stroke: "#7F8C8D", width: 1.15, opacity: 0.38, dash: "2 5" };
+    return { stroke: "#5A6A75", width: 1.15, opacity: 0.38, dash: "2 5" };
   }
   if (status === "partial") {
-    const stroke = kind === "REFERENCE_DATA" || kind === "ANALYTICS" ? "#7F8C8D" : "#2980B9";
+    const stroke = kind === "REFERENCE_DATA" || kind === "ANALYTICS" ? "#5A6A75" : "#2980B9";
     return { stroke, width: 1.25, opacity: 0.5, dash: "8 4" };
   }
   if (kind === "FOLIO_POST" || kind === "LIFECYCLE") {
     return { stroke: "#2980B9", width: 1.35, opacity: 0.65 };
   }
   if (kind === "STAFF_PROVISION") {
-    return { stroke: "#7F8C8D", width: 1.2, opacity: 0.5 };
+    return { stroke: "#5A6A75", width: 1.2, opacity: 0.5 };
   }
   if (kind === "CRM_PARTY" || kind === "PLATFORM_IDENTITY") {
     return { stroke: "#a9c7db", width: 1.3, opacity: 1 };
@@ -257,7 +257,7 @@ export function ArchitectureMap(props: ArchitectureMapProps) {
       aria-label={copy.mapTitle}
     >
       {variant === "home" ? (
-        <p className="mx-auto mb-3 max-w-3xl text-center text-sm text-[#7F8C8D] lg:text-left">
+        <p className="mx-auto mb-3 max-w-3xl text-center text-sm text-[#5A6A75] lg:text-left">
           {copy.mapDesc}
         </p>
       ) : null}
@@ -325,7 +325,7 @@ export function ArchitectureMap(props: ArchitectureMapProps) {
             x={600}
             y={625}
             textAnchor="middle"
-            className="fill-[#7F8C8D] text-[10px] font-semibold uppercase tracking-wide"
+            className="fill-[#5A6A75] text-[10px] font-semibold uppercase tracking-wide"
           >
             {copy.platformBand}
           </text>
@@ -346,7 +346,7 @@ export function ArchitectureMap(props: ArchitectureMapProps) {
             rx={512}
             ry={compact ? 228 : 260}
             fill="none"
-            stroke="#7F8C8D"
+            stroke="#5A6A75"
             strokeOpacity={0.32}
             strokeWidth={1.15}
           />
@@ -450,7 +450,7 @@ export function ArchitectureMap(props: ArchitectureMapProps) {
                 {priceForKey(cardSatellite.satelliteKey, props, copy)}
               </p>
             ) : null}
-            <p className="m-0 mb-2 text-[13px] leading-snug text-[#7F8C8D]">
+            <p className="m-0 mb-2 text-[13px] leading-snug text-[#5A6A75]">
               {cardSatellite.tagline || cardSatellite.description}
             </p>
             <span className="inline-flex rounded-full border border-[#2980B9]/25 bg-[#EBF5FB] px-2 py-0.5 text-[10px] font-medium text-[#2471A3]">
@@ -469,10 +469,10 @@ export function ArchitectureMap(props: ArchitectureMapProps) {
       </div>
 
       {showLegend ? (
-        <div className="mt-3 hidden flex-wrap gap-x-5 gap-y-2 text-[11px] text-[#7F8C8D] lg:flex">
+        <div className="mt-3 hidden flex-wrap gap-x-5 gap-y-2 text-[11px] text-[#5A6A75] lg:flex">
           <LegendSwatch borderColor="#a9c7db" label={copy.legendLive} />
           <LegendSwatch borderColor="#2980B9" dashed label={copy.legendPartial} />
-          <LegendSwatch borderColor="#7F8C8D" dotted label={copy.legendPlanned} />
+          <LegendSwatch borderColor="#5A6A75" dotted label={copy.legendPlanned} />
           <LegendSwatch borderColor="#2980B9" label={copy.legendFolio} opacity={0.7} />
         </div>
       ) : null}
@@ -617,7 +617,7 @@ function ArchNode({
           height={h}
           rx={h / 2}
           fill="#fff"
-          stroke={active ? "#2471A3" : layout.key === "platform_workforce" ? "#7F8C8D" : "#2980B9"}
+          stroke={active ? "#2471A3" : layout.key === "platform_workforce" ? "#5A6A75" : "#2980B9"}
           strokeWidth={1.2}
           strokeOpacity={0.45}
         />
@@ -625,11 +625,11 @@ function ArchNode({
           {name}
         </text>
         {price ? (
-          <text x={w / 2} y={34} textAnchor="middle" className="fill-[#7F8C8D] text-[9.5px]">
+          <text x={w / 2} y={34} textAnchor="middle" className="fill-[#5A6A75] text-[9.5px]">
             {price}
           </text>
         ) : satellite?.tagline ? (
-          <text x={w / 2} y={34} textAnchor="middle" className="fill-[#7F8C8D] text-[9.5px]">
+          <text x={w / 2} y={34} textAnchor="middle" className="fill-[#5A6A75] text-[9.5px]">
             {satellite.tagline.slice(0, 42)}
           </text>
         ) : null}
@@ -700,7 +700,7 @@ function ArchNode({
           textAnchor={
             layout.labelSide === "left" ? "end" : layout.labelSide === "right" ? "start" : "middle"
           }
-          className="fill-[#7F8C8D] text-[9.5px]"
+          className="fill-[#5A6A75] text-[9.5px]"
         >
           {meta}
         </text>
@@ -719,7 +719,7 @@ function ArchNode({
             {name}
           </text>
           {price ? (
-            <text y={43} textAnchor="middle" className="fill-[#7F8C8D] text-[10px]">
+            <text y={43} textAnchor="middle" className="fill-[#5A6A75] text-[10px]">
               {price}
             </text>
           ) : null}
@@ -792,7 +792,7 @@ function MobileRow({
         <div className="min-w-0 flex-1">
           <p className="m-0 font-medium text-[#34495E]">{sat.name}</p>
           {price ? <p className="m-0 mt-0.5 text-xs text-[#2980B9]">{price}</p> : null}
-          <p className="m-0 mt-1 line-clamp-2 text-xs text-[#7F8C8D]">{sat.tagline || sat.description}</p>
+          <p className="m-0 mt-1 line-clamp-2 text-xs text-[#5A6A75]">{sat.tagline || sat.description}</p>
         </div>
       </Link>
     </li>

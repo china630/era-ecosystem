@@ -1,0 +1,11 @@
+templateKey: snibe.maglumi.astm@1.0.0
+schemaVersion: 2
+status: unverified
+driver: astm-generic
+sources:
+  - "https://pdfcoffee.com/1-host-interface-manual-version-11-pdf-free.html"
+device: { vendor: Snibe, model: "MAGLUMI 800 / 2000 / X3", category: IMMUNO }
+transport: { type: serial, port: COM1, baud: 9600, dataBits: 8, parity: none, stopBits: 1 } # or TCP [уточнить]
+astm: { lowLevel: auto, queryResponse: orders }
+selectors: { barcode: "O-3", testCode: "R-3.4", value: "R-4", units: "R-5", flags: "R-7", observedAt: "R-13" }
+sendMode: TECH_REVIEW

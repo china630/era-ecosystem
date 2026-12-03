@@ -4,6 +4,8 @@ import {
   isClinicPatientRefCode,
   isLegacyExternalPatientRefCode,
   legacyRefCodeToExternalRef,
+  normalizePatientRefLookup,
+  patientRefCodeToLabelCode,
 } from "../src/domain/patient/patient-ref-code";
 import { formatNameAndCode } from "../src/lib/display-code";
 
@@ -38,6 +40,17 @@ describe("patient-ref-code", () => {
     expect(legacyRefCodeToExternalRef("wo-patient-2162")).toBe("wo:patient:2162");
     expect(legacyRefCodeToExternalRef("wo:patient:99")).toBe("wo:patient:99");
     expect(legacyRefCodeToExternalRef("P-000001")).toBeNull();
+  });
+
+  it("derives labelCode from refCode", () => {
+    expect(patientRefCodeToLabelCode("P-002676")).toBe("002676");
+    expect(patientRefCodeToLabelCode("WALKIN-1")).toBeNull();
+  });
+
+  it("normalizes board/connector patient lookup", () => {
+    expect(normalizePatientRefLookup("000123")).toBe("P-000123");
+    expect(normalizePatientRefLookup("p-45")).toBe("P-000045");
+    expect(normalizePatientRefLookup("P-000123")).toBe("P-000123");
   });
 });
 

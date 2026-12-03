@@ -3,7 +3,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { CatalogField, ColorLegend, showApiError, showSuccess } from "@era/satellite-kit/ui";
+import {
+  CatalogField,
+  ColorLegend,
+  MODAL_INPUT_CLASS,
+  showApiError,
+  showSuccess,
+} from "@era/satellite-kit/ui";
 import { Ban } from "lucide-react";
 import { bakuTimeLabel } from "@era/satellite-kit/time";
 import { CARD_CLASS, INPUT_CLASS } from "@/lib/design-system";
@@ -16,6 +22,14 @@ import {
 import { CheckLines } from "@/components/CheckLines";
 import { SlipTape, type SlipCopy } from "@/components/SlipTape";
 import PosShiftPanel from "@/components/PosShiftPanel";
+import TicketPaymentsPanel from "@/components/TicketPaymentsPanel";
+import ModifierPickerModal, {
+  type PickedPortion,
+  type PickedModifier,
+} from "@/components/ModifierPickerModal";
+import { useOutletStream } from "@/lib/hooks/useOutletStream";
+import { fireTicketCourse, mergeTickets } from "@/lib/api/tickets";
+import { FnbApiError } from "@/lib/api/client";
 
 type Table = {
   id: string;
@@ -37,11 +51,14 @@ type MenuItem = {
   priceAzn: string | number;
   imageUrl?: string | null;
   categoryId?: string;
+  recipeSku?: string | null;
+  revenueCode?: string | null;
 };
 
 type MenuCategory = {
   id: string;
   name: string;
+  revenueCode?: string | null;
   items: MenuItem[];
 };
 
@@ -127,6 +144,17 @@ export default function FloorPanel() {
   const [selectedOutletId, setSelectedOutletId] = useState<string>("");
   const [banquets, setBanquets] = useState<BanquetEvent[]>([]);
   const [selectedBeoId, setSelectedBeoId] = useState("");
+  const [ticketCovers, setTicketCovers] = useState(1);
+  const [ticketChannel, setTicketChannel] = useState<string | null>(null);
+  const [crmQuery, setCrmQuery] = useState("");
+  const [crmHits, setCrmHits] = useState<
+    Array<{ id?: string; name?: string; phone?: string; todoVerify?: string }>
+  >([]);
+  const [undo, setUndo] = useState<{
+    label: string;
+    restore: () => Promise<void>;
+    until: number;
+  } | null>(null);
   const [walkInLabel, setWalkInLabel] = useState("");
   const [loading, setLoading] = useState(true);
   const [outletSaving, setOutletSaving] = useState(false);
@@ -156,7 +184,11 @@ export default function FloorPanel() {
   const [guestResults, setGuestResults] = useState<Array<{ reservationId: string; roomNumber: string; guestName: string; allowRoomCharge: boolean }>>([]);
   const [canDiscount, setCanDiscount] = useState<boolean | null>(null);
   const [canSoldOut, setCanSoldOut] = useState(false);
+  const [fiscalRoute, setFiscalRoute] = useState<string | null>(null);
+  const [mergeSourceId, setMergeSourceId] = useState("");
+  const [modifierDish, setModifierDish] = useState<MenuItem | null>(null);
   const busy = useRef(false);
+  const recipeWarned = useRef(new Set<string>());
 
   const selectedOutlet = outlets.find((o) => o.id === selectedOutletId) ?? null;
   const outletCode = selectedOutlet?.code ?? "";
@@ -170,6 +202,7 @@ export default function FloorPanel() {
       table?: { code?: string; name?: string | null } | null;
       walkInLabel?: string | null;
       serviceChannel?: string | null;
+      covers?: number | null;
       discountPercent?: string | number | null;
       status?: string;
       released?: boolean;
@@ -201,6 +234,8 @@ export default function FloorPanel() {
       setGuestName(data.guestName ?? null);
       setReservationId(data.roomChargeReservationId ?? null);
       setRoomLabel(data.roomNumberLabel ?? null);
+      if (data.serviceChannel != null) setTicketChannel(data.serviceChannel);
+      if (data.covers != null) setTicketCovers(Math.max(1, Number(data.covers) || 1));
       const tableCode = data.table?.name?.trim() || data.table?.code;
       const takeaway =
         data.serviceChannel === "TAKEAWAY" || data.serviceChannel === "WALK_IN";
@@ -214,6 +249,17 @@ export default function FloorPanel() {
     },
     [t],
   );
+
+  useEffect(() => {
+    if (!undo) return;
+    const left = undo.until - Date.now();
+    if (left <= 0) {
+      setUndo(null);
+      return;
+    }
+    const timer = setTimeout(() => setUndo(null), left);
+    return () => clearTimeout(timer);
+  }, [undo]);
 
   const loadChips = useCallback(async () => {
     const res = await fetch("/api/tickets");
@@ -252,15 +298,17 @@ export default function FloorPanel() {
   const load = useCallback(async (opts?: { silent?: boolean }) => {
     if (!opts?.silent) setLoading(true);
     try {
-      const [tablesRes, menuRes, outletsRes, editionRes, soldRes, meRes, grantsRes] = await Promise.all([
-        fetch("/api/tables"),
-        fetch("/api/menu"),
-        fetch("/api/outlets"),
-        fetch("/api/edition"),
-        fetch("/api/menu/sold-out"),
-        fetch("/api/auth/me"),
-        fetch("/api/shifts/open"),
-      ]);
+      const [tablesRes, menuRes, outletsRes, editionRes, soldRes, meRes, grantsRes, fiscalCtxRes] =
+        await Promise.all([
+          fetch("/api/tables"),
+          fetch("/api/menu"),
+          fetch("/api/outlets"),
+          fetch("/api/edition"),
+          fetch("/api/menu/sold-out"),
+          fetch("/api/auth/me"),
+          fetch("/api/shifts/open"),
+          fetch("/api/admin/fiscal-context"),
+        ]);
       const tablesData = await tablesRes.json().catch(() => null);
       const menuData = await menuRes.json().catch(() => null);
       const outletsData = await outletsRes.json().catch(() => ({}));
@@ -270,6 +318,10 @@ export default function FloorPanel() {
       const soldData = await soldRes.json().catch(() => ({ soldOut: [] }));
       const me = meRes.ok ? await meRes.json().catch(() => null) : null;
       const grants = grantsRes.ok ? await grantsRes.json().catch(() => null) : null;
+      if (fiscalCtxRes.ok) {
+        const fiscalCtx = await fiscalCtxRes.json().catch(() => null);
+        if (typeof fiscalCtx?.fiscalRoute === "string") setFiscalRoute(fiscalCtx.fiscalRoute);
+      }
       if (!grantsRes.ok) {
         setCanPay(true);
         setCanDiscount(true);
@@ -324,11 +376,19 @@ export default function FloorPanel() {
 
       setTables(tableRows);
       const cats: MenuCategory[] = Array.isArray(menuData)
-        ? menuData.map((cat: { id: string; name: string; items?: MenuItem[] }) => ({
-            id: cat.id,
-            name: cat.name,
-            items: cat.items ?? [],
-          }))
+        ? menuData.map(
+            (cat: {
+              id: string;
+              name: string;
+              revenueCode?: string | null;
+              items?: MenuItem[];
+            }) => ({
+              id: cat.id,
+              name: cat.name,
+              revenueCode: cat.revenueCode ?? null,
+              items: cat.items ?? [],
+            }),
+          )
         : [];
       setMenuCategories(cats);
       setActiveCategoryId((prev) =>
@@ -381,6 +441,10 @@ export default function FloorPanel() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useOutletStream(selectedOutletId || undefined, () => {
+    void load({ silent: true });
+  });
 
   useEffect(() => {
     void fetch("/api/payment-methods")
@@ -498,18 +562,58 @@ export default function FloorPanel() {
     showApiError(prismaDump ? { error: tc("failed") } : data, tc("failed"));
   }
 
-  async function addDish(item: MenuItem) {
+  async function addDish(
+    item: MenuItem,
+    modifiers?: PickedModifier[],
+    portion?: PickedPortion | null,
+  ) {
     if (busy.current) return;
     if (soldOutIds.has(item.id)) {
       showApiError({ error: t("soldOut") });
       return;
     }
+    if (!recipeWarned.current.has(item.id)) {
+      recipeWarned.current.add(item.id);
+      if (!item.recipeSku?.trim()) {
+        showSuccess(t("recipeWarn", { name: item.name }));
+      }
+      const category = menuCategories.find((c) => c.items.some((row) => row.id === item.id));
+      const revenue = item.revenueCode?.trim() || category?.revenueCode?.trim();
+      if (!revenue) {
+        showSuccess(t("revenueWarn", { name: item.name }));
+      }
+    }
+    if (modifiers === undefined) {
+      try {
+        const [modRes, porRes] = await Promise.all([
+          fetch(`/api/menu/items/${item.id}/modifier-groups`),
+          fetch(`/api/menu/items/${item.id}/portions`),
+        ]);
+        const modData = await modRes.json().catch(() => null);
+        const porData = await porRes.json().catch(() => null);
+        const raw = Array.isArray(modData?.groups) ? modData.groups : [];
+        const por = Array.isArray(porData?.portions) ? porData.portions : [];
+        if (raw.length > 0 || por.length > 0) {
+          setModifierDish(item);
+          return;
+        }
+      } catch {
+        /* continue without modifiers */
+      }
+    }
     busy.current = true;
     try {
+    const unitPrice =
+      portion != null ? Number(portion.priceAzn) : Number(item.priceAzn);
+    const description =
+      portion != null ? `${item.name} (${portion.name})` : item.name;
     if (activeTicketId) {
-      const same = ticketLines.find(
-        (line) => line.menuItemId === item.id || line.description === item.name,
-      );
+      const same =
+        !modifiers?.length &&
+        !portion &&
+        ticketLines.find(
+          (line) => line.menuItemId === item.id || line.description === item.name,
+        );
       if (same) {
         await changeQty(same, same.qty + 1, true);
         return;
@@ -518,10 +622,20 @@ export default function FloorPanel() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          description: item.name,
+          description,
           qty: 1,
-          unitPriceAzn: Number(item.priceAzn),
+          unitPriceAzn: unitPrice,
           menuItemPlu: item.plu,
+          ...(modifiers?.length
+            ? {
+                modifiers: modifiers.map((m) => ({
+                  modifierId: m.modifierId,
+                  name: m.name,
+                  priceDeltaAzn: m.priceDeltaAzn,
+                  qty: m.qty,
+                })),
+              }
+            : {}),
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -564,6 +678,7 @@ export default function FloorPanel() {
         return;
       }
     }
+    const prevQty = line.qty;
     if (!nested) busy.current = true;
     try {
       const res = await fetch(`/api/tickets/${activeTicketId}/lines/${line.id}`, {
@@ -577,10 +692,80 @@ export default function FloorPanel() {
         return;
       }
       applyTicket({ ...data, id: activeTicketId });
+      if (!nested) {
+        const ticketId = activeTicketId;
+        setUndo({
+          label: t("undoHint"),
+          until: Date.now() + 5000,
+          restore: async () => {
+            await fetch(`/api/tickets/${ticketId}/lines/${line.id}`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ qty: prevQty }),
+            });
+            await load({ silent: true });
+          },
+        });
+      }
       await load({ silent: true });
     } finally {
       if (!nested) busy.current = false;
     }
+  }
+
+  async function moveLineToTicket(line: TicketLineView) {
+    if (!activeTicketId) return;
+    const targets = openChips.filter((c) => c.id !== activeTicketId);
+    const allOpen = await fetch("/api/tickets")
+      .then((r) => r.json())
+      .catch(() => []);
+    const openList = Array.isArray(allOpen)
+      ? (allOpen as Array<{ id: string; status?: string; dayNo?: number }>).filter(
+          (row) => row.id !== activeTicketId && (row.status === "OPEN" || row.status === "HELD"),
+        )
+      : [];
+    const choices = openList.length > 0 ? openList : targets.map((c) => ({ id: c.id, dayNo: c.dayNo }));
+    if (choices.length === 0) {
+      showApiError({ error: t("moveLineNoTarget") });
+      return;
+    }
+    const prompt = choices
+      .map((c, i) => `${i + 1}) #${c.dayNo ?? c.id.slice(0, 6)}`)
+      .join("\n");
+    const pick = window.prompt(`${t("moveLinePrompt")}\n${prompt}`);
+    const idx = Number(pick) - 1;
+    if (!Number.isFinite(idx) || idx < 0 || idx >= choices.length) return;
+    const targetTicketId = choices[idx]!.id;
+    const res = await fetch(`/api/tickets/${activeTicketId}/lines/${line.id}/move`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ targetTicketId }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      showApiError(data, tc("failed"));
+      return;
+    }
+    showSuccess(t("moveLineOk"));
+    await load({ silent: true });
+  }
+
+  async function searchCrmGuests() {
+    const q = crmQuery.trim();
+    if (q.length < 3) return;
+    const res = await fetch(`/api/crm/guests?phone=${encodeURIComponent(q)}`);
+    const data = await res.json().catch(() => null);
+    const guests = Array.isArray(data?.guests) ? data.guests : [];
+    if (guests.length === 0 && data?.todoVerify) {
+      showSuccess(orders("crmGuestTodo"));
+    }
+    setCrmHits(
+      guests.map((g: { id?: string; name?: string; fullName?: string; phone?: string }) => ({
+        id: g.id,
+        name: g.name ?? g.fullName,
+        phone: g.phone,
+      })),
+    );
   }
 
   async function persistDiscount(): Promise<number | null> {
@@ -971,7 +1156,7 @@ export default function FloorPanel() {
                 value={selectedOutletId}
                 onChange={(e) => void selectOutlet(e.target.value)}
                 disabled={outletSaving || outlets.length === 0}
-                className={`${INPUT_CLASS} mt-1 min-w-[10rem]`}
+                className={`${MODAL_INPUT_CLASS} ${INPUT_CLASS} mt-1 min-w-[10rem]`}
               >
                 {outlets.map((o) => (
                   <option key={o.id} value={o.id}>
@@ -994,7 +1179,7 @@ export default function FloorPanel() {
                 value={walkInLabel}
                 onChange={(e) => setWalkInLabel(e.target.value)}
                 placeholder={t("walkInPlaceholder")}
-                className={`${INPUT_CLASS} min-w-[8rem] flex-1`}
+                className={`${MODAL_INPUT_CLASS} ${INPUT_CLASS} min-w-[8rem] flex-1`}
               />
               <button
                 type="button"
@@ -1011,7 +1196,7 @@ export default function FloorPanel() {
               <select
                 value={selectedBeoId}
                 onChange={(e) => setSelectedBeoId(e.target.value)}
-                className={`${INPUT_CLASS} min-w-[10rem] flex-1`}
+                className={`${MODAL_INPUT_CLASS} ${INPUT_CLASS} min-w-[10rem] flex-1`}
                 disabled={banquets.length === 0}
               >
                 {banquets.length === 0 ? (
@@ -1210,7 +1395,7 @@ export default function FloorPanel() {
               value={menuQuery}
               onChange={(e) => setMenuQuery(e.target.value)}
               placeholder={t("menuSearch")}
-              className={`${INPUT_CLASS} mb-3 w-full shrink-0`}
+              className={`${MODAL_INPUT_CLASS} ${INPUT_CLASS} mb-3 w-full shrink-0`}
             />
             <div className="lg:min-h-0 lg:overflow-y-auto">
             <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
@@ -1275,6 +1460,9 @@ export default function FloorPanel() {
                       lines={ticketLines}
                       onQty={(line, qty) => void changeQty(line, qty)}
                       onRemove={readOnly ? undefined : (line) => void changeQty(line, 0)}
+                      onLongPress={
+                        readOnly ? undefined : (line) => void moveLineToTicket(line as TicketLineView)
+                      }
                       azn={tc("azn")}
                       labels={{
                         name: t("colName"),
@@ -1318,97 +1506,92 @@ export default function FloorPanel() {
                     />
                   )}
                 </div>
-                {canPay && !readOnly && activeTicketId && ticketLines.length > 0 && (ticketTotal ?? 0) > 0 && (
+                {!readOnly && activeTicketId && ticketLines.length > 0 && (
                   <div className="mt-3 shrink-0 space-y-2">
-                    <div className="grid grid-cols-2 gap-2 lg:flex lg:flex-wrap lg:justify-end">
-                      {payMethods.map((row) => {
-                        const tone =
-                          row.code === "CASH"
-                            ? "bg-[#27AE60]"
-                            : row.code === "CARD"
-                              ? "bg-[#2980B9]"
-                              : "bg-[#1A5276]";
-                        const label =
-                          row.code === "CASH"
-                            ? t("payCash")
-                            : row.code === "CARD"
-                              ? t("payCard")
-                              : row.code === "TRANSFER"
-                                ? t("payTransfer")
-                                : row.label;
-                        return (
-                          <button
-                            key={row.code}
-                            type="button"
-                            className={`w-full rounded ${tone} px-3 py-2 text-sm text-white lg:w-auto`}
-                            onClick={() => void pay(row.code)}
-                          >
-                            {label}
-                          </button>
-                        );
-                      })}
-                      {hallMode && mayLimit ? (
-                        <CatalogField
-                          kind="SEARCHABLE"
-                          label={t("payLimit")}
-                          options={holders.map((row) => ({
-                            value: row.id,
-                            label: `${row.displayName} · ${Number(row.availableAzn).toFixed(2)}`,
-                          }))}
-                          value={holderId}
-                          onChange={(next) => setHolderId(String(next ?? ""))}
-                        />
-                      ) : null}
-                      {hallMode && mayLimit ? (
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        className="min-h-14 rounded border px-3 py-2 text-sm"
+                        onClick={() =>
+                          void fireTicketCourse(activeTicketId, 1).then(
+                            () => showSuccess(t("marshOk")),
+                            (err) =>
+                              showApiError(
+                                err instanceof FnbApiError ? err.body : {},
+                                tc("failed"),
+                              ),
+                          )
+                        }
+                      >
+                        {t("marsh")}
+                      </button>
+                      <button
+                        type="button"
+                        className="min-h-14 rounded border px-3 py-2 text-sm"
+                        onClick={showPrecheck}
+                      >
+                        {slips("precheck")}
+                      </button>
+                      {openChips.filter((c) => c.id !== activeTicketId).length > 0 ? (
                         <button
                           type="button"
-                          className="w-full rounded bg-[#6C3483] px-3 py-2 text-sm text-white lg:w-auto"
-                          onClick={() => void pay("LIMIT", { limitHolderId: holderId })}
+                          className="min-h-14 rounded border px-3 py-2 text-sm"
+                          onClick={() => {
+                            const source =
+                              mergeSourceId ||
+                              openChips.find((c) => c.id !== activeTicketId)?.id;
+                            if (!source) return;
+                            void mergeTickets(activeTicketId, source)
+                              .then(async () => {
+                                showSuccess(t("mergeOk"));
+                                setMergeSourceId("");
+                                await load({ silent: true });
+                              })
+                              .catch((err) =>
+                                showApiError(
+                                  err instanceof FnbApiError ? err.body : {},
+                                  tc("failed"),
+                                ),
+                              );
+                          }}
                         >
-                          {t("payLimit")}
+                          {t("mergeTickets")}
                         </button>
                       ) : null}
                       {hallMode && mayIkram ? (
                         <button
                           type="button"
-                          className="w-full rounded bg-[#7F8C8D] px-3 py-2 text-sm text-white lg:w-auto"
+                          className="min-h-14 rounded bg-[#7F8C8D] px-3 py-2 text-sm text-white"
                           onClick={() => void pay("IKRAM")}
                         >
                           {t("payIkram")}
                         </button>
                       ) : null}
-                      {!readOnly && activeTicketId && ticketLines.length > 0 ? (
-                        <button type="button" className="w-full rounded border px-3 py-2 text-sm lg:w-auto" onClick={showPrecheck}>
-                          {slips("precheck")}
-                        </button>
+                      {hallMode && mayLimit ? (
+                        <>
+                          <CatalogField
+                            kind="SEARCHABLE"
+                            label={t("payLimit")}
+                            options={holders.map((row) => ({
+                              value: row.id,
+                              label: `${row.displayName} · ${Number(row.availableAzn).toFixed(2)}`,
+                            }))}
+                            value={holderId}
+                            onChange={(next) => setHolderId(String(next ?? ""))}
+                          />
+                          <button
+                            type="button"
+                            className="min-h-14 rounded bg-[#6C3483] px-3 py-2 text-sm text-white"
+                            onClick={() => void pay("LIMIT", { limitHolderId: holderId })}
+                          >
+                            {t("payLimit")}
+                          </button>
+                        </>
                       ) : null}
-                      {hotelMode && !readOnly && activeTicketId ? (
-                        <div className="w-full space-y-2 lg:w-auto">
-                          <p className="text-xs text-[#7F8C8D]">{orders("inHouseGuest")}</p>
-                          {reservationId ? (
-                            <p className="text-sm">{roomLabel} {guestName}</p>
-                          ) : (
-                            <div className="flex gap-2">
-                              <input value={guestQuery} onChange={(event) => setGuestQuery(event.target.value)} className={INPUT_CLASS} />
-                              <button type="button" className="rounded border px-2 text-sm" onClick={() => void searchGuests()}>{orders("guestSearch")}</button>
-                            </div>
-                          )}
-                          {guestResults.map((guest) => (
-                            <button key={guest.reservationId} type="button" className="block text-left text-sm underline" onClick={() => void linkGuest(guest)}>
-                              {guest.roomNumber} {guest.guestName}
-                            </button>
-                          ))}
-                          {reservationId ? (
-                            <button type="button" className="rounded bg-[#8E44AD] px-3 py-2 text-sm text-white" onClick={() => void chargeRoom()}>
-                              {orders("roomCharge")}
-                            </button>
-                          ) : null}
-                        </div>
-                      ) : null}
-                      {hallMode && mayMove && !readOnly ? (
+                      {hallMode && mayMove ? (
                         <button
                           type="button"
-                          className="w-full rounded border px-3 py-2 text-sm lg:w-auto"
+                          className="min-h-14 rounded border px-3 py-2 text-sm"
                           onClick={() => setMoving((open) => !open)}
                         >
                           {t("moveTable")}
@@ -1416,21 +1599,130 @@ export default function FloorPanel() {
                       ) : null}
                       <button
                         type="button"
-                        className="w-full rounded border border-[#C0392B] px-3 py-2 text-sm text-[#C0392B] lg:w-auto"
+                        className="min-h-14 rounded border border-[#C0392B] px-3 py-2 text-sm text-[#C0392B]"
                         onClick={() => void cancelTicket()}
                       >
                         {t("cancelTicket")}
                       </button>
                     </div>
+                    {hotelMode ? (
+                      <div className="space-y-2">
+                        <p className="text-xs text-[#7F8C8D]">{orders("inHouseGuest")}</p>
+                        {reservationId ? (
+                          <p className="text-sm">
+                            {roomLabel} {guestName}
+                          </p>
+                        ) : (
+                          <div className="flex gap-2">
+                            <input
+                              value={guestQuery}
+                              onChange={(event) => setGuestQuery(event.target.value)}
+                              className={`${MODAL_INPUT_CLASS} ${INPUT_CLASS}`}
+                            />
+                            <button
+                              type="button"
+                              className="rounded border px-2 text-sm"
+                              onClick={() => void searchGuests()}
+                            >
+                              {orders("guestSearch")}
+                            </button>
+                          </div>
+                        )}
+                        {guestResults.map((guest) => (
+                          <button
+                            key={guest.reservationId}
+                            type="button"
+                            className="block text-left text-sm underline"
+                            onClick={() => void linkGuest(guest)}
+                          >
+                            {guest.roomNumber} {guest.guestName}
+                          </button>
+                        ))}
+                        {reservationId ? (
+                          <button
+                            type="button"
+                            className="min-h-14 rounded bg-[#8E44AD] px-3 py-2 text-sm text-white"
+                            onClick={() => void chargeRoom()}
+                          >
+                            {orders("roomCharge")}
+                          </button>
+                        ) : null}
+                      </div>
+                    ) : null}
+                    {undo && Date.now() < undo.until ? (
+                      <button
+                        type="button"
+                        className="min-h-14 w-full rounded bg-amber-500 px-3 py-2 text-sm font-semibold text-white"
+                        onClick={() => {
+                          const action = undo;
+                          setUndo(null);
+                          void action.restore();
+                        }}
+                      >
+                        {t("undoAction")}
+                      </button>
+                    ) : null}
+                    <div className="space-y-2">
+                      <p className="text-xs text-[#7F8C8D]">{orders("crmGuestSearch")}</p>
+                      <div className="flex gap-2">
+                        <input
+                          className={`${MODAL_INPUT_CLASS} ${INPUT_CLASS} flex-1`}
+                          value={crmQuery}
+                          onChange={(e) => setCrmQuery(e.target.value)}
+                          placeholder={orders("crmGuestPlaceholder")}
+                        />
+                        <button
+                          type="button"
+                          className="min-h-14 rounded border px-3 text-sm"
+                          onClick={() => void searchCrmGuests()}
+                        >
+                          {orders("guestSearch")}
+                        </button>
+                      </div>
+                      {crmHits.map((g) => (
+                        <p key={g.id ?? g.phone ?? g.name} className="text-xs text-[#2C3E50]">
+                          {g.name ?? "—"} {g.phone ? `· ${g.phone}` : ""}
+                        </p>
+                      ))}
+                    </div>
+                    {canPay && (ticketTotal ?? 0) > 0 ? (
+                      <TicketPaymentsPanel
+                        ticketId={activeTicketId}
+                        dueAzn={ticketTotal ?? 0}
+                        canPay={canPay}
+                        fiscalRoute={fiscalRoute}
+                        guestCount={ticketCovers}
+                        serviceChannel={ticketChannel}
+                        onSplit={() => void load({ silent: true })}
+                        onPaid={(result) => {
+                          const amount = Number(result?.amount ?? ticketTotal ?? 0);
+                          if (result?.slip) setSlip(result.slip as SlipCopy);
+                          setLastPaid({ dayNo, amount, change: null });
+                          window.dispatchEvent(new Event("era-fnb-shift-refresh"));
+                          setCashReceived("");
+                          setActiveTicketId(null);
+                          setDraft(null);
+                          setTicketLines([]);
+                          setTicketTotal(null);
+                          setTicketCaption("");
+                          setDayNo(null);
+                          void load({ silent: true });
+                        }}
+                        onRefresh={() => void load({ silent: true })}
+                      />
+                    ) : null}
                     {moving ? (
                       <div className="grid grid-cols-4 gap-2">
                         {tables
-                          .filter((table) => table.status !== "OCCUPIED" && table.currentTicketId == null)
+                          .filter(
+                            (table) =>
+                              table.status !== "OCCUPIED" && table.currentTicketId == null,
+                          )
                           .map((table) => (
                             <button
                               key={table.id}
                               type="button"
-                              className="rounded border px-2 py-2 text-sm"
+                              className="min-h-14 rounded border px-2 py-2 text-sm"
                               onClick={() => {
                                 if (!activeTicketId) return;
                                 void fetch(`/api/tickets/${activeTicketId}/move`, {
@@ -1438,7 +1730,11 @@ export default function FloorPanel() {
                                   headers: { "Content-Type": "application/json" },
                                   body: JSON.stringify({ tableId: table.id }),
                                 }).then(async (res) => {
-                                  if (!res.ok) showApiError(await res.json().catch(() => ({})), tc("failed"));
+                                  if (!res.ok)
+                                    showApiError(
+                                      await res.json().catch(() => ({})),
+                                      tc("failed"),
+                                    );
                                   else {
                                     setMoving(false);
                                     await load({ silent: true });
@@ -1461,6 +1757,20 @@ export default function FloorPanel() {
           </div>
         </div>
       )}
+      <ModifierPickerModal
+        open={modifierDish != null}
+        menuItemId={modifierDish?.id ?? ""}
+        dishName={modifierDish?.name ?? ""}
+        basePriceAzn={
+          modifierDish ? Number(modifierDish.priceAzn) : undefined
+        }
+        onClose={() => setModifierDish(null)}
+        onConfirm={(picked, portion) => {
+          const dish = modifierDish;
+          setModifierDish(null);
+          if (dish) void addDish(dish, picked, portion);
+        }}
+      />
     </div>
   );
 }

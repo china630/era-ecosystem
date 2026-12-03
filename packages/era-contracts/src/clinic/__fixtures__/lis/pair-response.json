@@ -1,0 +1,6 @@
+{
+  "connectorId": "lcon_syn_fixture_001",
+  "token": "lisc_syn_fixture_token_not_real",
+  "organizationId": "org_nafta_demo",
+  "apiBase": "https://clinic.era-365.online"
+}

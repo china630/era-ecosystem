@@ -16,6 +16,7 @@ import {
   matchAuditSnapshotPath,
 } from "./audit-entity-snapshot";
 import { ActivityStreamEmitterService } from "../activity-stream/activity-stream-emitter.service";
+import { lockOrgAuditChainForUpdate } from "../common/db/lock-org-audit-chain";
 import { DataMaskingService } from "../privacy/data-masking.service";
 import { isFinanceMutationAuditExempt } from "./mutation-audit-exempt";
 
@@ -394,40 +395,19 @@ export class AuditService {
       return;
     }
 
-    const previous = await this.prisma.auditLog.findFirst({
-      where: { organizationId: orgId },
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      select: { hash: true },
-    });
-    const hash = computeAuditHash(
-      {
-        ...hashPayload,
-        prevHash: previous?.hash ?? null,
-      },
-      this.hashSecret,
-    );
-
-    await this.prisma.auditLog.create({
-      data: {
-        organizationId: orgId,
-        userId,
-        entityType,
-        entityId,
-        action: method,
-        changes: changes as object,
-        oldValues:
-          oldValues === null || oldValues === undefined
-            ? undefined
-            : (oldValues as object),
-        newValues:
-          newValues === null || newValues === undefined
-            ? undefined
-            : (newValues as object),
-        clientIp,
-        userAgent,
-        hash,
-        createdAt,
-      },
+    await this.appendTenantAuditChainEntry({
+      organizationId: orgId,
+      userId,
+      entityType,
+      entityId,
+      action: method,
+      oldValues,
+      newValues,
+      changes,
+      clientIp,
+      userAgent,
+      createdAt,
+      skipMasking: true,
     });
 
     void this.activityEmitter
@@ -706,65 +686,100 @@ export class AuditService {
 
   /**
    * Append a tenant-scoped audit row with full hash-chain continuity (platform / domain jobs).
+   * Serialized per organization via transaction advisory lock so parallel writers cannot
+   * share the same prevHash (bank sync Promise.all, concurrent HTTP mutations, etc.).
    */
-  async appendTenantAuditChainEntry(params: {
-    organizationId: string;
-    userId: string | null;
-    entityType: string;
-    entityId: string;
-    action: string;
-    oldValues?: unknown;
-    newValues?: unknown;
-    changes?: Record<string, unknown>;
-  }): Promise<void> {
-    const createdAt = new Date();
+  async appendTenantAuditChainEntry(
+    params: {
+      organizationId: string;
+      userId: string | null;
+      entityType: string;
+      entityId: string;
+      action: string;
+      oldValues?: unknown;
+      newValues?: unknown;
+      changes?: Record<string, unknown>;
+      clientIp?: string | null;
+      userAgent?: string | null;
+      createdAt?: Date;
+      /** When true, caller already masked snapshots (HTTP mutation path). */
+      skipMasking?: boolean;
+    },
+    /** Optional open transaction — lock+append join the caller's tx (no nested $transaction). */
+    db?: Prisma.TransactionClient,
+  ): Promise<void> {
+    const createdAt = params.createdAt ?? new Date();
     const changes = params.changes ?? { source: "appendTenantAuditChainEntry" };
+    const clientIp = params.clientIp ?? null;
+    const userAgent = params.userAgent ?? null;
     let oldValues: unknown =
-      params.oldValues !== undefined ? this.maskAuditSnapshot(params.oldValues) : null;
+      params.oldValues !== undefined
+        ? params.skipMasking
+          ? params.oldValues
+          : this.maskAuditSnapshot(params.oldValues)
+        : null;
     let newValues: unknown =
-      params.newValues !== undefined ? this.maskAuditSnapshot(params.newValues) : null;
-    const hashPayload: AuditHashPayload = {
-      organizationId: params.organizationId,
-      userId: params.userId,
-      entityType: params.entityType,
-      entityId: params.entityId,
-      action: params.action,
-      oldValues,
-      newValues,
-      changes,
-      clientIp: null,
-      userAgent: null,
-      createdAt,
-    };
-    const previous = await this.prisma.auditLog.findFirst({
-      where: { organizationId: params.organizationId },
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      select: { hash: true },
-    });
-    const hash = computeAuditHash(
-      {
-        ...hashPayload,
-        prevHash: previous?.hash ?? null,
-      },
-      this.hashSecret,
-    );
-    await this.prisma.auditLog.create({
-      data: {
+      params.newValues !== undefined
+        ? params.skipMasking
+          ? params.newValues
+          : this.maskAuditSnapshot(params.newValues)
+        : null;
+
+    const run = async (tx: Prisma.TransactionClient) => {
+      await lockOrgAuditChainForUpdate(tx, params.organizationId);
+      const previous = await tx.auditLog.findFirst({
+        where: { organizationId: params.organizationId },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        select: { hash: true },
+      });
+      const hashPayload: AuditHashPayload = {
         organizationId: params.organizationId,
         userId: params.userId,
         entityType: params.entityType,
         entityId: params.entityId,
         action: params.action,
-        changes: changes as object,
-        oldValues:
-          oldValues === null || oldValues === undefined ? undefined : (oldValues as object),
-        newValues:
-          newValues === null || newValues === undefined ? undefined : (newValues as object),
-        clientIp: null,
-        userAgent: null,
-        hash,
+        oldValues,
+        newValues,
+        changes,
+        clientIp,
+        userAgent,
         createdAt,
-      },
-    });
+      };
+      const hash = computeAuditHash(
+        {
+          ...hashPayload,
+          prevHash: previous?.hash ?? null,
+        },
+        this.hashSecret,
+      );
+      await tx.auditLog.create({
+        data: {
+          organizationId: params.organizationId,
+          userId: params.userId,
+          entityType: params.entityType,
+          entityId: params.entityId,
+          action: params.action,
+          changes: changes as object,
+          oldValues:
+            oldValues === null || oldValues === undefined
+              ? undefined
+              : (oldValues as object),
+          newValues:
+            newValues === null || newValues === undefined
+              ? undefined
+              : (newValues as object),
+          clientIp,
+          userAgent,
+          hash,
+          createdAt,
+        },
+      });
+    };
+
+    if (db) {
+      await run(db);
+      return;
+    }
+    await this.prisma.$transaction(async (tx) => run(tx));
   }
 }

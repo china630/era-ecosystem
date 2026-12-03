@@ -209,6 +209,12 @@ describe("CLI-57 package assign helpers", () => {
     expect(paramsLinesFromOrder({
       physioFields: { naftalanFill: "TAM", dayBlock: 2 },
     })).toEqual(["2 gün", "tam"]);
+    expect(
+      paramsLinesFromOrder(
+        { physioFields: { naftalanFill: "TAM", dayBlock: 3 } },
+        { omitDayBlock: true },
+      ),
+    ).toEqual(["tam"]);
   });
 
   it("assignedAggGroupKey keeps one card per regime and splits a different regime", () => {

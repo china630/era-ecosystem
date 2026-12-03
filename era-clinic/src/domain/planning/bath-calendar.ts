@@ -610,12 +610,11 @@ export function planBathSeries(input: {
         finishBlock();
         return;
       }
-      // Hard series only: foreign cabin-day or gap between own baths breaks streak.
-      // fillsRestDays (hydro/iodine) only skips the occupied day — do not reset its cadence.
+      // Hard series: foreign cabin-day OR empty gap (incl. after lastKept, before
+      // notBefore) breaks streak — pause already happened; do not invent owed rest.
+      // fillsRestDays (hydro/iodine) only skips an occupied day.
       if (!series.fillsRestDays) {
-        if (bathDays.has(day.ymd) || day.ymd <= lastKept) {
-          breakHardStreak();
-        }
+        breakHardStreak();
       }
     };
     for (const day of input.days) {

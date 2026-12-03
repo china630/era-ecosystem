@@ -6,6 +6,10 @@
   "types": "src/index.ts",
   "exports": {
     ".": "./src/index.ts",
+    "./load-locale": "./src/load-locale.ts",
+    "./generated/az-translation": "./src/generated/az-translation.ts",
+    "./generated/ru-translation": "./src/generated/ru-translation.ts",
+    "./generated/en-translation": "./src/generated/en-translation.ts",
     "./landing-copy": "./src/landing-copy.ts",
     "./pricing-postpaid-copy": "./src/pricing-postpaid-copy.ts",
     "./pricing-storefront-copy": "./src/pricing-storefront-copy.ts"

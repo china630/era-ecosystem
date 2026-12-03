@@ -11,6 +11,7 @@
     "test": "jest",
     "test:integration": "jest --testPathPattern=test/ --testPathIgnorePatterns=e2e-spec",
     "audit:verify": "tsx scripts/audit-verify.ts",
+    "audit:reseal": "tsx scripts/audit-reseal.ts",
     "gen:i18n-catalog": "tsx scripts/gen-i18n-defaults.ts",
     "seed:local": "tsx src/scripts/local-mock-seed.ts"
   },

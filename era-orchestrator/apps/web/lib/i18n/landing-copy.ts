@@ -178,7 +178,7 @@ const landingMarketingRu: LandingMarketingCopy = {
     dataHubBody: "Справочники и обмен. Bronze / Silver / Gold — только один тариф.",
     dataHubCta: "Data HUB",
     addonsTitle: "Платформенные add-on",
-    addonsBody: "Уведомления, хранение, лояльность, доставка, Workforce 2/4 AZN. XOR на полке каталога.",
+    addonsBody: "Уведомления, хранение, лояльность, доставка, Workforce 2/4 AZN. Взаимоисключающие опции — на витрине каталога.",
     addonsCta: "Add-on в каталоге",
     catalogCta: "Собрать подписку",
   },
@@ -299,9 +299,9 @@ const landingMarketingRu: LandingMarketingCopy = {
         chips: [
           "Data HUB Bronze / Silver / Gold",
           "Workforce Essential / Professional / Premium",
-          "Loyalty XOR Retail promo",
-          "Delivery XOR F&B hub",
-          "Hotel XOR Clinic sanatorium",
+          "Лояльность или промо Retail — одно",
+          "Доставка платформы или хаб F&B — одно",
+          "Санаторий: Hotel и Clinic вместе",
         ],
       },
       {
@@ -452,7 +452,7 @@ const landingMarketingAz: LandingMarketingCopy = {
     dataHubBody: "Soraqçalar və mübadilə. Bronze / Silver / Gold — yalnız bir tarif.",
     dataHubCta: "Data HUB",
     addonsTitle: "Platforma add-on",
-    addonsBody: "Bildiriş, yaddaş, loyallıq, çatdırılma, Workforce 2/4 AZN. XOR kataloq rəfindədir.",
+    addonsBody: "Bildiriş, yaddaş, loyallıq, çatdırılma, Workforce 2/4 AZN. Bir-birini əvəz edən seçimlər kataloqda göstərilir.",
     addonsCta: "Add-on kataloqu",
     catalogCta: "Abunəni yığ",
   },
@@ -573,9 +573,9 @@ const landingMarketingAz: LandingMarketingCopy = {
         chips: [
           "Data HUB Bronze / Silver / Gold",
           "Workforce Essential / Professional / Premium",
-          "Loyalty XOR Retail promo",
-          "Delivery XOR F&B hub",
-          "Hotel XOR Clinic sanatorium",
+          "Loyalty və ya Retail promo — biri",
+          "Platform çatdırılma və ya F&B hub — biri",
+          "Sanatoriya: Hotel və Clinic birlikdə",
         ],
       },
       {

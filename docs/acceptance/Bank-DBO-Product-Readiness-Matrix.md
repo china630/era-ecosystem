@@ -10,6 +10,8 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
+**Closeout (2026-12-01 Server Action soft reload):** Gate / BE 🟡 / UI / Demo / Pilot / Sell / `mvp` unchanged. `app/error.tsx` reloads on stale Server Action after deploy — reliability only; not SHOW/SHIPPED. `bank-dbo.yaml` untouched. CI/CD pause cleared 2026-12-01 — next шип + пуш rebuilds/deploys bank-dbo. `era-readiness-matrix` N/A.
+
 **Closeout (2026-08-18):** AC-DBO-OPEN is **in** Scaffold BE rollup → **BE 🟡**. Code stretch (curl-only), not vendor. Return checklist: [BE-OPEN-AND-TOPO-RETURN.md](./BE-OPEN-AND-TOPO-RETURN.md). Sell unchanged — ≠ full digital bank; edition `mvp` / `pilot_ready: false`.
 
 **Closeout (2026-11-25 audit-v2):** Inventory `CAP-DBO-OB` **IN→PARTIAL** (consent ≤90d lab ≠ CBAR gateway). Gate / BE 🟡 / UI / Demo / Pilot / Sell / `mvp` unchanged.

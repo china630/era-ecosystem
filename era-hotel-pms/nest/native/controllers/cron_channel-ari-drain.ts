@@ -33,7 +33,10 @@ export class CronChannelAriDrainController {
       },
     );
     if (!gate.ok) {
-      if (gate.status === 401) return new Response('Unauthorized', { status: 401 });
+      if (gate.status === 401) {
+        httpRes.status(401).send('Unauthorized');
+        return;
+      }
       if (gate.status === 503) {
         return sendJson(httpRes, { error: gate.reason }, 503);
       }

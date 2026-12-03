@@ -7,7 +7,7 @@ export const ERAFINANCE_MAINTENANCE_HTML = `<!doctype html>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="robots" content="noindex,nofollow" />
-    <title>ERA — Maintenance</title>
+    <title>ERA — Texniki işlər</title>
     <style>
       :root {
         --erafinance-blue: #2980b9;
@@ -144,9 +144,9 @@ export const ERAFINANCE_MAINTENANCE_HTML = `<!doctype html>
           <h1>ERA</h1>
         </div>
 
-        <p class="title">Maintenance</p>
+        <p class="title">Texniki işlər</p>
         <p class="subtitle">
-          The service is temporarily unavailable while we deploy updates.
+          Xidmət müvəqqəti əlçatan deyil — yeniləmələr tətbiq olunur.
         </p>
 
         <div class="divider"></div>

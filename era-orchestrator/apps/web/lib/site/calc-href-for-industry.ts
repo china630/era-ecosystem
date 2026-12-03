@@ -18,10 +18,9 @@ function calcQueryFromPrefill(prefill: CalcPrefillJson | null): string | null {
   return serializeCalcState(payload as CalcState);
 }
 
-/** Unprefixed `/calc` (expert CalcPageView owns `?q=` history). Locale via cookie. */
-export function calcPublicHref(query?: string | null): string {
-  if (query) return `/calc?q=${encodeURIComponent(query)}`;
-  return "/calc";
+/** Locale calculator build mode (`/calc` legacy URL redirects server-side). */
+export function calcPublicHref(query?: string | null, locale: Locale = "az"): string {
+  return calcWizardHref(locale, { mode: "build", ...(query ? { q: query } : {}) });
 }
 
 /** Marketing entry: wizard pick mode for industry (+ optional `?q=` from calcPrefill). */

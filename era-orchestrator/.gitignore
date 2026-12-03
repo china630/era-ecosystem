@@ -6,3 +6,10 @@ dist/
 *.log
 apps/web/tablet-apps/**/*.apk
 .DS_Store
+
+# Accidental tsc emit beside sources (breaks Next.js resolution of .ts)
+apps/web/lib/**/*.js
+apps/web/lib/**/*.js.map
+apps/web/lib/**/*.d.ts
+!apps/web/lib/**/*.test.ts
+!apps/web/next-env.d.ts

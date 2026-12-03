@@ -72,7 +72,7 @@ ADR: [hotel-department-duty-schedules.md](../../docs/adr/hotel-department-duty-s
 4. `POST /api/tickets/{id}/fire` â€” lines â†’ FIRED
 5. `GET /api/kds/lines` â€” queue visible; `PATCH /api/kds/lines/{lineId}` `{ "kitchenStatus": "DONE" }`
 6. UI: `/orders` → **Pay cash** or **Pay card** (or API `{ "method": "CASH"|"CARD" }`)
-7. Room charge (with hotel-pms running, or `FB_POS_PMS_STUB=1`):
+7. Room charge (with hotel-pms running, or admin `pms.stub=true` in FnbSetting):
    - UI: `/orders` → **In-house guest** search → link → **Room charge**
    - API: `GET /api/in-house?query=201` · `PATCH /api/tickets/{id}` · `POST /api/tickets/{id}/room-charge`
 8. Void: open new ticket + line â†’ `POST /api/tickets/{id}/lines/{lineId}/void` `{ "reason": "wrong item" }`
@@ -280,7 +280,7 @@ Evidence template (unsigned until human walkthrough): [`reports/fnb-buffet-cost-
 1. `GET /api/outlets` + `POST /api/outlets/select` â€” multi-outlet session
 2. `POST /api/tickets/room-service` â€” room service ticket without table
 3. Walk-in: `POST /api/tickets` `{ "walkInLabel": "Guest", "serviceChannel": "WALK_IN" }`
-4. E8: `STOCK_CONSUMPTION_ENABLED=true` â†’ pay dispatches consumption event
+4. E8: admin `stock.consumptionEnabled=true` (FnbSetting) → pay dispatches consumption event
 5. `/admin/integration` â€” billing snapshot read-only
 
 ## Pass criteria

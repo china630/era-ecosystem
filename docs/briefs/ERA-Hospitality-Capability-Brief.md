@@ -345,7 +345,7 @@ Sanatorium **business** = entitlements `industry_hotel_pms` + `industry_clinic` 
 | Area | Surfaces | Status (readiness) |
 |---|---|---|
 | Ops home / appointments / nurse | `/`, `/appointments`, `/nurse` | UI 🟡 |
-| Nurse / lab monthly rotation | `/sanatorium/nurse-roster` | UI ✅ (CLI-38b dual view + day override) |
+| Nurse / lab monthly rotation | `/sanatorium/nurse-roster` | UI ✅ (CLI-38b dual view + day override + home cabin; Approve reseats pair) |
 | Sanatorium МКБ | `/sanatorium` | UI 🟡 |
 | Patient card (after contraindications) | `/patients/[id]` | UI 🟡 |
 | Visit / inpatient | `/visits/[id]`, `/inpatient` | UI 🟡 |
@@ -358,7 +358,7 @@ Sanatorium **business** = entitlements `industry_hotel_pms` + `industry_clinic` 
 
 **Procedure planning:** program / package quotas expand to `PROPOSED` procedure orders; doctor confirms; FIFO placement onto resources (`placeConfirmedProcedures`). Time layers: occupancy vs cabin resource gap vs guest rest vs pair rules (`resourceGapMinutes`, `patientRestMinutes`).
 
-**Hotel capacity foresight (CLI-27, SHIPPED):** clinic reads hotel capacity; soft warn at ≤15% remaining; critical **blocks medical booking**; bus `CAPACITY_CHANGED`.
+**Hotel capacity foresight (CLI-27, SHIPPED):** hotel pulls clinic `/api/capacity/summary`; soft warn ≤ tenant warn% remaining (default 15); critical (slots empty **or** guest-eq mode=`block`) **blocks medical booking**; guest-eq mode default **off** (Nafta-safe); bus `CAPACITY_CHANGED`.
 
 **Workforce (CLI-WF-01, SHIPPED):** CP hire → clinic `DOCTOR` login.
 

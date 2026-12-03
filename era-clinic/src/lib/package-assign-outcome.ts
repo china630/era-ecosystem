@@ -49,16 +49,21 @@ export function buildAssignSaveOutcome(
   for (const miss of missList) {
     const procedureCode = miss.procedureCode || miss.procedureName || "";
     const procedureName = miss.procedureName || miss.procedureCode || "—";
+    // no_slot / no_day are the same stay-horizon story — one panel row per SKU+day.
+    const reasonFamily =
+      miss.reason === "no_slot" || miss.reason === "no_day" ? "horizon" : (miss.reason ?? "");
     const key = [
       procedureCode,
       miss.ymd ?? "",
-      miss.reason ?? "",
+      reasonFamily,
       miss.hitAttemptCap === true ? "1" : "0",
       miss.staffName?.trim() ?? "",
     ].join("\0");
     const prev = groups.get(key);
     if (prev) {
       prev.count += 1;
+      // Prefer no_day copy when both horizon reasons fire for the same SKU+day.
+      if (miss.reason === "no_day" && prev.reason === "no_slot") prev.reason = "no_day";
       continue;
     }
     groups.set(key, {
@@ -87,6 +92,8 @@ export function packageAssignMissAdviceKey(
   switch (reason) {
     case "no_staff":
       return "packageAssignAdviceNoStaff";
+    case "staff_missing":
+      return "packageAssignAdviceStaffMissing";
     case "staff_busy":
       return "packageAssignAdviceStaffBusy";
     case "cabin_sex":

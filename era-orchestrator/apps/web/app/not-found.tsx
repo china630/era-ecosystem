@@ -1,6 +1,11 @@
 import Link from "next/link";
 import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from "@era/satellite-kit/ui";
-import { calcPublicHref } from "../lib/site/calc-href-for-industry";
+import { calcWizardHref } from "../lib/site/calc-wizard-href";
+
+export const metadata = {
+  title: "404 | ERA 365",
+  robots: { index: false, follow: true },
+};
 
 export default function NotFound() {
   return (
@@ -16,7 +21,7 @@ export default function NotFound() {
           На главную
         </Link>
         <Link
-          href={calcPublicHref()}
+          href={calcWizardHref("ru", { mode: "pick" })}
           className={`${SECONDARY_BUTTON_CLASS} text-center text-sm text-[#2980B9] no-underline`}
         >
           Калькулятор

@@ -40,13 +40,14 @@ describe("resolveGhcrPlan", () => {
     assert.equal(plan.deployScope, "custom");
     assert.equal(plan.imageTagMode, "sha");
     const deployed = new Set(plan.deployServices.split(/\s+/));
-    for (const paused of ["logistics", "construction", "crm", "auto-service", "wholesale", "bank", "bank-dbo"]) {
+    for (const paused of ["logistics", "construction", "auto-service", "wholesale", "bank", "bank-dbo"]) {
       assert.equal(plan.services.includes(paused), false, paused);
       assert.equal(deployed.has(paused), false, paused);
     }
+    assert.equal(plan.services.includes("crm"), true);
     assert.equal(plan.services.includes("bank-core"), true);
     assert.equal(plan.services.includes("orchestrator"), true);
-    assert.equal(plan.services.length, GHCR_MATRIX.length - 7);
+    assert.equal(plan.services.length, GHCR_MATRIX.length - 6);
   });
 
   it("satellite-entrypoint change force-rebuilds active images only", () => {
@@ -101,11 +102,20 @@ describe("resolveGhcrPlan", () => {
   });
 
   it("paused satellite diff builds and deploys nothing", () => {
-    const plan = resolveGhcrPlan(["era-logistics/src/a.ts", "era-bank/src/b.ts", "era-crm/src/c.ts"]);
+    const plan = resolveGhcrPlan(["era-logistics/src/a.ts", "era-bank/src/b.ts"]);
     assert.equal(plan.skipImages, true);
     assert.equal(plan.deploySkip, true);
     assert.equal(plan.deployScope, "skip");
     assert.deepEqual(plan.services, []);
+  });
+
+  it("crm satellite diff builds and deploys crm", () => {
+    const plan = resolveGhcrPlan(["era-crm/src/c.ts"]);
+    assert.equal(plan.skipImages, false);
+    assert.equal(plan.deploySkip, false);
+    assert.deepEqual(plan.services, ["crm"]);
+    assert.equal(plan.deployServices, "crm");
+    assert.equal(plan.deployScope, "custom");
   });
 
   it("deploy-droplet script-only: deploy active services, floating tag", () => {
@@ -114,7 +124,7 @@ describe("resolveGhcrPlan", () => {
     assert.equal(plan.deploySkip, false);
     assert.equal(plan.deployScope, "custom");
     assert.equal(plan.imageTagMode, "floating");
-    assert.equal(plan.deployServices.includes("crm"), false);
+    assert.match(plan.deployServices, /\bcrm\b/);
   });
 
   it("formatDeployScopeArtifact: contract-only keeps SKIP=false (not skipImages)", () => {
@@ -153,8 +163,9 @@ describe("resolveGhcrPlan", () => {
   it("treats empty workflow_dispatch as all", () => {
     const plan = resolveGhcrPlan([], { dispatchServices: "" });
     assert.equal(plan.all, true);
-    assert.equal(plan.services.length, GHCR_MATRIX.length - 7);
+    assert.equal(plan.services.length, GHCR_MATRIX.length - 6);
     assert.equal(plan.services.includes("bank"), false);
+    assert.equal(plan.services.includes("crm"), true);
   });
 
   it("honours explicit dispatch list", () => {

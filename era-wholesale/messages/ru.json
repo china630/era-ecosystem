@@ -113,9 +113,14 @@
     "forbidden": "У вас нет доступа к этой странице"
   },
   "nav": {
+    "home": "Главная",
+    "orders": "Заказы",
+    "pickLists": "Сборочные листы",
     "importOrders": "Импортные заказы",
+    "settings": "Настройки",
     "access": "Доступ",
-    "links": "Связи"
+    "links": "Связи",
+    "logout": "Выход"
   },
   "settingsAccess": {
     "title": "Роли и доступ",

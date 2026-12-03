@@ -13,6 +13,7 @@ import {
 import { DataHubClientService } from "../data-hub/data-hub-client.service";
 import { mapHubCompanyToGlobalCounterparty } from "../data-hub/hub-company-map";
 import { GlobalCompanyDirectoryService } from "../global-directory/global-company-directory.service";
+import { AuditService } from "../audit/audit.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { TaxpayerIntegrationService } from "../tax/taxpayer-integration.service";
 import { CreateCounterpartyBankAccountDto } from "./dto/create-counterparty-bank-account.dto";
@@ -48,6 +49,7 @@ export class CounterpartiesService {
     private readonly directory: GlobalCompanyDirectoryService,
     private readonly taxpayer: TaxpayerIntegrationService,
     private readonly dataHub: DataHubClientService,
+    private readonly audit: AuditService,
   ) {}
 
   async findOrCreateByVoen(params: {
@@ -562,18 +564,17 @@ export class CounterpartiesService {
     taxId: string;
     reason: string;
   }) {
-    await this.prisma.auditLog.create({
-      data: {
-        organizationId: params.organizationId,
-        userId: null,
-        entityType: "Counterparty",
-        entityId: params.taxId,
-        action: "DEGRADED_MODE_ETAXES_FALLBACK",
-        newValues: {
-          reason: params.reason,
-          taxId: params.taxId,
-        } as object,
+    await this.audit.appendTenantAuditChainEntry({
+      organizationId: params.organizationId,
+      userId: null,
+      entityType: "Counterparty",
+      entityId: params.taxId,
+      action: "DEGRADED_MODE_ETAXES_FALLBACK",
+      newValues: {
+        reason: params.reason,
+        taxId: params.taxId,
       },
+      changes: { source: "createDegradedModeEtaxesAuditLog" },
     });
   }
 

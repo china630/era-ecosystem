@@ -9,6 +9,7 @@ import {
   seedSiteArchitectureEdges,
   ensureAutoArchitectureEdges,
   seedSiteIndustryPresets,
+  seedSiteContentV4,
   type SiteCatalogMaturity,
   type SiteCatalogVisibility,
   type SiteIndustryItemRole,
@@ -37,6 +38,48 @@ function pickLocale(map: LocaleMap, locale?: string): string {
   return map.az || map.ru || map.en || "";
 }
 
+function isContentApproved(status: string | null | undefined): boolean {
+  return status === "approved";
+}
+
+function asLocaleStringList(value: unknown): {
+  az?: string[];
+  ru?: string[];
+  en?: string[];
+} {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const o = value as Record<string, unknown>;
+  const pick = (key: string): string[] | undefined => {
+    const v = o[key];
+    if (!Array.isArray(v)) return undefined;
+    return v.filter((x): x is string => typeof x === "string" && x.trim().length > 0);
+  };
+  return { az: pick("az"), ru: pick("ru"), en: pick("en") };
+}
+
+function pickLocaleStringList(
+  map: ReturnType<typeof asLocaleStringList>,
+  locale?: string,
+): string[] {
+  const loc = (locale ?? "").toLowerCase();
+  const list =
+    (loc === "en" ? map.en : loc === "ru" ? map.ru : map.az) ??
+    map.az ??
+    map.ru ??
+    map.en ??
+    [];
+  return list;
+}
+
+function asFaqItems(value: unknown): Array<{ q: LocaleMap; a: LocaleMap }> {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((raw) => {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return [];
+    const o = raw as Record<string, unknown>;
+    return [{ q: asLocaleMap(o.q), a: asLocaleMap(o.a) }];
+  });
+}
+
 @Injectable()
 export class SiteCatalogService {
   constructor(
@@ -58,6 +101,7 @@ export class SiteCatalogService {
     if (presets === 0) {
       await seedSiteIndustryPresets(this.prisma);
     }
+    await seedSiteContentV4(this.prisma);
   }
 
   private async bumpCatalogCache() {
@@ -94,7 +138,7 @@ export class SiteCatalogService {
 
   async getPublicCatalog(locale?: string) {
     await this.ensureSeeded();
-    const [profiles, modules, industries, moduleProfiles, edgeRows, presetRows] =
+    const [profiles, modules, industries, moduleProfiles, edgeRows, presetRows, industryGroupRows] =
       await Promise.all([
       this.prisma.satellitePublicProfile.findMany({
         where: { visibility: "VISIBLE", showOnSite: true },
@@ -137,6 +181,10 @@ export class SiteCatalogService {
         where: { visibility: "VISIBLE" },
         orderBy: [{ sortOrder: "asc" }, { slug: "asc" }],
       }),
+      this.prisma.siteIndustryGroup.findMany({
+        where: { visibility: "VISIBLE" },
+        orderBy: [{ sortOrder: "asc" }, { slug: "asc" }],
+      }),
     ]);
 
     const moduleMaturity = new Map(
@@ -147,6 +195,10 @@ export class SiteCatalogService {
       const names = asLocaleMap(p.names);
       const descriptions = asLocaleMap(p.descriptions);
       const tagline = asLocaleMap(p.tagline);
+      const approved = isContentApproved(p.contentStatus);
+      const summaryMap = asLocaleMap(p.summary);
+      const audienceMap = asLocaleMap(p.audience);
+      const featuresList = asLocaleStringList(p.features);
       return {
         satelliteKey: p.satelliteKey,
         publicSlug: p.publicSlug,
@@ -161,6 +213,19 @@ export class SiteCatalogService {
         descriptions,
         taglineLocales: tagline,
         body: asLocaleMap(p.body),
+        contentStatus: approved ? ("approved" as const) : ("draft" as const),
+        ...(approved
+          ? {
+              summary: pickLocale(summaryMap, locale),
+              features: pickLocaleStringList(featuresList, locale),
+              audience: pickLocale(audienceMap, locale),
+              faq: asFaqItems(p.faq),
+              seo:
+                p.seo && typeof p.seo === "object" && !Array.isArray(p.seo)
+                  ? p.seo
+                  : {},
+            }
+          : {}),
         modules: modules
           .filter((m) => m.satelliteKey === p.satelliteKey)
           .map((m) => this.serializeModule(m, locale)),
@@ -170,11 +235,18 @@ export class SiteCatalogService {
     const industryItems = industries.map((ind) => {
       const names = asLocaleMap(ind.names);
       const descriptions = asLocaleMap(ind.descriptions);
+      const approved = isContentApproved(ind.contentStatus);
       const maturity = this.resolveIndustryMaturity(
         ind.maturityOverride,
         ind.items,
         moduleMaturity,
       );
+      const alsoGroupSlugs = Array.isArray(ind.alsoGroupSlugs)
+        ? ind.alsoGroupSlugs.filter((s): s is string => typeof s === "string" && s.length > 0)
+        : [];
+      const slugAliases = Array.isArray(ind.slugAliases)
+        ? ind.slugAliases.filter((s): s is string => typeof s === "string" && s.length > 0)
+        : [];
       return {
         slug: ind.slug,
         maturity,
@@ -185,6 +257,23 @@ export class SiteCatalogService {
         names,
         descriptions,
         body: asLocaleMap(ind.body),
+        groupSlug: ind.groupSlug ?? null,
+        alsoGroupSlugs,
+        slugAliases,
+        contentStatus: approved ? ("approved" as const) : ("draft" as const),
+        ...(approved
+          ? {
+              summary: pickLocale(asLocaleMap(ind.summary), locale),
+              pains: ind.pains,
+              solutions: ind.solutions,
+              faq: asFaqItems(ind.faq),
+              seo:
+                ind.seo && typeof ind.seo === "object" && !Array.isArray(ind.seo)
+                  ? ind.seo
+                  : {},
+              servedNow: asLocaleMap(ind.servedNow),
+            }
+          : {}),
         calcPrefill: ind.calcPrefill,
         items: ind.items
           .filter((it) => {
@@ -291,6 +380,7 @@ export class SiteCatalogService {
         description: pickLocale(descriptions, locale),
         names,
         descriptions,
+        maturity: p.maturity ?? null,
         calcPrefill: {
           foundation: prefill.foundation,
           moduleKeys: Array.isArray(prefill.moduleKeys) ? prefill.moduleKeys : [],
@@ -300,11 +390,24 @@ export class SiteCatalogService {
       };
     });
 
+    const industryGroups = industryGroupRows.map((g) => {
+      const names = asLocaleMap(g.names);
+      const descriptions = asLocaleMap(g.descriptions);
+      return {
+        slug: g.slug,
+        name: pickLocale(names, locale) || g.slug,
+        names,
+        descriptions,
+        sortOrder: g.sortOrder,
+      };
+    });
+
     return {
       cacheVersion: typeof cacheVersion === "number" ? cacheVersion : 0,
       satellites,
       industries: industryItems,
       industryPresets,
+      industryGroups,
       edges,
       contact: {
         phoneDisplay: contactPhone,
@@ -376,6 +479,11 @@ export class SiteCatalogService {
         sortOrder: number;
         groupKey?: string | null;
         groupNames?: unknown;
+        priceModel?: string | null;
+        priceUnit?: unknown;
+        priceNote?: unknown;
+        features?: unknown;
+        contentStatus?: string | null;
       } | null;
     },
     locale?: string,
@@ -383,6 +491,11 @@ export class SiteCatalogService {
     const names = asLocaleMap(m.publicProfile?.names);
     const descriptions = asLocaleMap(m.publicProfile?.descriptions);
     const groupNames = asLocaleMap(m.publicProfile?.groupNames);
+    const approved = isContentApproved(m.publicProfile?.contentStatus);
+    const priceNoteMap = asLocaleMap(m.publicProfile?.priceNote);
+    const priceUnitMap = asLocaleMap(m.publicProfile?.priceUnit);
+    const featuresList = asLocaleStringList(m.publicProfile?.features);
+    const priceModel = m.publicProfile?.priceModel;
     return {
       key: m.key,
       satelliteKey: m.satelliteKey,
@@ -394,11 +507,18 @@ export class SiteCatalogService {
       groupName: pickLocale(groupNames, locale) || undefined,
       groupNames,
       name: pickLocale(names, locale) || m.name,
-      description: pickLocale(descriptions, locale),
+      description: approved ? pickLocale(descriptions, locale) : "",
       names,
       descriptions,
       tagline: asLocaleMap(m.publicProfile?.tagline),
       body: asLocaleMap(m.publicProfile?.body),
+      contentStatus: approved ? ("approved" as const) : ("draft" as const),
+      ...(priceModel ? { priceModel } : {}),
+      ...(approved && pickLocale(priceNoteMap, locale)
+        ? { priceNote: pickLocale(priceNoteMap, locale) }
+        : {}),
+      ...(Object.keys(priceUnitMap).length ? { priceUnit: priceUnitMap } : {}),
+      ...(approved ? { features: pickLocaleStringList(featuresList, locale) } : {}),
     };
   }
 
@@ -416,7 +536,45 @@ export class SiteCatalogService {
     const catalog = await this.getPublicCatalog(locale);
     const ind = catalog.industries.find((i) => i.slug === slug);
     if (!ind) throw new NotFoundException(`Industry ${slug} not found`);
-    return { ...ind, cacheVersion: catalog.cacheVersion };
+    const group =
+      ind.groupSlug && Array.isArray(catalog.industryGroups)
+        ? catalog.industryGroups.find((g) => g.slug === ind.groupSlug) ?? null
+        : null;
+    return {
+      ...ind,
+      group: group
+        ? {
+            slug: group.slug,
+            name: group.name,
+            names: group.names,
+            sortOrder: group.sortOrder,
+          }
+        : null,
+      cacheVersion: catalog.cacheVersion,
+    };
+  }
+
+  async getPublicPageMeta(pageKey: string, locale?: string) {
+    await this.ensureSeeded();
+    const key = (pageKey ?? "").trim();
+    const loc = (locale ?? "az").toLowerCase();
+    if (!key || !["az", "ru", "en"].includes(loc)) {
+      throw new BadRequestException("pageKey and locale are required");
+    }
+    const row = await this.prisma.sitePageMeta.findUnique({
+      where: { pageKey_locale: { pageKey: key, locale: loc } },
+    });
+    if (!row) throw new NotFoundException(`Page meta ${key}/${loc} not found`);
+    return {
+      pageKey: row.pageKey,
+      locale: row.locale,
+      title: row.title,
+      description: row.description,
+      ogImageUrl: row.ogImageUrl,
+      noindex: row.noindex,
+      faq: asFaqItems(row.faq),
+      updatedAt: row.updatedAt.toISOString(),
+    };
   }
 
   /**
@@ -564,12 +722,23 @@ export class SiteCatalogService {
       descriptions?: LocaleMap;
       tagline?: LocaleMap;
       body?: LocaleMap;
+      summary?: LocaleMap;
+      features?: unknown;
+      audience?: unknown;
+      faq?: unknown;
+      seo?: unknown;
+      contentStatus?: string;
+      contentSources?: unknown;
       imageUrl?: string | null;
       showOnSite?: boolean;
       kind?: string;
     },
   ) {
     await this.ensureSatelliteProfileRow(satelliteKey);
+    const contentStatus =
+      dto.contentStatus === "approved" || dto.contentStatus === "draft"
+        ? dto.contentStatus
+        : undefined;
     const row = await this.prisma.satellitePublicProfile.update({
       where: { satelliteKey },
       data: {
@@ -588,6 +757,25 @@ export class SiteCatalogService {
           : {}),
         ...(dto.body !== undefined
           ? { body: dto.body as Prisma.InputJsonValue }
+          : {}),
+        ...(dto.summary !== undefined
+          ? { summary: dto.summary as Prisma.InputJsonValue }
+          : {}),
+        ...(dto.features !== undefined
+          ? { features: dto.features as Prisma.InputJsonValue }
+          : {}),
+        ...(dto.audience !== undefined
+          ? { audience: dto.audience as Prisma.InputJsonValue }
+          : {}),
+        ...(dto.faq !== undefined
+          ? { faq: dto.faq as Prisma.InputJsonValue }
+          : {}),
+        ...(dto.seo !== undefined
+          ? { seo: dto.seo as Prisma.InputJsonValue }
+          : {}),
+        ...(contentStatus !== undefined ? { contentStatus } : {}),
+        ...(dto.contentSources !== undefined
+          ? { contentSources: dto.contentSources as Prisma.InputJsonValue }
           : {}),
         ...(dto.imageUrl !== undefined ? { imageUrl: dto.imageUrl } : {}),
         ...(dto.showOnSite !== undefined ? { showOnSite: dto.showOnSite } : {}),
@@ -608,6 +796,12 @@ export class SiteCatalogService {
       descriptions?: LocaleMap;
       tagline?: LocaleMap;
       body?: LocaleMap;
+      priceModel?: string;
+      priceUnit?: LocaleMap;
+      priceNote?: LocaleMap;
+      features?: unknown;
+      contentStatus?: string;
+      contentSources?: unknown;
       imageUrl?: string | null;
       showAsSubsection?: boolean;
       groupKey?: string | null;
@@ -615,6 +809,10 @@ export class SiteCatalogService {
     },
   ) {
     await this.ensureModuleProfileRow(moduleKey);
+    const contentStatus =
+      dto.contentStatus === "approved" || dto.contentStatus === "draft"
+        ? dto.contentStatus
+        : undefined;
     const row = await this.prisma.pricingModulePublicProfile.update({
       where: { moduleKey },
       data: {
@@ -632,6 +830,20 @@ export class SiteCatalogService {
           : {}),
         ...(dto.body !== undefined
           ? { body: dto.body as Prisma.InputJsonValue }
+          : {}),
+        ...(dto.priceModel !== undefined ? { priceModel: dto.priceModel } : {}),
+        ...(dto.priceUnit !== undefined
+          ? { priceUnit: dto.priceUnit as Prisma.InputJsonValue }
+          : {}),
+        ...(dto.priceNote !== undefined
+          ? { priceNote: dto.priceNote as Prisma.InputJsonValue }
+          : {}),
+        ...(dto.features !== undefined
+          ? { features: dto.features as Prisma.InputJsonValue }
+          : {}),
+        ...(contentStatus !== undefined ? { contentStatus } : {}),
+        ...(dto.contentSources !== undefined
+          ? { contentSources: dto.contentSources as Prisma.InputJsonValue }
           : {}),
         ...(dto.imageUrl !== undefined ? { imageUrl: dto.imageUrl } : {}),
         ...(dto.showAsSubsection !== undefined
@@ -836,6 +1048,17 @@ export class SiteCatalogService {
       descriptions?: LocaleMap;
       tagline?: LocaleMap;
       body?: LocaleMap;
+      summary?: LocaleMap;
+      pains?: unknown;
+      solutions?: unknown;
+      faq?: unknown;
+      seo?: unknown;
+      contentStatus?: string;
+      contentSources?: unknown;
+      groupSlug?: string | null;
+      alsoGroupSlugs?: unknown;
+      servedNow?: unknown;
+      slugAliases?: unknown;
       imageUrl?: string | null;
       calcPrefill?: unknown;
       items?: Array<{
@@ -857,6 +1080,10 @@ export class SiteCatalogService {
       }
       await this.assertCommercialItemKeys(dto.items);
     }
+    const contentStatus =
+      dto.contentStatus === "approved" || dto.contentStatus === "draft"
+        ? dto.contentStatus
+        : undefined;
 
     await this.prisma.$transaction(async (tx) => {
       await tx.siteIndustry.update({
@@ -880,6 +1107,35 @@ export class SiteCatalogService {
             : {}),
           ...(dto.body !== undefined
             ? { body: dto.body as Prisma.InputJsonValue }
+            : {}),
+          ...(dto.summary !== undefined
+            ? { summary: dto.summary as Prisma.InputJsonValue }
+            : {}),
+          ...(dto.pains !== undefined
+            ? { pains: dto.pains as Prisma.InputJsonValue }
+            : {}),
+          ...(dto.solutions !== undefined
+            ? { solutions: dto.solutions as Prisma.InputJsonValue }
+            : {}),
+          ...(dto.faq !== undefined
+            ? { faq: dto.faq as Prisma.InputJsonValue }
+            : {}),
+          ...(dto.seo !== undefined
+            ? { seo: dto.seo as Prisma.InputJsonValue }
+            : {}),
+          ...(contentStatus !== undefined ? { contentStatus } : {}),
+          ...(dto.contentSources !== undefined
+            ? { contentSources: dto.contentSources as Prisma.InputJsonValue }
+            : {}),
+          ...(dto.groupSlug !== undefined ? { groupSlug: dto.groupSlug } : {}),
+          ...(dto.alsoGroupSlugs !== undefined
+            ? { alsoGroupSlugs: dto.alsoGroupSlugs as Prisma.InputJsonValue }
+            : {}),
+          ...(dto.servedNow !== undefined
+            ? { servedNow: dto.servedNow as Prisma.InputJsonValue }
+            : {}),
+          ...(dto.slugAliases !== undefined
+            ? { slugAliases: dto.slugAliases as Prisma.InputJsonValue }
             : {}),
           ...(dto.imageUrl !== undefined ? { imageUrl: dto.imageUrl } : {}),
           ...(dto.calcPrefill !== undefined

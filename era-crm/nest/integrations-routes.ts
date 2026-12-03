@@ -1830,8 +1830,9 @@ export function registerIntegrationsRoutes(http: Express) {
     "/api/integrations/hooks/:providerKey/:publicId",
     (req, res) => void handlePublicIntegrationHook(req, res),
   );
+  // Express 5 / path-to-regexp v8 requires a named splat (bare `*` throws PathError).
   http.all(
-    "/api/integrations/hooks/:providerKey/:publicId/*",
+    "/api/integrations/hooks/:providerKey/:publicId/*rest",
     (req, res) => void handlePublicIntegrationHook(req, res),
   );
 }

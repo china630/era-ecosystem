@@ -152,7 +152,7 @@ export default function KafeLandingPage() {
             {tAuth("loginTitle")}
           </Link>
           {" · "}
-          <Link href="/calc" className={LINK_ACCENT_CLASS}>
+          <Link href={`/${locale}/calculator`} className={LINK_ACCENT_CLASS}>
             {t("calcLink")}
           </Link>
         </p>

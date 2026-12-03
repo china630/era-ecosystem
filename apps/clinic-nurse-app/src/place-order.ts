@@ -1,7 +1,8 @@
 /**
  * Same column rules as era-clinic/app/nurse/page.tsx `placeOrder`.
  * Queue holds slots still ahead. Check-in is drawn only while checkInOpen.
- * Seated PENDING_PAY stays on the board (red, no check-in) and ages to Late.
+ * Seated PENDING_PAY and unpaid OPEN with plan STAFF stay on the board
+ * (red, no check-in) and age to Late.
  * NO_SHOW stays in Late until the clinic day end.
  */
 

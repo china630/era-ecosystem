@@ -59,7 +59,7 @@ export async function applyNormalizedEvents(input: {
           })
         : null;
       if (!lead) {
-        lead = await prisma.lead.create({
+        const created = await prisma.lead.create({
           data: {
             organizationId: input.organizationId,
             title: ev.contact.name || phone || ev.chatId,
@@ -70,7 +70,12 @@ export async function applyNormalizedEvents(input: {
             sourceRef: `${input.channel}:${ev.chatId}`,
           },
         });
-        createdLeadIds.push(lead.id);
+        lead = created;
+        createdLeadIds.push(created.id);
+      }
+      const linkedLead = lead;
+      if (!linkedLead) {
+        throw new Error("lead required after unsorted create");
       }
       const conversation = await prisma.conversation.upsert({
         where: {
@@ -87,7 +92,7 @@ export async function applyNormalizedEvents(input: {
           contactName: ev.contact.name,
           contactPhone: phone,
           contactHandle: ev.contact.handle,
-          leadId: lead.id,
+          leadId: linkedLead.id,
           lastInboundAt: new Date(ev.at),
           lastMessageAt: new Date(ev.at),
           unreadCount: 1,
@@ -96,7 +101,7 @@ export async function applyNormalizedEvents(input: {
           lastInboundAt: new Date(ev.at),
           lastMessageAt: new Date(ev.at),
           unreadCount: { increment: 1 },
-          leadId: lead.id,
+          leadId: linkedLead.id,
         },
       });
       const msg = await prisma.message.create({
@@ -116,7 +121,7 @@ export async function applyNormalizedEvents(input: {
       await prisma.activity.create({
         data: {
           organizationId: input.organizationId,
-          leadId: lead.id,
+          leadId: linkedLead.id,
           type: "MESSAGE",
           payloadJson: JSON.stringify({
             conversationId: conversation.id,
@@ -133,7 +138,7 @@ export async function applyNormalizedEvents(input: {
             organizationId: input.organizationId,
             conversationId: conversation.id,
             messageId: msg.id,
-            leadId: lead.id,
+            leadId: linkedLead.id,
             channel: input.channel,
           },
         });
@@ -146,7 +151,7 @@ export async function applyNormalizedEvents(input: {
         );
         await applyAllPipelineRules({
           organizationId: input.organizationId,
-          leadId: lead.id,
+          leadId: linkedLead.id,
           trigger: "MESSAGE_IN",
           conversationId: conversation.id,
           connectionId: input.connectionId,
@@ -164,7 +169,7 @@ export async function applyNormalizedEvents(input: {
           payload: {
             conversationId: conversation.id,
             messageId: msg.id,
-            leadId: lead.id,
+            leadId: linkedLead.id,
             channel: input.channel,
           },
         });
@@ -246,7 +251,7 @@ export async function applyNormalizedEvents(input: {
           })
         : null;
       if (!lead && phone) {
-        lead = await prisma.lead.create({
+        const created = await prisma.lead.create({
           data: {
             organizationId: input.organizationId,
             title: phone,
@@ -257,7 +262,8 @@ export async function applyNormalizedEvents(input: {
             sourceRef: `call:${ev.call.externalCallId}`,
           },
         });
-        createdLeadIds.push(lead.id);
+        lead = created;
+        createdLeadIds.push(created.id);
       }
       const status =
         ev.kind === "call.missed"

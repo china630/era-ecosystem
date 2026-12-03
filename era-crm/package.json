@@ -10,6 +10,7 @@
     "lint": "next lint",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
+    "db:seed:demo": "tsx prisma/scripts/seed-demo-crm.ts",
     "test": "jest --ci",
     "nest:generate": "node scripts/generate-nest.mjs",
     "nest": "tsx nest/main.ts",

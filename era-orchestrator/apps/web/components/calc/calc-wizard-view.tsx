@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Locale } from "@era/i18n-common";
-import { getCalcWizardCopy } from "../../lib/i18n/calc-wizard-copy";
+import { getCalcCopy } from "../../lib/i18n/calc-copy";
+import { getCalcWizardCopy, type CalcWizardCopy } from "../../lib/i18n/calc-wizard-copy";
 import { getPricingStorefrontUiCopy } from "../../lib/i18n/pricing-storefront-copy";
 import type { PublicPricingResponse } from "../../lib/public-pricing-types";
 import {
@@ -19,6 +20,7 @@ import {
   serializeCalcState,
   toggleModule,
 } from "../../lib/pricing/quote-selection";
+import { inferSatelliteKeyFromModuleKey } from "../../../../packages/database/prisma/lib/core/pricing-catalog-canon";
 import { presetsForIndustry } from "../../lib/site/calc-wizard-fallback-presets";
 import type {
   PublicSiteIndustryPreset,
@@ -26,13 +28,67 @@ import type {
   SiteCatalogResponse,
 } from "../../lib/site/site-catalog-types";
 import { siteLocalePath } from "../../lib/site/locale-path";
+import { CalcExpertSections } from "./calc-page-view";
 import { CalcStickyQuote, fmtAzn } from "./calc-sticky-quote";
+
+const DATA_HUB_KEYS = ["platform_reference_data", "platform_datahub_silver", "platform_datahub_gold"] as const;
+const DOMAIN_KEYS = ["platform_domain", "platform_domain_org"] as const;
+const WORKFORCE_KEYS = [
+  "platform_workforce",
+  "platform_workforce_base",
+  "platform_workforce_pro",
+  "platform_workforce_premium",
+] as const;
 
 type WizardMode = "pick" | "build";
 
 function emitCalcEvent(name: string, detail?: Record<string, unknown>) {
   if (typeof window === "undefined") return;
   window.dispatchEvent(new CustomEvent(name, { detail }));
+}
+
+function detectExclusivityNotice(
+  before: string[],
+  after: string[],
+  wiz: CalcWizardCopy,
+): string | null {
+  const added = after.filter((k) => !before.includes(k));
+  for (const key of added) {
+    if (DATA_HUB_KEYS.includes(key as (typeof DATA_HUB_KEYS)[number])) {
+      if (before.some((k) => DATA_HUB_KEYS.includes(k as (typeof DATA_HUB_KEYS)[number]) && k !== key)) {
+        return wiz.exclusivityDataHub;
+      }
+    }
+    if (DOMAIN_KEYS.includes(key as (typeof DOMAIN_KEYS)[number])) {
+      if (before.some((k) => DOMAIN_KEYS.includes(k as (typeof DOMAIN_KEYS)[number]) && k !== key)) {
+        return wiz.exclusivityDomain;
+      }
+    }
+    if (key === "platform_loyalty" && before.includes("retail_promotions")) return wiz.exclusivityLoyalty;
+    if (key === "retail_promotions" && before.includes("platform_loyalty")) return wiz.exclusivityLoyalty;
+    if (key === "platform_delivery" && before.includes("fnb_delivery_hub")) return wiz.exclusivityDelivery;
+    if (key === "fnb_delivery_hub" && before.includes("platform_delivery")) return wiz.exclusivityDelivery;
+    if (WORKFORCE_KEYS.includes(key as (typeof WORKFORCE_KEYS)[number])) {
+      if (before.some((k) => WORKFORCE_KEYS.includes(k as (typeof WORKFORCE_KEYS)[number]) && k !== key)) {
+        return wiz.exclusivityWorkforce;
+      }
+    }
+  }
+  return null;
+}
+
+function defaultProductForIndustry(
+  catalog: SiteCatalogResponse,
+  industrySlug: string,
+): PublicSiteSatellite | null {
+  const industry = catalog.industries.find((i) => i.slug === industrySlug);
+  if (!industry) return null;
+  const itemSlug = industry.items.find((i) => i.publicSlug)?.publicSlug;
+  if (itemSlug) {
+    return catalog.satellites.find((s) => s.publicSlug === itemSlug) ?? null;
+  }
+  const key = industry.items[0]?.satelliteKey;
+  return key ? (catalog.satellites.find((s) => s.satelliteKey === key) ?? null) : null;
 }
 
 function presetLabel(p: PublicSiteIndustryPreset, locale: Locale): string {
@@ -61,6 +117,7 @@ export function CalcWizardView({
   const pathname = usePathname() ?? siteLocalePath(locale, "/calculator");
   const searchParams = useSearchParams();
   const copy = useMemo(() => getCalcWizardCopy(locale), [locale]);
+  const calcCopy = useMemo(() => getCalcCopy(locale), [locale]);
   const ui = useMemo(() => getPricingStorefrontUiCopy(locale), [locale]);
   const quoteCatalog = useMemo(() => catalogFromSnapshot(snapshot), [snapshot]);
   const blocked = snapshot.unavailable === true || (snapshot.pricingModules ?? []).length === 0;
@@ -70,6 +127,7 @@ export function CalcWizardView({
   const [state, setState] = useState<CalcState>(emptyCalcState);
   const [ready, setReady] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [exclusivityNotice, setExclusivityNotice] = useState<string | null>(null);
 
   const [industrySlug, setIndustrySlug] = useState(
     () => searchParams.get("industry") ?? catalog.industries[0]?.slug ?? "hotels",
@@ -82,6 +140,22 @@ export function CalcWizardView({
     () => presetsForIndustry(industrySlug, catalog.industryPresets ?? []),
     [catalog.industryPresets, industrySlug],
   );
+
+  const activeIndustry = useMemo(
+    () => catalog.industries.find((i) => i.slug === industrySlug) ?? null,
+    [catalog.industries, industrySlug],
+  );
+
+  const industryBlocked = activeIndustry?.maturity === "in_development";
+
+  const covered = useMemo(() => {
+    const set = new Set<string>();
+    for (const id of state.bundleIds) {
+      const bundle = quoteCatalog.bundles.find((b) => b.marketingId === id);
+      bundle?.moduleKeys.forEach((k) => set.add(k));
+    }
+    return set;
+  }, [quoteCatalog.bundles, state.bundleIds]);
 
   const activePreset = useMemo(() => {
     if (!presetSlug) return industryPresets.find((p) => p.isDefault) ?? industryPresets[0] ?? null;
@@ -145,7 +219,11 @@ export function CalcWizardView({
     syncUrl(mode, state);
   }, [ready, mode, state, syncUrl]);
 
-  const patch = (next: CalcState) => setState(next);
+  const patch = (next: CalcState) => {
+    const msg = detectExclusivityNotice(state.moduleKeys, next.moduleKeys, copy);
+    if (msg) setExclusivityNotice(msg);
+    setState(next);
+  };
 
   const applyPresetFlow = useCallback(
     (preset: PublicSiteIndustryPreset, scale?: string) => {
@@ -163,6 +241,7 @@ export function CalcWizardView({
       }
       setPresetSlug(preset.slug);
       patch(next);
+      emitCalcEvent("calc_preset", { preset: preset.slug });
       emitCalcEvent("calc_step", { step: "preset", preset: preset.slug });
     },
     [quoteCatalog, scaleKey],
@@ -170,10 +249,24 @@ export function CalcWizardView({
 
   const optionalModules = useMemo(() => {
     const presetKeys = new Set(activePreset?.calcPrefill.moduleKeys ?? []);
-    const group = snapshot.industryGroups?.find((g) => g.satelliteKey === "industry_hotel_pms");
-    if (!group || industrySlug !== "hotels") return [];
+    const keys = activePreset?.calcPrefill.moduleKeys ?? [];
+    let satelliteKey: string | null = null;
+    for (const k of keys) {
+      const gate = inferSatelliteKeyFromModuleKey(k);
+      if (gate) {
+        satelliteKey = gate;
+        break;
+      }
+      if (k.startsWith("industry_")) {
+        satelliteKey = k;
+        break;
+      }
+    }
+    if (!satelliteKey) return [];
+    const group = snapshot.industryGroups?.find((g) => g.satelliteKey === satelliteKey);
+    if (!group) return [];
     return (group.modules ?? []).filter((m) => !presetKeys.has(m.key));
-  }, [activePreset, industrySlug, snapshot.industryGroups]);
+  }, [activePreset, snapshot.industryGroups]);
 
   async function share() {
     const url = `${window.location.origin}${pathname}?${new URLSearchParams({
@@ -199,12 +292,6 @@ export function CalcWizardView({
     }
   }
 
-  const industryGroup = useMemo(() => {
-    const sat = selectedProduct?.satelliteKey;
-    if (!sat) return null;
-    return snapshot.industryGroups?.find((g) => g.satelliteKey === sat) ?? null;
-  }, [selectedProduct, snapshot.industryGroups]);
-
   const modulesOn = new Set(quote?.activeKeys ?? state.moduleKeys);
 
   return (
@@ -222,76 +309,85 @@ export function CalcWizardView({
           <>
             <ModeSwitch mode={mode} copy={copy} onPick={() => switchMode("pick")} onBuild={() => switchMode("build")} />
 
+            {exclusivityNotice ? (
+              <p className="mt-4 rounded-xl border border-[#D5DADF] bg-[#F8F9FA] px-4 py-3 text-sm text-[#34495E]">
+                {exclusivityNotice}
+              </p>
+            ) : null}
+
             <div className="mt-6 grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_320px]">
-              <div id="calc-form" className="min-w-0 space-y-5">
+              <div id="calc-form" className="min-w-0 space-y-5 pb-20 lg:pb-0">
                 {mode === "pick" ? (
-                  <PickMode
-                    locale={locale}
-                    copy={copy}
-                    catalog={catalog}
-                    industrySlug={industrySlug}
-                    onIndustry={(slug) => {
-                      setIndustrySlug(slug);
-                      setScaleKey("");
-                      emitCalcEvent("calc_step", { step: "industry", industry: slug });
-                      const nextPresets = presetsForIndustry(
-                        slug,
-                        catalog.industryPresets ?? [],
-                      );
-                      const def =
-                        nextPresets.find((p) => p.isDefault) ?? nextPresets[0] ?? null;
-                      if (def) applyPresetFlow(def);
-                      else {
+                  industryBlocked ? (
+                    <IndustrySoonPanel
+                      locale={locale}
+                      copy={copy}
+                      industrySlug={industrySlug}
+                    />
+                  ) : (
+                    <PickMode
+                      locale={locale}
+                      copy={copy}
+                      catalog={catalog}
+                      industrySlug={industrySlug}
+                      onIndustry={(slug) => {
+                        setIndustrySlug(slug);
+                        setScaleKey("");
+                        emitCalcEvent("calc_step", { step: "industry", industry: slug });
+                        const picked = catalog.industries.find((i) => i.slug === slug);
+                        if (picked?.maturity === "in_development") return;
+                        const nextPresets = presetsForIndustry(slug, catalog.industryPresets ?? []);
+                        const def = nextPresets.find((p) => p.isDefault) ?? nextPresets[0] ?? null;
+                        if (def) {
+                          applyPresetFlow(def);
+                          return;
+                        }
+                        const product = defaultProductForIndustry(catalog, slug);
                         setPresetSlug("");
-                        patch(emptyCalcState());
+                        setMode("build");
+                        emitCalcEvent("calc_mode_change", { mode: "build", reason: "no_presets" });
+                        if (product) {
+                          setProductSlug(product.publicSlug);
+                          const next = toggleModule(
+                            { ...emptyCalcState(), foundation: true },
+                            product.satelliteKey,
+                            quoteCatalog,
+                          );
+                          patch(next);
+                        } else {
+                          patch(emptyCalcState());
+                        }
+                      }}
+                      presets={industryPresets}
+                      activePreset={activePreset}
+                      onPreset={(p) => applyPresetFlow(p)}
+                      scaleKey={scaleKey}
+                      onScale={(key) => {
+                        if (activePreset) applyPresetFlow(activePreset, key);
+                      }}
+                      optionalModules={optionalModules}
+                      modulesOn={modulesOn}
+                      onToggleModule={(key) => patch(toggleModule(state, key, quoteCatalog))}
+                      recommendedText={
+                        activePreset
+                          ? `${presetLabel(activePreset, locale)}${scaleKey ? `, ${scaleLabel(activePreset, scaleKey, locale)}` : ""}`
+                          : copy.recommendedEmpty
                       }
-                    }}
-                    presets={industryPresets}
-                    activePreset={activePreset}
-                    onPreset={(p) => applyPresetFlow(p)}
-                    scaleKey={scaleKey}
-                    onScale={(key) => {
-                      if (activePreset) applyPresetFlow(activePreset, key);
-                    }}
-                    optionalModules={optionalModules}
-                    modulesOn={modulesOn}
-                    onToggleModule={(key) => patch(toggleModule(state, key, quoteCatalog))}
-                    recommendedText={
-                      activePreset
-                        ? `${presetLabel(activePreset, locale)}${scaleKey ? `, ${scaleLabel(activePreset, scaleKey, locale)}` : ""}`
-                        : copy.recommendedEmpty
-                    }
-                  />
+                    />
+                  )
                 ) : (
                   <BuildMode
                     copy={copy}
+                    calcCopy={calcCopy}
                     ui={ui}
-                    catalog={catalog}
-                    state={state}
+                    snapshot={snapshot}
                     quoteCatalog={quoteCatalog}
-                    productSlug={productSlug}
-                    onProduct={(slug, sat) => {
-                      setProductSlug(slug);
-                      let next = { ...state, foundation: true };
-                      next = toggleModule(next, sat.satelliteKey, quoteCatalog);
-                      patch(next);
-                      emitCalcEvent("calc_step", { step: "product", product: slug });
-                    }}
-                    industryGroup={industryGroup}
-                    modulesOn={modulesOn}
+                    state={state}
+                    covered={covered}
+                    active={modulesOn}
                     onChange={patch}
                   />
                 )}
-
-                <div className="lg:hidden">
-                  <CalcStickyQuote
-                    locale={locale}
-                    state={state}
-                    quote={quote}
-                    copied={copied}
-                    onShare={() => void share()}
-                  />
-                </div>
               </div>
 
               <div className="hidden lg:block">
@@ -299,8 +395,11 @@ export function CalcWizardView({
                   locale={locale}
                   state={state}
                   quote={quote}
+                  catalogYearlyPercent={quoteCatalog.yearlyDiscountPercent}
+                  capacityDrivers={quoteCatalog.capacityDrivers}
                   copied={copied}
                   onShare={() => void share()}
+                  onYearly={(yearly) => patch({ ...state, yearly })}
                 />
               </div>
             </div>
@@ -317,6 +416,8 @@ export function CalcWizardView({
                 locale={locale}
                 state={state}
                 quote={quote}
+                catalogYearlyPercent={quoteCatalog.yearlyDiscountPercent}
+                capacityDrivers={quoteCatalog.capacityDrivers}
                 copied={copied}
                 onShare={() => void share()}
                 compact
@@ -490,125 +591,65 @@ function PickMode({
   );
 }
 
+function IndustrySoonPanel({
+  locale,
+  copy,
+  industrySlug,
+}: {
+  locale: Locale;
+  copy: ReturnType<typeof getCalcWizardCopy>;
+  industrySlug: string;
+}) {
+  const demoHref = siteLocalePath(locale, `/demo?industry=${encodeURIComponent(industrySlug)}`);
+  return (
+    <div className="rounded-2xl border border-[#D5DADF] bg-white p-5">
+      <h3 className="m-0 text-[17px] font-semibold text-[#34495E]">{copy.industrySoonTitle}</h3>
+      <p className="m-0 mt-2 text-sm text-[#5A6A75]">{copy.industrySoonLead}</p>
+      <Link
+        href={demoHref}
+        className="mt-4 inline-flex rounded-[10px] border border-[#2980B9] bg-[#2980B9] px-4 py-2 text-sm font-semibold text-white no-underline"
+      >
+        {copy.industrySoonCta}
+      </Link>
+    </div>
+  );
+}
+
 function BuildMode({
   copy,
+  calcCopy,
   ui,
-  catalog,
-  state,
+  snapshot,
   quoteCatalog,
-  productSlug,
-  onProduct,
-  industryGroup,
-  modulesOn,
+  state,
+  covered,
+  active,
   onChange,
 }: {
   copy: ReturnType<typeof getCalcWizardCopy>;
+  calcCopy: ReturnType<typeof getCalcCopy>;
   ui: ReturnType<typeof getPricingStorefrontUiCopy>;
-  catalog: SiteCatalogResponse;
-  state: CalcState;
+  snapshot: PublicPricingResponse;
   quoteCatalog: ReturnType<typeof catalogFromSnapshot>;
-  productSlug: string;
-  onProduct: (slug: string, sat: PublicSiteSatellite) => void;
-  industryGroup: NonNullable<PublicPricingResponse["industryGroups"]>[number] | null;
-  modulesOn: Set<string>;
+  state: CalcState;
+  covered: Set<string>;
+  active: Set<string>;
   onChange: (s: CalcState) => void;
 }) {
-  const products = catalog.satellites.filter((s) => s.kind === "industry" || s.kind === "core");
-  const gate = industryGroup?.gate;
-  const capacity = industryGroup?.capacity;
-  const modules = industryGroup?.modules ?? [];
-
   return (
     <>
       <p className="m-0 text-[16px] text-[#5A6A75]">{copy.buildLead}</p>
-      <h3 className="m-0 text-[17px] font-semibold text-[#34495E]">{copy.productTitle}</h3>
-      <ChipRow>
-        {products.map((sat) => (
-          <Chip
-            key={sat.satelliteKey}
-            on={productSlug === sat.publicSlug}
-            onClick={() => onProduct(sat.publicSlug, sat)}
-          >
-            {sat.name}
-          </Chip>
-        ))}
-      </ChipRow>
-
-      {gate && industryGroup ? (
-        <div className="rounded-2xl border border-[#D5DADF] bg-white p-4">
-          <p className="m-0 text-[13px] text-[#5A6A75]">
-            {ui.industryCopy[industryGroup.satelliteKey]?.title ?? gate.name}
-          </p>
-          <p className="m-0 mt-1 text-[15px] text-[#34495E]">
-            <strong className="text-[22px] font-bold">{fmtAzn(gate.pricePerMonth)}</strong>
-            {capacity
-              ? ` · ${copy.gateLine(
-                  "",
-                  fmtAzn(gate.pricePerMonth),
-                  capacity.includedInGate,
-                  fmtAzn(capacity.unitAzn),
-                )}`
-              : null}
-          </p>
-        </div>
-      ) : null}
-
-      {modules.length > 0 ? (
-        <>
-          <h3 className="m-0 text-[17px] font-semibold text-[#34495E]">{copy.modulesTitle}</h3>
-          <details open className="group rounded-2xl border border-[#D5DADF] bg-white p-3">
-            <summary className="cursor-pointer text-base font-semibold text-[#34495E]">
-              {copy.modulesTitle}
-              <span className="font-normal text-[#5A6A75]">
-                {copy.selectedCount(
-                  modules.filter((m) => modulesOn.has(m.key)).length,
-                  modules.length,
-                )}
-              </span>
-            </summary>
-            <div className="mt-2 space-y-2 border-t border-[#D5DADF] pt-3">
-              {modules.map((mod) => (
-                <label key={mod.key} className="flex gap-2 text-sm text-[#34495E]">
-                  <input
-                    type="checkbox"
-                    checked={modulesOn.has(mod.key)}
-                    onChange={() => onChange(toggleModule(state, mod.key, quoteCatalog))}
-                  />
-                  <span>
-                    {mod.name} — {fmtAzn(mod.pricePerMonth)}
-                  </span>
-                </label>
-              ))}
-            </div>
-          </details>
-        </>
-      ) : null}
-
-      {capacity && industryGroup ? (
-        <details className="rounded-2xl border border-[#D5DADF] bg-white p-3">
-          <summary className="cursor-pointer text-base font-semibold text-[#34495E]">{copy.limitsTitle}</summary>
-          <div className="mt-3 border-t border-[#D5DADF] pt-3">
-            <Qty
-              label={ui.industryCopy[industryGroup.satelliteKey]?.capacityUnit ?? capacity.unit}
-              value={state.capacity[industryGroup.satelliteKey] ?? capacity.includedInGate}
-              min={0}
-              max={5000}
-              onChange={(n) =>
-                onChange({
-                  ...state,
-                  capacity: { ...state.capacity, [industryGroup.satelliteKey]: n },
-                })
-              }
-            />
-            <p className="m-0 mt-1 text-[12px] text-[#5A6A75]">
-              {copy.capacityIncluded(
-                capacity.includedInGate,
-                `+${fmtAzn(capacity.unitAzn)}`,
-              )}
-            </p>
-          </div>
-        </details>
-      ) : null}
+      <CalcExpertSections
+        copy={calcCopy}
+        ui={ui}
+        catalog={quoteCatalog}
+        snapshot={snapshot}
+        state={state}
+        covered={covered}
+        active={active}
+        onChange={onChange}
+        usageInDetails
+      />
     </>
   );
 }
@@ -636,42 +677,5 @@ function Chip({
     >
       {children}
     </button>
-  );
-}
-
-function Qty({
-  label,
-  value,
-  min,
-  max,
-  onChange,
-}: {
-  label: string;
-  value: number;
-  min: number;
-  max: number;
-  onChange: (n: number) => void;
-}) {
-  return (
-    <div className="block">
-      <span className="text-sm font-semibold text-[#34495E]">{label}</span>
-      <span className="mt-2 inline-flex items-center rounded-xl border border-[#D5DADF] bg-white">
-        <button type="button" className="h-10 w-10 text-lg" onClick={() => onChange(Math.max(min, value - 1))}>
-          −
-        </button>
-        <input
-          className="h-10 w-20 border-0 bg-transparent text-center text-sm tabular-nums text-[#34495E] outline-none"
-          inputMode="numeric"
-          value={value}
-          onChange={(e) => {
-            const n = Number(e.target.value.replace(/[^\d]/g, ""));
-            onChange(Math.min(max, Math.max(min, Number.isFinite(n) ? n : min)));
-          }}
-        />
-        <button type="button" className="h-10 w-10 text-lg" onClick={() => onChange(Math.min(max, value + 1))}>
-          +
-        </button>
-      </span>
-    </div>
   );
 }

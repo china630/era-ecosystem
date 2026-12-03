@@ -38,7 +38,9 @@ import {
 } from "@/components/sanatorium/EpisodeAssignChrome";
 import { PackageAssignModal } from "@/components/sanatorium/PackageAssignModal";
 import { DiagnosticsAssignModal } from "@/components/sanatorium/DiagnosticsAssignModal";
+import { ProcedureOrderTracePanel } from "@/components/sanatorium/ProcedureOrderTracePanel";
 import { packageAssignBlockText } from "@/lib/package-assign-block";
+import { useClinicAuth } from "@/hooks/useClinicAuth";
 import {
   formatLateralityLabel,
   formatPhysioFieldsPrint,
@@ -453,11 +455,15 @@ export function PatientCardClinicalSections({
 }: Props) {
   const t = useTranslations("patientCard");
   const ts = useTranslations("sanatorium");
+  const tTrace = useTranslations("procedureTrace");
   const tc = useTranslations("common");
   const locale = useLocale();
+  const { auth } = useClinicAuth();
+  const isSuperAdmin = Boolean(auth?.isPlatformSuperAdmin);
   const dayLocale = locale.startsWith("az") ? "az-AZ" : locale.startsWith("ru") ? "ru-RU" : "en-GB";
 
   const [summary, setSummary] = useState<CardSummary | null>(null);
+  const [traceOrderId, setTraceOrderId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [historyOpen, setHistoryOpen] = useState(panel === "history");
   const [printHref, setPrintHref] = useState<string | null>(null);
@@ -1420,15 +1426,28 @@ export function PatientCardClinicalSections({
                         ) : null}
                       </div>
                       {orderId ? (
-                        <button
-                          type="button"
-                          className={TABLE_ROW_ICON_BTN_CLASS}
-                          aria-label={ts("cancelProcedure")}
-                          disabled={planBusy || readOnly}
-                          onClick={() => setCancelAskId(orderId)}
-                        >
-                          <Trash2 className="h-4 w-4 text-[#E74C3C]" aria-hidden />
-                        </button>
+                        <div className="flex shrink-0 gap-1">
+                          {isSuperAdmin ? (
+                            <button
+                              type="button"
+                              className={TABLE_ROW_ICON_BTN_CLASS}
+                              aria-label={tTrace("openTrace")}
+                              title={tTrace("openTrace")}
+                              onClick={() => setTraceOrderId(orderId)}
+                            >
+                              <History className="h-4 w-4 text-[#2980B9]" aria-hidden />
+                            </button>
+                          ) : null}
+                          <button
+                            type="button"
+                            className={TABLE_ROW_ICON_BTN_CLASS}
+                            aria-label={ts("cancelProcedure")}
+                            disabled={planBusy || readOnly}
+                            onClick={() => setCancelAskId(orderId)}
+                          >
+                            <Trash2 className="h-4 w-4 text-[#E74C3C]" aria-hidden />
+                          </button>
+                        </div>
                       ) : null}
                     </li>
                   );
@@ -1480,9 +1499,20 @@ export function PatientCardClinicalSections({
                           : "")}
                     </p>
                     <div className="flex items-start justify-end">
-                    {actionable && !readOnly ? (
+                    {(actionable && !readOnly) || (isSuperAdmin && orderId) ? (
                       <div className="flex shrink-0 gap-1">
-                        {scheduled && !ev.openAttendance ? (
+                        {isSuperAdmin && orderId ? (
+                          <button
+                            type="button"
+                            className={TABLE_ROW_ICON_BTN_CLASS}
+                            aria-label={tTrace("openTrace")}
+                            title={tTrace("openTrace")}
+                            onClick={() => setTraceOrderId(orderId)}
+                          >
+                            <History className="h-4 w-4 text-[#2980B9]" aria-hidden />
+                          </button>
+                        ) : null}
+                        {actionable && !readOnly && scheduled && !ev.openAttendance ? (
                           <>
                             <button
                               type="button"
@@ -1506,6 +1536,7 @@ export function PatientCardClinicalSections({
                             </Link>
                           </>
                         ) : null}
+                        {actionable && !readOnly ? (
                         <button
                           type="button"
                           className={TABLE_ROW_ICON_BTN_CLASS}
@@ -1515,6 +1546,7 @@ export function PatientCardClinicalSections({
                         >
                           <Trash2 className="h-4 w-4 text-[#E74C3C]" aria-hidden />
                         </button>
+                        ) : null}
                       </div>
                     ) : null}
                     </div>
@@ -1696,6 +1728,11 @@ export function PatientCardClinicalSections({
       >
         <p className={`text-sm ${TEXT_MUTED_CLASS}`}>{ts("confirmCancelProcedure")}</p>
       </ModalShell>
+      <ProcedureOrderTracePanel
+        open={Boolean(traceOrderId)}
+        orderId={traceOrderId}
+        onClose={() => setTraceOrderId(null)}
+      />
       <ModalShell
         open={Boolean(visitSlot)}
         title={t("intakeAssignTime", { defaultValue: "Assign time" })}

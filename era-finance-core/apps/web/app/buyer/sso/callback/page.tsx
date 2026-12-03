@@ -2,8 +2,10 @@
 
 import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useTranslation } from "react-i18next";
 
 function BuyerSsoCallbackInner() {
+  const { t } = useTranslation();
   const params = useSearchParams();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -23,7 +25,7 @@ function BuyerSsoCallbackInner() {
       !expiresAt ||
       !signature
     ) {
-      setError("Missing SSO parameters");
+      setError(t("buyerSso.missingParams"));
       return;
     }
     void (async () => {
@@ -42,34 +44,35 @@ function BuyerSsoCallbackInner() {
       });
       if (!res.ok) {
         const text = await res.text().catch(() => "");
-        setError(text || "Buyer SSO failed");
+        setError(text || t("buyerSso.failed"));
         return;
       }
       router.replace("/buyer");
     })();
-  }, [params, router]);
+  }, [params, router, t]);
 
   if (error) {
     return (
       <main className="p-8">
-        <h1 className="text-lg font-semibold">Buyer SSO</h1>
+        <h1 className="text-lg font-semibold">{t("buyerSso.title")}</h1>
         <p className="text-red-600">{error}</p>
       </main>
     );
   }
   return (
     <main className="p-8">
-      <p>Signing in…</p>
+      <p>{t("buyerSso.signingIn")}</p>
     </main>
   );
 }
 
 export default function BuyerSsoCallbackPage() {
+  const { t } = useTranslation();
   return (
     <Suspense
       fallback={
         <main className="p-8">
-          <p>Signing in…</p>
+          <p>{t("buyerSso.signingIn")}</p>
         </main>
       }
     >

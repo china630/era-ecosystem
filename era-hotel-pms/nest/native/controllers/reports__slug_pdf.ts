@@ -61,11 +61,9 @@ export class ReportsSlugPdfController {
       t,
     });
 
-    return new Response(new Uint8Array(buffer), {
-      headers: {
-        'Content-Type': 'application/pdf',
-        'Content-Disposition': `inline; filename="${reportFileName(slug, lang.locale, from, 'pdf')}"`,
-      },
+    return sendBytes(httpRes, Buffer.from(buffer), {
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': `inline; filename="${reportFileName(slug, lang.locale, from, 'pdf')}"`,
     });
   
       });

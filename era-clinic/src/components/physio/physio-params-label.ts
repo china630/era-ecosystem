@@ -41,10 +41,11 @@ export function paramsLabelFromPhysio(
   catalog: PhysioCatalogSite[],
   locale: string,
   lists?: { programs?: PhysioCatalogListItem[]; substances?: PhysioCatalogListItem[] },
-  opts?: { localeOnly?: boolean },
+  opts?: { localeOnly?: boolean; omitDayBlock?: boolean },
 ): string {
   const lang = uiLang(locale);
   const localeOnly = opts?.localeOnly !== false;
+  const omitDayBlock = opts?.omitDayBlock !== false;
   const parts: string[] = [];
   const byId = new Map(catalog.map((s) => [s.id, s]));
   const siteNames = (p.hideSitePicker ? [] : p.siteIds ?? [])
@@ -64,11 +65,34 @@ export function paramsLabelFromPhysio(
       ...formatPhysioFieldsPrint(lang, p.physioFields as PhysioOrderFields, {
         program: program ? catalogTitle(locale, program, localeOnly) : null,
         substance: substance ? catalogTitle(locale, substance, localeOnly) : null,
+        omitDayBlock,
       }),
     );
   }
   if (p.note?.trim()) parts.push(p.note.trim());
   return parts.join(" · ");
+}
+
+/** Planner day-block labels — hide on assign cards / stay grid (and tooltips). */
+export function isDayBlockParamLine(line: string): boolean {
+  const s = line.trim().toLowerCase();
+  return (
+    /^\d+\s*gün(\s+sonra)?$/.test(s) ||
+    s === "günaşırı" ||
+    /^\d+\s*days?(?:\s+then)?$/.test(s) ||
+    s === "every other day" ||
+    /^\d+\s*дн(я|ей)(?:\s+затем)?$/.test(s) ||
+    s === "через день"
+  );
+}
+
+/** Strip Latin echoes and planner day-block parasites from a ` · `-joined params label. */
+export function stripAssignParamNoise(label: string): string {
+  return stripLatinParamEcho(label)
+    .split(" · ")
+    .map((part) => part.trim())
+    .filter((part) => part && !isDayBlockParamLine(part))
+    .join(" · ");
 }
 
 /** Strip legacy `local (English)` echoes already stored on cards (supports nested parens). */

@@ -7,7 +7,9 @@ import { SitePublicShell } from "../../../components/site/site-public-shell";
 import { getSiteNavCopy } from "../../../lib/i18n/site-nav-copy";
 import { fetchSiteCatalog } from "../../../lib/site/fetch-site-catalog";
 import { fetchSiteContacts } from "../../../lib/site/fetch-site-contacts";
-import { buildSiteMetadata, pageTitle } from "../../../lib/site/site-metadata";
+import { buildStaticPageMetadata } from "../../../lib/site/build-static-page-metadata";
+
+export const revalidate = 120;
 
 export function generateStaticParams() {
   return [{ locale: "az" }, { locale: "ru" }, { locale: "en" }];
@@ -22,10 +24,8 @@ export async function generateMetadata({
   if (!isLocale(raw)) return {};
   const locale = raw as Locale;
   const t = await getTranslations({ locale, namespace: "site.contact" });
-  return buildSiteMetadata({
-    locale,
-    path: "/contact",
-    title: pageTitle(t("title")),
+  return buildStaticPageMetadata(locale, "contact", "/contact", {
+    title: t("title"),
     description: t("intro"),
   });
 }

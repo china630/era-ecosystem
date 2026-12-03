@@ -79,8 +79,8 @@ export default function IntegrationsHealthPage() {
   if (!token || !isOwner) {
     return (
       <EmptyState
-        title="Owner only"
-        description="Integration health dashboard is available only for organization owners."
+        title={t("integrationsHealth.ownerOnlyTitle")}
+        description={t("integrationsHealth.ownerOnlyBody")}
       />
     );
   }
@@ -88,8 +88,8 @@ export default function IntegrationsHealthPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Integration Health"
-        subtitle="Last Sync, Latency, Provider Status and cache hit-rate for IBAN / Tax."
+        title={t("integrationsHealth.title")}
+        subtitle={t("integrationsHealth.subtitle")}
       />
       <ExtensionInstallBanner variant="card" />
       {err ? (
@@ -100,12 +100,12 @@ export default function IntegrationsHealthPage() {
           <table className={DATA_TABLE_CLASS}>
             <thead>
               <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
-                <th className={DATA_TABLE_TH_LEFT_CLASS}>Provider</th>
-                <th className={DATA_TABLE_TH_RIGHT_CLASS}>Last Sync</th>
-                <th className={DATA_TABLE_TH_RIGHT_CLASS}>Latency</th>
-                <th className={DATA_TABLE_TH_CENTER_CLASS}>Status</th>
+                <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("common.provider")}</th>
+                <th className={DATA_TABLE_TH_RIGHT_CLASS}>{t("integrationsHealth.lastSync")}</th>
+                <th className={DATA_TABLE_TH_RIGHT_CLASS}>{t("integrationsHealth.latency")}</th>
+                <th className={DATA_TABLE_TH_CENTER_CLASS}>{t("common.status")}</th>
                 <th className={DATA_TABLE_TH_RIGHT_CLASS}>provider_success_rate</th>
-                <th className={DATA_TABLE_TH_RIGHT_CLASS}>Cache Hit Rate</th>
+                <th className={DATA_TABLE_TH_RIGHT_CLASS}>{t("integrationsHealth.cacheHitRate")}</th>
               </tr>
             </thead>
             <tbody>

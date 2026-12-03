@@ -32,6 +32,9 @@ import { AdminCedvelBindingController } from "./controllers/admin_cedvel_binding
 import { AdminCedvelPersonnelController } from "./controllers/admin_cedvel_personnel";
 import { AdminCedvelWeekController } from "./controllers/admin_cedvel_week";
 import { AdminDailyMenuController } from "./controllers/admin_daily-menu";
+import { AdminFiscalContextController } from "./controllers/admin_fiscal-context";
+import { AdminFiscalStatusController } from "./controllers/admin_fiscal-status";
+import { AdminFnbSettingsController } from "./controllers/admin_fnb-settings";
 import { AdminFinanceProductsController } from "./controllers/admin_finance-products";
 import { AdminHotelRevenueCodesController } from "./controllers/admin_hotel-revenue-codes";
 import { AdminIntegrationSettingsController } from "./controllers/admin_integration-settings";
@@ -73,6 +76,17 @@ import { LaborClockController } from "./controllers/labor_clock";
 import { LaborRosterController } from "./controllers/labor_roster";
 import { LocaleController } from "./controllers/locale";
 import { MenuController } from "./controllers/menu";
+import { MenuModifierGroupsController } from "./controllers/menu_modifier-groups";
+import { MenuModifierGroupsIdController } from "./controllers/menu_modifier-groups__id";
+import { MenuModifierGroupsGroupIdModifiersController } from "./controllers/menu_modifier-groups__groupId_modifiers";
+import { MenuModifiersIdController } from "./controllers/menu_modifiers__id";
+import { MenuItemsItemIdModifierGroupsController } from "./controllers/menu_items__itemId_modifier-groups";
+import { MenuItemsItemIdPortionsController } from "./controllers/menu_items__itemId_portions";
+import { MenuModifierGroupsGroupIdImportController } from "./controllers/menu_modifier_groups__groupId_import";
+import { LaborClockSessionController } from "./controllers/labor_clock_session";
+import { PrintJobsController } from "./controllers/print_jobs";
+import { CrmGuestsSearchController } from "./controllers/crm_guests_search";
+import { CatalogSnapshotController } from "./controllers/catalog_snapshot";
 import { MenuCategoriesController } from "./controllers/menu_categories";
 import { MenuCategoriesIdController } from "./controllers/menu_categories__id";
 import { MenuExportController } from "./controllers/menu_export";
@@ -98,9 +112,12 @@ import { SettingsBuffetCostController } from "./controllers/settings_buffet-cost
 import { SettingsBusinessDayController } from "./controllers/settings_business-day";
 import { SettingsIntegrationsController } from "./controllers/settings_integrations";
 import { SettingsPresetsController } from "./controllers/settings_presets";
+import { ShiftsIdCardSettlementController } from "./controllers/shifts__id_card-settlement";
+import { ShiftsIdDayCloseController } from "./controllers/shifts__id_day-close";
 import { ShiftsCloseController } from "./controllers/shifts_close";
 import { ShiftsDropController } from "./controllers/shifts_drop";
 import { ShiftsOpenController } from "./controllers/shifts_open";
+import { StreamOutletIdController } from "./controllers/stream_outlet__id";
 import { TablesController } from "./controllers/tables";
 import { TablesIdController } from "./controllers/tables__id";
 import { TicketsController } from "./controllers/tickets";
@@ -113,9 +130,16 @@ import { TicketsIdFireCourseController } from "./controllers/tickets__id_fire-co
 import { TicketsIdFireController } from "./controllers/tickets__id_fire";
 import { TicketsIdLinesController } from "./controllers/tickets__id_lines";
 import { TicketsIdLinesLineIdController } from "./controllers/tickets__id_lines__lineId";
+import { TicketsIdLinesLineIdMoveController } from "./controllers/tickets__id_lines__lineId_move";
+import { TicketsIdLinesLineIdOpController } from "./controllers/tickets__id_lines__lineId_op";
 import { TicketsIdLinesLineIdVoidController } from "./controllers/tickets__id_lines__lineId_void";
+import { TicketsIdMergeController } from "./controllers/tickets__id_merge";
 import { TicketsIdMoveController } from "./controllers/tickets__id_move";
+import { TicketsIdCloseController } from "./controllers/tickets__id_close";
+import { TicketsIdFiscalRetryController } from "./controllers/tickets__id_fiscal_retry";
+import { TicketsIdFiscalManualMarkController } from "./controllers/tickets__id_fiscal_manual-mark";
 import { TicketsIdPayController } from "./controllers/tickets__id_pay";
+import { TicketsIdPaymentsController } from "./controllers/tickets__id_payments";
 import { TicketsIdRoomChargeController } from "./controllers/tickets__id_room-charge";
 import { TicketsIdSplitController } from "./controllers/tickets__id_split";
 import { TicketsIdVoidController } from "./controllers/tickets__id_void";
@@ -159,6 +183,9 @@ import { KitApiController } from "../kit-api.controller";
     AdminCedvelWeekController,
     AdminDailyMenuController,
     AdminFinanceProductsController,
+    AdminFiscalContextController,
+    AdminFiscalStatusController,
+    AdminFnbSettingsController,
     AdminHotelRevenueCodesController,
     AdminIntegrationSettingsController,
     AdminLimitHoldersController,
@@ -196,8 +223,19 @@ import { KitApiController } from "../kit-api.controller";
     KdsLinesController,
     KdsLinesLineIdController,
     LaborClockController,
+    LaborClockSessionController,
     LaborRosterController,
     LocaleController,
+    MenuModifierGroupsController,
+    MenuModifierGroupsIdController,
+    MenuModifierGroupsGroupIdModifiersController,
+    MenuModifierGroupsGroupIdImportController,
+    MenuModifiersIdController,
+    MenuItemsItemIdModifierGroupsController,
+    MenuItemsItemIdPortionsController,
+    PrintJobsController,
+    CrmGuestsSearchController,
+    CatalogSnapshotController,
     MenuController,
     MenuCategoriesController,
     MenuCategoriesIdController,
@@ -224,9 +262,12 @@ import { KitApiController } from "../kit-api.controller";
     SettingsBusinessDayController,
     SettingsIntegrationsController,
     SettingsPresetsController,
+    ShiftsIdCardSettlementController,
+    ShiftsIdDayCloseController,
     ShiftsCloseController,
     ShiftsDropController,
     ShiftsOpenController,
+    StreamOutletIdController,
     TablesController,
     TablesIdController,
     TicketsController,
@@ -239,9 +280,16 @@ import { KitApiController } from "../kit-api.controller";
     TicketsIdFireController,
     TicketsIdLinesController,
     TicketsIdLinesLineIdController,
+    TicketsIdLinesLineIdMoveController,
+    TicketsIdLinesLineIdOpController,
     TicketsIdLinesLineIdVoidController,
+    TicketsIdMergeController,
     TicketsIdMoveController,
+    TicketsIdCloseController,
+    TicketsIdFiscalRetryController,
+    TicketsIdFiscalManualMarkController,
     TicketsIdPayController,
+    TicketsIdPaymentsController,
     TicketsIdRoomChargeController,
     TicketsIdSplitController,
     TicketsIdVoidController,

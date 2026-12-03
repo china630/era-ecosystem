@@ -28,6 +28,7 @@ import {
 } from "@era/satellite-kit/ui";
 import { bakuDateDisplay } from "@era/satellite-kit/time";
 import { CARD_CLASS, INPUT_CLASS } from "@/lib/design-system";
+import ModifierAdminPanel from "@/components/ModifierAdminPanel";
 
 type MenuItem = {
   id: string;
@@ -792,6 +793,7 @@ export default function MenuAdminPanel() {
           submitLabel={t("close")}
         />
       </ModalShell>
+      <ModifierAdminPanel />
     </>
   );
 }

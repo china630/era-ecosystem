@@ -15,7 +15,7 @@ import {
 } from "@/lib/auth/permissions";
 import { normalizeFnbEdition } from "@/lib/fnb-edition";
 
-export const FNB_PERMISSION_CATALOG_VERSION = 7;
+export const FNB_PERMISSION_CATALOG_VERSION = 8;
 
 type RoleRow = {
   id: string;
@@ -143,6 +143,8 @@ async function upsertSystemRole(
           PERMISSIONS.SHIFTS_CLOSE,
           PERMISSIONS.TICKETS_DISCOUNT,
           PERMISSIONS.SCREEN_SALES,
+          PERMISSIONS.CARD_REFUND,
+          PERMISSIONS.PAYMENT_OVERRIDE,
         ].filter((p) => !current.includes(p));
         if (extra.length > 0) {
           patch.permissionsJson = serializePermissions([...current, ...extra]);

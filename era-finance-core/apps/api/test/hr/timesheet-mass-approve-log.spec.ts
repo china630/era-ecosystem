@@ -37,7 +37,8 @@ describe("TimesheetService massApprove performance log (M6)", () => {
     const calendar = { resolveWorkingDays: jest.fn().mockResolvedValue([]) } as any;
     const mdm = { batchOpsProfile: jest.fn().mockResolvedValue({}) } as any;
     const subscriptionAccess = { hasModule: jest.fn().mockResolvedValue(false) } as any;
-    const svc = new TimesheetService(prisma, calendar, mdm, subscriptionAccess);
+    const audit = { appendTenantAuditChainEntry: jest.fn().mockResolvedValue(undefined) } as any;
+    const svc = new TimesheetService(prisma, calendar, mdm, subscriptionAccess, audit);
     await svc.massApprove("org-1", "ts-1", employeeIds);
 
     expect(logSpy).toHaveBeenCalledWith(
@@ -80,7 +81,8 @@ describe("TimesheetService massApprove performance log (M6)", () => {
     const calendar = { resolveWorkingDays: jest.fn().mockResolvedValue([]) } as any;
     const mdm = { batchOpsProfile: jest.fn().mockResolvedValue({}) } as any;
     const subscriptionAccess = { hasModule: jest.fn().mockResolvedValue(false) } as any;
-    const svc = new TimesheetService(prisma, calendar, mdm, subscriptionAccess);
+    const audit = { appendTenantAuditChainEntry: jest.fn().mockResolvedValue(undefined) } as any;
+    const svc = new TimesheetService(prisma, calendar, mdm, subscriptionAccess, audit);
     await svc.massApprove("org-1", "ts-1", employeeIds);
     expect(logSpy).not.toHaveBeenCalled();
     logSpy.mockRestore();

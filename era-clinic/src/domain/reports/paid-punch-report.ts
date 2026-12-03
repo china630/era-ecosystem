@@ -73,7 +73,7 @@ export async function loadPaidPunchReport(query: PaidPunchQuery): Promise<{
             paymentReceiptRef: { not: null },
             status: { not: "CANCELLED" },
             ...(code ? { procedureCode: code } : {}),
-            ...(doctorId ? { prescribedByPractitionerId: doctorId } : {}),
+            // Doctor filter after care-team fallback (null prescribed_by package/extras).
             ...(cashierId ? { paidByUserId: cashierId } : {}),
             ...(guestWhere ? { patientRef: guestWhere } : {}),
             ...(roomWhere ? { clinicalEpisode: roomWhere } : {}),
@@ -91,9 +91,22 @@ export async function loadPaidPunchReport(query: PaidPunchQuery): Promise<{
             paidAt: true,
             scheduledAt: true,
             paidByUserId: true,
+            prescribedByPractitionerId: true,
             patientRef: { select: { fullName: true } },
             prescribedByPractitioner: { select: { fullName: true } },
-            clinicalEpisode: { select: { roomNumber: true } },
+            clinicalEpisode: {
+              select: {
+                roomNumber: true,
+                careDoctors: {
+                  orderBy: { assignedAt: "asc" },
+                  take: 1,
+                  select: {
+                    practitionerId: true,
+                    practitioner: { select: { fullName: true } },
+                  },
+                },
+              },
+            },
           },
         }),
     kind === "procedure"
@@ -103,7 +116,6 @@ export async function loadPaidPunchReport(query: PaidPunchQuery): Promise<{
             inPackage: false,
             amountNet: { gt: 0 },
             status: { not: "CANCELLED" },
-            ...(doctorId ? { prescribedByPractitionerId: doctorId } : {}),
             ...(cashierId ? { paidByUserId: cashierId } : {}),
             ...(guestWhere ? { patientRef: guestWhere } : {}),
             AND: [
@@ -133,9 +145,22 @@ export async function loadPaidPunchReport(query: PaidPunchQuery): Promise<{
             settledAt: true,
             roomNumber: true,
             paidByUserId: true,
+            prescribedByPractitionerId: true,
             patientRef: { select: { fullName: true } },
             prescribedByPractitioner: { select: { fullName: true } },
-            episode: { select: { roomNumber: true } },
+            episode: {
+              select: {
+                roomNumber: true,
+                careDoctors: {
+                  orderBy: { assignedAt: "asc" },
+                  take: 1,
+                  select: {
+                    practitionerId: true,
+                    practitioner: { select: { fullName: true } },
+                  },
+                },
+              },
+            },
             items: {
               orderBy: { sortOrder: "asc" },
               take: 1,
@@ -241,6 +266,9 @@ export async function loadPaidPunchReport(query: PaidPunchQuery): Promise<{
   const rows: PaidPunchRow[] = [];
 
   for (const row of procedures) {
+    const care = row.clinicalEpisode?.careDoctors?.[0];
+    const effectiveDoctorId = row.prescribedByPractitionerId ?? care?.practitionerId ?? null;
+    if (doctorId && effectiveDoctorId !== doctorId) continue;
     const when = row.paidAt ?? row.scheduledAt;
     rows.push({
       id: row.id,
@@ -250,13 +278,19 @@ export async function loadPaidPunchReport(query: PaidPunchQuery): Promise<{
       name: row.procedureName,
       room: row.clinicalEpisode?.roomNumber ?? "",
       guest: row.patientRef.fullName,
-      doctor: row.prescribedByPractitioner?.fullName ?? "",
+      doctor:
+        row.prescribedByPractitioner?.fullName?.trim() ||
+        care?.practitioner?.fullName?.trim() ||
+        "",
       cashier: row.paidByUserId ? cashierName.get(row.paidByUserId) ?? "" : "",
       amount: money(row.amountNet),
     });
   }
 
   for (const row of labs) {
+    const care = row.episode?.careDoctors?.[0];
+    const effectiveDoctorId = row.prescribedByPractitionerId ?? care?.practitionerId ?? null;
+    if (doctorId && effectiveDoctorId !== doctorId) continue;
     const serviceCode = row.items[0]?.serviceCode || row.testCode.split(",")[0] || row.testCode;
     if (code && serviceCode !== code && row.testCode !== code) continue;
     const modality = serviceByCode.get(serviceCode)?.modality.kind?.toUpperCase();
@@ -275,7 +309,10 @@ export async function loadPaidPunchReport(query: PaidPunchQuery): Promise<{
       name: titleOf(serviceCode, serviceCode),
       room: row.roomNumber || row.episode?.roomNumber || "",
       guest: row.patientRef.fullName,
-      doctor: row.prescribedByPractitioner?.fullName ?? "",
+      doctor:
+        row.prescribedByPractitioner?.fullName?.trim() ||
+        care?.practitioner?.fullName?.trim() ||
+        "",
       cashier: row.paidByUserId ? cashierName.get(row.paidByUserId) ?? "" : "",
       amount: money(row.amountNet),
     });

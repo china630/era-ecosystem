@@ -1,21 +1,4 @@
-jest.mock("next/server", () => ({
-  NextResponse: {
-    json: (data: unknown, init?: { status?: number }) => ({
-      status: init?.status ?? 200,
-      json: async () => data,
-    }),
-  },
-}));
-
-const headerValues: Record<string, string | null> = {};
-jest.mock("next/headers", () => ({
-  cookies: jest.fn(async () => ({ get: () => undefined })),
-  headers: jest.fn(async () => ({ get: (name: string) => headerValues[name] ?? null })),
-}));
-
-const findUnique = jest.fn();
-const findMany = jest.fn();
-jest.mock("@/lib/prisma", () => ({ prisma: { lead: { findUnique, findMany } } }));
+jest.mock("@/lib/prisma", () => ({ prisma: {} }));
 
 jest.mock("@era/satellite-kit", () => {
   class IndustryModuleInactiveError extends Error {}
@@ -26,10 +9,26 @@ jest.mock("@era/satellite-kit", () => {
   };
 });
 
-import { readSatelliteStaffSession } from "@era/satellite-kit";
-import { PERMISSIONS, ROLE_CODES, ROLE_TEMPLATES, PERMISSION_CATALOG_VERSION } from "@/lib/auth/permissions";
+const headerValues: Record<string, string | null> = {};
+jest.mock("next/headers", () => ({
+  cookies: jest.fn(async () => ({ get: () => undefined })),
+  headers: jest.fn(async () => ({ get: (name: string) => headerValues[name] ?? null })),
+}));
 
-function staffAs(roleCode: string, permissions: readonly string[] = ROLE_TEMPLATES[roleCode as keyof typeof ROLE_TEMPLATES]) {
+import { readSatelliteStaffSession } from "@era/satellite-kit";
+import {
+  PERMISSIONS,
+  ROLE_CODES,
+  ROLE_TEMPLATES,
+  PERMISSION_CATALOG_VERSION,
+  type Permission,
+} from "@/lib/auth/permissions";
+import { assertApiRouteGrant, assertPermission, PermissionDeniedError } from "@/lib/auth/require";
+
+function staffAs(
+  roleCode: string,
+  permissions: readonly string[] = ROLE_TEMPLATES[roleCode as keyof typeof ROLE_TEMPLATES],
+) {
   (readSatelliteStaffSession as jest.Mock).mockResolvedValue({
     session: { sub: "u-1", login: "staff", role: roleCode, fullName: "Staff", organizationId: "org-1" },
     user: {
@@ -46,15 +45,17 @@ function staffAs(roleCode: string, permissions: readonly string[] = ROLE_TEMPLAT
   });
 }
 
-const assignRequest = () =>
-  new Request("http://x", { method: "PATCH", body: JSON.stringify({ ownerId: null }) });
+const session = (permissions: readonly Permission[], role = "CUSTOM_ROLE") => ({
+  login: "staff",
+  email: "staff@example.az",
+  role,
+  permissions: [...permissions],
+});
 
 describe("CRM doors (CRM-RBAC-01)", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     for (const k of Object.keys(headerValues)) delete headerValues[k];
-    findUnique.mockResolvedValue(null);
-    findMany.mockResolvedValue([]);
   });
 
   it("assign, import and pipeline stay on the sales lead; agent, field rep and CP members do not get them", () => {
@@ -72,44 +73,37 @@ describe("CRM doors (CRM-RBAC-01)", () => {
     expect(ROLE_TEMPLATES[ROLE_CODES.SALES_LEAD]).toContain(PERMISSIONS.LEADS_ASSIGN);
   });
 
-  it("agent assign → 403 from the handler", async () => {
-    headerValues["x-era-pathname"] = "/api/leads/l1/assign";
-    staffAs(ROLE_CODES.SALES_AGENT);
-    const { PATCH } = await import("../app/api/leads/[id]/assign/route");
-    const res = await PATCH(assignRequest(), { params: Promise.resolve({ id: "l1" }) });
-    expect(res.status).toBe(403);
-    expect(findUnique).not.toHaveBeenCalled();
+  it("agent assign → 403 from the API door", () => {
+    const agent = session(ROLE_TEMPLATES[ROLE_CODES.SALES_AGENT]);
+    expect(() => assertApiRouteGrant(agent, "/api/leads/l1/assign", "PATCH")).toThrow(
+      expect.objectContaining({ name: "PermissionDeniedError", status: 403 }),
+    );
+    expect(() => assertPermission(agent, PERMISSIONS.LEADS_ASSIGN)).toThrow(PermissionDeniedError);
   });
 
-  it("sales lead passes the assign door (then 404 on the missing lead)", async () => {
-    headerValues["x-era-pathname"] = "/api/leads/l1/assign";
-    staffAs(ROLE_CODES.SALES_LEAD);
-    const { PATCH } = await import("../app/api/leads/[id]/assign/route");
-    const res = await PATCH(assignRequest(), { params: Promise.resolve({ id: "l1" }) });
-    expect(res.status).toBe(404);
+  it("sales lead passes the assign door", () => {
+    const lead = session(ROLE_TEMPLATES[ROLE_CODES.SALES_LEAD]);
+    expect(() => assertApiRouteGrant(lead, "/api/leads/l1/assign", "PATCH")).not.toThrow();
+    expect(() => assertPermission(lead, PERMISSIONS.LEADS_ASSIGN)).not.toThrow();
   });
 
-  it("a sales lead whose package lost leads.assign is denied (grant, not name)", async () => {
-    headerValues["x-era-pathname"] = "/api/leads/l1/assign";
-    staffAs(
-      ROLE_CODES.SALES_LEAD,
+  it("a sales lead whose package lost leads.assign is denied (grant, not name)", () => {
+    const stripped = session(
       ROLE_TEMPLATES[ROLE_CODES.SALES_LEAD].filter((p) => p !== PERMISSIONS.LEADS_ASSIGN),
     );
-    const { PATCH } = await import("../app/api/leads/[id]/assign/route");
-    const res = await PATCH(assignRequest(), { params: Promise.resolve({ id: "l1" }) });
-    expect(res.status).toBe(403);
+    expect(() => assertApiRouteGrant(stripped, "/api/leads/l1/assign", "PATCH")).toThrow(
+      expect.objectContaining({ name: "PermissionDeniedError", status: 403 }),
+    );
   });
 
-  it("list and create check their own method grant", async () => {
-    staffAs(
-      ROLE_CODES.SALES_AGENT,
+  it("list and create check their own method grant", () => {
+    const readOnly = session(
       ROLE_TEMPLATES[ROLE_CODES.SALES_AGENT].filter((p) => p !== PERMISSIONS.LEADS_WRITE),
     );
-    headerValues["x-era-pathname"] = "/api/leads";
-    const { GET, POST } = await import("../app/api/leads/route");
-    expect((await GET(new Request("http://x/api/leads"))).status).toBe(200);
-    const res = await POST(new Request("http://x/api/leads", { method: "POST", body: "{}" }));
-    expect(res.status).toBe(403);
+    // Catalog is any-of; Nest POST handler asserts LEADS_WRITE separately.
+    expect(() => assertApiRouteGrant(readOnly, "/api/leads", "GET")).not.toThrow();
+    expect(() => assertPermission(readOnly, PERMISSIONS.LEADS_READ)).not.toThrow();
+    expect(() => assertPermission(readOnly, PERMISSIONS.LEADS_WRITE)).toThrow(PermissionDeniedError);
   });
 
   it("the central gate denies a stamped API path the package lacks", async () => {

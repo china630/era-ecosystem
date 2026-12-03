@@ -4,6 +4,7 @@ import {
   buildNurseDayStaffBundle,
   type NurseDayPrintDocument,
 } from "@/domain/print/print-nurse-day.service";
+import { parsePractitionerIdsParam } from "@/domain/reception/nurse-sheets-day.service";
 import { printLabel } from "@/domain/print/print-labels";
 import { normalizePrintLang } from "@/domain/print/print-types";
 import { enterPrintSession } from "@/domain/print/print-session";
@@ -22,6 +23,8 @@ type Props = {
     patient?: string;
     procedure?: string;
     bundle?: string;
+    ids?: string | string[];
+    includeUnassigned?: string;
   }>;
 };
 
@@ -38,6 +41,12 @@ function SheetTable({
         <strong>{printLabel(lang, "date")}:</strong> {doc.titleDate}
         {" · "}
         <strong>{printLabel(lang, "staff")}:</strong> {doc.staffName}
+        {doc.homeCabinName ? (
+          <>
+            {" · "}
+            <strong>{printLabel(lang, "homeCabin")}:</strong> {doc.homeCabinName}
+          </>
+        ) : null}
       </p>
       <table className="w-full border-collapse text-[12px]">
         <thead>
@@ -77,7 +86,13 @@ export default async function PrintNurseDayPage({ searchParams }: Props) {
   const lang = normalizePrintLang(sp.lang);
   const date = sp.date?.trim() || todayBakuYmd();
   if (sp.bundle === "staff") {
-    const docs = await buildNurseDayStaffBundle({ lang, date });
+    const practitionerIds = parsePractitionerIdsParam(sp.ids);
+    const docs = await buildNurseDayStaffBundle({
+      lang,
+      date,
+      practitionerIds: practitionerIds.length > 0 ? practitionerIds : null,
+      includeUnassigned: sp.includeUnassigned === "1",
+    });
     const branding =
       docs[0]?.branding ?? (await buildNurseDayPrint({ lang, date, empty: true })).branding;
     return (

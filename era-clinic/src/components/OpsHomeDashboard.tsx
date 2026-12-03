@@ -26,7 +26,6 @@ import {
   DATA_TABLE_TH_RIGHT_CLASS,
   DATA_TABLE_TR_CLASS,
   LINK_ACCENT_CLASS,
-  SUBSECTION_SURFACE_CLASS,
   TEXT_DANGER_CLASS,
   TEXT_MUTED_CLASS,
   TEXT_SUCCESS_CLASS,
@@ -34,7 +33,6 @@ import {
 } from "@era/satellite-kit/ui";
 import { CLINIC_PRESET, type ClinicPresetCode } from "@/domain/presets/clinic-presets";
 import { useClinicAuth } from "@/hooks/useClinicAuth";
-
 type OpsDaySummary = {
   date: string;
   appointments: {
@@ -44,6 +42,8 @@ type OpsDaySummary = {
   };
   procedures: {
     total: number;
+    cancelled?: number;
+    pendingPay?: number;
     byStatus: Record<string, number>;
     byType: Array<{
       procedureTypeId: string | null;
@@ -51,16 +51,19 @@ type OpsDaySummary = {
       name: string;
       count: number;
     }>;
+    byTypeTop?: number;
+    byTypeTruncated?: boolean;
+    byTypeTotalKinds?: number;
   };
   visits: { inProgress: number; completedToday: number };
   labs: { open: number; resultReady: number; completedToday: number };
   diagnostics?: { open: number; resultReady: number };
   queue: { waiting: number; called: number };
   overdueProcedures: number;
+  overdueCapped?: boolean;
   inpatient?: { occupiedBeds: number; freeBeds: number };
 };
 
-/** Primary-tint icon / chip surface (kit L1 strongBlue). */
 const ACCENT_SURFACE_CLASS = "bg-[#2980B9]/10 text-[#2980B9]";
 
 const STATUS_CHIP: Record<string, string> = {
@@ -70,6 +73,9 @@ const STATUS_CHIP: Record<string, string> = {
   COMPLETED: "bg-slate-500/10 text-slate-700",
   NO_SHOW: "bg-amber-500/10 text-amber-800",
   CANCELLED: `bg-[#E74C3C]/10 ${TEXT_DANGER_CLASS}`,
+  PENDING_PAY: "bg-amber-500/10 text-amber-800",
+  PROPOSED: "bg-slate-500/10 text-slate-700",
+  UNPAID_MISSED: "bg-orange-500/10 text-orange-700",
   WAITING: "bg-orange-500/10 text-orange-700",
   CALLED: "bg-violet-500/10 text-violet-700",
   ORDERED: ACCENT_SURFACE_CLASS,
@@ -93,7 +99,9 @@ function SectionPanel({
     <section className={`${CARD_CONTAINER_CLASS} overflow-hidden`}>
       <div className="flex items-center justify-between gap-3 border-b border-[#EBEDF0] bg-[#F8FAFC] px-4 py-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${ACCENT_SURFACE_CLASS}`}>
+          <span
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${ACCENT_SURFACE_CLASS}`}
+          >
             <Icon className="h-4 w-4" aria-hidden />
           </span>
           <h2 className="truncate text-[13px] font-semibold text-[#34495E]">{title}</h2>
@@ -135,9 +143,13 @@ function MetricTile({
         <Icon className="h-5 w-5" aria-hidden />
       </span>
       <div className="min-w-0">
-        <p className={`text-[11px] font-semibold uppercase tracking-wide ${TEXT_MUTED_CLASS}`}>{label}</p>
+        <p className={`text-[11px] font-semibold uppercase tracking-wide ${TEXT_MUTED_CLASS}`}>
+          {label}
+        </p>
         <p className="mt-0.5 text-xl font-bold tabular-nums text-[#34495E]">{value}</p>
-        {hint ? <p className={`mt-0.5 text-[11px] leading-snug ${TEXT_MUTED_CLASS}`}>{hint}</p> : null}
+        {hint ? (
+          <p className={`mt-0.5 text-[11px] leading-snug ${TEXT_MUTED_CLASS}`}>{hint}</p>
+        ) : null}
       </div>
     </>
   );
@@ -169,23 +181,18 @@ function StatusRows({
   if (entries.length === 0) {
     return <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{emptyLabel}</p>;
   }
-  const max = Math.max(...entries.map(([, n]) => n), 1);
   return (
-    <ul className="space-y-2.5">
+    <ul className="space-y-2">
       {entries.map(([status, count]) => {
         const chip = STATUS_CHIP[status] ?? "bg-slate-500/10 text-slate-700";
-        const pct = Math.round((count / max) * 100);
         return (
-          <li key={status} className="space-y-1">
-            <div className="flex items-center justify-between gap-3 text-[13px]">
-              <span className={`inline-flex rounded-lg px-2 py-0.5 text-[11px] font-semibold ${chip}`}>
-                {statusLabel(status)}
-              </span>
-              <span className="font-semibold tabular-nums text-[#34495E]">{count}</span>
-            </div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-[#EBEDF0]">
-              <div className="h-full rounded-full bg-[#2980B9]/70" style={{ width: `${pct}%` }} />
-            </div>
+          <li key={status} className="flex items-center justify-between gap-3 text-[13px]">
+            <span
+              className={`inline-flex rounded-lg px-2 py-0.5 text-[11px] font-semibold ${chip}`}
+            >
+              {statusLabel(status)}
+            </span>
+            <span className="font-semibold tabular-nums text-[#34495E]">{count}</span>
           </li>
         );
       })}
@@ -222,12 +229,18 @@ export function OpsHomeDashboard({
   to,
   date,
   refreshKey = 0,
+  /** When Owner KPI already shows pending pay, skip the live duplicate tile. */
+  hidePendingPayTile = false,
+  /** Period visit count from executive summary (İndi row). */
+  visitsInRange = null,
 }: {
   from?: string;
   to?: string;
   /** @deprecated prefer from/to; kept for one-day callers */
   date?: string;
   refreshKey?: number;
+  hidePendingPayTile?: boolean;
+  visitsInRange?: number | null;
 }) {
   const t = useTranslations("home");
   const tc = useTranslations("common");
@@ -238,6 +251,7 @@ export function OpsHomeDashboard({
   const hasOutpatient = enabledPresets.includes(CLINIC_PRESET.OUTPATIENT);
   const hasSanatorium = enabledPresets.includes(CLINIC_PRESET.SANATORIUM_CLINICAL);
   const hasInpatient = enabledPresets.includes(CLINIC_PRESET.INPATIENT_DAY);
+  const showAppointments = hasOutpatient;
 
   const [summary, setSummary] = useState<OpsDaySummary | null>(null);
   const [loading, setLoading] = useState(true);
@@ -251,6 +265,9 @@ export function OpsHomeDashboard({
         "COMPLETED",
         "NO_SHOW",
         "CANCELLED",
+        "PENDING_PAY",
+        "PROPOSED",
+        "UNPAID_MISSED",
         "WAITING",
         "CALLED",
         "ORDERED",
@@ -304,137 +321,127 @@ export function OpsHomeDashboard({
       : overdueTone === "warn"
         ? "bg-amber-500/15 text-amber-700"
         : "bg-slate-500/10 text-slate-600";
+  const overdueValue =
+    summary.overdueCapped && summary.overdueProcedures >= 100
+      ? "100+"
+      : summary.overdueProcedures;
+  const pendingPay = summary.procedures.pendingPay ?? summary.procedures.byStatus.PENDING_PAY ?? 0;
+  const byTypeTopN = summary.procedures.byTypeTop ?? 20;
 
   return (
     <div className="space-y-5">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-        {hasOutpatient || hasSanatorium ? (
-          <MetricTile
-            icon={Stethoscope}
-            iconClass={ACCENT_SURFACE_CLASS}
-            label={t("kpiAppointments")}
-            value={summary.appointments.total}
-            hint={t("kpiAppointmentsHint")}
-            href="/appointments"
-          />
-        ) : null}
-        {hasSanatorium ? (
-          <MetricTile
-            icon={Syringe}
-            iconClass="bg-teal-500/10 text-teal-700"
-            label={t("kpiProcedures")}
-            value={summary.procedures.total}
-            hint={t("kpiProceduresHint")}
-            href="/nurse"
-          />
-        ) : null}
-        {hasOutpatient ? (
-        <MetricTile
-          icon={ListOrdered}
-          iconClass="bg-orange-500/10 text-orange-700"
-          label={t("kpiQueueWaiting")}
-          value={summary.queue.waiting}
-          hint={t("kpiQueueHint", { called: summary.queue.called })}
-          href="/reception/queue"
-        />
-        ) : null}
-        <MetricTile
-          icon={FlaskConical}
-          iconClass="bg-violet-500/10 text-violet-700"
-          label={t("kpiOpenLabs")}
-          value={summary.labs.open}
-          hint={t("kpiLabsHint", { ready: summary.labs.resultReady })}
-          href="/lab-orders?lane=lab"
-        />
-        <MetricTile
-          icon={Activity}
-          iconClass="bg-sky-500/10 text-sky-700"
-          label={t("kpiOpenDiagnostics")}
-          value={summary.diagnostics?.open ?? 0}
-          hint={t("kpiDiagnosticsHint", { ready: summary.diagnostics?.resultReady ?? 0 })}
-          href="/lab-orders?lane=diagnostic"
-        />
-        {hasSanatorium ? (
-          <MetricTile
-            icon={AlertTriangle}
-            iconClass={overdueIconClass}
-            label={t("kpiOverdue")}
-            value={summary.overdueProcedures}
-            hint={t("kpiOverdueHint")}
-            href="/nurse"
-            tone={overdueTone}
-          />
-        ) : null}
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <SectionPanel icon={ClipboardList} title={t("appointmentsByStatus")}>
-          <StatusRows
-            byStatus={summary.appointments.byStatus}
-            emptyLabel={t("emptyDay")}
-            statusLabel={statusLabel}
-          />
-          {summary.appointments.noShowRate != null ? (
-            <p className="mt-2 text-sm text-slate-600">
-              {t("noShowRate", {
-                pct: Math.round(summary.appointments.noShowRate * 1000) / 10,
-              })}
-            </p>
+      <div>
+        <h2 className="m-0 mb-1 text-[14px] font-semibold text-[#34495E]">{t("liveSectionTitle")}</h2>
+        <p className={`mb-3 text-[12px] ${TEXT_MUTED_CLASS}`}>{t("liveSectionHint")}</p>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {hasSanatorium ? (
+            <MetricTile
+              icon={AlertTriangle}
+              iconClass={overdueIconClass}
+              label={t("kpiOverdue")}
+              value={overdueValue}
+              hint={
+                summary.overdueCapped
+                  ? t("kpiOverdueHintCapped")
+                  : t("kpiOverdueHint")
+              }
+              href="/nurse"
+              tone={overdueTone}
+            />
           ) : null}
-          <div className="mt-4 grid grid-cols-2 gap-2 border-t border-[#EBEDF0] pt-3">
-            <div className={`${SUBSECTION_SURFACE_CLASS} rounded-xl px-3 py-2`}>
-              <p className={`text-[11px] font-semibold uppercase tracking-wide ${TEXT_MUTED_CLASS}`}>
-                {t("visitsInProgress")}
-              </p>
-              <p className="mt-0.5 text-lg font-bold tabular-nums text-[#34495E]">
-                {summary.visits.inProgress}
-              </p>
-            </div>
-            <div className={`${SUBSECTION_SURFACE_CLASS} rounded-xl px-3 py-2`}>
-              <p className={`text-[11px] font-semibold uppercase tracking-wide ${TEXT_MUTED_CLASS}`}>
-                {t("visitsCompleted")}
-              </p>
-              <p className="mt-0.5 text-lg font-bold tabular-nums text-[#34495E]">
-                {summary.visits.completedToday}
-              </p>
-            </div>
-          </div>
-        </SectionPanel>
-
-        <SectionPanel icon={Syringe} title={t("proceduresByStatus")}>
-          <StatusRows
-            byStatus={summary.procedures.byStatus}
-            emptyLabel={t("emptyDay")}
-            statusLabel={statusLabel}
+          <MetricTile
+            icon={FlaskConical}
+            iconClass="bg-violet-500/10 text-violet-700"
+            label={t("kpiOpenLabs")}
+            value={summary.labs.open}
+            hint={t("kpiLabsHint", { ready: summary.labs.resultReady })}
+            href="/lab-orders?lane=lab"
           />
-          <div className="mt-4 grid grid-cols-3 gap-2 border-t border-[#EBEDF0] pt-3">
-            <div className={`${SUBSECTION_SURFACE_CLASS} rounded-xl px-3 py-2`}>
-              <p className={`text-[11px] font-semibold uppercase tracking-wide ${TEXT_MUTED_CLASS}`}>
-                {t("labsOpenShort")}
-              </p>
-              <p className="mt-0.5 text-lg font-bold tabular-nums text-[#34495E]">{summary.labs.open}</p>
-            </div>
-            <div className={`${SUBSECTION_SURFACE_CLASS} rounded-xl px-3 py-2`}>
-              <p className={`text-[11px] font-semibold uppercase tracking-wide ${TEXT_MUTED_CLASS}`}>
-                {t("labsReadyShort")}
-              </p>
-              <p className="mt-0.5 text-lg font-bold tabular-nums text-[#34495E]">
-                {summary.labs.resultReady}
-              </p>
-            </div>
-            <div className={`${SUBSECTION_SURFACE_CLASS} rounded-xl px-3 py-2`}>
-              <p className={`text-[11px] font-semibold uppercase tracking-wide ${TEXT_MUTED_CLASS}`}>
-                {t("labsDoneShort")}
-              </p>
-              <p className="mt-0.5 text-lg font-bold tabular-nums text-[#34495E]">
-                {summary.labs.completedToday}
-              </p>
-            </div>
-          </div>
-        </SectionPanel>
+          <MetricTile
+            icon={Activity}
+            iconClass="bg-sky-500/10 text-sky-700"
+            label={t("kpiOpenDiagnostics")}
+            value={summary.diagnostics?.open ?? 0}
+            hint={t("kpiDiagnosticsHint", {
+              ready: summary.diagnostics?.resultReady ?? 0,
+            })}
+            href="/lab-orders?lane=diagnostic"
+          />
+          {visitsInRange != null ? (
+            <MetricTile
+              icon={Users}
+              iconClass="bg-indigo-500/10 text-indigo-700"
+              label={t("kpiVisitsInRange")}
+              value={visitsInRange}
+              hint={t("kpiVisitsInRangeHint")}
+            />
+          ) : null}
+          {hasSanatorium && !hidePendingPayTile ? (
+            <MetricTile
+              icon={AlertTriangle}
+              iconClass="bg-amber-500/10 text-amber-800"
+              label={t("kpiPendingPay")}
+              value={pendingPay}
+              hint={t("kpiPendingPayHint")}
+              href="/reception/extra-tickets"
+              tone={pendingPay > 0 ? "warn" : "default"}
+            />
+          ) : null}
+          {hasOutpatient ? (
+            <MetricTile
+              icon={ListOrdered}
+              iconClass="bg-orange-500/10 text-orange-700"
+              label={t("kpiQueueWaiting")}
+              value={summary.queue.waiting}
+              hint={t("kpiQueueHint", { called: summary.queue.called })}
+              href="/reception/queue"
+            />
+          ) : null}
+        </div>
       </div>
 
-      <SectionPanel icon={LayoutGrid} title={t("proceduresByType")}>
+      {showAppointments ? (
+      <div>
+        <h2 className="m-0 mb-1 text-[14px] font-semibold text-[#34495E]">
+          {t("periodSectionTitle")}
+        </h2>
+        <p className={`mb-3 text-[12px] ${TEXT_MUTED_CLASS}`}>{t("periodSectionHint")}</p>
+          <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <MetricTile
+              icon={Stethoscope}
+              iconClass={ACCENT_SURFACE_CLASS}
+              label={t("kpiAppointments")}
+              value={summary.appointments.total}
+              hint={t("kpiAppointmentsHint")}
+              href="/appointments"
+            />
+          </div>
+
+        <div className="space-y-4">
+            <SectionPanel icon={ClipboardList} title={t("appointmentsByStatus")}>
+              <StatusRows
+                byStatus={summary.appointments.byStatus}
+                emptyLabel={t("emptyDay")}
+                statusLabel={statusLabel}
+              />
+              {summary.appointments.noShowRate != null ? (
+                <p className="mt-2 text-sm text-slate-600">
+                  {t("noShowRate", {
+                    pct: Math.round(summary.appointments.noShowRate * 1000) / 10,
+                  })}
+                </p>
+              ) : null}
+            </SectionPanel>
+        </div>
+      </div>
+      ) : null}
+
+      {hasSanatorium ? (
+      <SectionPanel
+        icon={LayoutGrid}
+        title={t("proceduresByType", { n: byTypeTopN })}
+      >
+        <p className={`mb-3 text-[12px] ${TEXT_MUTED_CLASS}`}>{t("proceduresByTypeHint")}</p>
         {summary.procedures.byType.length === 0 ? (
           <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{t("emptyDay")}</p>
         ) : (
@@ -450,7 +457,9 @@ export function OpsHomeDashboard({
               <tbody>
                 {summary.procedures.byType.map((row) => (
                   <tr key={`${row.code}-${row.name}`} className={DATA_TABLE_TR_CLASS}>
-                    <td className={`${DATA_TABLE_TD_CLASS} font-mono text-[12px] ${TEXT_MUTED_CLASS}`}>
+                    <td
+                      className={`${DATA_TABLE_TD_CLASS} font-mono text-[12px] ${TEXT_MUTED_CLASS}`}
+                    >
                       {row.code}
                     </td>
                     <td className={DATA_TABLE_TD_CLASS}>{row.name}</td>
@@ -461,9 +470,18 @@ export function OpsHomeDashboard({
                 ))}
               </tbody>
             </table>
+            {summary.procedures.byTypeTruncated ? (
+              <p className={`mt-2 text-[12px] ${TEXT_MUTED_CLASS}`}>
+                {t("proceduresByTypeTruncated", {
+                  shown: summary.procedures.byType.length,
+                  total: summary.procedures.byTypeTotalKinds ?? summary.procedures.byType.length,
+                })}
+              </p>
+            ) : null}
           </div>
         )}
       </SectionPanel>
+      ) : null}
 
       {summary.inpatient ? (
         <SectionPanel
@@ -493,30 +511,21 @@ export function OpsHomeDashboard({
       ) : null}
 
       <SectionPanel icon={LayoutGrid} title={t("quickLinks")}>
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {hasOutpatient || hasSanatorium ? (
-          <QuickLink
-            href="/appointments"
-            icon={Stethoscope}
-            label={t("linkAppointments")}
-            iconClass={ACCENT_SURFACE_CLASS}
-          />
-          ) : null}
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
           {hasSanatorium ? (
-          <QuickLink
-            href="/nurse"
-            icon={Syringe}
-            label={t("linkNurse")}
-            iconClass="bg-teal-500/10 text-teal-700"
-          />
-          ) : null}
-          {hasOutpatient ? (
-          <QuickLink
-            href="/reception/queue"
-            icon={ListOrdered}
-            label={t("linkQueue")}
-            iconClass="bg-orange-500/10 text-orange-700"
-          />
+            <QuickLink
+              href="/nurse"
+              icon={Syringe}
+              label={t("linkNurse")}
+              iconClass="bg-teal-500/10 text-teal-700"
+            />
+          ) : showAppointments ? (
+            <QuickLink
+              href="/appointments"
+              icon={Stethoscope}
+              label={t("linkAppointments")}
+              iconClass={ACCENT_SURFACE_CLASS}
+            />
           ) : null}
           <QuickLink
             href="/lab-orders?lane=lab"
@@ -537,15 +546,28 @@ export function OpsHomeDashboard({
               label={t("linkResources")}
               iconClass="bg-pink-500/10 text-pink-700"
             />
-          ) : null}
-          {hasInpatient ? (
+          ) : hasOutpatient ? (
+            <QuickLink
+              href="/reception/queue"
+              icon={ListOrdered}
+              label={t("linkQueue")}
+              iconClass="bg-orange-500/10 text-orange-700"
+            />
+          ) : hasInpatient ? (
             <QuickLink
               href="/inpatient"
               icon={BedDouble}
               label={t("linkInpatient")}
               iconClass="bg-indigo-500/10 text-indigo-700"
             />
-          ) : null}
+          ) : (
+            <QuickLink
+              href="/appointments"
+              icon={Stethoscope}
+              label={t("linkAppointments")}
+              iconClass={ACCENT_SURFACE_CLASS}
+            />
+          )}
         </div>
       </SectionPanel>
     </div>

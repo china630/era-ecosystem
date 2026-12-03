@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "ERA 365 Orchestrator",
-    "description": "Control plane — identity, billing, industry launcher"
+    "description": "ERA 365 platform — accounting, subscriptions, and industry product launcher"
   },
   "site": {
     "nav": {
@@ -22,8 +22,7 @@
     "industries": {
       "title": "Industries",
       "intro": "Ready-made product bundles for your sector.",
-      "kicker": "Industry solution",
-      "stubNote": "Full industry page content is coming next."
+      "kicker": "Industry solution"
     },
     "demo": {
       "title": "Request a demo",
@@ -74,7 +73,7 @@
     "items": {
       "platform": {
         "q": "What is the ERA platform?",
-        "a": "In the ERA ecosystem, identity, subscriptions, and industry modules are unified through the ERA 365 control plane and Finance ERP."
+        "a": "ERA 365 brings accounting, subscriptions, single sign-on, and industry apps together for your organization."
       },
       "sso": {
         "q": "How do I sign in with SSO?",

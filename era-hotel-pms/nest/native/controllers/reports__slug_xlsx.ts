@@ -59,11 +59,9 @@ export class ReportsSlugXlsxController {
       noDataLabel: t('reportsPdf.noData'),
     });
 
-    return new Response(new Uint8Array(buffer), {
-      headers: {
-        'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        'Content-Disposition': `attachment; filename="${reportFileName(slug, lang.locale, from, 'xlsx')}"`,
-      },
+    return sendBytes(httpRes, Buffer.from(buffer), {
+      'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'Content-Disposition': `attachment; filename="${reportFileName(slug, lang.locale, from, 'xlsx')}"`,
     });
   
       });

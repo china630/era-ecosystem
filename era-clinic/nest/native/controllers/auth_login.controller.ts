@@ -23,6 +23,7 @@ export class AuthLoginController {
     @Res({ passthrough: false }) httpRes: Response,
   ) {
     await withClinicHttp(httpReq, async () => {
+    try {
     const headers = expressKitHeaders(httpReq);
     const auth = await authenticateIndustryStaffLogin({
       headers,
@@ -37,6 +38,7 @@ export class AuthLoginController {
     const organizationId = auth.organizationId;
 
     return runWithSatelliteTenant({ organizationId }, async () => {
+    try {
     const { ensureSystemClinicRoles } = await import(
       "@/lib/auth/ensure-system-clinic-roles"
     );
@@ -85,7 +87,26 @@ export class AuthLoginController {
       maxAge: 60 * 60 * 24 * 30 * 1000,
     });
     sendJson(httpRes, res.body, res.status); return;
+    } catch (err) {
+      console.error("[auth/login] tenant bootstrap failed", organizationId, err);
+      sendJson(
+        httpRes,
+        {
+          error: "Login could not finish clinic bootstrap",
+          code: "LOGIN_BOOTSTRAP_FAILED",
+        },
+        500,
+      );
+    }
     });
+    } catch (err) {
+      console.error("[auth/login] failed", err);
+      sendJson(
+        httpRes,
+        { error: "Login failed", code: "LOGIN_FAILED" },
+        500,
+      );
+    }
   
         });
   }

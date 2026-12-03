@@ -129,6 +129,7 @@ describe("NetworkDocumentService (intercompany)", () => {
       prisma as never,
       accounting as never,
       postingResolver,
+      { appendTenantAuditChainEntry: jest.fn() } as never,
     );
     const orchestratorTransport = { deliver: jest.fn().mockResolvedValue(undefined) };
     const config = { get: jest.fn().mockReturnValue(undefined) };

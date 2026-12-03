@@ -4,6 +4,7 @@ import {
   seedSiteArchitectureEdges,
 } from "./site-architecture-edges-seed";
 import { seedSiteIndustryPresets } from "./site-industry-presets-seed";
+import { seedSiteContentV4 } from "./site-content-v4-seed";
 
 type LocaleMap = { az?: string; ru?: string; en?: string };
 
@@ -495,6 +496,41 @@ export const SITE_SYSTEM_CONFIG_DEFAULTS: ReadonlyArray<{
   { key: "site.voen", value: "" },
   { key: "site.trust_blocks_enabled", value: false },
   { key: "site.catalog_cache_version", value: 0 },
+  {
+    key: "site.seo.organization",
+    value: {
+      name: "ERA 365",
+      url: "https://era-365.online",
+      logoUrl: "/brand/logo.svg",
+      sameAs: [],
+    },
+  },
+  { key: "site.seo.defaultOgImageUrl", value: "/brand/og-default.png" },
+  {
+    key: "site.seo.aiCrawlers",
+    value: {
+      allow: [
+        "GPTBot",
+        "OAI-SearchBot",
+        "ChatGPT-User",
+        "ClaudeBot",
+        "Claude-User",
+        "PerplexityBot",
+        "Google-Extended",
+        "Applebot-Extended",
+        "CCBot",
+      ],
+      disallow: [],
+    },
+  },
+  {
+    key: "site.llms.intro",
+    value: {
+      az: "ERA 365 — Azərbaycan üçün vahid biznes platforması: uçot, sənaye məhsulları və abunə.",
+      ru: "ERA 365 — единая бизнес-платформа для Азербайджана: учёт, отраслевые продукты и подписка.",
+      en: "ERA 365 — unified business platform for Azerbaijan: accounting, industry products, and subscriptions.",
+    },
+  },
 ];
 
 export async function ensurePlatformSiteSatellites(
@@ -716,6 +752,7 @@ export async function seedSiteCatalog(prisma: PrismaClient): Promise<void> {
   await ensureAutoArchitectureEdges(prisma);
   await seedSiteIndustryPresets(prisma);
   await seedSiteSystemConfigDefaults(prisma);
+  await seedSiteContentV4(prisma);
 }
 
 /** Idempotent site catalog + architecture edges (safe on running envs). */

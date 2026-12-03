@@ -1,0 +1,13 @@
+templateKey: roche.cobas-6000.astm@1.0.0
+schemaVersion: 2
+status: unverified
+driver: astm-generic
+dialect: roche-astm
+sources:
+  - "https://www.scribd.com/document/255263723/Cobas-6000-Host-Interface-Manual"
+device: { vendor: Roche, model: "cobas 6000 / c 311", category: CHEMISTRY }
+transport: { type: serial, port: COM1, baud: 9600, dataBits: 8, parity: none, stopBits: 1 } # TCP on field [уточнить]
+astm: { lowLevel: e1381, frameMax: 247, queryResponse: orders }
+selectors: { barcode: "O-3", testCode: "R-3.4", value: "R-4", units: "R-5", flags: "R-7", observedAt: "R-13" }
+grouping: { bySampleKey: ["O-3"], windowSec: 120 }
+sendMode: TECH_REVIEW

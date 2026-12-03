@@ -16,12 +16,12 @@ export function LandingTrialBanner({ copy }: { copy: LandingMarketingCopy["trial
             >
               {copy.offerPrimary}
             </h2>
-            <p className="mt-2 text-[14px] font-medium leading-snug tracking-tight text-[#7F8C8D]">
+            <p className="mt-2 text-[14px] font-medium leading-snug tracking-tight text-[#5A6A75]">
               {copy.offerSubline}
             </p>
           </div>
           <div className="flex flex-col">
-            <p className="m-0 text-[11px] font-semibold uppercase tracking-wider text-[#7F8C8D]">
+            <p className="m-0 text-[11px] font-semibold uppercase tracking-wider text-[#5A6A75]">
               {copy.checklistTitle}
             </p>
             <ul className="mt-3 list-none space-y-2.5 p-0">
@@ -32,7 +32,7 @@ export function LandingTrialBanner({ copy }: { copy: LandingMarketingCopy["trial
                 </li>
               ))}
             </ul>
-            <p className="mt-5 pb-1 text-[11px] leading-relaxed text-[#7F8C8D]">{copy.disclaimer}</p>
+            <p className="mt-5 pb-1 text-[11px] leading-relaxed text-[#5A6A75]">{copy.disclaimer}</p>
           </div>
         </div>
       </div>

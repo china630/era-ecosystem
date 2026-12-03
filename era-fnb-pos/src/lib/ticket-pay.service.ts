@@ -67,7 +67,11 @@ export async function closeTicketOnHubSettlement(params: {
   outletId: string;
   pendingId: string;
   fiscalReceiptId: string | null;
+  fiscalReceiptNo?: string | null;
+  fiscalQr?: string | null;
+  fiscalStatus?: string | null;
 }) {
+  const fiscalStatus = params.fiscalStatus ?? "DELEGATED_HOTEL";
   await prisma.ticket.update({
     where: { id: params.ticketId },
     data: {
@@ -76,6 +80,11 @@ export async function closeTicketOnHubSettlement(params: {
       shiftId: await shiftIdCovering(params.outletId, params.closedAt),
       settlementPendingId: params.pendingId,
       hubFiscalReceiptId: params.fiscalReceiptId,
+      fiscalRoute: "VIA_HOTEL_HUB",
+      fiscalStatus: fiscalStatus as never,
+      fiscalReceiptId: params.fiscalReceiptId,
+      fiscalReceiptNo: params.fiscalReceiptNo ?? null,
+      fiscalQr: params.fiscalQr ?? null,
     },
   });
 }

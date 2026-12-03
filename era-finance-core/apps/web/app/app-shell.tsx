@@ -444,7 +444,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       pathname.startsWith("/companies") ||
       pathname.startsWith("/settings") ||
       pathname.startsWith("/admin");
-    const superAdminNavActive = pathname.startsWith("/admin/data");
+    const superAdminNavActive =
+      pathname.startsWith("/admin/data") ||
+      pathname.startsWith("/admin/security-blocks");
     const reportingHubActive =
       !pathname.startsWith("/reports") &&
       (pathname === "/reporting" ||

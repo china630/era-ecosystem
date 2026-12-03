@@ -8,11 +8,14 @@ import {
   DatePicker,
   EraListFilterBar,
   PageHeader,
+  PRIMARY_BUTTON_CLASS,
+  showApiError,
 } from '@era/satellite-kit/ui';
 import { hotelDateKey } from '@/lib/hotel-calendar';
 import { useAuth } from '@/hooks/useAuth';
 import { PERMISSIONS } from '@/lib/auth/permissions';
 import { getReportBySlug, reportHref } from '@/lib/reports/catalog';
+import { reportFileName } from '@/lib/reports/locale';
 
 function wallClock() {
   return hotelDateKey();
@@ -44,10 +47,35 @@ type ReportDef = {
 export default function NightAuditReportsHubPage() {
   const { can } = useAuth();
   const t = useTranslations('nightAudit');
+  const tr = useTranslations('reports');
   const locale = useLocale();
   const tc = useTranslations('common');
   const [businessDate, setBusinessDate] = useState('');
   const [date, setDate] = useState('');
+  const [downloading, setDownloading] = useState(false);
+
+  async function downloadZip() {
+    if (!date || downloading) return;
+    setDownloading(true);
+    try {
+      const qs = new URLSearchParams({ businessDate: date, lang: locale });
+      const res = await fetch(`/api/reports/pack/download?${qs}`);
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({ error: res.statusText }));
+        showApiError(body, tr('exportFailed'));
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = reportFileName('nightly_pack', locale, date, 'zip');
+      a.click();
+      URL.revokeObjectURL(url);
+    } finally {
+      setDownloading(false);
+    }
+  }
 
   useEffect(() => {
     void fetch('/api/night-audit/status')
@@ -231,12 +259,14 @@ export default function NightAuditReportsHubPage() {
             </Link>
             );
           })}
-          <Link
-            href={date ? `/api/reports/pack/download?businessDate=${date}&lang=${locale}` : '#'}
-            className="rounded bg-[#2980B9] px-3 py-1 text-[12px] font-medium text-white hover:bg-[#2471A3]"
+          <button
+            type="button"
+            disabled={!date || downloading}
+            onClick={() => void downloadZip()}
+            className={`${PRIMARY_BUTTON_CLASS} px-3 py-1 text-[12px]`}
           >
-            ⬇ Download ZIP
-          </Link>
+            {downloading ? tc('loading') : tr('downloadZip')}
+          </button>
         </div>
       </section>
       <EraListFilterBar

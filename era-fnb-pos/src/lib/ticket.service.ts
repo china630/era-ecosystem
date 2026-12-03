@@ -99,7 +99,8 @@ export async function occupyTableForTicket(tableId: string, ticketId: string) {
 }
 
 const ticketDetailInclude = {
-  lines: true,
+  lines: { include: { modifiers: true } },
+  payments: true,
   table: true,
   shift: { select: { openedAt: true } },
   outlet: { select: { code: true, name: true } },
@@ -169,12 +170,22 @@ export async function moveTicketToTable(ticketId: string, tableId: string) {
   ]);
 }
 
+export type AddTicketLineModifierInput = {
+  modifierId?: string;
+  name: string;
+  priceDeltaAzn: number;
+  qty?: number;
+};
+
 export type AddTicketLineInput = {
   description: string;
   qty: number;
   unitPriceAzn: number;
   menuItemPlu?: string;
   notes?: string;
+  seatNo?: number | null;
+  courseNumber?: number | null;
+  modifiers?: AddTicketLineModifierInput[];
 };
 
 export async function addTicketLines(
@@ -187,17 +198,37 @@ export async function addTicketLines(
     if (item.menuItemPlu) {
       menuItemId = await findMenuItemIdByPlu(item.menuItemPlu);
     }
-    await prisma.ticketLine.create({
+    const mods = Array.isArray(item.modifiers) ? item.modifiers : [];
+    const deltaSum = mods.reduce(
+      (s, m) => s + (Number(m.priceDeltaAzn) || 0) * (m.qty ?? 1),
+      0,
+    );
+    const unit = Math.round((Number(item.unitPriceAzn) + deltaSum) * 100) / 100;
+    const line = await prisma.ticketLine.create({
       data: {
         organizationId,
         ticketId,
         menuItemId,
         description: item.description,
         qty: item.qty,
-        unitPriceAzn: item.unitPriceAzn,
+        unitPriceAzn: unit,
         notes: item.notes,
+        ...(item.seatNo != null ? { seatNo: item.seatNo } : {}),
+        ...(item.courseNumber != null ? { courseNumber: item.courseNumber } : {}),
       },
     });
+    for (const m of mods) {
+      await prisma.ticketLineModifier.create({
+        data: {
+          organizationId,
+          lineId: line.id,
+          modifierId: m.modifierId?.trim() || null,
+          name: m.name.trim(),
+          priceDeltaAzn: Number(m.priceDeltaAzn) || 0,
+          qty: m.qty ?? 1,
+        },
+      });
+    }
   }
 }
 

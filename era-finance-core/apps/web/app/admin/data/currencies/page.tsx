@@ -69,8 +69,8 @@ export default function DataHubCurrenciesPage() {
         <SuperAdminDataTable>
           <thead>
             <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
-              <th className={DATA_TABLE_TH_LEFT_CLASS}>Code</th>
-              <th className={DATA_TABLE_TH_LEFT_CLASS}>Symbol</th>
+              <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("common.code")}</th>
+              <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("common.symbol")}</th>
               <th className={DATA_TABLE_TH_LEFT_CLASS}>AZ / RU / EN</th>
               <th className={DATA_TABLE_TH_RIGHT_CLASS}>
                 {t("superAdmin.dataHubColUsage")}

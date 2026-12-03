@@ -10,6 +10,7 @@ import {
   InvoiceStatus,
   type BankStatementLine,
 } from "@erafinance/database";
+import { AuditService } from "../audit/audit.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { InvoicesService } from "../invoices/invoices.service";
 import { extractInvoiceNumbersFromText } from "./utils/invoice-numbers-in-text";
@@ -21,6 +22,7 @@ export class BankMatchService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly invoices: InvoicesService,
+    private readonly audit: AuditService,
   ) {}
 
   /** Кандидаты: инвойсы контрагента с остатком к оплате ≥ суммы строки (VÖEN). */
@@ -236,18 +238,17 @@ export class BankMatchService {
     lineId: string,
     invoiceNumber: string,
   ): Promise<void> {
-    await this.prisma.auditLog.create({
-      data: {
-        organizationId,
-        userId: null,
-        entityType: "BANK_STATEMENT_LINE",
-        entityId: lineId,
-        action: "AUTO_MATCH_INVOICE",
-        changes: {
-          message: `Платеж ${lineId} автоматически разнесен на инвойс ${invoiceNumber}`,
-          bankLineId: lineId,
-          invoiceNumber,
-        } as object,
+    await this.audit.appendTenantAuditChainEntry({
+      organizationId,
+      userId: null,
+      entityType: "BANK_STATEMENT_LINE",
+      entityId: lineId,
+      action: "AUTO_MATCH_INVOICE",
+      changes: {
+        message: `Платеж ${lineId} автоматически разнесен на инвойс ${invoiceNumber}`,
+        bankLineId: lineId,
+        invoiceNumber,
+        source: "writeAuditAutoMatch",
       },
     });
   }

@@ -1,5 +1,6 @@
-import { Module } from "@nestjs/common";
+import { Module, forwardRef } from "@nestjs/common";
 import { AccountingModule } from "../accounting/accounting.module";
+import { AuditModule } from "../audit/audit.module";
 import { InternalServiceTokenGuard } from "../common/guards/internal-service-token.guard";
 import { PrismaModule } from "../prisma/prisma.module";
 import { NetworkDocumentPostingService } from "./network-document-posting.service";
@@ -14,7 +15,7 @@ import { InProcessNetworkDocumentTransport } from "./transport/in-process-networ
 import { OrchestratorNetworkDocumentTransport } from "./transport/orchestrator-network-document-transport";
 
 @Module({
-  imports: [PrismaModule, AccountingModule],
+  imports: [PrismaModule, AccountingModule, forwardRef(() => AuditModule)],
   controllers: [NetworkDocumentsController, InternalNetworkDocumentsController],
   providers: [
     NetworkTenantMatchService,

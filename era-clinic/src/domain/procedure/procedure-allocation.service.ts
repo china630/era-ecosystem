@@ -138,7 +138,10 @@ export async function findSkilledFreePractitioner(input: {
     : dutyFiltered;
   const candidates = preferFirst(chosen, input.preferPractitionerId);
   if (input.staffMode === "SOFT") {
-    return pickSoftStaff(candidates, input);
+    return pickSoftStaff(candidates, {
+      ...input,
+      procedureTypeId: input.procedureTypeId,
+    });
   }
   for (const p of candidates) {
     const busy = await countStaffHardBusy(
@@ -152,18 +155,26 @@ export async function findSkilledFreePractitioner(input: {
   return null;
 }
 
-/** SOFT: assign skilled staff without exclusivity; prefer least-loaded. */
+/** SOFT: assign skilled staff without exclusivity; least overlap, then least same-day. */
 async function pickSoftStaff(
   candidates: Array<{ id: string; fullName: string; code: string }>,
   input: {
     startsAt: Date;
     endsAt: Date;
     excludeOrderId?: string;
+    procedureTypeId?: string;
   },
 ): Promise<{ id: string; fullName: string; code: string } | null> {
   if (candidates.length === 0) return null;
+  const { bakuDayBounds } = await import("@era/satellite-kit/time");
+  const { bakuYmd } = await import(
+    "@/domain/appointment/practitioner-schedule.service"
+  );
+  const ymd = bakuYmd(input.startsAt);
+  const { start, end } = bakuDayBounds(ymd);
   let best = candidates[0]!;
   let bestBusy = Number.POSITIVE_INFINITY;
+  let bestDay = Number.POSITIVE_INFINITY;
   for (const p of candidates) {
     const busy = await countStaffHardBusy(
       p.id,
@@ -171,10 +182,26 @@ async function pickSoftStaff(
       input.endsAt,
       input.excludeOrderId,
     );
-    if (busy < bestBusy) {
+    const day = await prisma.procedureAllocation.count({
+      where: {
+        role: "STAFF",
+        practitionerId: p.id,
+        startsAt: { gte: start, lt: end },
+        ...(input.excludeOrderId
+          ? { procedureOrderId: { not: input.excludeOrderId } }
+          : {}),
+        procedureOrder: {
+          status: { notIn: ["CANCELLED", "NO_SHOW", "PROPOSED", "UNPAID_MISSED"] },
+          ...(input.procedureTypeId
+            ? { procedureTypeId: input.procedureTypeId }
+            : {}),
+        },
+      },
+    });
+    if (day < bestDay || (day === bestDay && busy < bestBusy)) {
       best = p;
       bestBusy = busy;
-      if (busy === 0) break;
+      bestDay = day;
     }
   }
   return best;

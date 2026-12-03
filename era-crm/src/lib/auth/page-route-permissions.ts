@@ -2,7 +2,13 @@ import { PERMISSIONS as P, type Permission } from "@/lib/auth/permissions";
 import { firstRouteMatch, matchesAnyRoute, type RouteRule } from "@/lib/auth/route-match";
 
 /** Reachable without a staff session. */
-export const PUBLIC_STAFF_PAGES: readonly string[] = ["/login", "/sso/callback", "/help", "/help/**"];
+export const PUBLIC_STAFF_PAGES: readonly string[] = [
+  "/login",
+  "/sso/callback",
+  "/help",
+  "/help/**",
+  "/access-denied",
+];
 
 /** Any signed-in session; the page enforces its own owner / platform check. */
 export const AUTH_ONLY_PAGES: readonly string[] = [];
@@ -25,6 +31,7 @@ export const PAGE_ROUTE_RULES: readonly RouteRule<readonly Permission[]>[] = [
   ["/admin/integrations", [P.SCREEN_ADMIN_INTEGRATIONS, P.ADMIN_INTEGRATIONS]],
   ["/admin/integrations/**", [P.SCREEN_ADMIN_INTEGRATIONS, P.ADMIN_INTEGRATIONS]],
   ["/admin/access", [P.SCREEN_ADMIN_ACCESS, P.ACCESS_MANAGE]],
+  ["/admin/users", [P.SCREEN_ADMIN_USERS, P.ACCESS_MANAGE]],
 ];
 
 export function isPublicStaffPage(pathname: string): boolean {

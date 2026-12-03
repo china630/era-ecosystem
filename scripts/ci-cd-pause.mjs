@@ -8,7 +8,6 @@
 export const CI_CD_PAUSED_DIRS = [
   "era-logistics",
   "era-construction",
-  "era-crm",
   "era-auto-service",
   "era-wholesale",
   "era-bank",
@@ -18,7 +17,6 @@ export const CI_CD_PAUSED_DIRS = [
 export const CI_CD_PAUSED_SERVICES = [
   "logistics",
   "construction",
-  "crm",
   "auto-service",
   "wholesale",
   "bank",

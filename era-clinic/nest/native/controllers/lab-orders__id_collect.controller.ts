@@ -8,7 +8,8 @@ import {
 import { requireClinicPermission } from "@/lib/api-utils";
 import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
 import { assertLabOrderDataScope } from "@/lib/auth/clinic-data-scope";
-import { collectLabOrder, findLabOrderWithPatientVisit } from "@/domain/lab/lab-order-write.service";
+import { findLabOrderWithPatientVisit } from "@/domain/lab/lab-order-write.service";
+import { collectLabOrderWithSpecimens } from "@/domain/lab/lab-specimen.service";
 
 @Controller()
 export class LabOrdersIdCollectController {
@@ -40,7 +41,12 @@ export class LabOrdersIdCollectController {
       throw new HttpException({ error: `Cannot collect from status ${order.status}` }, 400);
     }
 
-    const collected = await collectLabOrder(id);
+    const body = typeof httpReq.body === "object" && httpReq.body != null ? httpReq.body : {};
+    const print = (body as { print?: boolean }).print === true;
+    const collected = await collectLabOrderWithSpecimens(id, {
+      userId: session.userId,
+      print,
+    });
     return collected;
   
         });

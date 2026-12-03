@@ -154,6 +154,7 @@ describe("TradeCreditPolicy apply (Phase 1)", () => {
       prisma,
       subscription,
       cronGate,
+      { appendTenantAuditChainEntry: jest.fn() } as never,
     );
     return {
       policySvc,
@@ -279,6 +280,7 @@ describe("TradeCreditPolicy apply (Phase 1)", () => {
       prisma,
       subscription,
       cronGate,
+      { appendTenantAuditChainEntry: jest.fn() } as never,
     );
 
     // Stub org policy + features for B overdue path

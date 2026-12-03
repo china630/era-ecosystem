@@ -89,6 +89,11 @@ export type SatellitePublicProfile = $Result.DefaultSelection<Prisma.$SatelliteP
  */
 export type PricingModulePublicProfile = $Result.DefaultSelection<Prisma.$PricingModulePublicProfilePayload>
 /**
+ * Model SiteIndustryGroup
+ * * Industry mega-menu group (7 groups → many industries).
+ */
+export type SiteIndustryGroup = $Result.DefaultSelection<Prisma.$SiteIndustryGroupPayload>
+/**
  * Model SiteIndustry
  * * Industry = bundle of 5–6 products for the public site (not PricingBundle).
  */
@@ -105,6 +110,11 @@ export type SiteIndustryItem = $Result.DefaultSelection<Prisma.$SiteIndustryItem
  *  * Seeded from historical quote-selection presets; admin can change without redeploy.
  */
 export type SiteIndustryPreset = $Result.DefaultSelection<Prisma.$SiteIndustryPresetPayload>
+/**
+ * Model SitePageMeta
+ * * SEO meta for static marketing pages (home, pricing, calculator, …).
+ */
+export type SitePageMeta = $Result.DefaultSelection<Prisma.$SitePageMetaPayload>
 /**
  * Model SiteArchitectureEdge
  * * Public architecture diagram edge (integration map on marketing site).
@@ -2147,6 +2157,16 @@ export class PrismaClient<
   get pricingModulePublicProfile(): Prisma.PricingModulePublicProfileDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.siteIndustryGroup`: Exposes CRUD operations for the **SiteIndustryGroup** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more SiteIndustryGroups
+    * const siteIndustryGroups = await prisma.siteIndustryGroup.findMany()
+    * ```
+    */
+  get siteIndustryGroup(): Prisma.SiteIndustryGroupDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.siteIndustry`: Exposes CRUD operations for the **SiteIndustry** model.
     * Example usage:
     * ```ts
@@ -2175,6 +2195,16 @@ export class PrismaClient<
     * ```
     */
   get siteIndustryPreset(): Prisma.SiteIndustryPresetDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.sitePageMeta`: Exposes CRUD operations for the **SitePageMeta** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more SitePageMetas
+    * const sitePageMetas = await prisma.sitePageMeta.findMany()
+    * ```
+    */
+  get sitePageMeta(): Prisma.SitePageMetaDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.siteArchitectureEdge`: Exposes CRUD operations for the **SiteArchitectureEdge** model.
@@ -3764,9 +3794,11 @@ export namespace Prisma {
     Satellite: 'Satellite',
     SatellitePublicProfile: 'SatellitePublicProfile',
     PricingModulePublicProfile: 'PricingModulePublicProfile',
+    SiteIndustryGroup: 'SiteIndustryGroup',
     SiteIndustry: 'SiteIndustry',
     SiteIndustryItem: 'SiteIndustryItem',
     SiteIndustryPreset: 'SiteIndustryPreset',
+    SitePageMeta: 'SitePageMeta',
     SiteArchitectureEdge: 'SiteArchitectureEdge',
     OrganizationSatelliteEntitlement: 'OrganizationSatelliteEntitlement',
     SatelliteEndpoint: 'SatelliteEndpoint',
@@ -3896,7 +3928,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "tenantBilling" | "organizationSubscription" | "subscriptionInvoice" | "organizationSatelliteChannel" | "billingInvoiceItem" | "organizationModuleGrace" | "commercialOutlet" | "usageMeterEvent" | "organizationModule" | "organizationBundle" | "pricing" | "pricingModule" | "satellite" | "satellitePublicProfile" | "pricingModulePublicProfile" | "siteIndustry" | "siteIndustryItem" | "siteIndustryPreset" | "siteArchitectureEdge" | "organizationSatelliteEntitlement" | "satelliteEndpoint" | "placementBatch" | "placementJob" | "placementProcessLog" | "workforceAssignment" | "workforceScope" | "workforceGrade" | "workforceJob" | "orgUnit" | "orgUnitCommercialLink" | "workforcePosition" | "satelliteRoleTemplate" | "satelliteRoleCatalog" | "workforceRoleBinding" | "workforceManualGrant" | "workforceSeatAllocation" | "workforceEmployment" | "workforceAbsence" | "workforceTimesheet" | "workforceTimesheetEntry" | "workforcePlace" | "workforceAttendanceDevice" | "workforceAttendanceIdentity" | "workforceAttendancePunch" | "workforceAttendancePunchJournal" | "workforceHourlyLeaveRequest" | "workforceAdvanceRequest" | "workforceAnnouncement" | "workforceAnnouncementRead" | "workforceFitnessRecord" | "workforceShiftType" | "workforceShiftCycle" | "workforceShiftCycleSlot" | "workforceBrigade" | "workforceBrigadeMember" | "workforceShiftAssignment" | "workforceDayOverride" | "workforceVacationPlan" | "workforceVacationPlanLine" | "workforcePersonnelOrderTemplate" | "workforcePersonnelOrder" | "workforceMigrationStep" | "staffScheduleRevision" | "workforceAuditLog" | "pricingBundle" | "landingModuleMarketing" | "paymentOrder" | "systemConfig" | "role" | "permission" | "rolePermission" | "workforceOrgSettings" | "workforceApprovalRoute" | "workforceApprovalStep" | "workforceApprovalDecision" | "workforceVacationPlanRevision" | "organization" | "organizationAccessCredential" | "organizationProfile" | "organizationGuestApp" | "organizationContactChannel" | "organizationAddress" | "elektrawebBridgePolicy" | "clinicCutoverPolicy" | "fiscalHardwareDevice" | "orgPaymentMethod" | "user" | "commsThread" | "commsMessage" | "commsParticipant" | "docLocation" | "docRouteTemplate" | "docRouteStep" | "docRouteEdge" | "docCase" | "docFile" | "docRouteInstance" | "docRouteTask" | "docRouteDecision" | "holding" | "holdingMembership" | "organizationRole" | "organizationMembership" | "accessRequest" | "organizationInvite" | "partner" | "referral" | "referralCommission" | "ownershipDispute" | "organizationSecurityState" | "earlyAccessEvent" | "earlyAccessSignup" | "earlyAccessThresholdAlert" | "auditLog" | "notificationTemplate" | "notificationOutbox" | "notificationDeliveryLog" | "platformPaymentLink" | "platformPortalLink" | "bookableResource" | "bookingSlot" | "bookingAppointment" | "platformPromotion" | "platformCustomDomain" | "platformShipment" | "platformAuditLog" | "platformIdempotencyRecord" | "platformLoyaltyLedger" | "agencyPortalAccount" | "agencyPropertyGrant" | "buyerPortalAccount" | "buyerOrgGrant"
+      modelProps: "tenantBilling" | "organizationSubscription" | "subscriptionInvoice" | "organizationSatelliteChannel" | "billingInvoiceItem" | "organizationModuleGrace" | "commercialOutlet" | "usageMeterEvent" | "organizationModule" | "organizationBundle" | "pricing" | "pricingModule" | "satellite" | "satellitePublicProfile" | "pricingModulePublicProfile" | "siteIndustryGroup" | "siteIndustry" | "siteIndustryItem" | "siteIndustryPreset" | "sitePageMeta" | "siteArchitectureEdge" | "organizationSatelliteEntitlement" | "satelliteEndpoint" | "placementBatch" | "placementJob" | "placementProcessLog" | "workforceAssignment" | "workforceScope" | "workforceGrade" | "workforceJob" | "orgUnit" | "orgUnitCommercialLink" | "workforcePosition" | "satelliteRoleTemplate" | "satelliteRoleCatalog" | "workforceRoleBinding" | "workforceManualGrant" | "workforceSeatAllocation" | "workforceEmployment" | "workforceAbsence" | "workforceTimesheet" | "workforceTimesheetEntry" | "workforcePlace" | "workforceAttendanceDevice" | "workforceAttendanceIdentity" | "workforceAttendancePunch" | "workforceAttendancePunchJournal" | "workforceHourlyLeaveRequest" | "workforceAdvanceRequest" | "workforceAnnouncement" | "workforceAnnouncementRead" | "workforceFitnessRecord" | "workforceShiftType" | "workforceShiftCycle" | "workforceShiftCycleSlot" | "workforceBrigade" | "workforceBrigadeMember" | "workforceShiftAssignment" | "workforceDayOverride" | "workforceVacationPlan" | "workforceVacationPlanLine" | "workforcePersonnelOrderTemplate" | "workforcePersonnelOrder" | "workforceMigrationStep" | "staffScheduleRevision" | "workforceAuditLog" | "pricingBundle" | "landingModuleMarketing" | "paymentOrder" | "systemConfig" | "role" | "permission" | "rolePermission" | "workforceOrgSettings" | "workforceApprovalRoute" | "workforceApprovalStep" | "workforceApprovalDecision" | "workforceVacationPlanRevision" | "organization" | "organizationAccessCredential" | "organizationProfile" | "organizationGuestApp" | "organizationContactChannel" | "organizationAddress" | "elektrawebBridgePolicy" | "clinicCutoverPolicy" | "fiscalHardwareDevice" | "orgPaymentMethod" | "user" | "commsThread" | "commsMessage" | "commsParticipant" | "docLocation" | "docRouteTemplate" | "docRouteStep" | "docRouteEdge" | "docCase" | "docFile" | "docRouteInstance" | "docRouteTask" | "docRouteDecision" | "holding" | "holdingMembership" | "organizationRole" | "organizationMembership" | "accessRequest" | "organizationInvite" | "partner" | "referral" | "referralCommission" | "ownershipDispute" | "organizationSecurityState" | "earlyAccessEvent" | "earlyAccessSignup" | "earlyAccessThresholdAlert" | "auditLog" | "notificationTemplate" | "notificationOutbox" | "notificationDeliveryLog" | "platformPaymentLink" | "platformPortalLink" | "bookableResource" | "bookingSlot" | "bookingAppointment" | "platformPromotion" | "platformCustomDomain" | "platformShipment" | "platformAuditLog" | "platformIdempotencyRecord" | "platformLoyaltyLedger" | "agencyPortalAccount" | "agencyPropertyGrant" | "buyerPortalAccount" | "buyerOrgGrant"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -5010,6 +5042,80 @@ export namespace Prisma {
           }
         }
       }
+      SiteIndustryGroup: {
+        payload: Prisma.$SiteIndustryGroupPayload<ExtArgs>
+        fields: Prisma.SiteIndustryGroupFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.SiteIndustryGroupFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SiteIndustryGroupPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.SiteIndustryGroupFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SiteIndustryGroupPayload>
+          }
+          findFirst: {
+            args: Prisma.SiteIndustryGroupFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SiteIndustryGroupPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.SiteIndustryGroupFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SiteIndustryGroupPayload>
+          }
+          findMany: {
+            args: Prisma.SiteIndustryGroupFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SiteIndustryGroupPayload>[]
+          }
+          create: {
+            args: Prisma.SiteIndustryGroupCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SiteIndustryGroupPayload>
+          }
+          createMany: {
+            args: Prisma.SiteIndustryGroupCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.SiteIndustryGroupCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SiteIndustryGroupPayload>[]
+          }
+          delete: {
+            args: Prisma.SiteIndustryGroupDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SiteIndustryGroupPayload>
+          }
+          update: {
+            args: Prisma.SiteIndustryGroupUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SiteIndustryGroupPayload>
+          }
+          deleteMany: {
+            args: Prisma.SiteIndustryGroupDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.SiteIndustryGroupUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.SiteIndustryGroupUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SiteIndustryGroupPayload>[]
+          }
+          upsert: {
+            args: Prisma.SiteIndustryGroupUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SiteIndustryGroupPayload>
+          }
+          aggregate: {
+            args: Prisma.SiteIndustryGroupAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateSiteIndustryGroup>
+          }
+          groupBy: {
+            args: Prisma.SiteIndustryGroupGroupByArgs<ExtArgs>
+            result: $Utils.Optional<SiteIndustryGroupGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.SiteIndustryGroupCountArgs<ExtArgs>
+            result: $Utils.Optional<SiteIndustryGroupCountAggregateOutputType> | number
+          }
+        }
+      }
       SiteIndustry: {
         payload: Prisma.$SiteIndustryPayload<ExtArgs>
         fields: Prisma.SiteIndustryFieldRefs
@@ -5229,6 +5335,80 @@ export namespace Prisma {
           count: {
             args: Prisma.SiteIndustryPresetCountArgs<ExtArgs>
             result: $Utils.Optional<SiteIndustryPresetCountAggregateOutputType> | number
+          }
+        }
+      }
+      SitePageMeta: {
+        payload: Prisma.$SitePageMetaPayload<ExtArgs>
+        fields: Prisma.SitePageMetaFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.SitePageMetaFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SitePageMetaPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.SitePageMetaFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SitePageMetaPayload>
+          }
+          findFirst: {
+            args: Prisma.SitePageMetaFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SitePageMetaPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.SitePageMetaFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SitePageMetaPayload>
+          }
+          findMany: {
+            args: Prisma.SitePageMetaFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SitePageMetaPayload>[]
+          }
+          create: {
+            args: Prisma.SitePageMetaCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SitePageMetaPayload>
+          }
+          createMany: {
+            args: Prisma.SitePageMetaCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.SitePageMetaCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SitePageMetaPayload>[]
+          }
+          delete: {
+            args: Prisma.SitePageMetaDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SitePageMetaPayload>
+          }
+          update: {
+            args: Prisma.SitePageMetaUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SitePageMetaPayload>
+          }
+          deleteMany: {
+            args: Prisma.SitePageMetaDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.SitePageMetaUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.SitePageMetaUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SitePageMetaPayload>[]
+          }
+          upsert: {
+            args: Prisma.SitePageMetaUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SitePageMetaPayload>
+          }
+          aggregate: {
+            args: Prisma.SitePageMetaAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateSitePageMeta>
+          }
+          groupBy: {
+            args: Prisma.SitePageMetaGroupByArgs<ExtArgs>
+            result: $Utils.Optional<SitePageMetaGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.SitePageMetaCountArgs<ExtArgs>
+            result: $Utils.Optional<SitePageMetaCountAggregateOutputType> | number
           }
         }
       }
@@ -13791,9 +13971,11 @@ export namespace Prisma {
     satellite?: SatelliteOmit
     satellitePublicProfile?: SatellitePublicProfileOmit
     pricingModulePublicProfile?: PricingModulePublicProfileOmit
+    siteIndustryGroup?: SiteIndustryGroupOmit
     siteIndustry?: SiteIndustryOmit
     siteIndustryItem?: SiteIndustryItemOmit
     siteIndustryPreset?: SiteIndustryPresetOmit
+    sitePageMeta?: SitePageMetaOmit
     siteArchitectureEdge?: SiteArchitectureEdgeOmit
     organizationSatelliteEntitlement?: OrganizationSatelliteEntitlementOmit
     satelliteEndpoint?: SatelliteEndpointOmit
@@ -14078,6 +14260,37 @@ export namespace Prisma {
    */
   export type SatelliteCountOutputTypeCountIndustryItemsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: SiteIndustryItemWhereInput
+  }
+
+
+  /**
+   * Count Type SiteIndustryGroupCountOutputType
+   */
+
+  export type SiteIndustryGroupCountOutputType = {
+    industries: number
+  }
+
+  export type SiteIndustryGroupCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    industries?: boolean | SiteIndustryGroupCountOutputTypeCountIndustriesArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * SiteIndustryGroupCountOutputType without action
+   */
+  export type SiteIndustryGroupCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SiteIndustryGroupCountOutputType
+     */
+    select?: SiteIndustryGroupCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * SiteIndustryGroupCountOutputType without action
+   */
+  export type SiteIndustryGroupCountOutputTypeCountIndustriesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SiteIndustryWhereInput
   }
 
 
@@ -31592,6 +31805,7 @@ export namespace Prisma {
     visibility: $Enums.SiteCatalogVisibility | null
     maturity: $Enums.SiteCatalogMaturity | null
     sortOrder: number | null
+    contentStatus: string | null
     imageUrl: string | null
     showOnSite: boolean | null
     kind: string | null
@@ -31605,6 +31819,7 @@ export namespace Prisma {
     visibility: $Enums.SiteCatalogVisibility | null
     maturity: $Enums.SiteCatalogMaturity | null
     sortOrder: number | null
+    contentStatus: string | null
     imageUrl: string | null
     showOnSite: boolean | null
     kind: string | null
@@ -31622,6 +31837,13 @@ export namespace Prisma {
     descriptions: number
     tagline: number
     body: number
+    summary: number
+    features: number
+    audience: number
+    faq: number
+    seo: number
+    contentStatus: number
+    contentSources: number
     imageUrl: number
     showOnSite: number
     kind: number
@@ -31645,6 +31867,7 @@ export namespace Prisma {
     visibility?: true
     maturity?: true
     sortOrder?: true
+    contentStatus?: true
     imageUrl?: true
     showOnSite?: true
     kind?: true
@@ -31658,6 +31881,7 @@ export namespace Prisma {
     visibility?: true
     maturity?: true
     sortOrder?: true
+    contentStatus?: true
     imageUrl?: true
     showOnSite?: true
     kind?: true
@@ -31675,6 +31899,13 @@ export namespace Prisma {
     descriptions?: true
     tagline?: true
     body?: true
+    summary?: true
+    features?: true
+    audience?: true
+    faq?: true
+    seo?: true
+    contentStatus?: true
+    contentSources?: true
     imageUrl?: true
     showOnSite?: true
     kind?: true
@@ -31779,6 +32010,13 @@ export namespace Prisma {
     descriptions: JsonValue
     tagline: JsonValue
     body: JsonValue
+    summary: JsonValue
+    features: JsonValue
+    audience: JsonValue
+    faq: JsonValue
+    seo: JsonValue
+    contentStatus: string
+    contentSources: JsonValue
     imageUrl: string | null
     showOnSite: boolean
     kind: string
@@ -31815,6 +32053,13 @@ export namespace Prisma {
     descriptions?: boolean
     tagline?: boolean
     body?: boolean
+    summary?: boolean
+    features?: boolean
+    audience?: boolean
+    faq?: boolean
+    seo?: boolean
+    contentStatus?: boolean
+    contentSources?: boolean
     imageUrl?: boolean
     showOnSite?: boolean
     kind?: boolean
@@ -31833,6 +32078,13 @@ export namespace Prisma {
     descriptions?: boolean
     tagline?: boolean
     body?: boolean
+    summary?: boolean
+    features?: boolean
+    audience?: boolean
+    faq?: boolean
+    seo?: boolean
+    contentStatus?: boolean
+    contentSources?: boolean
     imageUrl?: boolean
     showOnSite?: boolean
     kind?: boolean
@@ -31851,6 +32103,13 @@ export namespace Prisma {
     descriptions?: boolean
     tagline?: boolean
     body?: boolean
+    summary?: boolean
+    features?: boolean
+    audience?: boolean
+    faq?: boolean
+    seo?: boolean
+    contentStatus?: boolean
+    contentSources?: boolean
     imageUrl?: boolean
     showOnSite?: boolean
     kind?: boolean
@@ -31869,6 +32128,13 @@ export namespace Prisma {
     descriptions?: boolean
     tagline?: boolean
     body?: boolean
+    summary?: boolean
+    features?: boolean
+    audience?: boolean
+    faq?: boolean
+    seo?: boolean
+    contentStatus?: boolean
+    contentSources?: boolean
     imageUrl?: boolean
     showOnSite?: boolean
     kind?: boolean
@@ -31876,7 +32142,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type SatellitePublicProfileOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"satelliteKey" | "publicSlug" | "visibility" | "maturity" | "sortOrder" | "names" | "descriptions" | "tagline" | "body" | "imageUrl" | "showOnSite" | "kind" | "createdAt" | "updatedAt", ExtArgs["result"]["satellitePublicProfile"]>
+  export type SatellitePublicProfileOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"satelliteKey" | "publicSlug" | "visibility" | "maturity" | "sortOrder" | "names" | "descriptions" | "tagline" | "body" | "summary" | "features" | "audience" | "faq" | "seo" | "contentStatus" | "contentSources" | "imageUrl" | "showOnSite" | "kind" | "createdAt" | "updatedAt", ExtArgs["result"]["satellitePublicProfile"]>
   export type SatellitePublicProfileInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     satellite?: boolean | SatelliteDefaultArgs<ExtArgs>
   }
@@ -31914,6 +32180,34 @@ export namespace Prisma {
        * Localized long body / HTML-safe markdown `{az,ru,en}`.
        */
       body: Prisma.JsonValue
+      /**
+       * Fact summary 1–2 sentences `{az,ru,en}` for hero / meta / llms.
+       */
+      summary: Prisma.JsonValue
+      /**
+       * "What it does" bullets `{az:[..],ru:[..],en:[..]}`.
+       */
+      features: Prisma.JsonValue
+      /**
+       * Audience copy `{az,ru,en}` or chip maps.
+       */
+      audience: Prisma.JsonValue
+      /**
+       * Product FAQ `[{q:{az,ru,en},a:{az,ru,en}}]`.
+       */
+      faq: Prisma.JsonValue
+      /**
+       * SEO `{title:{az,ru,en},description:{az,ru,en},ogImageUrl?,noindex?}`.
+       */
+      seo: Prisma.JsonValue
+      /**
+       * draft | approved — public API emits marketing text only when approved.
+       */
+      contentStatus: string
+      /**
+       * Provenance `[{path,heading?,note?}]`.
+       */
+      contentSources: Prisma.JsonValue
       imageUrl: string | null
       showOnSite: boolean
       /**
@@ -32355,6 +32649,13 @@ export namespace Prisma {
     readonly descriptions: FieldRef<"SatellitePublicProfile", 'Json'>
     readonly tagline: FieldRef<"SatellitePublicProfile", 'Json'>
     readonly body: FieldRef<"SatellitePublicProfile", 'Json'>
+    readonly summary: FieldRef<"SatellitePublicProfile", 'Json'>
+    readonly features: FieldRef<"SatellitePublicProfile", 'Json'>
+    readonly audience: FieldRef<"SatellitePublicProfile", 'Json'>
+    readonly faq: FieldRef<"SatellitePublicProfile", 'Json'>
+    readonly seo: FieldRef<"SatellitePublicProfile", 'Json'>
+    readonly contentStatus: FieldRef<"SatellitePublicProfile", 'String'>
+    readonly contentSources: FieldRef<"SatellitePublicProfile", 'Json'>
     readonly imageUrl: FieldRef<"SatellitePublicProfile", 'String'>
     readonly showOnSite: FieldRef<"SatellitePublicProfile", 'Boolean'>
     readonly kind: FieldRef<"SatellitePublicProfile", 'String'>
@@ -32804,6 +33105,8 @@ export namespace Prisma {
     visibility: $Enums.SiteCatalogVisibility | null
     maturity: $Enums.SiteCatalogMaturity | null
     sortOrder: number | null
+    priceModel: string | null
+    contentStatus: string | null
     imageUrl: string | null
     showAsSubsection: boolean | null
     groupKey: string | null
@@ -32816,6 +33119,8 @@ export namespace Prisma {
     visibility: $Enums.SiteCatalogVisibility | null
     maturity: $Enums.SiteCatalogMaturity | null
     sortOrder: number | null
+    priceModel: string | null
+    contentStatus: string | null
     imageUrl: string | null
     showAsSubsection: boolean | null
     groupKey: string | null
@@ -32832,6 +33137,12 @@ export namespace Prisma {
     descriptions: number
     tagline: number
     body: number
+    priceModel: number
+    priceUnit: number
+    priceNote: number
+    features: number
+    contentStatus: number
+    contentSources: number
     imageUrl: number
     showAsSubsection: number
     groupKey: number
@@ -32855,6 +33166,8 @@ export namespace Prisma {
     visibility?: true
     maturity?: true
     sortOrder?: true
+    priceModel?: true
+    contentStatus?: true
     imageUrl?: true
     showAsSubsection?: true
     groupKey?: true
@@ -32867,6 +33180,8 @@ export namespace Prisma {
     visibility?: true
     maturity?: true
     sortOrder?: true
+    priceModel?: true
+    contentStatus?: true
     imageUrl?: true
     showAsSubsection?: true
     groupKey?: true
@@ -32883,6 +33198,12 @@ export namespace Prisma {
     descriptions?: true
     tagline?: true
     body?: true
+    priceModel?: true
+    priceUnit?: true
+    priceNote?: true
+    features?: true
+    contentStatus?: true
+    contentSources?: true
     imageUrl?: true
     showAsSubsection?: true
     groupKey?: true
@@ -32987,6 +33308,12 @@ export namespace Prisma {
     descriptions: JsonValue
     tagline: JsonValue
     body: JsonValue
+    priceModel: string
+    priceUnit: JsonValue
+    priceNote: JsonValue
+    features: JsonValue
+    contentStatus: string
+    contentSources: JsonValue
     imageUrl: string | null
     showAsSubsection: boolean
     groupKey: string | null
@@ -33023,6 +33350,12 @@ export namespace Prisma {
     descriptions?: boolean
     tagline?: boolean
     body?: boolean
+    priceModel?: boolean
+    priceUnit?: boolean
+    priceNote?: boolean
+    features?: boolean
+    contentStatus?: boolean
+    contentSources?: boolean
     imageUrl?: boolean
     showAsSubsection?: boolean
     groupKey?: boolean
@@ -33041,6 +33374,12 @@ export namespace Prisma {
     descriptions?: boolean
     tagline?: boolean
     body?: boolean
+    priceModel?: boolean
+    priceUnit?: boolean
+    priceNote?: boolean
+    features?: boolean
+    contentStatus?: boolean
+    contentSources?: boolean
     imageUrl?: boolean
     showAsSubsection?: boolean
     groupKey?: boolean
@@ -33059,6 +33398,12 @@ export namespace Prisma {
     descriptions?: boolean
     tagline?: boolean
     body?: boolean
+    priceModel?: boolean
+    priceUnit?: boolean
+    priceNote?: boolean
+    features?: boolean
+    contentStatus?: boolean
+    contentSources?: boolean
     imageUrl?: boolean
     showAsSubsection?: boolean
     groupKey?: boolean
@@ -33077,6 +33422,12 @@ export namespace Prisma {
     descriptions?: boolean
     tagline?: boolean
     body?: boolean
+    priceModel?: boolean
+    priceUnit?: boolean
+    priceNote?: boolean
+    features?: boolean
+    contentStatus?: boolean
+    contentSources?: boolean
     imageUrl?: boolean
     showAsSubsection?: boolean
     groupKey?: boolean
@@ -33085,7 +33436,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type PricingModulePublicProfileOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"moduleKey" | "visibility" | "maturity" | "sortOrder" | "names" | "descriptions" | "tagline" | "body" | "imageUrl" | "showAsSubsection" | "groupKey" | "groupNames" | "createdAt" | "updatedAt", ExtArgs["result"]["pricingModulePublicProfile"]>
+  export type PricingModulePublicProfileOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"moduleKey" | "visibility" | "maturity" | "sortOrder" | "names" | "descriptions" | "tagline" | "body" | "priceModel" | "priceUnit" | "priceNote" | "features" | "contentStatus" | "contentSources" | "imageUrl" | "showAsSubsection" | "groupKey" | "groupNames" | "createdAt" | "updatedAt", ExtArgs["result"]["pricingModulePublicProfile"]>
   export type PricingModulePublicProfileInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     module?: boolean | PricingModuleDefaultArgs<ExtArgs>
   }
@@ -33113,6 +33464,24 @@ export namespace Prisma {
       descriptions: Prisma.JsonValue
       tagline: Prisma.JsonValue
       body: Prisma.JsonValue
+      /**
+       * fixed | gate | capacity | per_person | per_unit | usage | take_rate | one_shot | included
+       */
+      priceModel: string
+      /**
+       * Unit label for capacity/per_unit `{az,ru,en}`.
+       */
+      priceUnit: Prisma.JsonValue
+      /**
+       * Short inclusion note `{az,ru,en}` e.g. "5 cabinets included, then 19 AZN".
+       */
+      priceNote: Prisma.JsonValue
+      /**
+       * Optional 2–4 feature bullets `{az:[..],ru:[..],en:[..]}`.
+       */
+      features: Prisma.JsonValue
+      contentStatus: string
+      contentSources: Prisma.JsonValue
       imageUrl: string | null
       showAsSubsection: boolean
       /**
@@ -33557,6 +33926,12 @@ export namespace Prisma {
     readonly descriptions: FieldRef<"PricingModulePublicProfile", 'Json'>
     readonly tagline: FieldRef<"PricingModulePublicProfile", 'Json'>
     readonly body: FieldRef<"PricingModulePublicProfile", 'Json'>
+    readonly priceModel: FieldRef<"PricingModulePublicProfile", 'String'>
+    readonly priceUnit: FieldRef<"PricingModulePublicProfile", 'Json'>
+    readonly priceNote: FieldRef<"PricingModulePublicProfile", 'Json'>
+    readonly features: FieldRef<"PricingModulePublicProfile", 'Json'>
+    readonly contentStatus: FieldRef<"PricingModulePublicProfile", 'String'>
+    readonly contentSources: FieldRef<"PricingModulePublicProfile", 'Json'>
     readonly imageUrl: FieldRef<"PricingModulePublicProfile", 'String'>
     readonly showAsSubsection: FieldRef<"PricingModulePublicProfile", 'Boolean'>
     readonly groupKey: FieldRef<"PricingModulePublicProfile", 'String'>
@@ -33983,6 +34358,1133 @@ export namespace Prisma {
 
 
   /**
+   * Model SiteIndustryGroup
+   */
+
+  export type AggregateSiteIndustryGroup = {
+    _count: SiteIndustryGroupCountAggregateOutputType | null
+    _avg: SiteIndustryGroupAvgAggregateOutputType | null
+    _sum: SiteIndustryGroupSumAggregateOutputType | null
+    _min: SiteIndustryGroupMinAggregateOutputType | null
+    _max: SiteIndustryGroupMaxAggregateOutputType | null
+  }
+
+  export type SiteIndustryGroupAvgAggregateOutputType = {
+    sortOrder: number | null
+  }
+
+  export type SiteIndustryGroupSumAggregateOutputType = {
+    sortOrder: number | null
+  }
+
+  export type SiteIndustryGroupMinAggregateOutputType = {
+    slug: string | null
+    sortOrder: number | null
+    visibility: $Enums.SiteCatalogVisibility | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type SiteIndustryGroupMaxAggregateOutputType = {
+    slug: string | null
+    sortOrder: number | null
+    visibility: $Enums.SiteCatalogVisibility | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type SiteIndustryGroupCountAggregateOutputType = {
+    slug: number
+    names: number
+    descriptions: number
+    sortOrder: number
+    visibility: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type SiteIndustryGroupAvgAggregateInputType = {
+    sortOrder?: true
+  }
+
+  export type SiteIndustryGroupSumAggregateInputType = {
+    sortOrder?: true
+  }
+
+  export type SiteIndustryGroupMinAggregateInputType = {
+    slug?: true
+    sortOrder?: true
+    visibility?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type SiteIndustryGroupMaxAggregateInputType = {
+    slug?: true
+    sortOrder?: true
+    visibility?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type SiteIndustryGroupCountAggregateInputType = {
+    slug?: true
+    names?: true
+    descriptions?: true
+    sortOrder?: true
+    visibility?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type SiteIndustryGroupAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SiteIndustryGroup to aggregate.
+     */
+    where?: SiteIndustryGroupWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SiteIndustryGroups to fetch.
+     */
+    orderBy?: SiteIndustryGroupOrderByWithRelationInput | SiteIndustryGroupOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: SiteIndustryGroupWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SiteIndustryGroups from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SiteIndustryGroups.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned SiteIndustryGroups
+    **/
+    _count?: true | SiteIndustryGroupCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: SiteIndustryGroupAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: SiteIndustryGroupSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: SiteIndustryGroupMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: SiteIndustryGroupMaxAggregateInputType
+  }
+
+  export type GetSiteIndustryGroupAggregateType<T extends SiteIndustryGroupAggregateArgs> = {
+        [P in keyof T & keyof AggregateSiteIndustryGroup]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateSiteIndustryGroup[P]>
+      : GetScalarType<T[P], AggregateSiteIndustryGroup[P]>
+  }
+
+
+
+
+  export type SiteIndustryGroupGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SiteIndustryGroupWhereInput
+    orderBy?: SiteIndustryGroupOrderByWithAggregationInput | SiteIndustryGroupOrderByWithAggregationInput[]
+    by: SiteIndustryGroupScalarFieldEnum[] | SiteIndustryGroupScalarFieldEnum
+    having?: SiteIndustryGroupScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: SiteIndustryGroupCountAggregateInputType | true
+    _avg?: SiteIndustryGroupAvgAggregateInputType
+    _sum?: SiteIndustryGroupSumAggregateInputType
+    _min?: SiteIndustryGroupMinAggregateInputType
+    _max?: SiteIndustryGroupMaxAggregateInputType
+  }
+
+  export type SiteIndustryGroupGroupByOutputType = {
+    slug: string
+    names: JsonValue
+    descriptions: JsonValue
+    sortOrder: number
+    visibility: $Enums.SiteCatalogVisibility
+    createdAt: Date
+    updatedAt: Date
+    _count: SiteIndustryGroupCountAggregateOutputType | null
+    _avg: SiteIndustryGroupAvgAggregateOutputType | null
+    _sum: SiteIndustryGroupSumAggregateOutputType | null
+    _min: SiteIndustryGroupMinAggregateOutputType | null
+    _max: SiteIndustryGroupMaxAggregateOutputType | null
+  }
+
+  type GetSiteIndustryGroupGroupByPayload<T extends SiteIndustryGroupGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<SiteIndustryGroupGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SiteIndustryGroupGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SiteIndustryGroupGroupByOutputType[P]>
+            : GetScalarType<T[P], SiteIndustryGroupGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type SiteIndustryGroupSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    slug?: boolean
+    names?: boolean
+    descriptions?: boolean
+    sortOrder?: boolean
+    visibility?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    industries?: boolean | SiteIndustryGroup$industriesArgs<ExtArgs>
+    _count?: boolean | SiteIndustryGroupCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["siteIndustryGroup"]>
+
+  export type SiteIndustryGroupSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    slug?: boolean
+    names?: boolean
+    descriptions?: boolean
+    sortOrder?: boolean
+    visibility?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["siteIndustryGroup"]>
+
+  export type SiteIndustryGroupSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    slug?: boolean
+    names?: boolean
+    descriptions?: boolean
+    sortOrder?: boolean
+    visibility?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["siteIndustryGroup"]>
+
+  export type SiteIndustryGroupSelectScalar = {
+    slug?: boolean
+    names?: boolean
+    descriptions?: boolean
+    sortOrder?: boolean
+    visibility?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type SiteIndustryGroupOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"slug" | "names" | "descriptions" | "sortOrder" | "visibility" | "createdAt" | "updatedAt", ExtArgs["result"]["siteIndustryGroup"]>
+  export type SiteIndustryGroupInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    industries?: boolean | SiteIndustryGroup$industriesArgs<ExtArgs>
+    _count?: boolean | SiteIndustryGroupCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type SiteIndustryGroupIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type SiteIndustryGroupIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+
+  export type $SiteIndustryGroupPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "SiteIndustryGroup"
+    objects: {
+      industries: Prisma.$SiteIndustryPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      slug: string
+      names: Prisma.JsonValue
+      descriptions: Prisma.JsonValue
+      sortOrder: number
+      visibility: $Enums.SiteCatalogVisibility
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["siteIndustryGroup"]>
+    composites: {}
+  }
+
+  type SiteIndustryGroupGetPayload<S extends boolean | null | undefined | SiteIndustryGroupDefaultArgs> = $Result.GetResult<Prisma.$SiteIndustryGroupPayload, S>
+
+  type SiteIndustryGroupCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<SiteIndustryGroupFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: SiteIndustryGroupCountAggregateInputType | true
+    }
+
+  export interface SiteIndustryGroupDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['SiteIndustryGroup'], meta: { name: 'SiteIndustryGroup' } }
+    /**
+     * Find zero or one SiteIndustryGroup that matches the filter.
+     * @param {SiteIndustryGroupFindUniqueArgs} args - Arguments to find a SiteIndustryGroup
+     * @example
+     * // Get one SiteIndustryGroup
+     * const siteIndustryGroup = await prisma.siteIndustryGroup.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends SiteIndustryGroupFindUniqueArgs>(args: SelectSubset<T, SiteIndustryGroupFindUniqueArgs<ExtArgs>>): Prisma__SiteIndustryGroupClient<$Result.GetResult<Prisma.$SiteIndustryGroupPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one SiteIndustryGroup that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {SiteIndustryGroupFindUniqueOrThrowArgs} args - Arguments to find a SiteIndustryGroup
+     * @example
+     * // Get one SiteIndustryGroup
+     * const siteIndustryGroup = await prisma.siteIndustryGroup.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends SiteIndustryGroupFindUniqueOrThrowArgs>(args: SelectSubset<T, SiteIndustryGroupFindUniqueOrThrowArgs<ExtArgs>>): Prisma__SiteIndustryGroupClient<$Result.GetResult<Prisma.$SiteIndustryGroupPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SiteIndustryGroup that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SiteIndustryGroupFindFirstArgs} args - Arguments to find a SiteIndustryGroup
+     * @example
+     * // Get one SiteIndustryGroup
+     * const siteIndustryGroup = await prisma.siteIndustryGroup.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends SiteIndustryGroupFindFirstArgs>(args?: SelectSubset<T, SiteIndustryGroupFindFirstArgs<ExtArgs>>): Prisma__SiteIndustryGroupClient<$Result.GetResult<Prisma.$SiteIndustryGroupPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SiteIndustryGroup that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SiteIndustryGroupFindFirstOrThrowArgs} args - Arguments to find a SiteIndustryGroup
+     * @example
+     * // Get one SiteIndustryGroup
+     * const siteIndustryGroup = await prisma.siteIndustryGroup.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends SiteIndustryGroupFindFirstOrThrowArgs>(args?: SelectSubset<T, SiteIndustryGroupFindFirstOrThrowArgs<ExtArgs>>): Prisma__SiteIndustryGroupClient<$Result.GetResult<Prisma.$SiteIndustryGroupPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more SiteIndustryGroups that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SiteIndustryGroupFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all SiteIndustryGroups
+     * const siteIndustryGroups = await prisma.siteIndustryGroup.findMany()
+     * 
+     * // Get first 10 SiteIndustryGroups
+     * const siteIndustryGroups = await prisma.siteIndustryGroup.findMany({ take: 10 })
+     * 
+     * // Only select the `slug`
+     * const siteIndustryGroupWithSlugOnly = await prisma.siteIndustryGroup.findMany({ select: { slug: true } })
+     * 
+     */
+    findMany<T extends SiteIndustryGroupFindManyArgs>(args?: SelectSubset<T, SiteIndustryGroupFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SiteIndustryGroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a SiteIndustryGroup.
+     * @param {SiteIndustryGroupCreateArgs} args - Arguments to create a SiteIndustryGroup.
+     * @example
+     * // Create one SiteIndustryGroup
+     * const SiteIndustryGroup = await prisma.siteIndustryGroup.create({
+     *   data: {
+     *     // ... data to create a SiteIndustryGroup
+     *   }
+     * })
+     * 
+     */
+    create<T extends SiteIndustryGroupCreateArgs>(args: SelectSubset<T, SiteIndustryGroupCreateArgs<ExtArgs>>): Prisma__SiteIndustryGroupClient<$Result.GetResult<Prisma.$SiteIndustryGroupPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many SiteIndustryGroups.
+     * @param {SiteIndustryGroupCreateManyArgs} args - Arguments to create many SiteIndustryGroups.
+     * @example
+     * // Create many SiteIndustryGroups
+     * const siteIndustryGroup = await prisma.siteIndustryGroup.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends SiteIndustryGroupCreateManyArgs>(args?: SelectSubset<T, SiteIndustryGroupCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many SiteIndustryGroups and returns the data saved in the database.
+     * @param {SiteIndustryGroupCreateManyAndReturnArgs} args - Arguments to create many SiteIndustryGroups.
+     * @example
+     * // Create many SiteIndustryGroups
+     * const siteIndustryGroup = await prisma.siteIndustryGroup.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many SiteIndustryGroups and only return the `slug`
+     * const siteIndustryGroupWithSlugOnly = await prisma.siteIndustryGroup.createManyAndReturn({
+     *   select: { slug: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends SiteIndustryGroupCreateManyAndReturnArgs>(args?: SelectSubset<T, SiteIndustryGroupCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SiteIndustryGroupPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a SiteIndustryGroup.
+     * @param {SiteIndustryGroupDeleteArgs} args - Arguments to delete one SiteIndustryGroup.
+     * @example
+     * // Delete one SiteIndustryGroup
+     * const SiteIndustryGroup = await prisma.siteIndustryGroup.delete({
+     *   where: {
+     *     // ... filter to delete one SiteIndustryGroup
+     *   }
+     * })
+     * 
+     */
+    delete<T extends SiteIndustryGroupDeleteArgs>(args: SelectSubset<T, SiteIndustryGroupDeleteArgs<ExtArgs>>): Prisma__SiteIndustryGroupClient<$Result.GetResult<Prisma.$SiteIndustryGroupPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one SiteIndustryGroup.
+     * @param {SiteIndustryGroupUpdateArgs} args - Arguments to update one SiteIndustryGroup.
+     * @example
+     * // Update one SiteIndustryGroup
+     * const siteIndustryGroup = await prisma.siteIndustryGroup.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends SiteIndustryGroupUpdateArgs>(args: SelectSubset<T, SiteIndustryGroupUpdateArgs<ExtArgs>>): Prisma__SiteIndustryGroupClient<$Result.GetResult<Prisma.$SiteIndustryGroupPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more SiteIndustryGroups.
+     * @param {SiteIndustryGroupDeleteManyArgs} args - Arguments to filter SiteIndustryGroups to delete.
+     * @example
+     * // Delete a few SiteIndustryGroups
+     * const { count } = await prisma.siteIndustryGroup.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends SiteIndustryGroupDeleteManyArgs>(args?: SelectSubset<T, SiteIndustryGroupDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SiteIndustryGroups.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SiteIndustryGroupUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many SiteIndustryGroups
+     * const siteIndustryGroup = await prisma.siteIndustryGroup.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends SiteIndustryGroupUpdateManyArgs>(args: SelectSubset<T, SiteIndustryGroupUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SiteIndustryGroups and returns the data updated in the database.
+     * @param {SiteIndustryGroupUpdateManyAndReturnArgs} args - Arguments to update many SiteIndustryGroups.
+     * @example
+     * // Update many SiteIndustryGroups
+     * const siteIndustryGroup = await prisma.siteIndustryGroup.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more SiteIndustryGroups and only return the `slug`
+     * const siteIndustryGroupWithSlugOnly = await prisma.siteIndustryGroup.updateManyAndReturn({
+     *   select: { slug: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends SiteIndustryGroupUpdateManyAndReturnArgs>(args: SelectSubset<T, SiteIndustryGroupUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SiteIndustryGroupPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one SiteIndustryGroup.
+     * @param {SiteIndustryGroupUpsertArgs} args - Arguments to update or create a SiteIndustryGroup.
+     * @example
+     * // Update or create a SiteIndustryGroup
+     * const siteIndustryGroup = await prisma.siteIndustryGroup.upsert({
+     *   create: {
+     *     // ... data to create a SiteIndustryGroup
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the SiteIndustryGroup we want to update
+     *   }
+     * })
+     */
+    upsert<T extends SiteIndustryGroupUpsertArgs>(args: SelectSubset<T, SiteIndustryGroupUpsertArgs<ExtArgs>>): Prisma__SiteIndustryGroupClient<$Result.GetResult<Prisma.$SiteIndustryGroupPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of SiteIndustryGroups.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SiteIndustryGroupCountArgs} args - Arguments to filter SiteIndustryGroups to count.
+     * @example
+     * // Count the number of SiteIndustryGroups
+     * const count = await prisma.siteIndustryGroup.count({
+     *   where: {
+     *     // ... the filter for the SiteIndustryGroups we want to count
+     *   }
+     * })
+    **/
+    count<T extends SiteIndustryGroupCountArgs>(
+      args?: Subset<T, SiteIndustryGroupCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], SiteIndustryGroupCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a SiteIndustryGroup.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SiteIndustryGroupAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends SiteIndustryGroupAggregateArgs>(args: Subset<T, SiteIndustryGroupAggregateArgs>): Prisma.PrismaPromise<GetSiteIndustryGroupAggregateType<T>>
+
+    /**
+     * Group by SiteIndustryGroup.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SiteIndustryGroupGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends SiteIndustryGroupGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: SiteIndustryGroupGroupByArgs['orderBy'] }
+        : { orderBy?: SiteIndustryGroupGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SiteIndustryGroupGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSiteIndustryGroupGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the SiteIndustryGroup model
+   */
+  readonly fields: SiteIndustryGroupFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for SiteIndustryGroup.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__SiteIndustryGroupClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    industries<T extends SiteIndustryGroup$industriesArgs<ExtArgs> = {}>(args?: Subset<T, SiteIndustryGroup$industriesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SiteIndustryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the SiteIndustryGroup model
+   */
+  interface SiteIndustryGroupFieldRefs {
+    readonly slug: FieldRef<"SiteIndustryGroup", 'String'>
+    readonly names: FieldRef<"SiteIndustryGroup", 'Json'>
+    readonly descriptions: FieldRef<"SiteIndustryGroup", 'Json'>
+    readonly sortOrder: FieldRef<"SiteIndustryGroup", 'Int'>
+    readonly visibility: FieldRef<"SiteIndustryGroup", 'SiteCatalogVisibility'>
+    readonly createdAt: FieldRef<"SiteIndustryGroup", 'DateTime'>
+    readonly updatedAt: FieldRef<"SiteIndustryGroup", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * SiteIndustryGroup findUnique
+   */
+  export type SiteIndustryGroupFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SiteIndustryGroup
+     */
+    select?: SiteIndustryGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SiteIndustryGroup
+     */
+    omit?: SiteIndustryGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SiteIndustryGroupInclude<ExtArgs> | null
+    /**
+     * Filter, which SiteIndustryGroup to fetch.
+     */
+    where: SiteIndustryGroupWhereUniqueInput
+  }
+
+  /**
+   * SiteIndustryGroup findUniqueOrThrow
+   */
+  export type SiteIndustryGroupFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SiteIndustryGroup
+     */
+    select?: SiteIndustryGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SiteIndustryGroup
+     */
+    omit?: SiteIndustryGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SiteIndustryGroupInclude<ExtArgs> | null
+    /**
+     * Filter, which SiteIndustryGroup to fetch.
+     */
+    where: SiteIndustryGroupWhereUniqueInput
+  }
+
+  /**
+   * SiteIndustryGroup findFirst
+   */
+  export type SiteIndustryGroupFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SiteIndustryGroup
+     */
+    select?: SiteIndustryGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SiteIndustryGroup
+     */
+    omit?: SiteIndustryGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SiteIndustryGroupInclude<ExtArgs> | null
+    /**
+     * Filter, which SiteIndustryGroup to fetch.
+     */
+    where?: SiteIndustryGroupWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SiteIndustryGroups to fetch.
+     */
+    orderBy?: SiteIndustryGroupOrderByWithRelationInput | SiteIndustryGroupOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SiteIndustryGroups.
+     */
+    cursor?: SiteIndustryGroupWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SiteIndustryGroups from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SiteIndustryGroups.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SiteIndustryGroups.
+     */
+    distinct?: SiteIndustryGroupScalarFieldEnum | SiteIndustryGroupScalarFieldEnum[]
+  }
+
+  /**
+   * SiteIndustryGroup findFirstOrThrow
+   */
+  export type SiteIndustryGroupFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SiteIndustryGroup
+     */
+    select?: SiteIndustryGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SiteIndustryGroup
+     */
+    omit?: SiteIndustryGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SiteIndustryGroupInclude<ExtArgs> | null
+    /**
+     * Filter, which SiteIndustryGroup to fetch.
+     */
+    where?: SiteIndustryGroupWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SiteIndustryGroups to fetch.
+     */
+    orderBy?: SiteIndustryGroupOrderByWithRelationInput | SiteIndustryGroupOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SiteIndustryGroups.
+     */
+    cursor?: SiteIndustryGroupWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SiteIndustryGroups from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SiteIndustryGroups.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SiteIndustryGroups.
+     */
+    distinct?: SiteIndustryGroupScalarFieldEnum | SiteIndustryGroupScalarFieldEnum[]
+  }
+
+  /**
+   * SiteIndustryGroup findMany
+   */
+  export type SiteIndustryGroupFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SiteIndustryGroup
+     */
+    select?: SiteIndustryGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SiteIndustryGroup
+     */
+    omit?: SiteIndustryGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SiteIndustryGroupInclude<ExtArgs> | null
+    /**
+     * Filter, which SiteIndustryGroups to fetch.
+     */
+    where?: SiteIndustryGroupWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SiteIndustryGroups to fetch.
+     */
+    orderBy?: SiteIndustryGroupOrderByWithRelationInput | SiteIndustryGroupOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing SiteIndustryGroups.
+     */
+    cursor?: SiteIndustryGroupWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SiteIndustryGroups from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SiteIndustryGroups.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SiteIndustryGroups.
+     */
+    distinct?: SiteIndustryGroupScalarFieldEnum | SiteIndustryGroupScalarFieldEnum[]
+  }
+
+  /**
+   * SiteIndustryGroup create
+   */
+  export type SiteIndustryGroupCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SiteIndustryGroup
+     */
+    select?: SiteIndustryGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SiteIndustryGroup
+     */
+    omit?: SiteIndustryGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SiteIndustryGroupInclude<ExtArgs> | null
+    /**
+     * The data needed to create a SiteIndustryGroup.
+     */
+    data: XOR<SiteIndustryGroupCreateInput, SiteIndustryGroupUncheckedCreateInput>
+  }
+
+  /**
+   * SiteIndustryGroup createMany
+   */
+  export type SiteIndustryGroupCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many SiteIndustryGroups.
+     */
+    data: SiteIndustryGroupCreateManyInput | SiteIndustryGroupCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SiteIndustryGroup createManyAndReturn
+   */
+  export type SiteIndustryGroupCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SiteIndustryGroup
+     */
+    select?: SiteIndustryGroupSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SiteIndustryGroup
+     */
+    omit?: SiteIndustryGroupOmit<ExtArgs> | null
+    /**
+     * The data used to create many SiteIndustryGroups.
+     */
+    data: SiteIndustryGroupCreateManyInput | SiteIndustryGroupCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SiteIndustryGroup update
+   */
+  export type SiteIndustryGroupUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SiteIndustryGroup
+     */
+    select?: SiteIndustryGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SiteIndustryGroup
+     */
+    omit?: SiteIndustryGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SiteIndustryGroupInclude<ExtArgs> | null
+    /**
+     * The data needed to update a SiteIndustryGroup.
+     */
+    data: XOR<SiteIndustryGroupUpdateInput, SiteIndustryGroupUncheckedUpdateInput>
+    /**
+     * Choose, which SiteIndustryGroup to update.
+     */
+    where: SiteIndustryGroupWhereUniqueInput
+  }
+
+  /**
+   * SiteIndustryGroup updateMany
+   */
+  export type SiteIndustryGroupUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update SiteIndustryGroups.
+     */
+    data: XOR<SiteIndustryGroupUpdateManyMutationInput, SiteIndustryGroupUncheckedUpdateManyInput>
+    /**
+     * Filter which SiteIndustryGroups to update
+     */
+    where?: SiteIndustryGroupWhereInput
+    /**
+     * Limit how many SiteIndustryGroups to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SiteIndustryGroup updateManyAndReturn
+   */
+  export type SiteIndustryGroupUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SiteIndustryGroup
+     */
+    select?: SiteIndustryGroupSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SiteIndustryGroup
+     */
+    omit?: SiteIndustryGroupOmit<ExtArgs> | null
+    /**
+     * The data used to update SiteIndustryGroups.
+     */
+    data: XOR<SiteIndustryGroupUpdateManyMutationInput, SiteIndustryGroupUncheckedUpdateManyInput>
+    /**
+     * Filter which SiteIndustryGroups to update
+     */
+    where?: SiteIndustryGroupWhereInput
+    /**
+     * Limit how many SiteIndustryGroups to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SiteIndustryGroup upsert
+   */
+  export type SiteIndustryGroupUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SiteIndustryGroup
+     */
+    select?: SiteIndustryGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SiteIndustryGroup
+     */
+    omit?: SiteIndustryGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SiteIndustryGroupInclude<ExtArgs> | null
+    /**
+     * The filter to search for the SiteIndustryGroup to update in case it exists.
+     */
+    where: SiteIndustryGroupWhereUniqueInput
+    /**
+     * In case the SiteIndustryGroup found by the `where` argument doesn't exist, create a new SiteIndustryGroup with this data.
+     */
+    create: XOR<SiteIndustryGroupCreateInput, SiteIndustryGroupUncheckedCreateInput>
+    /**
+     * In case the SiteIndustryGroup was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<SiteIndustryGroupUpdateInput, SiteIndustryGroupUncheckedUpdateInput>
+  }
+
+  /**
+   * SiteIndustryGroup delete
+   */
+  export type SiteIndustryGroupDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SiteIndustryGroup
+     */
+    select?: SiteIndustryGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SiteIndustryGroup
+     */
+    omit?: SiteIndustryGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SiteIndustryGroupInclude<ExtArgs> | null
+    /**
+     * Filter which SiteIndustryGroup to delete.
+     */
+    where: SiteIndustryGroupWhereUniqueInput
+  }
+
+  /**
+   * SiteIndustryGroup deleteMany
+   */
+  export type SiteIndustryGroupDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SiteIndustryGroups to delete
+     */
+    where?: SiteIndustryGroupWhereInput
+    /**
+     * Limit how many SiteIndustryGroups to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * SiteIndustryGroup.industries
+   */
+  export type SiteIndustryGroup$industriesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SiteIndustry
+     */
+    select?: SiteIndustrySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SiteIndustry
+     */
+    omit?: SiteIndustryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SiteIndustryInclude<ExtArgs> | null
+    where?: SiteIndustryWhereInput
+    orderBy?: SiteIndustryOrderByWithRelationInput | SiteIndustryOrderByWithRelationInput[]
+    cursor?: SiteIndustryWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SiteIndustryScalarFieldEnum | SiteIndustryScalarFieldEnum[]
+  }
+
+  /**
+   * SiteIndustryGroup without action
+   */
+  export type SiteIndustryGroupDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SiteIndustryGroup
+     */
+    select?: SiteIndustryGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SiteIndustryGroup
+     */
+    omit?: SiteIndustryGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SiteIndustryGroupInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Model SiteIndustry
    */
 
@@ -34007,6 +35509,8 @@ export namespace Prisma {
     visibility: $Enums.SiteCatalogVisibility | null
     maturityOverride: $Enums.SiteCatalogMaturity | null
     sortOrder: number | null
+    contentStatus: string | null
+    groupSlug: string | null
     imageUrl: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -34017,6 +35521,8 @@ export namespace Prisma {
     visibility: $Enums.SiteCatalogVisibility | null
     maturityOverride: $Enums.SiteCatalogMaturity | null
     sortOrder: number | null
+    contentStatus: string | null
+    groupSlug: string | null
     imageUrl: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -34031,6 +35537,17 @@ export namespace Prisma {
     descriptions: number
     tagline: number
     body: number
+    summary: number
+    pains: number
+    solutions: number
+    faq: number
+    seo: number
+    contentStatus: number
+    contentSources: number
+    groupSlug: number
+    alsoGroupSlugs: number
+    servedNow: number
+    slugAliases: number
     imageUrl: number
     calcPrefill: number
     createdAt: number
@@ -34052,6 +35569,8 @@ export namespace Prisma {
     visibility?: true
     maturityOverride?: true
     sortOrder?: true
+    contentStatus?: true
+    groupSlug?: true
     imageUrl?: true
     createdAt?: true
     updatedAt?: true
@@ -34062,6 +35581,8 @@ export namespace Prisma {
     visibility?: true
     maturityOverride?: true
     sortOrder?: true
+    contentStatus?: true
+    groupSlug?: true
     imageUrl?: true
     createdAt?: true
     updatedAt?: true
@@ -34076,6 +35597,17 @@ export namespace Prisma {
     descriptions?: true
     tagline?: true
     body?: true
+    summary?: true
+    pains?: true
+    solutions?: true
+    faq?: true
+    seo?: true
+    contentStatus?: true
+    contentSources?: true
+    groupSlug?: true
+    alsoGroupSlugs?: true
+    servedNow?: true
+    slugAliases?: true
     imageUrl?: true
     calcPrefill?: true
     createdAt?: true
@@ -34178,6 +35710,17 @@ export namespace Prisma {
     descriptions: JsonValue
     tagline: JsonValue
     body: JsonValue
+    summary: JsonValue
+    pains: JsonValue
+    solutions: JsonValue
+    faq: JsonValue
+    seo: JsonValue
+    contentStatus: string
+    contentSources: JsonValue
+    groupSlug: string | null
+    alsoGroupSlugs: JsonValue
+    servedNow: JsonValue
+    slugAliases: JsonValue
     imageUrl: string | null
     calcPrefill: JsonValue | null
     createdAt: Date
@@ -34212,10 +35755,22 @@ export namespace Prisma {
     descriptions?: boolean
     tagline?: boolean
     body?: boolean
+    summary?: boolean
+    pains?: boolean
+    solutions?: boolean
+    faq?: boolean
+    seo?: boolean
+    contentStatus?: boolean
+    contentSources?: boolean
+    groupSlug?: boolean
+    alsoGroupSlugs?: boolean
+    servedNow?: boolean
+    slugAliases?: boolean
     imageUrl?: boolean
     calcPrefill?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    group?: boolean | SiteIndustry$groupArgs<ExtArgs>
     items?: boolean | SiteIndustry$itemsArgs<ExtArgs>
     presets?: boolean | SiteIndustry$presetsArgs<ExtArgs>
     _count?: boolean | SiteIndustryCountOutputTypeDefaultArgs<ExtArgs>
@@ -34230,10 +35785,22 @@ export namespace Prisma {
     descriptions?: boolean
     tagline?: boolean
     body?: boolean
+    summary?: boolean
+    pains?: boolean
+    solutions?: boolean
+    faq?: boolean
+    seo?: boolean
+    contentStatus?: boolean
+    contentSources?: boolean
+    groupSlug?: boolean
+    alsoGroupSlugs?: boolean
+    servedNow?: boolean
+    slugAliases?: boolean
     imageUrl?: boolean
     calcPrefill?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    group?: boolean | SiteIndustry$groupArgs<ExtArgs>
   }, ExtArgs["result"]["siteIndustry"]>
 
   export type SiteIndustrySelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -34245,10 +35812,22 @@ export namespace Prisma {
     descriptions?: boolean
     tagline?: boolean
     body?: boolean
+    summary?: boolean
+    pains?: boolean
+    solutions?: boolean
+    faq?: boolean
+    seo?: boolean
+    contentStatus?: boolean
+    contentSources?: boolean
+    groupSlug?: boolean
+    alsoGroupSlugs?: boolean
+    servedNow?: boolean
+    slugAliases?: boolean
     imageUrl?: boolean
     calcPrefill?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    group?: boolean | SiteIndustry$groupArgs<ExtArgs>
   }, ExtArgs["result"]["siteIndustry"]>
 
   export type SiteIndustrySelectScalar = {
@@ -34260,24 +35839,41 @@ export namespace Prisma {
     descriptions?: boolean
     tagline?: boolean
     body?: boolean
+    summary?: boolean
+    pains?: boolean
+    solutions?: boolean
+    faq?: boolean
+    seo?: boolean
+    contentStatus?: boolean
+    contentSources?: boolean
+    groupSlug?: boolean
+    alsoGroupSlugs?: boolean
+    servedNow?: boolean
+    slugAliases?: boolean
     imageUrl?: boolean
     calcPrefill?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type SiteIndustryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"slug" | "visibility" | "maturityOverride" | "sortOrder" | "names" | "descriptions" | "tagline" | "body" | "imageUrl" | "calcPrefill" | "createdAt" | "updatedAt", ExtArgs["result"]["siteIndustry"]>
+  export type SiteIndustryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"slug" | "visibility" | "maturityOverride" | "sortOrder" | "names" | "descriptions" | "tagline" | "body" | "summary" | "pains" | "solutions" | "faq" | "seo" | "contentStatus" | "contentSources" | "groupSlug" | "alsoGroupSlugs" | "servedNow" | "slugAliases" | "imageUrl" | "calcPrefill" | "createdAt" | "updatedAt", ExtArgs["result"]["siteIndustry"]>
   export type SiteIndustryInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    group?: boolean | SiteIndustry$groupArgs<ExtArgs>
     items?: boolean | SiteIndustry$itemsArgs<ExtArgs>
     presets?: boolean | SiteIndustry$presetsArgs<ExtArgs>
     _count?: boolean | SiteIndustryCountOutputTypeDefaultArgs<ExtArgs>
   }
-  export type SiteIndustryIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
-  export type SiteIndustryIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type SiteIndustryIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    group?: boolean | SiteIndustry$groupArgs<ExtArgs>
+  }
+  export type SiteIndustryIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    group?: boolean | SiteIndustry$groupArgs<ExtArgs>
+  }
 
   export type $SiteIndustryPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "SiteIndustry"
     objects: {
+      group: Prisma.$SiteIndustryGroupPayload<ExtArgs> | null
       items: Prisma.$SiteIndustryItemPayload<ExtArgs>[]
       presets: Prisma.$SiteIndustryPresetPayload<ExtArgs>[]
     }
@@ -34293,6 +35889,32 @@ export namespace Prisma {
       descriptions: Prisma.JsonValue
       tagline: Prisma.JsonValue
       body: Prisma.JsonValue
+      summary: Prisma.JsonValue
+      /**
+       * Pain cards `[{az,ru,en}]` or `{az:[],ru:[],en:[]}`.
+       */
+      pains: Prisma.JsonValue
+      solutions: Prisma.JsonValue
+      faq: Prisma.JsonValue
+      seo: Prisma.JsonValue
+      contentStatus: string
+      contentSources: Prisma.JsonValue
+      /**
+       * FK → site_industry_groups.slug
+       */
+      groupSlug: string | null
+      /**
+       * Extra groups where this industry also appears (one canonical URL).
+       */
+      alsoGroupSlugs: Prisma.JsonValue
+      /**
+       * For in_development industries: what works today `{az,ru,en}` + product links.
+       */
+      servedNow: Prisma.JsonValue
+      /**
+       * Old slugs that 301 here (e.g. leasing-nbco → nbco-mfi).
+       */
+      slugAliases: Prisma.JsonValue
       imageUrl: string | null
       /**
        * Calc deep-link payload `{ moduleKeys: string[], capacity?: object }`.
@@ -34694,6 +36316,7 @@ export namespace Prisma {
    */
   export interface Prisma__SiteIndustryClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    group<T extends SiteIndustry$groupArgs<ExtArgs> = {}>(args?: Subset<T, SiteIndustry$groupArgs<ExtArgs>>): Prisma__SiteIndustryGroupClient<$Result.GetResult<Prisma.$SiteIndustryGroupPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     items<T extends SiteIndustry$itemsArgs<ExtArgs> = {}>(args?: Subset<T, SiteIndustry$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SiteIndustryItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     presets<T extends SiteIndustry$presetsArgs<ExtArgs> = {}>(args?: Subset<T, SiteIndustry$presetsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SiteIndustryPresetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
@@ -34733,6 +36356,17 @@ export namespace Prisma {
     readonly descriptions: FieldRef<"SiteIndustry", 'Json'>
     readonly tagline: FieldRef<"SiteIndustry", 'Json'>
     readonly body: FieldRef<"SiteIndustry", 'Json'>
+    readonly summary: FieldRef<"SiteIndustry", 'Json'>
+    readonly pains: FieldRef<"SiteIndustry", 'Json'>
+    readonly solutions: FieldRef<"SiteIndustry", 'Json'>
+    readonly faq: FieldRef<"SiteIndustry", 'Json'>
+    readonly seo: FieldRef<"SiteIndustry", 'Json'>
+    readonly contentStatus: FieldRef<"SiteIndustry", 'String'>
+    readonly contentSources: FieldRef<"SiteIndustry", 'Json'>
+    readonly groupSlug: FieldRef<"SiteIndustry", 'String'>
+    readonly alsoGroupSlugs: FieldRef<"SiteIndustry", 'Json'>
+    readonly servedNow: FieldRef<"SiteIndustry", 'Json'>
+    readonly slugAliases: FieldRef<"SiteIndustry", 'Json'>
     readonly imageUrl: FieldRef<"SiteIndustry", 'String'>
     readonly calcPrefill: FieldRef<"SiteIndustry", 'Json'>
     readonly createdAt: FieldRef<"SiteIndustry", 'DateTime'>
@@ -34991,6 +36625,10 @@ export namespace Prisma {
      */
     data: SiteIndustryCreateManyInput | SiteIndustryCreateManyInput[]
     skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SiteIndustryIncludeCreateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -35061,6 +36699,10 @@ export namespace Prisma {
      * Limit how many SiteIndustries to update.
      */
     limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SiteIndustryIncludeUpdateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -35127,6 +36769,25 @@ export namespace Prisma {
      * Limit how many SiteIndustries to delete.
      */
     limit?: number
+  }
+
+  /**
+   * SiteIndustry.group
+   */
+  export type SiteIndustry$groupArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SiteIndustryGroup
+     */
+    select?: SiteIndustryGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SiteIndustryGroup
+     */
+    omit?: SiteIndustryGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SiteIndustryGroupInclude<ExtArgs> | null
+    where?: SiteIndustryGroupWhereInput
   }
 
   /**
@@ -36383,6 +38044,7 @@ export namespace Prisma {
     visibility: $Enums.SiteCatalogVisibility | null
     sortOrder: number | null
     isDefault: boolean | null
+    maturity: $Enums.SiteCatalogMaturity | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -36394,6 +38056,7 @@ export namespace Prisma {
     visibility: $Enums.SiteCatalogVisibility | null
     sortOrder: number | null
     isDefault: boolean | null
+    maturity: $Enums.SiteCatalogMaturity | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -36405,8 +38068,10 @@ export namespace Prisma {
     visibility: number
     sortOrder: number
     isDefault: number
+    maturity: number
     names: number
     descriptions: number
+    contentSources: number
     calcPrefill: number
     scalePresets: number
     createdAt: number
@@ -36430,6 +38095,7 @@ export namespace Prisma {
     visibility?: true
     sortOrder?: true
     isDefault?: true
+    maturity?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -36441,6 +38107,7 @@ export namespace Prisma {
     visibility?: true
     sortOrder?: true
     isDefault?: true
+    maturity?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -36452,8 +38119,10 @@ export namespace Prisma {
     visibility?: true
     sortOrder?: true
     isDefault?: true
+    maturity?: true
     names?: true
     descriptions?: true
+    contentSources?: true
     calcPrefill?: true
     scalePresets?: true
     createdAt?: true
@@ -36554,8 +38223,10 @@ export namespace Prisma {
     visibility: $Enums.SiteCatalogVisibility
     sortOrder: number
     isDefault: boolean
+    maturity: $Enums.SiteCatalogMaturity | null
     names: JsonValue
     descriptions: JsonValue
+    contentSources: JsonValue
     calcPrefill: JsonValue
     scalePresets: JsonValue
     createdAt: Date
@@ -36588,8 +38259,10 @@ export namespace Prisma {
     visibility?: boolean
     sortOrder?: boolean
     isDefault?: boolean
+    maturity?: boolean
     names?: boolean
     descriptions?: boolean
+    contentSources?: boolean
     calcPrefill?: boolean
     scalePresets?: boolean
     createdAt?: boolean
@@ -36604,8 +38277,10 @@ export namespace Prisma {
     visibility?: boolean
     sortOrder?: boolean
     isDefault?: boolean
+    maturity?: boolean
     names?: boolean
     descriptions?: boolean
+    contentSources?: boolean
     calcPrefill?: boolean
     scalePresets?: boolean
     createdAt?: boolean
@@ -36620,8 +38295,10 @@ export namespace Prisma {
     visibility?: boolean
     sortOrder?: boolean
     isDefault?: boolean
+    maturity?: boolean
     names?: boolean
     descriptions?: boolean
+    contentSources?: boolean
     calcPrefill?: boolean
     scalePresets?: boolean
     createdAt?: boolean
@@ -36636,15 +38313,17 @@ export namespace Prisma {
     visibility?: boolean
     sortOrder?: boolean
     isDefault?: boolean
+    maturity?: boolean
     names?: boolean
     descriptions?: boolean
+    contentSources?: boolean
     calcPrefill?: boolean
     scalePresets?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type SiteIndustryPresetOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "slug" | "industrySlug" | "visibility" | "sortOrder" | "isDefault" | "names" | "descriptions" | "calcPrefill" | "scalePresets" | "createdAt" | "updatedAt", ExtArgs["result"]["siteIndustryPreset"]>
+  export type SiteIndustryPresetOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "slug" | "industrySlug" | "visibility" | "sortOrder" | "isDefault" | "maturity" | "names" | "descriptions" | "contentSources" | "calcPrefill" | "scalePresets" | "createdAt" | "updatedAt", ExtArgs["result"]["siteIndustryPreset"]>
   export type SiteIndustryPresetInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     industry?: boolean | SiteIndustryDefaultArgs<ExtArgs>
   }
@@ -36667,8 +38346,13 @@ export namespace Prisma {
       visibility: $Enums.SiteCatalogVisibility
       sortOrder: number
       isDefault: boolean
+      /**
+       * Null = inherit industry maturity.
+       */
+      maturity: $Enums.SiteCatalogMaturity | null
       names: Prisma.JsonValue
       descriptions: Prisma.JsonValue
+      contentSources: Prisma.JsonValue
       /**
        * CalcState-shaped payload: foundation, moduleKeys, capacity, scalePresets, …
        */
@@ -37109,8 +38793,10 @@ export namespace Prisma {
     readonly visibility: FieldRef<"SiteIndustryPreset", 'SiteCatalogVisibility'>
     readonly sortOrder: FieldRef<"SiteIndustryPreset", 'Int'>
     readonly isDefault: FieldRef<"SiteIndustryPreset", 'Boolean'>
+    readonly maturity: FieldRef<"SiteIndustryPreset", 'SiteCatalogMaturity'>
     readonly names: FieldRef<"SiteIndustryPreset", 'Json'>
     readonly descriptions: FieldRef<"SiteIndustryPreset", 'Json'>
+    readonly contentSources: FieldRef<"SiteIndustryPreset", 'Json'>
     readonly calcPrefill: FieldRef<"SiteIndustryPreset", 'Json'>
     readonly scalePresets: FieldRef<"SiteIndustryPreset", 'Json'>
     readonly createdAt: FieldRef<"SiteIndustryPreset", 'DateTime'>
@@ -37531,6 +39217,1041 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: SiteIndustryPresetInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model SitePageMeta
+   */
+
+  export type AggregateSitePageMeta = {
+    _count: SitePageMetaCountAggregateOutputType | null
+    _min: SitePageMetaMinAggregateOutputType | null
+    _max: SitePageMetaMaxAggregateOutputType | null
+  }
+
+  export type SitePageMetaMinAggregateOutputType = {
+    pageKey: string | null
+    locale: string | null
+    title: string | null
+    description: string | null
+    ogImageUrl: string | null
+    noindex: boolean | null
+    updatedAt: Date | null
+  }
+
+  export type SitePageMetaMaxAggregateOutputType = {
+    pageKey: string | null
+    locale: string | null
+    title: string | null
+    description: string | null
+    ogImageUrl: string | null
+    noindex: boolean | null
+    updatedAt: Date | null
+  }
+
+  export type SitePageMetaCountAggregateOutputType = {
+    pageKey: number
+    locale: number
+    title: number
+    description: number
+    ogImageUrl: number
+    noindex: number
+    faq: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type SitePageMetaMinAggregateInputType = {
+    pageKey?: true
+    locale?: true
+    title?: true
+    description?: true
+    ogImageUrl?: true
+    noindex?: true
+    updatedAt?: true
+  }
+
+  export type SitePageMetaMaxAggregateInputType = {
+    pageKey?: true
+    locale?: true
+    title?: true
+    description?: true
+    ogImageUrl?: true
+    noindex?: true
+    updatedAt?: true
+  }
+
+  export type SitePageMetaCountAggregateInputType = {
+    pageKey?: true
+    locale?: true
+    title?: true
+    description?: true
+    ogImageUrl?: true
+    noindex?: true
+    faq?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type SitePageMetaAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SitePageMeta to aggregate.
+     */
+    where?: SitePageMetaWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SitePageMetas to fetch.
+     */
+    orderBy?: SitePageMetaOrderByWithRelationInput | SitePageMetaOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: SitePageMetaWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SitePageMetas from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SitePageMetas.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned SitePageMetas
+    **/
+    _count?: true | SitePageMetaCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: SitePageMetaMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: SitePageMetaMaxAggregateInputType
+  }
+
+  export type GetSitePageMetaAggregateType<T extends SitePageMetaAggregateArgs> = {
+        [P in keyof T & keyof AggregateSitePageMeta]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateSitePageMeta[P]>
+      : GetScalarType<T[P], AggregateSitePageMeta[P]>
+  }
+
+
+
+
+  export type SitePageMetaGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SitePageMetaWhereInput
+    orderBy?: SitePageMetaOrderByWithAggregationInput | SitePageMetaOrderByWithAggregationInput[]
+    by: SitePageMetaScalarFieldEnum[] | SitePageMetaScalarFieldEnum
+    having?: SitePageMetaScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: SitePageMetaCountAggregateInputType | true
+    _min?: SitePageMetaMinAggregateInputType
+    _max?: SitePageMetaMaxAggregateInputType
+  }
+
+  export type SitePageMetaGroupByOutputType = {
+    pageKey: string
+    locale: string
+    title: string
+    description: string
+    ogImageUrl: string | null
+    noindex: boolean
+    faq: JsonValue
+    updatedAt: Date
+    _count: SitePageMetaCountAggregateOutputType | null
+    _min: SitePageMetaMinAggregateOutputType | null
+    _max: SitePageMetaMaxAggregateOutputType | null
+  }
+
+  type GetSitePageMetaGroupByPayload<T extends SitePageMetaGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<SitePageMetaGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SitePageMetaGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SitePageMetaGroupByOutputType[P]>
+            : GetScalarType<T[P], SitePageMetaGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type SitePageMetaSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    pageKey?: boolean
+    locale?: boolean
+    title?: boolean
+    description?: boolean
+    ogImageUrl?: boolean
+    noindex?: boolean
+    faq?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["sitePageMeta"]>
+
+  export type SitePageMetaSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    pageKey?: boolean
+    locale?: boolean
+    title?: boolean
+    description?: boolean
+    ogImageUrl?: boolean
+    noindex?: boolean
+    faq?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["sitePageMeta"]>
+
+  export type SitePageMetaSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    pageKey?: boolean
+    locale?: boolean
+    title?: boolean
+    description?: boolean
+    ogImageUrl?: boolean
+    noindex?: boolean
+    faq?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["sitePageMeta"]>
+
+  export type SitePageMetaSelectScalar = {
+    pageKey?: boolean
+    locale?: boolean
+    title?: boolean
+    description?: boolean
+    ogImageUrl?: boolean
+    noindex?: boolean
+    faq?: boolean
+    updatedAt?: boolean
+  }
+
+  export type SitePageMetaOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"pageKey" | "locale" | "title" | "description" | "ogImageUrl" | "noindex" | "faq" | "updatedAt", ExtArgs["result"]["sitePageMeta"]>
+
+  export type $SitePageMetaPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "SitePageMeta"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      pageKey: string
+      locale: string
+      title: string
+      description: string
+      ogImageUrl: string | null
+      noindex: boolean
+      faq: Prisma.JsonValue
+      updatedAt: Date
+    }, ExtArgs["result"]["sitePageMeta"]>
+    composites: {}
+  }
+
+  type SitePageMetaGetPayload<S extends boolean | null | undefined | SitePageMetaDefaultArgs> = $Result.GetResult<Prisma.$SitePageMetaPayload, S>
+
+  type SitePageMetaCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<SitePageMetaFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: SitePageMetaCountAggregateInputType | true
+    }
+
+  export interface SitePageMetaDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['SitePageMeta'], meta: { name: 'SitePageMeta' } }
+    /**
+     * Find zero or one SitePageMeta that matches the filter.
+     * @param {SitePageMetaFindUniqueArgs} args - Arguments to find a SitePageMeta
+     * @example
+     * // Get one SitePageMeta
+     * const sitePageMeta = await prisma.sitePageMeta.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends SitePageMetaFindUniqueArgs>(args: SelectSubset<T, SitePageMetaFindUniqueArgs<ExtArgs>>): Prisma__SitePageMetaClient<$Result.GetResult<Prisma.$SitePageMetaPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one SitePageMeta that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {SitePageMetaFindUniqueOrThrowArgs} args - Arguments to find a SitePageMeta
+     * @example
+     * // Get one SitePageMeta
+     * const sitePageMeta = await prisma.sitePageMeta.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends SitePageMetaFindUniqueOrThrowArgs>(args: SelectSubset<T, SitePageMetaFindUniqueOrThrowArgs<ExtArgs>>): Prisma__SitePageMetaClient<$Result.GetResult<Prisma.$SitePageMetaPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SitePageMeta that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SitePageMetaFindFirstArgs} args - Arguments to find a SitePageMeta
+     * @example
+     * // Get one SitePageMeta
+     * const sitePageMeta = await prisma.sitePageMeta.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends SitePageMetaFindFirstArgs>(args?: SelectSubset<T, SitePageMetaFindFirstArgs<ExtArgs>>): Prisma__SitePageMetaClient<$Result.GetResult<Prisma.$SitePageMetaPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SitePageMeta that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SitePageMetaFindFirstOrThrowArgs} args - Arguments to find a SitePageMeta
+     * @example
+     * // Get one SitePageMeta
+     * const sitePageMeta = await prisma.sitePageMeta.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends SitePageMetaFindFirstOrThrowArgs>(args?: SelectSubset<T, SitePageMetaFindFirstOrThrowArgs<ExtArgs>>): Prisma__SitePageMetaClient<$Result.GetResult<Prisma.$SitePageMetaPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more SitePageMetas that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SitePageMetaFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all SitePageMetas
+     * const sitePageMetas = await prisma.sitePageMeta.findMany()
+     * 
+     * // Get first 10 SitePageMetas
+     * const sitePageMetas = await prisma.sitePageMeta.findMany({ take: 10 })
+     * 
+     * // Only select the `pageKey`
+     * const sitePageMetaWithPageKeyOnly = await prisma.sitePageMeta.findMany({ select: { pageKey: true } })
+     * 
+     */
+    findMany<T extends SitePageMetaFindManyArgs>(args?: SelectSubset<T, SitePageMetaFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SitePageMetaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a SitePageMeta.
+     * @param {SitePageMetaCreateArgs} args - Arguments to create a SitePageMeta.
+     * @example
+     * // Create one SitePageMeta
+     * const SitePageMeta = await prisma.sitePageMeta.create({
+     *   data: {
+     *     // ... data to create a SitePageMeta
+     *   }
+     * })
+     * 
+     */
+    create<T extends SitePageMetaCreateArgs>(args: SelectSubset<T, SitePageMetaCreateArgs<ExtArgs>>): Prisma__SitePageMetaClient<$Result.GetResult<Prisma.$SitePageMetaPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many SitePageMetas.
+     * @param {SitePageMetaCreateManyArgs} args - Arguments to create many SitePageMetas.
+     * @example
+     * // Create many SitePageMetas
+     * const sitePageMeta = await prisma.sitePageMeta.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends SitePageMetaCreateManyArgs>(args?: SelectSubset<T, SitePageMetaCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many SitePageMetas and returns the data saved in the database.
+     * @param {SitePageMetaCreateManyAndReturnArgs} args - Arguments to create many SitePageMetas.
+     * @example
+     * // Create many SitePageMetas
+     * const sitePageMeta = await prisma.sitePageMeta.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many SitePageMetas and only return the `pageKey`
+     * const sitePageMetaWithPageKeyOnly = await prisma.sitePageMeta.createManyAndReturn({
+     *   select: { pageKey: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends SitePageMetaCreateManyAndReturnArgs>(args?: SelectSubset<T, SitePageMetaCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SitePageMetaPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a SitePageMeta.
+     * @param {SitePageMetaDeleteArgs} args - Arguments to delete one SitePageMeta.
+     * @example
+     * // Delete one SitePageMeta
+     * const SitePageMeta = await prisma.sitePageMeta.delete({
+     *   where: {
+     *     // ... filter to delete one SitePageMeta
+     *   }
+     * })
+     * 
+     */
+    delete<T extends SitePageMetaDeleteArgs>(args: SelectSubset<T, SitePageMetaDeleteArgs<ExtArgs>>): Prisma__SitePageMetaClient<$Result.GetResult<Prisma.$SitePageMetaPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one SitePageMeta.
+     * @param {SitePageMetaUpdateArgs} args - Arguments to update one SitePageMeta.
+     * @example
+     * // Update one SitePageMeta
+     * const sitePageMeta = await prisma.sitePageMeta.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends SitePageMetaUpdateArgs>(args: SelectSubset<T, SitePageMetaUpdateArgs<ExtArgs>>): Prisma__SitePageMetaClient<$Result.GetResult<Prisma.$SitePageMetaPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more SitePageMetas.
+     * @param {SitePageMetaDeleteManyArgs} args - Arguments to filter SitePageMetas to delete.
+     * @example
+     * // Delete a few SitePageMetas
+     * const { count } = await prisma.sitePageMeta.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends SitePageMetaDeleteManyArgs>(args?: SelectSubset<T, SitePageMetaDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SitePageMetas.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SitePageMetaUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many SitePageMetas
+     * const sitePageMeta = await prisma.sitePageMeta.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends SitePageMetaUpdateManyArgs>(args: SelectSubset<T, SitePageMetaUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SitePageMetas and returns the data updated in the database.
+     * @param {SitePageMetaUpdateManyAndReturnArgs} args - Arguments to update many SitePageMetas.
+     * @example
+     * // Update many SitePageMetas
+     * const sitePageMeta = await prisma.sitePageMeta.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more SitePageMetas and only return the `pageKey`
+     * const sitePageMetaWithPageKeyOnly = await prisma.sitePageMeta.updateManyAndReturn({
+     *   select: { pageKey: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends SitePageMetaUpdateManyAndReturnArgs>(args: SelectSubset<T, SitePageMetaUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SitePageMetaPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one SitePageMeta.
+     * @param {SitePageMetaUpsertArgs} args - Arguments to update or create a SitePageMeta.
+     * @example
+     * // Update or create a SitePageMeta
+     * const sitePageMeta = await prisma.sitePageMeta.upsert({
+     *   create: {
+     *     // ... data to create a SitePageMeta
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the SitePageMeta we want to update
+     *   }
+     * })
+     */
+    upsert<T extends SitePageMetaUpsertArgs>(args: SelectSubset<T, SitePageMetaUpsertArgs<ExtArgs>>): Prisma__SitePageMetaClient<$Result.GetResult<Prisma.$SitePageMetaPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of SitePageMetas.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SitePageMetaCountArgs} args - Arguments to filter SitePageMetas to count.
+     * @example
+     * // Count the number of SitePageMetas
+     * const count = await prisma.sitePageMeta.count({
+     *   where: {
+     *     // ... the filter for the SitePageMetas we want to count
+     *   }
+     * })
+    **/
+    count<T extends SitePageMetaCountArgs>(
+      args?: Subset<T, SitePageMetaCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], SitePageMetaCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a SitePageMeta.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SitePageMetaAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends SitePageMetaAggregateArgs>(args: Subset<T, SitePageMetaAggregateArgs>): Prisma.PrismaPromise<GetSitePageMetaAggregateType<T>>
+
+    /**
+     * Group by SitePageMeta.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SitePageMetaGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends SitePageMetaGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: SitePageMetaGroupByArgs['orderBy'] }
+        : { orderBy?: SitePageMetaGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SitePageMetaGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSitePageMetaGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the SitePageMeta model
+   */
+  readonly fields: SitePageMetaFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for SitePageMeta.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__SitePageMetaClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the SitePageMeta model
+   */
+  interface SitePageMetaFieldRefs {
+    readonly pageKey: FieldRef<"SitePageMeta", 'String'>
+    readonly locale: FieldRef<"SitePageMeta", 'String'>
+    readonly title: FieldRef<"SitePageMeta", 'String'>
+    readonly description: FieldRef<"SitePageMeta", 'String'>
+    readonly ogImageUrl: FieldRef<"SitePageMeta", 'String'>
+    readonly noindex: FieldRef<"SitePageMeta", 'Boolean'>
+    readonly faq: FieldRef<"SitePageMeta", 'Json'>
+    readonly updatedAt: FieldRef<"SitePageMeta", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * SitePageMeta findUnique
+   */
+  export type SitePageMetaFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SitePageMeta
+     */
+    select?: SitePageMetaSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SitePageMeta
+     */
+    omit?: SitePageMetaOmit<ExtArgs> | null
+    /**
+     * Filter, which SitePageMeta to fetch.
+     */
+    where: SitePageMetaWhereUniqueInput
+  }
+
+  /**
+   * SitePageMeta findUniqueOrThrow
+   */
+  export type SitePageMetaFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SitePageMeta
+     */
+    select?: SitePageMetaSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SitePageMeta
+     */
+    omit?: SitePageMetaOmit<ExtArgs> | null
+    /**
+     * Filter, which SitePageMeta to fetch.
+     */
+    where: SitePageMetaWhereUniqueInput
+  }
+
+  /**
+   * SitePageMeta findFirst
+   */
+  export type SitePageMetaFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SitePageMeta
+     */
+    select?: SitePageMetaSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SitePageMeta
+     */
+    omit?: SitePageMetaOmit<ExtArgs> | null
+    /**
+     * Filter, which SitePageMeta to fetch.
+     */
+    where?: SitePageMetaWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SitePageMetas to fetch.
+     */
+    orderBy?: SitePageMetaOrderByWithRelationInput | SitePageMetaOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SitePageMetas.
+     */
+    cursor?: SitePageMetaWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SitePageMetas from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SitePageMetas.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SitePageMetas.
+     */
+    distinct?: SitePageMetaScalarFieldEnum | SitePageMetaScalarFieldEnum[]
+  }
+
+  /**
+   * SitePageMeta findFirstOrThrow
+   */
+  export type SitePageMetaFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SitePageMeta
+     */
+    select?: SitePageMetaSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SitePageMeta
+     */
+    omit?: SitePageMetaOmit<ExtArgs> | null
+    /**
+     * Filter, which SitePageMeta to fetch.
+     */
+    where?: SitePageMetaWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SitePageMetas to fetch.
+     */
+    orderBy?: SitePageMetaOrderByWithRelationInput | SitePageMetaOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SitePageMetas.
+     */
+    cursor?: SitePageMetaWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SitePageMetas from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SitePageMetas.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SitePageMetas.
+     */
+    distinct?: SitePageMetaScalarFieldEnum | SitePageMetaScalarFieldEnum[]
+  }
+
+  /**
+   * SitePageMeta findMany
+   */
+  export type SitePageMetaFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SitePageMeta
+     */
+    select?: SitePageMetaSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SitePageMeta
+     */
+    omit?: SitePageMetaOmit<ExtArgs> | null
+    /**
+     * Filter, which SitePageMetas to fetch.
+     */
+    where?: SitePageMetaWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SitePageMetas to fetch.
+     */
+    orderBy?: SitePageMetaOrderByWithRelationInput | SitePageMetaOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing SitePageMetas.
+     */
+    cursor?: SitePageMetaWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SitePageMetas from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SitePageMetas.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SitePageMetas.
+     */
+    distinct?: SitePageMetaScalarFieldEnum | SitePageMetaScalarFieldEnum[]
+  }
+
+  /**
+   * SitePageMeta create
+   */
+  export type SitePageMetaCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SitePageMeta
+     */
+    select?: SitePageMetaSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SitePageMeta
+     */
+    omit?: SitePageMetaOmit<ExtArgs> | null
+    /**
+     * The data needed to create a SitePageMeta.
+     */
+    data: XOR<SitePageMetaCreateInput, SitePageMetaUncheckedCreateInput>
+  }
+
+  /**
+   * SitePageMeta createMany
+   */
+  export type SitePageMetaCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many SitePageMetas.
+     */
+    data: SitePageMetaCreateManyInput | SitePageMetaCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SitePageMeta createManyAndReturn
+   */
+  export type SitePageMetaCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SitePageMeta
+     */
+    select?: SitePageMetaSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SitePageMeta
+     */
+    omit?: SitePageMetaOmit<ExtArgs> | null
+    /**
+     * The data used to create many SitePageMetas.
+     */
+    data: SitePageMetaCreateManyInput | SitePageMetaCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SitePageMeta update
+   */
+  export type SitePageMetaUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SitePageMeta
+     */
+    select?: SitePageMetaSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SitePageMeta
+     */
+    omit?: SitePageMetaOmit<ExtArgs> | null
+    /**
+     * The data needed to update a SitePageMeta.
+     */
+    data: XOR<SitePageMetaUpdateInput, SitePageMetaUncheckedUpdateInput>
+    /**
+     * Choose, which SitePageMeta to update.
+     */
+    where: SitePageMetaWhereUniqueInput
+  }
+
+  /**
+   * SitePageMeta updateMany
+   */
+  export type SitePageMetaUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update SitePageMetas.
+     */
+    data: XOR<SitePageMetaUpdateManyMutationInput, SitePageMetaUncheckedUpdateManyInput>
+    /**
+     * Filter which SitePageMetas to update
+     */
+    where?: SitePageMetaWhereInput
+    /**
+     * Limit how many SitePageMetas to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SitePageMeta updateManyAndReturn
+   */
+  export type SitePageMetaUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SitePageMeta
+     */
+    select?: SitePageMetaSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SitePageMeta
+     */
+    omit?: SitePageMetaOmit<ExtArgs> | null
+    /**
+     * The data used to update SitePageMetas.
+     */
+    data: XOR<SitePageMetaUpdateManyMutationInput, SitePageMetaUncheckedUpdateManyInput>
+    /**
+     * Filter which SitePageMetas to update
+     */
+    where?: SitePageMetaWhereInput
+    /**
+     * Limit how many SitePageMetas to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SitePageMeta upsert
+   */
+  export type SitePageMetaUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SitePageMeta
+     */
+    select?: SitePageMetaSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SitePageMeta
+     */
+    omit?: SitePageMetaOmit<ExtArgs> | null
+    /**
+     * The filter to search for the SitePageMeta to update in case it exists.
+     */
+    where: SitePageMetaWhereUniqueInput
+    /**
+     * In case the SitePageMeta found by the `where` argument doesn't exist, create a new SitePageMeta with this data.
+     */
+    create: XOR<SitePageMetaCreateInput, SitePageMetaUncheckedCreateInput>
+    /**
+     * In case the SitePageMeta was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<SitePageMetaUpdateInput, SitePageMetaUncheckedUpdateInput>
+  }
+
+  /**
+   * SitePageMeta delete
+   */
+  export type SitePageMetaDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SitePageMeta
+     */
+    select?: SitePageMetaSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SitePageMeta
+     */
+    omit?: SitePageMetaOmit<ExtArgs> | null
+    /**
+     * Filter which SitePageMeta to delete.
+     */
+    where: SitePageMetaWhereUniqueInput
+  }
+
+  /**
+   * SitePageMeta deleteMany
+   */
+  export type SitePageMetaDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SitePageMetas to delete
+     */
+    where?: SitePageMetaWhereInput
+    /**
+     * Limit how many SitePageMetas to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * SitePageMeta without action
+   */
+  export type SitePageMetaDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SitePageMeta
+     */
+    select?: SitePageMetaSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SitePageMeta
+     */
+    omit?: SitePageMetaOmit<ExtArgs> | null
   }
 
 
@@ -173664,6 +176385,13 @@ export namespace Prisma {
     descriptions: 'descriptions',
     tagline: 'tagline',
     body: 'body',
+    summary: 'summary',
+    features: 'features',
+    audience: 'audience',
+    faq: 'faq',
+    seo: 'seo',
+    contentStatus: 'contentStatus',
+    contentSources: 'contentSources',
     imageUrl: 'imageUrl',
     showOnSite: 'showOnSite',
     kind: 'kind',
@@ -173683,6 +176411,12 @@ export namespace Prisma {
     descriptions: 'descriptions',
     tagline: 'tagline',
     body: 'body',
+    priceModel: 'priceModel',
+    priceUnit: 'priceUnit',
+    priceNote: 'priceNote',
+    features: 'features',
+    contentStatus: 'contentStatus',
+    contentSources: 'contentSources',
     imageUrl: 'imageUrl',
     showAsSubsection: 'showAsSubsection',
     groupKey: 'groupKey',
@@ -173694,6 +176428,19 @@ export namespace Prisma {
   export type PricingModulePublicProfileScalarFieldEnum = (typeof PricingModulePublicProfileScalarFieldEnum)[keyof typeof PricingModulePublicProfileScalarFieldEnum]
 
 
+  export const SiteIndustryGroupScalarFieldEnum: {
+    slug: 'slug',
+    names: 'names',
+    descriptions: 'descriptions',
+    sortOrder: 'sortOrder',
+    visibility: 'visibility',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type SiteIndustryGroupScalarFieldEnum = (typeof SiteIndustryGroupScalarFieldEnum)[keyof typeof SiteIndustryGroupScalarFieldEnum]
+
+
   export const SiteIndustryScalarFieldEnum: {
     slug: 'slug',
     visibility: 'visibility',
@@ -173703,6 +176450,17 @@ export namespace Prisma {
     descriptions: 'descriptions',
     tagline: 'tagline',
     body: 'body',
+    summary: 'summary',
+    pains: 'pains',
+    solutions: 'solutions',
+    faq: 'faq',
+    seo: 'seo',
+    contentStatus: 'contentStatus',
+    contentSources: 'contentSources',
+    groupSlug: 'groupSlug',
+    alsoGroupSlugs: 'alsoGroupSlugs',
+    servedNow: 'servedNow',
+    slugAliases: 'slugAliases',
     imageUrl: 'imageUrl',
     calcPrefill: 'calcPrefill',
     createdAt: 'createdAt',
@@ -173734,8 +176492,10 @@ export namespace Prisma {
     visibility: 'visibility',
     sortOrder: 'sortOrder',
     isDefault: 'isDefault',
+    maturity: 'maturity',
     names: 'names',
     descriptions: 'descriptions',
+    contentSources: 'contentSources',
     calcPrefill: 'calcPrefill',
     scalePresets: 'scalePresets',
     createdAt: 'createdAt',
@@ -173743,6 +176503,20 @@ export namespace Prisma {
   };
 
   export type SiteIndustryPresetScalarFieldEnum = (typeof SiteIndustryPresetScalarFieldEnum)[keyof typeof SiteIndustryPresetScalarFieldEnum]
+
+
+  export const SitePageMetaScalarFieldEnum: {
+    pageKey: 'pageKey',
+    locale: 'locale',
+    title: 'title',
+    description: 'description',
+    ogImageUrl: 'ogImageUrl',
+    noindex: 'noindex',
+    faq: 'faq',
+    updatedAt: 'updatedAt'
+  };
+
+  export type SitePageMetaScalarFieldEnum = (typeof SitePageMetaScalarFieldEnum)[keyof typeof SitePageMetaScalarFieldEnum]
 
 
   export const SiteArchitectureEdgeScalarFieldEnum: {
@@ -177999,6 +180773,13 @@ export namespace Prisma {
     descriptions?: JsonFilter<"SatellitePublicProfile">
     tagline?: JsonFilter<"SatellitePublicProfile">
     body?: JsonFilter<"SatellitePublicProfile">
+    summary?: JsonFilter<"SatellitePublicProfile">
+    features?: JsonFilter<"SatellitePublicProfile">
+    audience?: JsonFilter<"SatellitePublicProfile">
+    faq?: JsonFilter<"SatellitePublicProfile">
+    seo?: JsonFilter<"SatellitePublicProfile">
+    contentStatus?: StringFilter<"SatellitePublicProfile"> | string
+    contentSources?: JsonFilter<"SatellitePublicProfile">
     imageUrl?: StringNullableFilter<"SatellitePublicProfile"> | string | null
     showOnSite?: BoolFilter<"SatellitePublicProfile"> | boolean
     kind?: StringFilter<"SatellitePublicProfile"> | string
@@ -178017,6 +180798,13 @@ export namespace Prisma {
     descriptions?: SortOrder
     tagline?: SortOrder
     body?: SortOrder
+    summary?: SortOrder
+    features?: SortOrder
+    audience?: SortOrder
+    faq?: SortOrder
+    seo?: SortOrder
+    contentStatus?: SortOrder
+    contentSources?: SortOrder
     imageUrl?: SortOrderInput | SortOrder
     showOnSite?: SortOrder
     kind?: SortOrder
@@ -178038,6 +180826,13 @@ export namespace Prisma {
     descriptions?: JsonFilter<"SatellitePublicProfile">
     tagline?: JsonFilter<"SatellitePublicProfile">
     body?: JsonFilter<"SatellitePublicProfile">
+    summary?: JsonFilter<"SatellitePublicProfile">
+    features?: JsonFilter<"SatellitePublicProfile">
+    audience?: JsonFilter<"SatellitePublicProfile">
+    faq?: JsonFilter<"SatellitePublicProfile">
+    seo?: JsonFilter<"SatellitePublicProfile">
+    contentStatus?: StringFilter<"SatellitePublicProfile"> | string
+    contentSources?: JsonFilter<"SatellitePublicProfile">
     imageUrl?: StringNullableFilter<"SatellitePublicProfile"> | string | null
     showOnSite?: BoolFilter<"SatellitePublicProfile"> | boolean
     kind?: StringFilter<"SatellitePublicProfile"> | string
@@ -178056,6 +180851,13 @@ export namespace Prisma {
     descriptions?: SortOrder
     tagline?: SortOrder
     body?: SortOrder
+    summary?: SortOrder
+    features?: SortOrder
+    audience?: SortOrder
+    faq?: SortOrder
+    seo?: SortOrder
+    contentStatus?: SortOrder
+    contentSources?: SortOrder
     imageUrl?: SortOrderInput | SortOrder
     showOnSite?: SortOrder
     kind?: SortOrder
@@ -178081,6 +180883,13 @@ export namespace Prisma {
     descriptions?: JsonWithAggregatesFilter<"SatellitePublicProfile">
     tagline?: JsonWithAggregatesFilter<"SatellitePublicProfile">
     body?: JsonWithAggregatesFilter<"SatellitePublicProfile">
+    summary?: JsonWithAggregatesFilter<"SatellitePublicProfile">
+    features?: JsonWithAggregatesFilter<"SatellitePublicProfile">
+    audience?: JsonWithAggregatesFilter<"SatellitePublicProfile">
+    faq?: JsonWithAggregatesFilter<"SatellitePublicProfile">
+    seo?: JsonWithAggregatesFilter<"SatellitePublicProfile">
+    contentStatus?: StringWithAggregatesFilter<"SatellitePublicProfile"> | string
+    contentSources?: JsonWithAggregatesFilter<"SatellitePublicProfile">
     imageUrl?: StringNullableWithAggregatesFilter<"SatellitePublicProfile"> | string | null
     showOnSite?: BoolWithAggregatesFilter<"SatellitePublicProfile"> | boolean
     kind?: StringWithAggregatesFilter<"SatellitePublicProfile"> | string
@@ -178100,6 +180909,12 @@ export namespace Prisma {
     descriptions?: JsonFilter<"PricingModulePublicProfile">
     tagline?: JsonFilter<"PricingModulePublicProfile">
     body?: JsonFilter<"PricingModulePublicProfile">
+    priceModel?: StringFilter<"PricingModulePublicProfile"> | string
+    priceUnit?: JsonFilter<"PricingModulePublicProfile">
+    priceNote?: JsonFilter<"PricingModulePublicProfile">
+    features?: JsonFilter<"PricingModulePublicProfile">
+    contentStatus?: StringFilter<"PricingModulePublicProfile"> | string
+    contentSources?: JsonFilter<"PricingModulePublicProfile">
     imageUrl?: StringNullableFilter<"PricingModulePublicProfile"> | string | null
     showAsSubsection?: BoolFilter<"PricingModulePublicProfile"> | boolean
     groupKey?: StringNullableFilter<"PricingModulePublicProfile"> | string | null
@@ -178118,6 +180933,12 @@ export namespace Prisma {
     descriptions?: SortOrder
     tagline?: SortOrder
     body?: SortOrder
+    priceModel?: SortOrder
+    priceUnit?: SortOrder
+    priceNote?: SortOrder
+    features?: SortOrder
+    contentStatus?: SortOrder
+    contentSources?: SortOrder
     imageUrl?: SortOrderInput | SortOrder
     showAsSubsection?: SortOrder
     groupKey?: SortOrderInput | SortOrder
@@ -178139,6 +180960,12 @@ export namespace Prisma {
     descriptions?: JsonFilter<"PricingModulePublicProfile">
     tagline?: JsonFilter<"PricingModulePublicProfile">
     body?: JsonFilter<"PricingModulePublicProfile">
+    priceModel?: StringFilter<"PricingModulePublicProfile"> | string
+    priceUnit?: JsonFilter<"PricingModulePublicProfile">
+    priceNote?: JsonFilter<"PricingModulePublicProfile">
+    features?: JsonFilter<"PricingModulePublicProfile">
+    contentStatus?: StringFilter<"PricingModulePublicProfile"> | string
+    contentSources?: JsonFilter<"PricingModulePublicProfile">
     imageUrl?: StringNullableFilter<"PricingModulePublicProfile"> | string | null
     showAsSubsection?: BoolFilter<"PricingModulePublicProfile"> | boolean
     groupKey?: StringNullableFilter<"PricingModulePublicProfile"> | string | null
@@ -178157,6 +180984,12 @@ export namespace Prisma {
     descriptions?: SortOrder
     tagline?: SortOrder
     body?: SortOrder
+    priceModel?: SortOrder
+    priceUnit?: SortOrder
+    priceNote?: SortOrder
+    features?: SortOrder
+    contentStatus?: SortOrder
+    contentSources?: SortOrder
     imageUrl?: SortOrderInput | SortOrder
     showAsSubsection?: SortOrder
     groupKey?: SortOrderInput | SortOrder
@@ -178182,12 +181015,85 @@ export namespace Prisma {
     descriptions?: JsonWithAggregatesFilter<"PricingModulePublicProfile">
     tagline?: JsonWithAggregatesFilter<"PricingModulePublicProfile">
     body?: JsonWithAggregatesFilter<"PricingModulePublicProfile">
+    priceModel?: StringWithAggregatesFilter<"PricingModulePublicProfile"> | string
+    priceUnit?: JsonWithAggregatesFilter<"PricingModulePublicProfile">
+    priceNote?: JsonWithAggregatesFilter<"PricingModulePublicProfile">
+    features?: JsonWithAggregatesFilter<"PricingModulePublicProfile">
+    contentStatus?: StringWithAggregatesFilter<"PricingModulePublicProfile"> | string
+    contentSources?: JsonWithAggregatesFilter<"PricingModulePublicProfile">
     imageUrl?: StringNullableWithAggregatesFilter<"PricingModulePublicProfile"> | string | null
     showAsSubsection?: BoolWithAggregatesFilter<"PricingModulePublicProfile"> | boolean
     groupKey?: StringNullableWithAggregatesFilter<"PricingModulePublicProfile"> | string | null
     groupNames?: JsonWithAggregatesFilter<"PricingModulePublicProfile">
     createdAt?: DateTimeWithAggregatesFilter<"PricingModulePublicProfile"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"PricingModulePublicProfile"> | Date | string
+  }
+
+  export type SiteIndustryGroupWhereInput = {
+    AND?: SiteIndustryGroupWhereInput | SiteIndustryGroupWhereInput[]
+    OR?: SiteIndustryGroupWhereInput[]
+    NOT?: SiteIndustryGroupWhereInput | SiteIndustryGroupWhereInput[]
+    slug?: StringFilter<"SiteIndustryGroup"> | string
+    names?: JsonFilter<"SiteIndustryGroup">
+    descriptions?: JsonFilter<"SiteIndustryGroup">
+    sortOrder?: IntFilter<"SiteIndustryGroup"> | number
+    visibility?: EnumSiteCatalogVisibilityFilter<"SiteIndustryGroup"> | $Enums.SiteCatalogVisibility
+    createdAt?: DateTimeFilter<"SiteIndustryGroup"> | Date | string
+    updatedAt?: DateTimeFilter<"SiteIndustryGroup"> | Date | string
+    industries?: SiteIndustryListRelationFilter
+  }
+
+  export type SiteIndustryGroupOrderByWithRelationInput = {
+    slug?: SortOrder
+    names?: SortOrder
+    descriptions?: SortOrder
+    sortOrder?: SortOrder
+    visibility?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    industries?: SiteIndustryOrderByRelationAggregateInput
+  }
+
+  export type SiteIndustryGroupWhereUniqueInput = Prisma.AtLeast<{
+    slug?: string
+    AND?: SiteIndustryGroupWhereInput | SiteIndustryGroupWhereInput[]
+    OR?: SiteIndustryGroupWhereInput[]
+    NOT?: SiteIndustryGroupWhereInput | SiteIndustryGroupWhereInput[]
+    names?: JsonFilter<"SiteIndustryGroup">
+    descriptions?: JsonFilter<"SiteIndustryGroup">
+    sortOrder?: IntFilter<"SiteIndustryGroup"> | number
+    visibility?: EnumSiteCatalogVisibilityFilter<"SiteIndustryGroup"> | $Enums.SiteCatalogVisibility
+    createdAt?: DateTimeFilter<"SiteIndustryGroup"> | Date | string
+    updatedAt?: DateTimeFilter<"SiteIndustryGroup"> | Date | string
+    industries?: SiteIndustryListRelationFilter
+  }, "slug">
+
+  export type SiteIndustryGroupOrderByWithAggregationInput = {
+    slug?: SortOrder
+    names?: SortOrder
+    descriptions?: SortOrder
+    sortOrder?: SortOrder
+    visibility?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: SiteIndustryGroupCountOrderByAggregateInput
+    _avg?: SiteIndustryGroupAvgOrderByAggregateInput
+    _max?: SiteIndustryGroupMaxOrderByAggregateInput
+    _min?: SiteIndustryGroupMinOrderByAggregateInput
+    _sum?: SiteIndustryGroupSumOrderByAggregateInput
+  }
+
+  export type SiteIndustryGroupScalarWhereWithAggregatesInput = {
+    AND?: SiteIndustryGroupScalarWhereWithAggregatesInput | SiteIndustryGroupScalarWhereWithAggregatesInput[]
+    OR?: SiteIndustryGroupScalarWhereWithAggregatesInput[]
+    NOT?: SiteIndustryGroupScalarWhereWithAggregatesInput | SiteIndustryGroupScalarWhereWithAggregatesInput[]
+    slug?: StringWithAggregatesFilter<"SiteIndustryGroup"> | string
+    names?: JsonWithAggregatesFilter<"SiteIndustryGroup">
+    descriptions?: JsonWithAggregatesFilter<"SiteIndustryGroup">
+    sortOrder?: IntWithAggregatesFilter<"SiteIndustryGroup"> | number
+    visibility?: EnumSiteCatalogVisibilityWithAggregatesFilter<"SiteIndustryGroup"> | $Enums.SiteCatalogVisibility
+    createdAt?: DateTimeWithAggregatesFilter<"SiteIndustryGroup"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"SiteIndustryGroup"> | Date | string
   }
 
   export type SiteIndustryWhereInput = {
@@ -178202,10 +181108,22 @@ export namespace Prisma {
     descriptions?: JsonFilter<"SiteIndustry">
     tagline?: JsonFilter<"SiteIndustry">
     body?: JsonFilter<"SiteIndustry">
+    summary?: JsonFilter<"SiteIndustry">
+    pains?: JsonFilter<"SiteIndustry">
+    solutions?: JsonFilter<"SiteIndustry">
+    faq?: JsonFilter<"SiteIndustry">
+    seo?: JsonFilter<"SiteIndustry">
+    contentStatus?: StringFilter<"SiteIndustry"> | string
+    contentSources?: JsonFilter<"SiteIndustry">
+    groupSlug?: StringNullableFilter<"SiteIndustry"> | string | null
+    alsoGroupSlugs?: JsonFilter<"SiteIndustry">
+    servedNow?: JsonFilter<"SiteIndustry">
+    slugAliases?: JsonFilter<"SiteIndustry">
     imageUrl?: StringNullableFilter<"SiteIndustry"> | string | null
     calcPrefill?: JsonNullableFilter<"SiteIndustry">
     createdAt?: DateTimeFilter<"SiteIndustry"> | Date | string
     updatedAt?: DateTimeFilter<"SiteIndustry"> | Date | string
+    group?: XOR<SiteIndustryGroupNullableScalarRelationFilter, SiteIndustryGroupWhereInput> | null
     items?: SiteIndustryItemListRelationFilter
     presets?: SiteIndustryPresetListRelationFilter
   }
@@ -178219,10 +181137,22 @@ export namespace Prisma {
     descriptions?: SortOrder
     tagline?: SortOrder
     body?: SortOrder
+    summary?: SortOrder
+    pains?: SortOrder
+    solutions?: SortOrder
+    faq?: SortOrder
+    seo?: SortOrder
+    contentStatus?: SortOrder
+    contentSources?: SortOrder
+    groupSlug?: SortOrderInput | SortOrder
+    alsoGroupSlugs?: SortOrder
+    servedNow?: SortOrder
+    slugAliases?: SortOrder
     imageUrl?: SortOrderInput | SortOrder
     calcPrefill?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    group?: SiteIndustryGroupOrderByWithRelationInput
     items?: SiteIndustryItemOrderByRelationAggregateInput
     presets?: SiteIndustryPresetOrderByRelationAggregateInput
   }
@@ -178239,10 +181169,22 @@ export namespace Prisma {
     descriptions?: JsonFilter<"SiteIndustry">
     tagline?: JsonFilter<"SiteIndustry">
     body?: JsonFilter<"SiteIndustry">
+    summary?: JsonFilter<"SiteIndustry">
+    pains?: JsonFilter<"SiteIndustry">
+    solutions?: JsonFilter<"SiteIndustry">
+    faq?: JsonFilter<"SiteIndustry">
+    seo?: JsonFilter<"SiteIndustry">
+    contentStatus?: StringFilter<"SiteIndustry"> | string
+    contentSources?: JsonFilter<"SiteIndustry">
+    groupSlug?: StringNullableFilter<"SiteIndustry"> | string | null
+    alsoGroupSlugs?: JsonFilter<"SiteIndustry">
+    servedNow?: JsonFilter<"SiteIndustry">
+    slugAliases?: JsonFilter<"SiteIndustry">
     imageUrl?: StringNullableFilter<"SiteIndustry"> | string | null
     calcPrefill?: JsonNullableFilter<"SiteIndustry">
     createdAt?: DateTimeFilter<"SiteIndustry"> | Date | string
     updatedAt?: DateTimeFilter<"SiteIndustry"> | Date | string
+    group?: XOR<SiteIndustryGroupNullableScalarRelationFilter, SiteIndustryGroupWhereInput> | null
     items?: SiteIndustryItemListRelationFilter
     presets?: SiteIndustryPresetListRelationFilter
   }, "slug">
@@ -178256,6 +181198,17 @@ export namespace Prisma {
     descriptions?: SortOrder
     tagline?: SortOrder
     body?: SortOrder
+    summary?: SortOrder
+    pains?: SortOrder
+    solutions?: SortOrder
+    faq?: SortOrder
+    seo?: SortOrder
+    contentStatus?: SortOrder
+    contentSources?: SortOrder
+    groupSlug?: SortOrderInput | SortOrder
+    alsoGroupSlugs?: SortOrder
+    servedNow?: SortOrder
+    slugAliases?: SortOrder
     imageUrl?: SortOrderInput | SortOrder
     calcPrefill?: SortOrderInput | SortOrder
     createdAt?: SortOrder
@@ -178279,6 +181232,17 @@ export namespace Prisma {
     descriptions?: JsonWithAggregatesFilter<"SiteIndustry">
     tagline?: JsonWithAggregatesFilter<"SiteIndustry">
     body?: JsonWithAggregatesFilter<"SiteIndustry">
+    summary?: JsonWithAggregatesFilter<"SiteIndustry">
+    pains?: JsonWithAggregatesFilter<"SiteIndustry">
+    solutions?: JsonWithAggregatesFilter<"SiteIndustry">
+    faq?: JsonWithAggregatesFilter<"SiteIndustry">
+    seo?: JsonWithAggregatesFilter<"SiteIndustry">
+    contentStatus?: StringWithAggregatesFilter<"SiteIndustry"> | string
+    contentSources?: JsonWithAggregatesFilter<"SiteIndustry">
+    groupSlug?: StringNullableWithAggregatesFilter<"SiteIndustry"> | string | null
+    alsoGroupSlugs?: JsonWithAggregatesFilter<"SiteIndustry">
+    servedNow?: JsonWithAggregatesFilter<"SiteIndustry">
+    slugAliases?: JsonWithAggregatesFilter<"SiteIndustry">
     imageUrl?: StringNullableWithAggregatesFilter<"SiteIndustry"> | string | null
     calcPrefill?: JsonNullableWithAggregatesFilter<"SiteIndustry">
     createdAt?: DateTimeWithAggregatesFilter<"SiteIndustry"> | Date | string
@@ -178376,8 +181340,10 @@ export namespace Prisma {
     visibility?: EnumSiteCatalogVisibilityFilter<"SiteIndustryPreset"> | $Enums.SiteCatalogVisibility
     sortOrder?: IntFilter<"SiteIndustryPreset"> | number
     isDefault?: BoolFilter<"SiteIndustryPreset"> | boolean
+    maturity?: EnumSiteCatalogMaturityNullableFilter<"SiteIndustryPreset"> | $Enums.SiteCatalogMaturity | null
     names?: JsonFilter<"SiteIndustryPreset">
     descriptions?: JsonFilter<"SiteIndustryPreset">
+    contentSources?: JsonFilter<"SiteIndustryPreset">
     calcPrefill?: JsonFilter<"SiteIndustryPreset">
     scalePresets?: JsonFilter<"SiteIndustryPreset">
     createdAt?: DateTimeFilter<"SiteIndustryPreset"> | Date | string
@@ -178392,8 +181358,10 @@ export namespace Prisma {
     visibility?: SortOrder
     sortOrder?: SortOrder
     isDefault?: SortOrder
+    maturity?: SortOrderInput | SortOrder
     names?: SortOrder
     descriptions?: SortOrder
+    contentSources?: SortOrder
     calcPrefill?: SortOrder
     scalePresets?: SortOrder
     createdAt?: SortOrder
@@ -178411,8 +181379,10 @@ export namespace Prisma {
     visibility?: EnumSiteCatalogVisibilityFilter<"SiteIndustryPreset"> | $Enums.SiteCatalogVisibility
     sortOrder?: IntFilter<"SiteIndustryPreset"> | number
     isDefault?: BoolFilter<"SiteIndustryPreset"> | boolean
+    maturity?: EnumSiteCatalogMaturityNullableFilter<"SiteIndustryPreset"> | $Enums.SiteCatalogMaturity | null
     names?: JsonFilter<"SiteIndustryPreset">
     descriptions?: JsonFilter<"SiteIndustryPreset">
+    contentSources?: JsonFilter<"SiteIndustryPreset">
     calcPrefill?: JsonFilter<"SiteIndustryPreset">
     scalePresets?: JsonFilter<"SiteIndustryPreset">
     createdAt?: DateTimeFilter<"SiteIndustryPreset"> | Date | string
@@ -178427,8 +181397,10 @@ export namespace Prisma {
     visibility?: SortOrder
     sortOrder?: SortOrder
     isDefault?: SortOrder
+    maturity?: SortOrderInput | SortOrder
     names?: SortOrder
     descriptions?: SortOrder
+    contentSources?: SortOrder
     calcPrefill?: SortOrder
     scalePresets?: SortOrder
     createdAt?: SortOrder
@@ -178450,12 +181422,82 @@ export namespace Prisma {
     visibility?: EnumSiteCatalogVisibilityWithAggregatesFilter<"SiteIndustryPreset"> | $Enums.SiteCatalogVisibility
     sortOrder?: IntWithAggregatesFilter<"SiteIndustryPreset"> | number
     isDefault?: BoolWithAggregatesFilter<"SiteIndustryPreset"> | boolean
+    maturity?: EnumSiteCatalogMaturityNullableWithAggregatesFilter<"SiteIndustryPreset"> | $Enums.SiteCatalogMaturity | null
     names?: JsonWithAggregatesFilter<"SiteIndustryPreset">
     descriptions?: JsonWithAggregatesFilter<"SiteIndustryPreset">
+    contentSources?: JsonWithAggregatesFilter<"SiteIndustryPreset">
     calcPrefill?: JsonWithAggregatesFilter<"SiteIndustryPreset">
     scalePresets?: JsonWithAggregatesFilter<"SiteIndustryPreset">
     createdAt?: DateTimeWithAggregatesFilter<"SiteIndustryPreset"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"SiteIndustryPreset"> | Date | string
+  }
+
+  export type SitePageMetaWhereInput = {
+    AND?: SitePageMetaWhereInput | SitePageMetaWhereInput[]
+    OR?: SitePageMetaWhereInput[]
+    NOT?: SitePageMetaWhereInput | SitePageMetaWhereInput[]
+    pageKey?: StringFilter<"SitePageMeta"> | string
+    locale?: StringFilter<"SitePageMeta"> | string
+    title?: StringFilter<"SitePageMeta"> | string
+    description?: StringFilter<"SitePageMeta"> | string
+    ogImageUrl?: StringNullableFilter<"SitePageMeta"> | string | null
+    noindex?: BoolFilter<"SitePageMeta"> | boolean
+    faq?: JsonFilter<"SitePageMeta">
+    updatedAt?: DateTimeFilter<"SitePageMeta"> | Date | string
+  }
+
+  export type SitePageMetaOrderByWithRelationInput = {
+    pageKey?: SortOrder
+    locale?: SortOrder
+    title?: SortOrder
+    description?: SortOrder
+    ogImageUrl?: SortOrderInput | SortOrder
+    noindex?: SortOrder
+    faq?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SitePageMetaWhereUniqueInput = Prisma.AtLeast<{
+    pageKey_locale?: SitePageMetaPageKeyLocaleCompoundUniqueInput
+    AND?: SitePageMetaWhereInput | SitePageMetaWhereInput[]
+    OR?: SitePageMetaWhereInput[]
+    NOT?: SitePageMetaWhereInput | SitePageMetaWhereInput[]
+    pageKey?: StringFilter<"SitePageMeta"> | string
+    locale?: StringFilter<"SitePageMeta"> | string
+    title?: StringFilter<"SitePageMeta"> | string
+    description?: StringFilter<"SitePageMeta"> | string
+    ogImageUrl?: StringNullableFilter<"SitePageMeta"> | string | null
+    noindex?: BoolFilter<"SitePageMeta"> | boolean
+    faq?: JsonFilter<"SitePageMeta">
+    updatedAt?: DateTimeFilter<"SitePageMeta"> | Date | string
+  }, "pageKey_locale">
+
+  export type SitePageMetaOrderByWithAggregationInput = {
+    pageKey?: SortOrder
+    locale?: SortOrder
+    title?: SortOrder
+    description?: SortOrder
+    ogImageUrl?: SortOrderInput | SortOrder
+    noindex?: SortOrder
+    faq?: SortOrder
+    updatedAt?: SortOrder
+    _count?: SitePageMetaCountOrderByAggregateInput
+    _max?: SitePageMetaMaxOrderByAggregateInput
+    _min?: SitePageMetaMinOrderByAggregateInput
+  }
+
+  export type SitePageMetaScalarWhereWithAggregatesInput = {
+    AND?: SitePageMetaScalarWhereWithAggregatesInput | SitePageMetaScalarWhereWithAggregatesInput[]
+    OR?: SitePageMetaScalarWhereWithAggregatesInput[]
+    NOT?: SitePageMetaScalarWhereWithAggregatesInput | SitePageMetaScalarWhereWithAggregatesInput[]
+    pageKey?: StringWithAggregatesFilter<"SitePageMeta"> | string
+    locale?: StringWithAggregatesFilter<"SitePageMeta"> | string
+    title?: StringWithAggregatesFilter<"SitePageMeta"> | string
+    description?: StringWithAggregatesFilter<"SitePageMeta"> | string
+    ogImageUrl?: StringNullableWithAggregatesFilter<"SitePageMeta"> | string | null
+    noindex?: BoolWithAggregatesFilter<"SitePageMeta"> | boolean
+    faq?: JsonWithAggregatesFilter<"SitePageMeta">
+    updatedAt?: DateTimeWithAggregatesFilter<"SitePageMeta"> | Date | string
   }
 
   export type SiteArchitectureEdgeWhereInput = {
@@ -189644,6 +192686,13 @@ export namespace Prisma {
     descriptions?: JsonNullValueInput | InputJsonValue
     tagline?: JsonNullValueInput | InputJsonValue
     body?: JsonNullValueInput | InputJsonValue
+    summary?: JsonNullValueInput | InputJsonValue
+    features?: JsonNullValueInput | InputJsonValue
+    audience?: JsonNullValueInput | InputJsonValue
+    faq?: JsonNullValueInput | InputJsonValue
+    seo?: JsonNullValueInput | InputJsonValue
+    contentStatus?: string
+    contentSources?: JsonNullValueInput | InputJsonValue
     imageUrl?: string | null
     showOnSite?: boolean
     kind?: string
@@ -189662,6 +192711,13 @@ export namespace Prisma {
     descriptions?: JsonNullValueInput | InputJsonValue
     tagline?: JsonNullValueInput | InputJsonValue
     body?: JsonNullValueInput | InputJsonValue
+    summary?: JsonNullValueInput | InputJsonValue
+    features?: JsonNullValueInput | InputJsonValue
+    audience?: JsonNullValueInput | InputJsonValue
+    faq?: JsonNullValueInput | InputJsonValue
+    seo?: JsonNullValueInput | InputJsonValue
+    contentStatus?: string
+    contentSources?: JsonNullValueInput | InputJsonValue
     imageUrl?: string | null
     showOnSite?: boolean
     kind?: string
@@ -189678,6 +192734,13 @@ export namespace Prisma {
     descriptions?: JsonNullValueInput | InputJsonValue
     tagline?: JsonNullValueInput | InputJsonValue
     body?: JsonNullValueInput | InputJsonValue
+    summary?: JsonNullValueInput | InputJsonValue
+    features?: JsonNullValueInput | InputJsonValue
+    audience?: JsonNullValueInput | InputJsonValue
+    faq?: JsonNullValueInput | InputJsonValue
+    seo?: JsonNullValueInput | InputJsonValue
+    contentStatus?: StringFieldUpdateOperationsInput | string
+    contentSources?: JsonNullValueInput | InputJsonValue
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     showOnSite?: BoolFieldUpdateOperationsInput | boolean
     kind?: StringFieldUpdateOperationsInput | string
@@ -189696,6 +192759,13 @@ export namespace Prisma {
     descriptions?: JsonNullValueInput | InputJsonValue
     tagline?: JsonNullValueInput | InputJsonValue
     body?: JsonNullValueInput | InputJsonValue
+    summary?: JsonNullValueInput | InputJsonValue
+    features?: JsonNullValueInput | InputJsonValue
+    audience?: JsonNullValueInput | InputJsonValue
+    faq?: JsonNullValueInput | InputJsonValue
+    seo?: JsonNullValueInput | InputJsonValue
+    contentStatus?: StringFieldUpdateOperationsInput | string
+    contentSources?: JsonNullValueInput | InputJsonValue
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     showOnSite?: BoolFieldUpdateOperationsInput | boolean
     kind?: StringFieldUpdateOperationsInput | string
@@ -189713,6 +192783,13 @@ export namespace Prisma {
     descriptions?: JsonNullValueInput | InputJsonValue
     tagline?: JsonNullValueInput | InputJsonValue
     body?: JsonNullValueInput | InputJsonValue
+    summary?: JsonNullValueInput | InputJsonValue
+    features?: JsonNullValueInput | InputJsonValue
+    audience?: JsonNullValueInput | InputJsonValue
+    faq?: JsonNullValueInput | InputJsonValue
+    seo?: JsonNullValueInput | InputJsonValue
+    contentStatus?: string
+    contentSources?: JsonNullValueInput | InputJsonValue
     imageUrl?: string | null
     showOnSite?: boolean
     kind?: string
@@ -189729,6 +192806,13 @@ export namespace Prisma {
     descriptions?: JsonNullValueInput | InputJsonValue
     tagline?: JsonNullValueInput | InputJsonValue
     body?: JsonNullValueInput | InputJsonValue
+    summary?: JsonNullValueInput | InputJsonValue
+    features?: JsonNullValueInput | InputJsonValue
+    audience?: JsonNullValueInput | InputJsonValue
+    faq?: JsonNullValueInput | InputJsonValue
+    seo?: JsonNullValueInput | InputJsonValue
+    contentStatus?: StringFieldUpdateOperationsInput | string
+    contentSources?: JsonNullValueInput | InputJsonValue
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     showOnSite?: BoolFieldUpdateOperationsInput | boolean
     kind?: StringFieldUpdateOperationsInput | string
@@ -189746,6 +192830,13 @@ export namespace Prisma {
     descriptions?: JsonNullValueInput | InputJsonValue
     tagline?: JsonNullValueInput | InputJsonValue
     body?: JsonNullValueInput | InputJsonValue
+    summary?: JsonNullValueInput | InputJsonValue
+    features?: JsonNullValueInput | InputJsonValue
+    audience?: JsonNullValueInput | InputJsonValue
+    faq?: JsonNullValueInput | InputJsonValue
+    seo?: JsonNullValueInput | InputJsonValue
+    contentStatus?: StringFieldUpdateOperationsInput | string
+    contentSources?: JsonNullValueInput | InputJsonValue
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     showOnSite?: BoolFieldUpdateOperationsInput | boolean
     kind?: StringFieldUpdateOperationsInput | string
@@ -189761,6 +192852,12 @@ export namespace Prisma {
     descriptions?: JsonNullValueInput | InputJsonValue
     tagline?: JsonNullValueInput | InputJsonValue
     body?: JsonNullValueInput | InputJsonValue
+    priceModel?: string
+    priceUnit?: JsonNullValueInput | InputJsonValue
+    priceNote?: JsonNullValueInput | InputJsonValue
+    features?: JsonNullValueInput | InputJsonValue
+    contentStatus?: string
+    contentSources?: JsonNullValueInput | InputJsonValue
     imageUrl?: string | null
     showAsSubsection?: boolean
     groupKey?: string | null
@@ -189779,6 +192876,12 @@ export namespace Prisma {
     descriptions?: JsonNullValueInput | InputJsonValue
     tagline?: JsonNullValueInput | InputJsonValue
     body?: JsonNullValueInput | InputJsonValue
+    priceModel?: string
+    priceUnit?: JsonNullValueInput | InputJsonValue
+    priceNote?: JsonNullValueInput | InputJsonValue
+    features?: JsonNullValueInput | InputJsonValue
+    contentStatus?: string
+    contentSources?: JsonNullValueInput | InputJsonValue
     imageUrl?: string | null
     showAsSubsection?: boolean
     groupKey?: string | null
@@ -189795,6 +192898,12 @@ export namespace Prisma {
     descriptions?: JsonNullValueInput | InputJsonValue
     tagline?: JsonNullValueInput | InputJsonValue
     body?: JsonNullValueInput | InputJsonValue
+    priceModel?: StringFieldUpdateOperationsInput | string
+    priceUnit?: JsonNullValueInput | InputJsonValue
+    priceNote?: JsonNullValueInput | InputJsonValue
+    features?: JsonNullValueInput | InputJsonValue
+    contentStatus?: StringFieldUpdateOperationsInput | string
+    contentSources?: JsonNullValueInput | InputJsonValue
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     showAsSubsection?: BoolFieldUpdateOperationsInput | boolean
     groupKey?: NullableStringFieldUpdateOperationsInput | string | null
@@ -189813,6 +192922,12 @@ export namespace Prisma {
     descriptions?: JsonNullValueInput | InputJsonValue
     tagline?: JsonNullValueInput | InputJsonValue
     body?: JsonNullValueInput | InputJsonValue
+    priceModel?: StringFieldUpdateOperationsInput | string
+    priceUnit?: JsonNullValueInput | InputJsonValue
+    priceNote?: JsonNullValueInput | InputJsonValue
+    features?: JsonNullValueInput | InputJsonValue
+    contentStatus?: StringFieldUpdateOperationsInput | string
+    contentSources?: JsonNullValueInput | InputJsonValue
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     showAsSubsection?: BoolFieldUpdateOperationsInput | boolean
     groupKey?: NullableStringFieldUpdateOperationsInput | string | null
@@ -189830,6 +192945,12 @@ export namespace Prisma {
     descriptions?: JsonNullValueInput | InputJsonValue
     tagline?: JsonNullValueInput | InputJsonValue
     body?: JsonNullValueInput | InputJsonValue
+    priceModel?: string
+    priceUnit?: JsonNullValueInput | InputJsonValue
+    priceNote?: JsonNullValueInput | InputJsonValue
+    features?: JsonNullValueInput | InputJsonValue
+    contentStatus?: string
+    contentSources?: JsonNullValueInput | InputJsonValue
     imageUrl?: string | null
     showAsSubsection?: boolean
     groupKey?: string | null
@@ -189846,6 +192967,12 @@ export namespace Prisma {
     descriptions?: JsonNullValueInput | InputJsonValue
     tagline?: JsonNullValueInput | InputJsonValue
     body?: JsonNullValueInput | InputJsonValue
+    priceModel?: StringFieldUpdateOperationsInput | string
+    priceUnit?: JsonNullValueInput | InputJsonValue
+    priceNote?: JsonNullValueInput | InputJsonValue
+    features?: JsonNullValueInput | InputJsonValue
+    contentStatus?: StringFieldUpdateOperationsInput | string
+    contentSources?: JsonNullValueInput | InputJsonValue
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     showAsSubsection?: BoolFieldUpdateOperationsInput | boolean
     groupKey?: NullableStringFieldUpdateOperationsInput | string | null
@@ -189863,10 +192990,90 @@ export namespace Prisma {
     descriptions?: JsonNullValueInput | InputJsonValue
     tagline?: JsonNullValueInput | InputJsonValue
     body?: JsonNullValueInput | InputJsonValue
+    priceModel?: StringFieldUpdateOperationsInput | string
+    priceUnit?: JsonNullValueInput | InputJsonValue
+    priceNote?: JsonNullValueInput | InputJsonValue
+    features?: JsonNullValueInput | InputJsonValue
+    contentStatus?: StringFieldUpdateOperationsInput | string
+    contentSources?: JsonNullValueInput | InputJsonValue
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     showAsSubsection?: BoolFieldUpdateOperationsInput | boolean
     groupKey?: NullableStringFieldUpdateOperationsInput | string | null
     groupNames?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SiteIndustryGroupCreateInput = {
+    slug: string
+    names?: JsonNullValueInput | InputJsonValue
+    descriptions?: JsonNullValueInput | InputJsonValue
+    sortOrder?: number
+    visibility?: $Enums.SiteCatalogVisibility
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    industries?: SiteIndustryCreateNestedManyWithoutGroupInput
+  }
+
+  export type SiteIndustryGroupUncheckedCreateInput = {
+    slug: string
+    names?: JsonNullValueInput | InputJsonValue
+    descriptions?: JsonNullValueInput | InputJsonValue
+    sortOrder?: number
+    visibility?: $Enums.SiteCatalogVisibility
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    industries?: SiteIndustryUncheckedCreateNestedManyWithoutGroupInput
+  }
+
+  export type SiteIndustryGroupUpdateInput = {
+    slug?: StringFieldUpdateOperationsInput | string
+    names?: JsonNullValueInput | InputJsonValue
+    descriptions?: JsonNullValueInput | InputJsonValue
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    visibility?: EnumSiteCatalogVisibilityFieldUpdateOperationsInput | $Enums.SiteCatalogVisibility
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    industries?: SiteIndustryUpdateManyWithoutGroupNestedInput
+  }
+
+  export type SiteIndustryGroupUncheckedUpdateInput = {
+    slug?: StringFieldUpdateOperationsInput | string
+    names?: JsonNullValueInput | InputJsonValue
+    descriptions?: JsonNullValueInput | InputJsonValue
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    visibility?: EnumSiteCatalogVisibilityFieldUpdateOperationsInput | $Enums.SiteCatalogVisibility
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    industries?: SiteIndustryUncheckedUpdateManyWithoutGroupNestedInput
+  }
+
+  export type SiteIndustryGroupCreateManyInput = {
+    slug: string
+    names?: JsonNullValueInput | InputJsonValue
+    descriptions?: JsonNullValueInput | InputJsonValue
+    sortOrder?: number
+    visibility?: $Enums.SiteCatalogVisibility
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SiteIndustryGroupUpdateManyMutationInput = {
+    slug?: StringFieldUpdateOperationsInput | string
+    names?: JsonNullValueInput | InputJsonValue
+    descriptions?: JsonNullValueInput | InputJsonValue
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    visibility?: EnumSiteCatalogVisibilityFieldUpdateOperationsInput | $Enums.SiteCatalogVisibility
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SiteIndustryGroupUncheckedUpdateManyInput = {
+    slug?: StringFieldUpdateOperationsInput | string
+    names?: JsonNullValueInput | InputJsonValue
+    descriptions?: JsonNullValueInput | InputJsonValue
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    visibility?: EnumSiteCatalogVisibilityFieldUpdateOperationsInput | $Enums.SiteCatalogVisibility
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -189880,10 +193087,21 @@ export namespace Prisma {
     descriptions?: JsonNullValueInput | InputJsonValue
     tagline?: JsonNullValueInput | InputJsonValue
     body?: JsonNullValueInput | InputJsonValue
+    summary?: JsonNullValueInput | InputJsonValue
+    pains?: JsonNullValueInput | InputJsonValue
+    solutions?: JsonNullValueInput | InputJsonValue
+    faq?: JsonNullValueInput | InputJsonValue
+    seo?: JsonNullValueInput | InputJsonValue
+    contentStatus?: string
+    contentSources?: JsonNullValueInput | InputJsonValue
+    alsoGroupSlugs?: JsonNullValueInput | InputJsonValue
+    servedNow?: JsonNullValueInput | InputJsonValue
+    slugAliases?: JsonNullValueInput | InputJsonValue
     imageUrl?: string | null
     calcPrefill?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    group?: SiteIndustryGroupCreateNestedOneWithoutIndustriesInput
     items?: SiteIndustryItemCreateNestedManyWithoutIndustryInput
     presets?: SiteIndustryPresetCreateNestedManyWithoutIndustryInput
   }
@@ -189897,6 +193115,17 @@ export namespace Prisma {
     descriptions?: JsonNullValueInput | InputJsonValue
     tagline?: JsonNullValueInput | InputJsonValue
     body?: JsonNullValueInput | InputJsonValue
+    summary?: JsonNullValueInput | InputJsonValue
+    pains?: JsonNullValueInput | InputJsonValue
+    solutions?: JsonNullValueInput | InputJsonValue
+    faq?: JsonNullValueInput | InputJsonValue
+    seo?: JsonNullValueInput | InputJsonValue
+    contentStatus?: string
+    contentSources?: JsonNullValueInput | InputJsonValue
+    groupSlug?: string | null
+    alsoGroupSlugs?: JsonNullValueInput | InputJsonValue
+    servedNow?: JsonNullValueInput | InputJsonValue
+    slugAliases?: JsonNullValueInput | InputJsonValue
     imageUrl?: string | null
     calcPrefill?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
@@ -189914,10 +193143,21 @@ export namespace Prisma {
     descriptions?: JsonNullValueInput | InputJsonValue
     tagline?: JsonNullValueInput | InputJsonValue
     body?: JsonNullValueInput | InputJsonValue
+    summary?: JsonNullValueInput | InputJsonValue
+    pains?: JsonNullValueInput | InputJsonValue
+    solutions?: JsonNullValueInput | InputJsonValue
+    faq?: JsonNullValueInput | InputJsonValue
+    seo?: JsonNullValueInput | InputJsonValue
+    contentStatus?: StringFieldUpdateOperationsInput | string
+    contentSources?: JsonNullValueInput | InputJsonValue
+    alsoGroupSlugs?: JsonNullValueInput | InputJsonValue
+    servedNow?: JsonNullValueInput | InputJsonValue
+    slugAliases?: JsonNullValueInput | InputJsonValue
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     calcPrefill?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    group?: SiteIndustryGroupUpdateOneWithoutIndustriesNestedInput
     items?: SiteIndustryItemUpdateManyWithoutIndustryNestedInput
     presets?: SiteIndustryPresetUpdateManyWithoutIndustryNestedInput
   }
@@ -189931,6 +193171,17 @@ export namespace Prisma {
     descriptions?: JsonNullValueInput | InputJsonValue
     tagline?: JsonNullValueInput | InputJsonValue
     body?: JsonNullValueInput | InputJsonValue
+    summary?: JsonNullValueInput | InputJsonValue
+    pains?: JsonNullValueInput | InputJsonValue
+    solutions?: JsonNullValueInput | InputJsonValue
+    faq?: JsonNullValueInput | InputJsonValue
+    seo?: JsonNullValueInput | InputJsonValue
+    contentStatus?: StringFieldUpdateOperationsInput | string
+    contentSources?: JsonNullValueInput | InputJsonValue
+    groupSlug?: NullableStringFieldUpdateOperationsInput | string | null
+    alsoGroupSlugs?: JsonNullValueInput | InputJsonValue
+    servedNow?: JsonNullValueInput | InputJsonValue
+    slugAliases?: JsonNullValueInput | InputJsonValue
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     calcPrefill?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -189948,6 +193199,17 @@ export namespace Prisma {
     descriptions?: JsonNullValueInput | InputJsonValue
     tagline?: JsonNullValueInput | InputJsonValue
     body?: JsonNullValueInput | InputJsonValue
+    summary?: JsonNullValueInput | InputJsonValue
+    pains?: JsonNullValueInput | InputJsonValue
+    solutions?: JsonNullValueInput | InputJsonValue
+    faq?: JsonNullValueInput | InputJsonValue
+    seo?: JsonNullValueInput | InputJsonValue
+    contentStatus?: string
+    contentSources?: JsonNullValueInput | InputJsonValue
+    groupSlug?: string | null
+    alsoGroupSlugs?: JsonNullValueInput | InputJsonValue
+    servedNow?: JsonNullValueInput | InputJsonValue
+    slugAliases?: JsonNullValueInput | InputJsonValue
     imageUrl?: string | null
     calcPrefill?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
@@ -189963,6 +193225,16 @@ export namespace Prisma {
     descriptions?: JsonNullValueInput | InputJsonValue
     tagline?: JsonNullValueInput | InputJsonValue
     body?: JsonNullValueInput | InputJsonValue
+    summary?: JsonNullValueInput | InputJsonValue
+    pains?: JsonNullValueInput | InputJsonValue
+    solutions?: JsonNullValueInput | InputJsonValue
+    faq?: JsonNullValueInput | InputJsonValue
+    seo?: JsonNullValueInput | InputJsonValue
+    contentStatus?: StringFieldUpdateOperationsInput | string
+    contentSources?: JsonNullValueInput | InputJsonValue
+    alsoGroupSlugs?: JsonNullValueInput | InputJsonValue
+    servedNow?: JsonNullValueInput | InputJsonValue
+    slugAliases?: JsonNullValueInput | InputJsonValue
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     calcPrefill?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -189978,6 +193250,17 @@ export namespace Prisma {
     descriptions?: JsonNullValueInput | InputJsonValue
     tagline?: JsonNullValueInput | InputJsonValue
     body?: JsonNullValueInput | InputJsonValue
+    summary?: JsonNullValueInput | InputJsonValue
+    pains?: JsonNullValueInput | InputJsonValue
+    solutions?: JsonNullValueInput | InputJsonValue
+    faq?: JsonNullValueInput | InputJsonValue
+    seo?: JsonNullValueInput | InputJsonValue
+    contentStatus?: StringFieldUpdateOperationsInput | string
+    contentSources?: JsonNullValueInput | InputJsonValue
+    groupSlug?: NullableStringFieldUpdateOperationsInput | string | null
+    alsoGroupSlugs?: JsonNullValueInput | InputJsonValue
+    servedNow?: JsonNullValueInput | InputJsonValue
+    slugAliases?: JsonNullValueInput | InputJsonValue
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     calcPrefill?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -190072,8 +193355,10 @@ export namespace Prisma {
     visibility?: $Enums.SiteCatalogVisibility
     sortOrder?: number
     isDefault?: boolean
+    maturity?: $Enums.SiteCatalogMaturity | null
     names?: JsonNullValueInput | InputJsonValue
     descriptions?: JsonNullValueInput | InputJsonValue
+    contentSources?: JsonNullValueInput | InputJsonValue
     calcPrefill?: JsonNullValueInput | InputJsonValue
     scalePresets?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
@@ -190088,8 +193373,10 @@ export namespace Prisma {
     visibility?: $Enums.SiteCatalogVisibility
     sortOrder?: number
     isDefault?: boolean
+    maturity?: $Enums.SiteCatalogMaturity | null
     names?: JsonNullValueInput | InputJsonValue
     descriptions?: JsonNullValueInput | InputJsonValue
+    contentSources?: JsonNullValueInput | InputJsonValue
     calcPrefill?: JsonNullValueInput | InputJsonValue
     scalePresets?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
@@ -190102,8 +193389,10 @@ export namespace Prisma {
     visibility?: EnumSiteCatalogVisibilityFieldUpdateOperationsInput | $Enums.SiteCatalogVisibility
     sortOrder?: IntFieldUpdateOperationsInput | number
     isDefault?: BoolFieldUpdateOperationsInput | boolean
+    maturity?: NullableEnumSiteCatalogMaturityFieldUpdateOperationsInput | $Enums.SiteCatalogMaturity | null
     names?: JsonNullValueInput | InputJsonValue
     descriptions?: JsonNullValueInput | InputJsonValue
+    contentSources?: JsonNullValueInput | InputJsonValue
     calcPrefill?: JsonNullValueInput | InputJsonValue
     scalePresets?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -190118,8 +193407,10 @@ export namespace Prisma {
     visibility?: EnumSiteCatalogVisibilityFieldUpdateOperationsInput | $Enums.SiteCatalogVisibility
     sortOrder?: IntFieldUpdateOperationsInput | number
     isDefault?: BoolFieldUpdateOperationsInput | boolean
+    maturity?: NullableEnumSiteCatalogMaturityFieldUpdateOperationsInput | $Enums.SiteCatalogMaturity | null
     names?: JsonNullValueInput | InputJsonValue
     descriptions?: JsonNullValueInput | InputJsonValue
+    contentSources?: JsonNullValueInput | InputJsonValue
     calcPrefill?: JsonNullValueInput | InputJsonValue
     scalePresets?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -190133,8 +193424,10 @@ export namespace Prisma {
     visibility?: $Enums.SiteCatalogVisibility
     sortOrder?: number
     isDefault?: boolean
+    maturity?: $Enums.SiteCatalogMaturity | null
     names?: JsonNullValueInput | InputJsonValue
     descriptions?: JsonNullValueInput | InputJsonValue
+    contentSources?: JsonNullValueInput | InputJsonValue
     calcPrefill?: JsonNullValueInput | InputJsonValue
     scalePresets?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
@@ -190147,8 +193440,10 @@ export namespace Prisma {
     visibility?: EnumSiteCatalogVisibilityFieldUpdateOperationsInput | $Enums.SiteCatalogVisibility
     sortOrder?: IntFieldUpdateOperationsInput | number
     isDefault?: BoolFieldUpdateOperationsInput | boolean
+    maturity?: NullableEnumSiteCatalogMaturityFieldUpdateOperationsInput | $Enums.SiteCatalogMaturity | null
     names?: JsonNullValueInput | InputJsonValue
     descriptions?: JsonNullValueInput | InputJsonValue
+    contentSources?: JsonNullValueInput | InputJsonValue
     calcPrefill?: JsonNullValueInput | InputJsonValue
     scalePresets?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -190162,11 +193457,90 @@ export namespace Prisma {
     visibility?: EnumSiteCatalogVisibilityFieldUpdateOperationsInput | $Enums.SiteCatalogVisibility
     sortOrder?: IntFieldUpdateOperationsInput | number
     isDefault?: BoolFieldUpdateOperationsInput | boolean
+    maturity?: NullableEnumSiteCatalogMaturityFieldUpdateOperationsInput | $Enums.SiteCatalogMaturity | null
     names?: JsonNullValueInput | InputJsonValue
     descriptions?: JsonNullValueInput | InputJsonValue
+    contentSources?: JsonNullValueInput | InputJsonValue
     calcPrefill?: JsonNullValueInput | InputJsonValue
     scalePresets?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SitePageMetaCreateInput = {
+    pageKey: string
+    locale: string
+    title: string
+    description: string
+    ogImageUrl?: string | null
+    noindex?: boolean
+    faq?: JsonNullValueInput | InputJsonValue
+    updatedAt?: Date | string
+  }
+
+  export type SitePageMetaUncheckedCreateInput = {
+    pageKey: string
+    locale: string
+    title: string
+    description: string
+    ogImageUrl?: string | null
+    noindex?: boolean
+    faq?: JsonNullValueInput | InputJsonValue
+    updatedAt?: Date | string
+  }
+
+  export type SitePageMetaUpdateInput = {
+    pageKey?: StringFieldUpdateOperationsInput | string
+    locale?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    ogImageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    noindex?: BoolFieldUpdateOperationsInput | boolean
+    faq?: JsonNullValueInput | InputJsonValue
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SitePageMetaUncheckedUpdateInput = {
+    pageKey?: StringFieldUpdateOperationsInput | string
+    locale?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    ogImageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    noindex?: BoolFieldUpdateOperationsInput | boolean
+    faq?: JsonNullValueInput | InputJsonValue
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SitePageMetaCreateManyInput = {
+    pageKey: string
+    locale: string
+    title: string
+    description: string
+    ogImageUrl?: string | null
+    noindex?: boolean
+    faq?: JsonNullValueInput | InputJsonValue
+    updatedAt?: Date | string
+  }
+
+  export type SitePageMetaUpdateManyMutationInput = {
+    pageKey?: StringFieldUpdateOperationsInput | string
+    locale?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    ogImageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    noindex?: BoolFieldUpdateOperationsInput | boolean
+    faq?: JsonNullValueInput | InputJsonValue
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SitePageMetaUncheckedUpdateManyInput = {
+    pageKey?: StringFieldUpdateOperationsInput | string
+    locale?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    ogImageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    noindex?: BoolFieldUpdateOperationsInput | boolean
+    faq?: JsonNullValueInput | InputJsonValue
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -202417,6 +205791,13 @@ export namespace Prisma {
     descriptions?: SortOrder
     tagline?: SortOrder
     body?: SortOrder
+    summary?: SortOrder
+    features?: SortOrder
+    audience?: SortOrder
+    faq?: SortOrder
+    seo?: SortOrder
+    contentStatus?: SortOrder
+    contentSources?: SortOrder
     imageUrl?: SortOrder
     showOnSite?: SortOrder
     kind?: SortOrder
@@ -202434,6 +205815,7 @@ export namespace Prisma {
     visibility?: SortOrder
     maturity?: SortOrder
     sortOrder?: SortOrder
+    contentStatus?: SortOrder
     imageUrl?: SortOrder
     showOnSite?: SortOrder
     kind?: SortOrder
@@ -202447,6 +205829,7 @@ export namespace Prisma {
     visibility?: SortOrder
     maturity?: SortOrder
     sortOrder?: SortOrder
+    contentStatus?: SortOrder
     imageUrl?: SortOrder
     showOnSite?: SortOrder
     kind?: SortOrder
@@ -202525,6 +205908,12 @@ export namespace Prisma {
     descriptions?: SortOrder
     tagline?: SortOrder
     body?: SortOrder
+    priceModel?: SortOrder
+    priceUnit?: SortOrder
+    priceNote?: SortOrder
+    features?: SortOrder
+    contentStatus?: SortOrder
+    contentSources?: SortOrder
     imageUrl?: SortOrder
     showAsSubsection?: SortOrder
     groupKey?: SortOrder
@@ -202542,6 +205931,8 @@ export namespace Prisma {
     visibility?: SortOrder
     maturity?: SortOrder
     sortOrder?: SortOrder
+    priceModel?: SortOrder
+    contentStatus?: SortOrder
     imageUrl?: SortOrder
     showAsSubsection?: SortOrder
     groupKey?: SortOrder
@@ -202554,6 +205945,8 @@ export namespace Prisma {
     visibility?: SortOrder
     maturity?: SortOrder
     sortOrder?: SortOrder
+    priceModel?: SortOrder
+    contentStatus?: SortOrder
     imageUrl?: SortOrder
     showAsSubsection?: SortOrder
     groupKey?: SortOrder
@@ -202575,6 +205968,55 @@ export namespace Prisma {
     _max?: NestedEnumSiteCatalogMaturityNullableFilter<$PrismaModel>
   }
 
+  export type SiteIndustryListRelationFilter = {
+    every?: SiteIndustryWhereInput
+    some?: SiteIndustryWhereInput
+    none?: SiteIndustryWhereInput
+  }
+
+  export type SiteIndustryOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type SiteIndustryGroupCountOrderByAggregateInput = {
+    slug?: SortOrder
+    names?: SortOrder
+    descriptions?: SortOrder
+    sortOrder?: SortOrder
+    visibility?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SiteIndustryGroupAvgOrderByAggregateInput = {
+    sortOrder?: SortOrder
+  }
+
+  export type SiteIndustryGroupMaxOrderByAggregateInput = {
+    slug?: SortOrder
+    sortOrder?: SortOrder
+    visibility?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SiteIndustryGroupMinOrderByAggregateInput = {
+    slug?: SortOrder
+    sortOrder?: SortOrder
+    visibility?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SiteIndustryGroupSumOrderByAggregateInput = {
+    sortOrder?: SortOrder
+  }
+
+  export type SiteIndustryGroupNullableScalarRelationFilter = {
+    is?: SiteIndustryGroupWhereInput | null
+    isNot?: SiteIndustryGroupWhereInput | null
+  }
+
   export type SiteIndustryPresetListRelationFilter = {
     every?: SiteIndustryPresetWhereInput
     some?: SiteIndustryPresetWhereInput
@@ -202594,6 +206036,17 @@ export namespace Prisma {
     descriptions?: SortOrder
     tagline?: SortOrder
     body?: SortOrder
+    summary?: SortOrder
+    pains?: SortOrder
+    solutions?: SortOrder
+    faq?: SortOrder
+    seo?: SortOrder
+    contentStatus?: SortOrder
+    contentSources?: SortOrder
+    groupSlug?: SortOrder
+    alsoGroupSlugs?: SortOrder
+    servedNow?: SortOrder
+    slugAliases?: SortOrder
     imageUrl?: SortOrder
     calcPrefill?: SortOrder
     createdAt?: SortOrder
@@ -202609,6 +206062,8 @@ export namespace Prisma {
     visibility?: SortOrder
     maturityOverride?: SortOrder
     sortOrder?: SortOrder
+    contentStatus?: SortOrder
+    groupSlug?: SortOrder
     imageUrl?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -202619,6 +206074,8 @@ export namespace Prisma {
     visibility?: SortOrder
     maturityOverride?: SortOrder
     sortOrder?: SortOrder
+    contentStatus?: SortOrder
+    groupSlug?: SortOrder
     imageUrl?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -202707,8 +206164,10 @@ export namespace Prisma {
     visibility?: SortOrder
     sortOrder?: SortOrder
     isDefault?: SortOrder
+    maturity?: SortOrder
     names?: SortOrder
     descriptions?: SortOrder
+    contentSources?: SortOrder
     calcPrefill?: SortOrder
     scalePresets?: SortOrder
     createdAt?: SortOrder
@@ -202726,6 +206185,7 @@ export namespace Prisma {
     visibility?: SortOrder
     sortOrder?: SortOrder
     isDefault?: SortOrder
+    maturity?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -202737,12 +206197,49 @@ export namespace Prisma {
     visibility?: SortOrder
     sortOrder?: SortOrder
     isDefault?: SortOrder
+    maturity?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
 
   export type SiteIndustryPresetSumOrderByAggregateInput = {
     sortOrder?: SortOrder
+  }
+
+  export type SitePageMetaPageKeyLocaleCompoundUniqueInput = {
+    pageKey: string
+    locale: string
+  }
+
+  export type SitePageMetaCountOrderByAggregateInput = {
+    pageKey?: SortOrder
+    locale?: SortOrder
+    title?: SortOrder
+    description?: SortOrder
+    ogImageUrl?: SortOrder
+    noindex?: SortOrder
+    faq?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SitePageMetaMaxOrderByAggregateInput = {
+    pageKey?: SortOrder
+    locale?: SortOrder
+    title?: SortOrder
+    description?: SortOrder
+    ogImageUrl?: SortOrder
+    noindex?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SitePageMetaMinOrderByAggregateInput = {
+    pageKey?: SortOrder
+    locale?: SortOrder
+    title?: SortOrder
+    description?: SortOrder
+    ogImageUrl?: SortOrder
+    noindex?: SortOrder
+    updatedAt?: SortOrder
   }
 
   export type EnumSiteArchitectureEdgeKindFilter<$PrismaModel = never> = {
@@ -211016,6 +214513,54 @@ export namespace Prisma {
     update?: XOR<XOR<PricingModuleUpdateToOneWithWhereWithoutPublicProfileInput, PricingModuleUpdateWithoutPublicProfileInput>, PricingModuleUncheckedUpdateWithoutPublicProfileInput>
   }
 
+  export type SiteIndustryCreateNestedManyWithoutGroupInput = {
+    create?: XOR<SiteIndustryCreateWithoutGroupInput, SiteIndustryUncheckedCreateWithoutGroupInput> | SiteIndustryCreateWithoutGroupInput[] | SiteIndustryUncheckedCreateWithoutGroupInput[]
+    connectOrCreate?: SiteIndustryCreateOrConnectWithoutGroupInput | SiteIndustryCreateOrConnectWithoutGroupInput[]
+    createMany?: SiteIndustryCreateManyGroupInputEnvelope
+    connect?: SiteIndustryWhereUniqueInput | SiteIndustryWhereUniqueInput[]
+  }
+
+  export type SiteIndustryUncheckedCreateNestedManyWithoutGroupInput = {
+    create?: XOR<SiteIndustryCreateWithoutGroupInput, SiteIndustryUncheckedCreateWithoutGroupInput> | SiteIndustryCreateWithoutGroupInput[] | SiteIndustryUncheckedCreateWithoutGroupInput[]
+    connectOrCreate?: SiteIndustryCreateOrConnectWithoutGroupInput | SiteIndustryCreateOrConnectWithoutGroupInput[]
+    createMany?: SiteIndustryCreateManyGroupInputEnvelope
+    connect?: SiteIndustryWhereUniqueInput | SiteIndustryWhereUniqueInput[]
+  }
+
+  export type SiteIndustryUpdateManyWithoutGroupNestedInput = {
+    create?: XOR<SiteIndustryCreateWithoutGroupInput, SiteIndustryUncheckedCreateWithoutGroupInput> | SiteIndustryCreateWithoutGroupInput[] | SiteIndustryUncheckedCreateWithoutGroupInput[]
+    connectOrCreate?: SiteIndustryCreateOrConnectWithoutGroupInput | SiteIndustryCreateOrConnectWithoutGroupInput[]
+    upsert?: SiteIndustryUpsertWithWhereUniqueWithoutGroupInput | SiteIndustryUpsertWithWhereUniqueWithoutGroupInput[]
+    createMany?: SiteIndustryCreateManyGroupInputEnvelope
+    set?: SiteIndustryWhereUniqueInput | SiteIndustryWhereUniqueInput[]
+    disconnect?: SiteIndustryWhereUniqueInput | SiteIndustryWhereUniqueInput[]
+    delete?: SiteIndustryWhereUniqueInput | SiteIndustryWhereUniqueInput[]
+    connect?: SiteIndustryWhereUniqueInput | SiteIndustryWhereUniqueInput[]
+    update?: SiteIndustryUpdateWithWhereUniqueWithoutGroupInput | SiteIndustryUpdateWithWhereUniqueWithoutGroupInput[]
+    updateMany?: SiteIndustryUpdateManyWithWhereWithoutGroupInput | SiteIndustryUpdateManyWithWhereWithoutGroupInput[]
+    deleteMany?: SiteIndustryScalarWhereInput | SiteIndustryScalarWhereInput[]
+  }
+
+  export type SiteIndustryUncheckedUpdateManyWithoutGroupNestedInput = {
+    create?: XOR<SiteIndustryCreateWithoutGroupInput, SiteIndustryUncheckedCreateWithoutGroupInput> | SiteIndustryCreateWithoutGroupInput[] | SiteIndustryUncheckedCreateWithoutGroupInput[]
+    connectOrCreate?: SiteIndustryCreateOrConnectWithoutGroupInput | SiteIndustryCreateOrConnectWithoutGroupInput[]
+    upsert?: SiteIndustryUpsertWithWhereUniqueWithoutGroupInput | SiteIndustryUpsertWithWhereUniqueWithoutGroupInput[]
+    createMany?: SiteIndustryCreateManyGroupInputEnvelope
+    set?: SiteIndustryWhereUniqueInput | SiteIndustryWhereUniqueInput[]
+    disconnect?: SiteIndustryWhereUniqueInput | SiteIndustryWhereUniqueInput[]
+    delete?: SiteIndustryWhereUniqueInput | SiteIndustryWhereUniqueInput[]
+    connect?: SiteIndustryWhereUniqueInput | SiteIndustryWhereUniqueInput[]
+    update?: SiteIndustryUpdateWithWhereUniqueWithoutGroupInput | SiteIndustryUpdateWithWhereUniqueWithoutGroupInput[]
+    updateMany?: SiteIndustryUpdateManyWithWhereWithoutGroupInput | SiteIndustryUpdateManyWithWhereWithoutGroupInput[]
+    deleteMany?: SiteIndustryScalarWhereInput | SiteIndustryScalarWhereInput[]
+  }
+
+  export type SiteIndustryGroupCreateNestedOneWithoutIndustriesInput = {
+    create?: XOR<SiteIndustryGroupCreateWithoutIndustriesInput, SiteIndustryGroupUncheckedCreateWithoutIndustriesInput>
+    connectOrCreate?: SiteIndustryGroupCreateOrConnectWithoutIndustriesInput
+    connect?: SiteIndustryGroupWhereUniqueInput
+  }
+
   export type SiteIndustryItemCreateNestedManyWithoutIndustryInput = {
     create?: XOR<SiteIndustryItemCreateWithoutIndustryInput, SiteIndustryItemUncheckedCreateWithoutIndustryInput> | SiteIndustryItemCreateWithoutIndustryInput[] | SiteIndustryItemUncheckedCreateWithoutIndustryInput[]
     connectOrCreate?: SiteIndustryItemCreateOrConnectWithoutIndustryInput | SiteIndustryItemCreateOrConnectWithoutIndustryInput[]
@@ -211042,6 +214587,16 @@ export namespace Prisma {
     connectOrCreate?: SiteIndustryPresetCreateOrConnectWithoutIndustryInput | SiteIndustryPresetCreateOrConnectWithoutIndustryInput[]
     createMany?: SiteIndustryPresetCreateManyIndustryInputEnvelope
     connect?: SiteIndustryPresetWhereUniqueInput | SiteIndustryPresetWhereUniqueInput[]
+  }
+
+  export type SiteIndustryGroupUpdateOneWithoutIndustriesNestedInput = {
+    create?: XOR<SiteIndustryGroupCreateWithoutIndustriesInput, SiteIndustryGroupUncheckedCreateWithoutIndustriesInput>
+    connectOrCreate?: SiteIndustryGroupCreateOrConnectWithoutIndustriesInput
+    upsert?: SiteIndustryGroupUpsertWithoutIndustriesInput
+    disconnect?: SiteIndustryGroupWhereInput | boolean
+    delete?: SiteIndustryGroupWhereInput | boolean
+    connect?: SiteIndustryGroupWhereUniqueInput
+    update?: XOR<XOR<SiteIndustryGroupUpdateToOneWithWhereWithoutIndustriesInput, SiteIndustryGroupUpdateWithoutIndustriesInput>, SiteIndustryGroupUncheckedUpdateWithoutIndustriesInput>
   }
 
   export type SiteIndustryItemUpdateManyWithoutIndustryNestedInput = {
@@ -226292,6 +229847,12 @@ export namespace Prisma {
     descriptions?: JsonNullValueInput | InputJsonValue
     tagline?: JsonNullValueInput | InputJsonValue
     body?: JsonNullValueInput | InputJsonValue
+    priceModel?: string
+    priceUnit?: JsonNullValueInput | InputJsonValue
+    priceNote?: JsonNullValueInput | InputJsonValue
+    features?: JsonNullValueInput | InputJsonValue
+    contentStatus?: string
+    contentSources?: JsonNullValueInput | InputJsonValue
     imageUrl?: string | null
     showAsSubsection?: boolean
     groupKey?: string | null
@@ -226308,6 +229869,12 @@ export namespace Prisma {
     descriptions?: JsonNullValueInput | InputJsonValue
     tagline?: JsonNullValueInput | InputJsonValue
     body?: JsonNullValueInput | InputJsonValue
+    priceModel?: string
+    priceUnit?: JsonNullValueInput | InputJsonValue
+    priceNote?: JsonNullValueInput | InputJsonValue
+    features?: JsonNullValueInput | InputJsonValue
+    contentStatus?: string
+    contentSources?: JsonNullValueInput | InputJsonValue
     imageUrl?: string | null
     showAsSubsection?: boolean
     groupKey?: string | null
@@ -226377,6 +229944,12 @@ export namespace Prisma {
     descriptions?: JsonNullValueInput | InputJsonValue
     tagline?: JsonNullValueInput | InputJsonValue
     body?: JsonNullValueInput | InputJsonValue
+    priceModel?: StringFieldUpdateOperationsInput | string
+    priceUnit?: JsonNullValueInput | InputJsonValue
+    priceNote?: JsonNullValueInput | InputJsonValue
+    features?: JsonNullValueInput | InputJsonValue
+    contentStatus?: StringFieldUpdateOperationsInput | string
+    contentSources?: JsonNullValueInput | InputJsonValue
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     showAsSubsection?: BoolFieldUpdateOperationsInput | boolean
     groupKey?: NullableStringFieldUpdateOperationsInput | string | null
@@ -226393,6 +229966,12 @@ export namespace Prisma {
     descriptions?: JsonNullValueInput | InputJsonValue
     tagline?: JsonNullValueInput | InputJsonValue
     body?: JsonNullValueInput | InputJsonValue
+    priceModel?: StringFieldUpdateOperationsInput | string
+    priceUnit?: JsonNullValueInput | InputJsonValue
+    priceNote?: JsonNullValueInput | InputJsonValue
+    features?: JsonNullValueInput | InputJsonValue
+    contentStatus?: StringFieldUpdateOperationsInput | string
+    contentSources?: JsonNullValueInput | InputJsonValue
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     showAsSubsection?: BoolFieldUpdateOperationsInput | boolean
     groupKey?: NullableStringFieldUpdateOperationsInput | string | null
@@ -226506,6 +230085,13 @@ export namespace Prisma {
     descriptions?: JsonNullValueInput | InputJsonValue
     tagline?: JsonNullValueInput | InputJsonValue
     body?: JsonNullValueInput | InputJsonValue
+    summary?: JsonNullValueInput | InputJsonValue
+    features?: JsonNullValueInput | InputJsonValue
+    audience?: JsonNullValueInput | InputJsonValue
+    faq?: JsonNullValueInput | InputJsonValue
+    seo?: JsonNullValueInput | InputJsonValue
+    contentStatus?: string
+    contentSources?: JsonNullValueInput | InputJsonValue
     imageUrl?: string | null
     showOnSite?: boolean
     kind?: string
@@ -226522,6 +230108,13 @@ export namespace Prisma {
     descriptions?: JsonNullValueInput | InputJsonValue
     tagline?: JsonNullValueInput | InputJsonValue
     body?: JsonNullValueInput | InputJsonValue
+    summary?: JsonNullValueInput | InputJsonValue
+    features?: JsonNullValueInput | InputJsonValue
+    audience?: JsonNullValueInput | InputJsonValue
+    faq?: JsonNullValueInput | InputJsonValue
+    seo?: JsonNullValueInput | InputJsonValue
+    contentStatus?: string
+    contentSources?: JsonNullValueInput | InputJsonValue
     imageUrl?: string | null
     showOnSite?: boolean
     kind?: string
@@ -226678,6 +230271,13 @@ export namespace Prisma {
     descriptions?: JsonNullValueInput | InputJsonValue
     tagline?: JsonNullValueInput | InputJsonValue
     body?: JsonNullValueInput | InputJsonValue
+    summary?: JsonNullValueInput | InputJsonValue
+    features?: JsonNullValueInput | InputJsonValue
+    audience?: JsonNullValueInput | InputJsonValue
+    faq?: JsonNullValueInput | InputJsonValue
+    seo?: JsonNullValueInput | InputJsonValue
+    contentStatus?: StringFieldUpdateOperationsInput | string
+    contentSources?: JsonNullValueInput | InputJsonValue
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     showOnSite?: BoolFieldUpdateOperationsInput | boolean
     kind?: StringFieldUpdateOperationsInput | string
@@ -226694,6 +230294,13 @@ export namespace Prisma {
     descriptions?: JsonNullValueInput | InputJsonValue
     tagline?: JsonNullValueInput | InputJsonValue
     body?: JsonNullValueInput | InputJsonValue
+    summary?: JsonNullValueInput | InputJsonValue
+    features?: JsonNullValueInput | InputJsonValue
+    audience?: JsonNullValueInput | InputJsonValue
+    faq?: JsonNullValueInput | InputJsonValue
+    seo?: JsonNullValueInput | InputJsonValue
+    contentStatus?: StringFieldUpdateOperationsInput | string
+    contentSources?: JsonNullValueInput | InputJsonValue
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     showOnSite?: BoolFieldUpdateOperationsInput | boolean
     kind?: StringFieldUpdateOperationsInput | string
@@ -226872,6 +230479,140 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type SiteIndustryCreateWithoutGroupInput = {
+    slug: string
+    visibility?: $Enums.SiteCatalogVisibility
+    maturityOverride?: $Enums.SiteCatalogMaturity | null
+    sortOrder?: number
+    names?: JsonNullValueInput | InputJsonValue
+    descriptions?: JsonNullValueInput | InputJsonValue
+    tagline?: JsonNullValueInput | InputJsonValue
+    body?: JsonNullValueInput | InputJsonValue
+    summary?: JsonNullValueInput | InputJsonValue
+    pains?: JsonNullValueInput | InputJsonValue
+    solutions?: JsonNullValueInput | InputJsonValue
+    faq?: JsonNullValueInput | InputJsonValue
+    seo?: JsonNullValueInput | InputJsonValue
+    contentStatus?: string
+    contentSources?: JsonNullValueInput | InputJsonValue
+    alsoGroupSlugs?: JsonNullValueInput | InputJsonValue
+    servedNow?: JsonNullValueInput | InputJsonValue
+    slugAliases?: JsonNullValueInput | InputJsonValue
+    imageUrl?: string | null
+    calcPrefill?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    items?: SiteIndustryItemCreateNestedManyWithoutIndustryInput
+    presets?: SiteIndustryPresetCreateNestedManyWithoutIndustryInput
+  }
+
+  export type SiteIndustryUncheckedCreateWithoutGroupInput = {
+    slug: string
+    visibility?: $Enums.SiteCatalogVisibility
+    maturityOverride?: $Enums.SiteCatalogMaturity | null
+    sortOrder?: number
+    names?: JsonNullValueInput | InputJsonValue
+    descriptions?: JsonNullValueInput | InputJsonValue
+    tagline?: JsonNullValueInput | InputJsonValue
+    body?: JsonNullValueInput | InputJsonValue
+    summary?: JsonNullValueInput | InputJsonValue
+    pains?: JsonNullValueInput | InputJsonValue
+    solutions?: JsonNullValueInput | InputJsonValue
+    faq?: JsonNullValueInput | InputJsonValue
+    seo?: JsonNullValueInput | InputJsonValue
+    contentStatus?: string
+    contentSources?: JsonNullValueInput | InputJsonValue
+    alsoGroupSlugs?: JsonNullValueInput | InputJsonValue
+    servedNow?: JsonNullValueInput | InputJsonValue
+    slugAliases?: JsonNullValueInput | InputJsonValue
+    imageUrl?: string | null
+    calcPrefill?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    items?: SiteIndustryItemUncheckedCreateNestedManyWithoutIndustryInput
+    presets?: SiteIndustryPresetUncheckedCreateNestedManyWithoutIndustryInput
+  }
+
+  export type SiteIndustryCreateOrConnectWithoutGroupInput = {
+    where: SiteIndustryWhereUniqueInput
+    create: XOR<SiteIndustryCreateWithoutGroupInput, SiteIndustryUncheckedCreateWithoutGroupInput>
+  }
+
+  export type SiteIndustryCreateManyGroupInputEnvelope = {
+    data: SiteIndustryCreateManyGroupInput | SiteIndustryCreateManyGroupInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type SiteIndustryUpsertWithWhereUniqueWithoutGroupInput = {
+    where: SiteIndustryWhereUniqueInput
+    update: XOR<SiteIndustryUpdateWithoutGroupInput, SiteIndustryUncheckedUpdateWithoutGroupInput>
+    create: XOR<SiteIndustryCreateWithoutGroupInput, SiteIndustryUncheckedCreateWithoutGroupInput>
+  }
+
+  export type SiteIndustryUpdateWithWhereUniqueWithoutGroupInput = {
+    where: SiteIndustryWhereUniqueInput
+    data: XOR<SiteIndustryUpdateWithoutGroupInput, SiteIndustryUncheckedUpdateWithoutGroupInput>
+  }
+
+  export type SiteIndustryUpdateManyWithWhereWithoutGroupInput = {
+    where: SiteIndustryScalarWhereInput
+    data: XOR<SiteIndustryUpdateManyMutationInput, SiteIndustryUncheckedUpdateManyWithoutGroupInput>
+  }
+
+  export type SiteIndustryScalarWhereInput = {
+    AND?: SiteIndustryScalarWhereInput | SiteIndustryScalarWhereInput[]
+    OR?: SiteIndustryScalarWhereInput[]
+    NOT?: SiteIndustryScalarWhereInput | SiteIndustryScalarWhereInput[]
+    slug?: StringFilter<"SiteIndustry"> | string
+    visibility?: EnumSiteCatalogVisibilityFilter<"SiteIndustry"> | $Enums.SiteCatalogVisibility
+    maturityOverride?: EnumSiteCatalogMaturityNullableFilter<"SiteIndustry"> | $Enums.SiteCatalogMaturity | null
+    sortOrder?: IntFilter<"SiteIndustry"> | number
+    names?: JsonFilter<"SiteIndustry">
+    descriptions?: JsonFilter<"SiteIndustry">
+    tagline?: JsonFilter<"SiteIndustry">
+    body?: JsonFilter<"SiteIndustry">
+    summary?: JsonFilter<"SiteIndustry">
+    pains?: JsonFilter<"SiteIndustry">
+    solutions?: JsonFilter<"SiteIndustry">
+    faq?: JsonFilter<"SiteIndustry">
+    seo?: JsonFilter<"SiteIndustry">
+    contentStatus?: StringFilter<"SiteIndustry"> | string
+    contentSources?: JsonFilter<"SiteIndustry">
+    groupSlug?: StringNullableFilter<"SiteIndustry"> | string | null
+    alsoGroupSlugs?: JsonFilter<"SiteIndustry">
+    servedNow?: JsonFilter<"SiteIndustry">
+    slugAliases?: JsonFilter<"SiteIndustry">
+    imageUrl?: StringNullableFilter<"SiteIndustry"> | string | null
+    calcPrefill?: JsonNullableFilter<"SiteIndustry">
+    createdAt?: DateTimeFilter<"SiteIndustry"> | Date | string
+    updatedAt?: DateTimeFilter<"SiteIndustry"> | Date | string
+  }
+
+  export type SiteIndustryGroupCreateWithoutIndustriesInput = {
+    slug: string
+    names?: JsonNullValueInput | InputJsonValue
+    descriptions?: JsonNullValueInput | InputJsonValue
+    sortOrder?: number
+    visibility?: $Enums.SiteCatalogVisibility
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SiteIndustryGroupUncheckedCreateWithoutIndustriesInput = {
+    slug: string
+    names?: JsonNullValueInput | InputJsonValue
+    descriptions?: JsonNullValueInput | InputJsonValue
+    sortOrder?: number
+    visibility?: $Enums.SiteCatalogVisibility
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SiteIndustryGroupCreateOrConnectWithoutIndustriesInput = {
+    where: SiteIndustryGroupWhereUniqueInput
+    create: XOR<SiteIndustryGroupCreateWithoutIndustriesInput, SiteIndustryGroupUncheckedCreateWithoutIndustriesInput>
+  }
+
   export type SiteIndustryItemCreateWithoutIndustryInput = {
     id?: string
     moduleKey?: string
@@ -226910,8 +230651,10 @@ export namespace Prisma {
     visibility?: $Enums.SiteCatalogVisibility
     sortOrder?: number
     isDefault?: boolean
+    maturity?: $Enums.SiteCatalogMaturity | null
     names?: JsonNullValueInput | InputJsonValue
     descriptions?: JsonNullValueInput | InputJsonValue
+    contentSources?: JsonNullValueInput | InputJsonValue
     calcPrefill?: JsonNullValueInput | InputJsonValue
     scalePresets?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
@@ -226924,8 +230667,10 @@ export namespace Prisma {
     visibility?: $Enums.SiteCatalogVisibility
     sortOrder?: number
     isDefault?: boolean
+    maturity?: $Enums.SiteCatalogMaturity | null
     names?: JsonNullValueInput | InputJsonValue
     descriptions?: JsonNullValueInput | InputJsonValue
+    contentSources?: JsonNullValueInput | InputJsonValue
     calcPrefill?: JsonNullValueInput | InputJsonValue
     scalePresets?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
@@ -226940,6 +230685,37 @@ export namespace Prisma {
   export type SiteIndustryPresetCreateManyIndustryInputEnvelope = {
     data: SiteIndustryPresetCreateManyIndustryInput | SiteIndustryPresetCreateManyIndustryInput[]
     skipDuplicates?: boolean
+  }
+
+  export type SiteIndustryGroupUpsertWithoutIndustriesInput = {
+    update: XOR<SiteIndustryGroupUpdateWithoutIndustriesInput, SiteIndustryGroupUncheckedUpdateWithoutIndustriesInput>
+    create: XOR<SiteIndustryGroupCreateWithoutIndustriesInput, SiteIndustryGroupUncheckedCreateWithoutIndustriesInput>
+    where?: SiteIndustryGroupWhereInput
+  }
+
+  export type SiteIndustryGroupUpdateToOneWithWhereWithoutIndustriesInput = {
+    where?: SiteIndustryGroupWhereInput
+    data: XOR<SiteIndustryGroupUpdateWithoutIndustriesInput, SiteIndustryGroupUncheckedUpdateWithoutIndustriesInput>
+  }
+
+  export type SiteIndustryGroupUpdateWithoutIndustriesInput = {
+    slug?: StringFieldUpdateOperationsInput | string
+    names?: JsonNullValueInput | InputJsonValue
+    descriptions?: JsonNullValueInput | InputJsonValue
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    visibility?: EnumSiteCatalogVisibilityFieldUpdateOperationsInput | $Enums.SiteCatalogVisibility
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SiteIndustryGroupUncheckedUpdateWithoutIndustriesInput = {
+    slug?: StringFieldUpdateOperationsInput | string
+    names?: JsonNullValueInput | InputJsonValue
+    descriptions?: JsonNullValueInput | InputJsonValue
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    visibility?: EnumSiteCatalogVisibilityFieldUpdateOperationsInput | $Enums.SiteCatalogVisibility
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type SiteIndustryItemUpsertWithWhereUniqueWithoutIndustryInput = {
@@ -226984,8 +230760,10 @@ export namespace Prisma {
     visibility?: EnumSiteCatalogVisibilityFilter<"SiteIndustryPreset"> | $Enums.SiteCatalogVisibility
     sortOrder?: IntFilter<"SiteIndustryPreset"> | number
     isDefault?: BoolFilter<"SiteIndustryPreset"> | boolean
+    maturity?: EnumSiteCatalogMaturityNullableFilter<"SiteIndustryPreset"> | $Enums.SiteCatalogMaturity | null
     names?: JsonFilter<"SiteIndustryPreset">
     descriptions?: JsonFilter<"SiteIndustryPreset">
+    contentSources?: JsonFilter<"SiteIndustryPreset">
     calcPrefill?: JsonFilter<"SiteIndustryPreset">
     scalePresets?: JsonFilter<"SiteIndustryPreset">
     createdAt?: DateTimeFilter<"SiteIndustryPreset"> | Date | string
@@ -227001,10 +230779,21 @@ export namespace Prisma {
     descriptions?: JsonNullValueInput | InputJsonValue
     tagline?: JsonNullValueInput | InputJsonValue
     body?: JsonNullValueInput | InputJsonValue
+    summary?: JsonNullValueInput | InputJsonValue
+    pains?: JsonNullValueInput | InputJsonValue
+    solutions?: JsonNullValueInput | InputJsonValue
+    faq?: JsonNullValueInput | InputJsonValue
+    seo?: JsonNullValueInput | InputJsonValue
+    contentStatus?: string
+    contentSources?: JsonNullValueInput | InputJsonValue
+    alsoGroupSlugs?: JsonNullValueInput | InputJsonValue
+    servedNow?: JsonNullValueInput | InputJsonValue
+    slugAliases?: JsonNullValueInput | InputJsonValue
     imageUrl?: string | null
     calcPrefill?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    group?: SiteIndustryGroupCreateNestedOneWithoutIndustriesInput
     presets?: SiteIndustryPresetCreateNestedManyWithoutIndustryInput
   }
 
@@ -227017,6 +230806,17 @@ export namespace Prisma {
     descriptions?: JsonNullValueInput | InputJsonValue
     tagline?: JsonNullValueInput | InputJsonValue
     body?: JsonNullValueInput | InputJsonValue
+    summary?: JsonNullValueInput | InputJsonValue
+    pains?: JsonNullValueInput | InputJsonValue
+    solutions?: JsonNullValueInput | InputJsonValue
+    faq?: JsonNullValueInput | InputJsonValue
+    seo?: JsonNullValueInput | InputJsonValue
+    contentStatus?: string
+    contentSources?: JsonNullValueInput | InputJsonValue
+    groupSlug?: string | null
+    alsoGroupSlugs?: JsonNullValueInput | InputJsonValue
+    servedNow?: JsonNullValueInput | InputJsonValue
+    slugAliases?: JsonNullValueInput | InputJsonValue
     imageUrl?: string | null
     calcPrefill?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
@@ -227080,10 +230880,21 @@ export namespace Prisma {
     descriptions?: JsonNullValueInput | InputJsonValue
     tagline?: JsonNullValueInput | InputJsonValue
     body?: JsonNullValueInput | InputJsonValue
+    summary?: JsonNullValueInput | InputJsonValue
+    pains?: JsonNullValueInput | InputJsonValue
+    solutions?: JsonNullValueInput | InputJsonValue
+    faq?: JsonNullValueInput | InputJsonValue
+    seo?: JsonNullValueInput | InputJsonValue
+    contentStatus?: StringFieldUpdateOperationsInput | string
+    contentSources?: JsonNullValueInput | InputJsonValue
+    alsoGroupSlugs?: JsonNullValueInput | InputJsonValue
+    servedNow?: JsonNullValueInput | InputJsonValue
+    slugAliases?: JsonNullValueInput | InputJsonValue
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     calcPrefill?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    group?: SiteIndustryGroupUpdateOneWithoutIndustriesNestedInput
     presets?: SiteIndustryPresetUpdateManyWithoutIndustryNestedInput
   }
 
@@ -227096,6 +230907,17 @@ export namespace Prisma {
     descriptions?: JsonNullValueInput | InputJsonValue
     tagline?: JsonNullValueInput | InputJsonValue
     body?: JsonNullValueInput | InputJsonValue
+    summary?: JsonNullValueInput | InputJsonValue
+    pains?: JsonNullValueInput | InputJsonValue
+    solutions?: JsonNullValueInput | InputJsonValue
+    faq?: JsonNullValueInput | InputJsonValue
+    seo?: JsonNullValueInput | InputJsonValue
+    contentStatus?: StringFieldUpdateOperationsInput | string
+    contentSources?: JsonNullValueInput | InputJsonValue
+    groupSlug?: NullableStringFieldUpdateOperationsInput | string | null
+    alsoGroupSlugs?: JsonNullValueInput | InputJsonValue
+    servedNow?: JsonNullValueInput | InputJsonValue
+    slugAliases?: JsonNullValueInput | InputJsonValue
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     calcPrefill?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -227149,10 +230971,21 @@ export namespace Prisma {
     descriptions?: JsonNullValueInput | InputJsonValue
     tagline?: JsonNullValueInput | InputJsonValue
     body?: JsonNullValueInput | InputJsonValue
+    summary?: JsonNullValueInput | InputJsonValue
+    pains?: JsonNullValueInput | InputJsonValue
+    solutions?: JsonNullValueInput | InputJsonValue
+    faq?: JsonNullValueInput | InputJsonValue
+    seo?: JsonNullValueInput | InputJsonValue
+    contentStatus?: string
+    contentSources?: JsonNullValueInput | InputJsonValue
+    alsoGroupSlugs?: JsonNullValueInput | InputJsonValue
+    servedNow?: JsonNullValueInput | InputJsonValue
+    slugAliases?: JsonNullValueInput | InputJsonValue
     imageUrl?: string | null
     calcPrefill?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    group?: SiteIndustryGroupCreateNestedOneWithoutIndustriesInput
     items?: SiteIndustryItemCreateNestedManyWithoutIndustryInput
   }
 
@@ -227165,6 +230998,17 @@ export namespace Prisma {
     descriptions?: JsonNullValueInput | InputJsonValue
     tagline?: JsonNullValueInput | InputJsonValue
     body?: JsonNullValueInput | InputJsonValue
+    summary?: JsonNullValueInput | InputJsonValue
+    pains?: JsonNullValueInput | InputJsonValue
+    solutions?: JsonNullValueInput | InputJsonValue
+    faq?: JsonNullValueInput | InputJsonValue
+    seo?: JsonNullValueInput | InputJsonValue
+    contentStatus?: string
+    contentSources?: JsonNullValueInput | InputJsonValue
+    groupSlug?: string | null
+    alsoGroupSlugs?: JsonNullValueInput | InputJsonValue
+    servedNow?: JsonNullValueInput | InputJsonValue
+    slugAliases?: JsonNullValueInput | InputJsonValue
     imageUrl?: string | null
     calcPrefill?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
@@ -227197,10 +231041,21 @@ export namespace Prisma {
     descriptions?: JsonNullValueInput | InputJsonValue
     tagline?: JsonNullValueInput | InputJsonValue
     body?: JsonNullValueInput | InputJsonValue
+    summary?: JsonNullValueInput | InputJsonValue
+    pains?: JsonNullValueInput | InputJsonValue
+    solutions?: JsonNullValueInput | InputJsonValue
+    faq?: JsonNullValueInput | InputJsonValue
+    seo?: JsonNullValueInput | InputJsonValue
+    contentStatus?: StringFieldUpdateOperationsInput | string
+    contentSources?: JsonNullValueInput | InputJsonValue
+    alsoGroupSlugs?: JsonNullValueInput | InputJsonValue
+    servedNow?: JsonNullValueInput | InputJsonValue
+    slugAliases?: JsonNullValueInput | InputJsonValue
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     calcPrefill?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    group?: SiteIndustryGroupUpdateOneWithoutIndustriesNestedInput
     items?: SiteIndustryItemUpdateManyWithoutIndustryNestedInput
   }
 
@@ -227213,6 +231068,17 @@ export namespace Prisma {
     descriptions?: JsonNullValueInput | InputJsonValue
     tagline?: JsonNullValueInput | InputJsonValue
     body?: JsonNullValueInput | InputJsonValue
+    summary?: JsonNullValueInput | InputJsonValue
+    pains?: JsonNullValueInput | InputJsonValue
+    solutions?: JsonNullValueInput | InputJsonValue
+    faq?: JsonNullValueInput | InputJsonValue
+    seo?: JsonNullValueInput | InputJsonValue
+    contentStatus?: StringFieldUpdateOperationsInput | string
+    contentSources?: JsonNullValueInput | InputJsonValue
+    groupSlug?: NullableStringFieldUpdateOperationsInput | string | null
+    alsoGroupSlugs?: JsonNullValueInput | InputJsonValue
+    servedNow?: JsonNullValueInput | InputJsonValue
+    slugAliases?: JsonNullValueInput | InputJsonValue
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     calcPrefill?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -274076,6 +277942,110 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type SiteIndustryCreateManyGroupInput = {
+    slug: string
+    visibility?: $Enums.SiteCatalogVisibility
+    maturityOverride?: $Enums.SiteCatalogMaturity | null
+    sortOrder?: number
+    names?: JsonNullValueInput | InputJsonValue
+    descriptions?: JsonNullValueInput | InputJsonValue
+    tagline?: JsonNullValueInput | InputJsonValue
+    body?: JsonNullValueInput | InputJsonValue
+    summary?: JsonNullValueInput | InputJsonValue
+    pains?: JsonNullValueInput | InputJsonValue
+    solutions?: JsonNullValueInput | InputJsonValue
+    faq?: JsonNullValueInput | InputJsonValue
+    seo?: JsonNullValueInput | InputJsonValue
+    contentStatus?: string
+    contentSources?: JsonNullValueInput | InputJsonValue
+    alsoGroupSlugs?: JsonNullValueInput | InputJsonValue
+    servedNow?: JsonNullValueInput | InputJsonValue
+    slugAliases?: JsonNullValueInput | InputJsonValue
+    imageUrl?: string | null
+    calcPrefill?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SiteIndustryUpdateWithoutGroupInput = {
+    slug?: StringFieldUpdateOperationsInput | string
+    visibility?: EnumSiteCatalogVisibilityFieldUpdateOperationsInput | $Enums.SiteCatalogVisibility
+    maturityOverride?: NullableEnumSiteCatalogMaturityFieldUpdateOperationsInput | $Enums.SiteCatalogMaturity | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    names?: JsonNullValueInput | InputJsonValue
+    descriptions?: JsonNullValueInput | InputJsonValue
+    tagline?: JsonNullValueInput | InputJsonValue
+    body?: JsonNullValueInput | InputJsonValue
+    summary?: JsonNullValueInput | InputJsonValue
+    pains?: JsonNullValueInput | InputJsonValue
+    solutions?: JsonNullValueInput | InputJsonValue
+    faq?: JsonNullValueInput | InputJsonValue
+    seo?: JsonNullValueInput | InputJsonValue
+    contentStatus?: StringFieldUpdateOperationsInput | string
+    contentSources?: JsonNullValueInput | InputJsonValue
+    alsoGroupSlugs?: JsonNullValueInput | InputJsonValue
+    servedNow?: JsonNullValueInput | InputJsonValue
+    slugAliases?: JsonNullValueInput | InputJsonValue
+    imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    calcPrefill?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    items?: SiteIndustryItemUpdateManyWithoutIndustryNestedInput
+    presets?: SiteIndustryPresetUpdateManyWithoutIndustryNestedInput
+  }
+
+  export type SiteIndustryUncheckedUpdateWithoutGroupInput = {
+    slug?: StringFieldUpdateOperationsInput | string
+    visibility?: EnumSiteCatalogVisibilityFieldUpdateOperationsInput | $Enums.SiteCatalogVisibility
+    maturityOverride?: NullableEnumSiteCatalogMaturityFieldUpdateOperationsInput | $Enums.SiteCatalogMaturity | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    names?: JsonNullValueInput | InputJsonValue
+    descriptions?: JsonNullValueInput | InputJsonValue
+    tagline?: JsonNullValueInput | InputJsonValue
+    body?: JsonNullValueInput | InputJsonValue
+    summary?: JsonNullValueInput | InputJsonValue
+    pains?: JsonNullValueInput | InputJsonValue
+    solutions?: JsonNullValueInput | InputJsonValue
+    faq?: JsonNullValueInput | InputJsonValue
+    seo?: JsonNullValueInput | InputJsonValue
+    contentStatus?: StringFieldUpdateOperationsInput | string
+    contentSources?: JsonNullValueInput | InputJsonValue
+    alsoGroupSlugs?: JsonNullValueInput | InputJsonValue
+    servedNow?: JsonNullValueInput | InputJsonValue
+    slugAliases?: JsonNullValueInput | InputJsonValue
+    imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    calcPrefill?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    items?: SiteIndustryItemUncheckedUpdateManyWithoutIndustryNestedInput
+    presets?: SiteIndustryPresetUncheckedUpdateManyWithoutIndustryNestedInput
+  }
+
+  export type SiteIndustryUncheckedUpdateManyWithoutGroupInput = {
+    slug?: StringFieldUpdateOperationsInput | string
+    visibility?: EnumSiteCatalogVisibilityFieldUpdateOperationsInput | $Enums.SiteCatalogVisibility
+    maturityOverride?: NullableEnumSiteCatalogMaturityFieldUpdateOperationsInput | $Enums.SiteCatalogMaturity | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    names?: JsonNullValueInput | InputJsonValue
+    descriptions?: JsonNullValueInput | InputJsonValue
+    tagline?: JsonNullValueInput | InputJsonValue
+    body?: JsonNullValueInput | InputJsonValue
+    summary?: JsonNullValueInput | InputJsonValue
+    pains?: JsonNullValueInput | InputJsonValue
+    solutions?: JsonNullValueInput | InputJsonValue
+    faq?: JsonNullValueInput | InputJsonValue
+    seo?: JsonNullValueInput | InputJsonValue
+    contentStatus?: StringFieldUpdateOperationsInput | string
+    contentSources?: JsonNullValueInput | InputJsonValue
+    alsoGroupSlugs?: JsonNullValueInput | InputJsonValue
+    servedNow?: JsonNullValueInput | InputJsonValue
+    slugAliases?: JsonNullValueInput | InputJsonValue
+    imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    calcPrefill?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type SiteIndustryItemCreateManyIndustryInput = {
     id?: string
     satelliteKey: string
@@ -274093,8 +278063,10 @@ export namespace Prisma {
     visibility?: $Enums.SiteCatalogVisibility
     sortOrder?: number
     isDefault?: boolean
+    maturity?: $Enums.SiteCatalogMaturity | null
     names?: JsonNullValueInput | InputJsonValue
     descriptions?: JsonNullValueInput | InputJsonValue
+    contentSources?: JsonNullValueInput | InputJsonValue
     calcPrefill?: JsonNullValueInput | InputJsonValue
     scalePresets?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
@@ -274140,8 +278112,10 @@ export namespace Prisma {
     visibility?: EnumSiteCatalogVisibilityFieldUpdateOperationsInput | $Enums.SiteCatalogVisibility
     sortOrder?: IntFieldUpdateOperationsInput | number
     isDefault?: BoolFieldUpdateOperationsInput | boolean
+    maturity?: NullableEnumSiteCatalogMaturityFieldUpdateOperationsInput | $Enums.SiteCatalogMaturity | null
     names?: JsonNullValueInput | InputJsonValue
     descriptions?: JsonNullValueInput | InputJsonValue
+    contentSources?: JsonNullValueInput | InputJsonValue
     calcPrefill?: JsonNullValueInput | InputJsonValue
     scalePresets?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -274154,8 +278128,10 @@ export namespace Prisma {
     visibility?: EnumSiteCatalogVisibilityFieldUpdateOperationsInput | $Enums.SiteCatalogVisibility
     sortOrder?: IntFieldUpdateOperationsInput | number
     isDefault?: BoolFieldUpdateOperationsInput | boolean
+    maturity?: NullableEnumSiteCatalogMaturityFieldUpdateOperationsInput | $Enums.SiteCatalogMaturity | null
     names?: JsonNullValueInput | InputJsonValue
     descriptions?: JsonNullValueInput | InputJsonValue
+    contentSources?: JsonNullValueInput | InputJsonValue
     calcPrefill?: JsonNullValueInput | InputJsonValue
     scalePresets?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -274168,8 +278144,10 @@ export namespace Prisma {
     visibility?: EnumSiteCatalogVisibilityFieldUpdateOperationsInput | $Enums.SiteCatalogVisibility
     sortOrder?: IntFieldUpdateOperationsInput | number
     isDefault?: BoolFieldUpdateOperationsInput | boolean
+    maturity?: NullableEnumSiteCatalogMaturityFieldUpdateOperationsInput | $Enums.SiteCatalogMaturity | null
     names?: JsonNullValueInput | InputJsonValue
     descriptions?: JsonNullValueInput | InputJsonValue
+    contentSources?: JsonNullValueInput | InputJsonValue
     calcPrefill?: JsonNullValueInput | InputJsonValue
     scalePresets?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string

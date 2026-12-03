@@ -27,8 +27,17 @@ export class PlatformBillingSnapshotController {
       };
     }
     const organizationId = session.organizationId.trim();
-    const snapshot = await getSubscriptionMe({ organizationId });
-    return snapshot;
+    try {
+      const snapshot = await getSubscriptionMe({ organizationId });
+      return snapshot;
+    } catch (err) {
+      console.error("[billing-snapshot] failed", organizationId, err);
+      return {
+        skipped: true,
+        reason: "billing snapshot unavailable",
+        code: "BILLING_SNAPSHOT_FAILED",
+      };
+    }
   
         });
   }

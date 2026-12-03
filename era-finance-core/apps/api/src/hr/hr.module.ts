@@ -1,5 +1,6 @@
 import { Module, forwardRef } from "@nestjs/common";
 import { AccountingModule } from "../accounting/accounting.module";
+import { AuditModule } from "../audit/audit.module";
 import { BankingModule } from "../banking/banking.module";
 import { PrismaModule } from "../prisma/prisma.module";
 import { AbsenceTypesController } from "./absence-types.controller";
@@ -58,6 +59,7 @@ import { MgmtLaborDeltaService } from "./mgmt-labor-delta.service";
   imports: [
     PrismaModule,
     forwardRef(() => AccountingModule),
+    forwardRef(() => AuditModule),
     BankingModule,
     NotificationModule,
     IntegrationsModule,

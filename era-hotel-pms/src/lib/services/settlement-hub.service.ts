@@ -6,6 +6,15 @@ import { prisma } from '@/lib/prisma';
 import { requestOrganizationId } from '@/lib/request-organization';
 import { decimalToNumber, toDecimal } from '@/lib/decimal';
 import { getCurrentBusinessDate } from '@/lib/services/business-date.service';
+import type { PendingPayTenderInput } from '@/lib/settlement-pending-pay';
+import {
+  buildFiscalTendersForHubPay,
+  fiscalStatusFromSaleOutcome,
+  normalizePendingPayTenders,
+  paymentLinesFromTenders,
+  type PendingFiscalStatus,
+  type SettlementPaymentLine,
+} from '@/lib/settlement-pending-pay';
 
 export type CreatePendingInput = {
   sourceSystem: SettlementSourceSystem;
@@ -27,9 +36,96 @@ export type CreatePendingInput = {
 
 export type PayPendingInput = {
   pendingId: string;
-  paymentMethod: 'CASH' | 'CARD';
+  paymentMethod?: 'CASH' | 'CARD';
   amount?: number;
+  tenders?: PendingPayTenderInput[];
 };
+
+export type PayPendingBasketInput = {
+  basketRef: string;
+  paymentMethod?: 'CASH' | 'CARD';
+  tenders?: PendingPayTenderInput[];
+};
+
+type PendingFiscalOutcome = {
+  fiscalReceiptId: string | null;
+  fiscalQrPayload: string | null;
+  fiscalReceiptNo: string | null;
+  fiscalStatus: PendingFiscalStatus;
+};
+
+async function fiscalizePendingSale(params: {
+  documentRef: string;
+  description: string;
+  qty: number;
+  unitPrice: number;
+  lines?: Array<{ name: string; qty: number; unitPrice: number }>;
+  tenders: PendingPayTenderInput[];
+}): Promise<PendingFiscalOutcome> {
+  const empty: PendingFiscalOutcome = {
+    fiscalReceiptId: null,
+    fiscalQrPayload: null,
+    fiscalReceiptNo: null,
+    fiscalStatus: 'NOT_CONFIGURED',
+  };
+  const total = params.tenders.reduce((s, t) => s + t.amount, 0);
+  if (total <= 0) return empty;
+
+  const hasCashLike = params.tenders.some((t) => t.method === 'CASH' || t.method === 'CARD');
+  if (!hasCashLike) return empty;
+
+  const { saleForSatelliteRouted, isFiscalSkipped, FiscalError } = await import('@era/satellite-kit');
+  const { requestOrganizationId } = await import('@/lib/request-organization');
+  const orgId = requestOrganizationId();
+  const { ensureOpenCashShift } = await import('@/lib/services/cash-shift.service');
+  const shift = await ensureOpenCashShift();
+
+  try {
+    const outcome = await saleForSatelliteRouted({
+      documentRef: params.documentRef,
+      organizationId: orgId,
+      registerRef: shift.registerId,
+      fiscalDeviceId: shift.fiscalDeviceId ?? undefined,
+      shiftFiscalDeviceId: shift.fiscalDeviceId ?? undefined,
+      lines: params.lines?.length
+        ? params.lines
+        : [
+            {
+              name: params.description || 'Settlement',
+              qty: params.qty || 1,
+              unitPrice: params.unitPrice,
+            },
+          ],
+      tenders: buildFiscalTendersForHubPay(params.tenders),
+    });
+
+    if (isFiscalSkipped(outcome)) {
+      return { ...empty, fiscalStatus: 'NOT_CONFIGURED' };
+    }
+    if ('receiptId' in outcome && outcome.receiptId) {
+      return {
+        fiscalReceiptId: outcome.receiptId,
+        fiscalQrPayload: outcome.qrPayload ?? null,
+        fiscalReceiptNo: outcome.receiptId,
+        fiscalStatus: 'DONE',
+      };
+    }
+    return { ...empty, fiscalStatus: fiscalStatusFromSaleOutcome(outcome) };
+  } catch (e) {
+    console.error('KKM sale failed for pending settlement', e);
+    const code =
+      e instanceof FiscalError
+        ? e.code
+        : e && typeof e === 'object' && 'code' in e
+          ? String((e as { code?: string }).code)
+          : undefined;
+    const name = e instanceof Error ? e.name : undefined;
+    if (code === 'LIVE_DEVICE_REQUIRED' || name === 'FiscalError') {
+      return { ...empty, fiscalStatus: fiscalStatusFromSaleOutcome(undefined, { code, name }) };
+    }
+    return { ...empty, fiscalStatus: 'NOT_CONFIGURED' };
+  }
+}
 
 function hubCallbackBaseUrl(sourceSystem: SettlementSourceSystem): string | null {
   if (sourceSystem === 'FNB_POS') {
@@ -143,8 +239,14 @@ async function notifySourceSettlementConfirmed(
     sourceRef: string;
     sourceOrgId: string;
   },
-  paymentMethod: string,
-  fiscalReceiptId: string | null,
+  payload: {
+    paymentMethod: string;
+    paymentLines: SettlementPaymentLine[];
+    fiscalStatus: PendingFiscalStatus;
+    fiscalReceiptId: string | null;
+    fiscalReceiptNo: string | null;
+    fiscalQr: string | null;
+  },
 ) {
   const base = hubCallbackBaseUrl(charge.sourceSystem);
   const secret = bridgeSecret();
@@ -165,8 +267,12 @@ async function notifySourceSettlementConfirmed(
     body: JSON.stringify({
       pendingId: charge.id,
       sourceRef: charge.sourceRef,
-      paymentMethod,
-      fiscalReceiptId,
+      paymentMethod: payload.paymentMethod,
+      paymentLines: payload.paymentLines,
+      fiscalStatus: payload.fiscalStatus,
+      fiscalReceiptId: payload.fiscalReceiptId,
+      fiscalReceiptNo: payload.fiscalReceiptNo,
+      fiscalQr: payload.fiscalQr,
       organizationId: charge.sourceOrgId,
     }),
     signal: AbortSignal.timeout(15000),
@@ -179,10 +285,7 @@ async function notifySourceSettlementConfirmed(
   return { dispatched: true as const };
 }
 
-export async function payPendingBasket(input: {
-  basketRef: string;
-  paymentMethod: 'CASH' | 'CARD';
-}) {
+export async function payPendingBasket(input: PayPendingBasketInput) {
   const basketRef = input.basketRef.trim();
   if (!basketRef) throw new Error('basketRef required');
   const { requestOrganizationId } = await import('@/lib/request-organization');
@@ -201,42 +304,21 @@ export async function payPendingBasket(input: {
   const shift = await ensureOpenCashShift();
 
   const total = rows.reduce((sum, row) => sum + decimalToNumber(row.amount), 0);
-  let fiscalReceiptId: string | null = null;
-  let fiscalQrPayload: string | null = null;
-  const liveFiscal = process.env.ERA_FISCAL_LIVE === 'true';
-  if (total > 0 && ['CASH', 'CARD'].includes(input.paymentMethod)) {
-    const { fiscalizeForSatellite, isFiscalSkipped } = await import('@era/satellite-kit');
-    const { requestOrganizationId } = await import('@/lib/request-organization');
-    const orgId = requestOrganizationId();
-    try {
-      const receipt = await fiscalizeForSatellite(
-        {
-          documentRef: basketRef,
-          amount: total,
-          paymentMethod: input.paymentMethod,
-          registerRef: shift.registerId,
-          organizationId: orgId,
-          fiscalDeviceId: shift.fiscalDeviceId ?? undefined,
-          bankTerminalId: shift.bankTerminalId ?? undefined,
-          shiftFiscalDeviceId: shift.fiscalDeviceId ?? undefined,
-          shiftBankTerminalId: shift.bankTerminalId ?? undefined,
-          lines: rows.map((row) => ({
-            name: row.description || 'Settlement',
-            qty: row.qty || 1,
-            unitPrice: decimalToNumber(row.amount),
-          })),
-        },
-        orgId,
-      );
-      if (!isFiscalSkipped(receipt)) {
-        fiscalReceiptId = receipt.receiptId;
-        fiscalQrPayload = receipt.qrPayload;
-      }
-    } catch (e) {
-      console.error('KKM fiscalize failed for pending basket', e);
-      if (liveFiscal || (e instanceof Error && e.name === 'FiscalError')) throw e;
-    }
-  }
+  const { tenders, paymentMethodLabel } = normalizePendingPayTenders(input, total);
+  const paymentLines = paymentLinesFromTenders(tenders);
+  const paymentTendersJson = JSON.stringify(paymentLines);
+  const fiscal = await fiscalizePendingSale({
+    documentRef: basketRef,
+    description: rows[0]?.description || 'Settlement basket',
+    qty: 1,
+    unitPrice: total,
+    lines: rows.map((row) => ({
+      name: row.description || 'Settlement',
+      qty: row.qty || 1,
+      unitPrice: decimalToNumber(row.amount),
+    })),
+    tenders,
+  });
 
   const paidAt = new Date();
   await prisma.settlementPendingCharge.updateMany({
@@ -244,18 +326,30 @@ export async function payPendingBasket(input: {
     data: {
       status: 'PAID',
       cashShiftId: shift.id,
-      paymentMethod: input.paymentMethod,
-      fiscalReceiptId,
-      fiscalQrPayload,
+      paymentMethod: paymentMethodLabel,
+      paymentTendersJson,
+      fiscalReceiptId: fiscal.fiscalReceiptId,
+      fiscalReceiptNo: fiscal.fiscalReceiptNo,
+      fiscalQrPayload: fiscal.fiscalQrPayload,
+      fiscalStatus: fiscal.fiscalStatus,
       paidAt,
       businessDate,
     },
   });
 
+  const callbackPayload = {
+    paymentMethod: paymentMethodLabel,
+    paymentLines,
+    fiscalStatus: fiscal.fiscalStatus,
+    fiscalReceiptId: fiscal.fiscalReceiptId,
+    fiscalReceiptNo: fiscal.fiscalReceiptNo,
+    fiscalQr: fiscal.fiscalQrPayload,
+  };
+
   const failed: string[] = [];
   for (const row of rows) {
     try {
-      await notifySourceSettlementConfirmed(row, input.paymentMethod, fiscalReceiptId);
+      await notifySourceSettlementConfirmed(row, callbackPayload);
     } catch (err) {
       console.error('settlement callback failed', row.id, err);
       failed.push(row.sourceRef);
@@ -266,7 +360,8 @@ export async function payPendingBasket(input: {
     basketRef,
     count: rows.length,
     total,
-    fiscalReceiptId,
+    fiscalReceiptId: fiscal.fiscalReceiptId,
+    fiscalStatus: fiscal.fiscalStatus,
     ...(failed.length > 0
       ? {
           warning: `Paid, but clinic did not confirm: ${failed.join(', ')}`,
@@ -286,9 +381,13 @@ export async function payPendingCharge(input: PayPendingInput) {
   }
 
   const expected = decimalToNumber(pending.amount);
-  if (input.amount != null && Math.abs(input.amount - expected) > 0.01) {
+  if (input.amount != null && !input.tenders?.length && Math.abs(input.amount - expected) > 0.01) {
     throw new Error('Payment amount must match pending charge');
   }
+
+  const { tenders, paymentMethodLabel } = normalizePendingPayTenders(input, expected);
+  const paymentLines = paymentLinesFromTenders(tenders);
+  const paymentTendersJson = JSON.stringify(paymentLines);
 
   const { getCurrentBusinessDate } = await import('@/lib/services/business-date.service');
   const { assertYearBoundaryAllows } = await import('@/lib/services/year-boundary.service');
@@ -298,60 +397,41 @@ export async function payPendingCharge(input: PayPendingInput) {
   const { ensureOpenCashShift } = await import('@/lib/services/cash-shift.service');
   const shift = await ensureOpenCashShift();
 
-  let fiscalReceiptId: string | null = null;
-  let fiscalQrPayload: string | null = null;
-  const liveFiscal = process.env.ERA_FISCAL_LIVE === 'true';
-  if (expected > 0 && ['CASH', 'CARD'].includes(input.paymentMethod)) {
-    const { fiscalizeForSatellite, isFiscalSkipped } = await import('@era/satellite-kit');
-    const { requestOrganizationId } = await import('@/lib/request-organization');
-    const orgId = requestOrganizationId();
-    try {
-      const receipt = await fiscalizeForSatellite(
-        {
-          documentRef: pending.id,
-          amount: expected,
-          paymentMethod: input.paymentMethod,
-          registerRef: shift.registerId,
-          organizationId: orgId,
-          fiscalDeviceId: shift.fiscalDeviceId ?? undefined,
-          bankTerminalId: shift.bankTerminalId ?? undefined,
-          shiftFiscalDeviceId: shift.fiscalDeviceId ?? undefined,
-          shiftBankTerminalId: shift.bankTerminalId ?? undefined,
-          lines: [
-            {
-              name: pending.description || 'Settlement',
-              qty: 1,
-              unitPrice: expected,
-            },
-          ],
-        },
-        orgId,
-      );
-      if (!isFiscalSkipped(receipt)) {
-        fiscalReceiptId = receipt.receiptId;
-        fiscalQrPayload = receipt.qrPayload;
-      }
-    } catch (e) {
-      console.error('KKM fiscalize failed for pending settlement', e);
-      if (liveFiscal || (e instanceof Error && e.name === 'FiscalError')) throw e;
-    }
-  }
+  const fiscal = await fiscalizePendingSale({
+    documentRef: pending.id,
+    description: pending.description || 'Settlement',
+    qty: pending.qty || 1,
+    unitPrice: expected,
+    tenders,
+  });
 
   const paid = await prisma.settlementPendingCharge.update({
     where: { id: pending.id },
     data: {
       status: 'PAID',
       cashShiftId: shift.id,
-      paymentMethod: input.paymentMethod,
-      fiscalReceiptId,
-      fiscalQrPayload,
+      paymentMethod: paymentMethodLabel,
+      paymentTendersJson,
+      fiscalReceiptId: fiscal.fiscalReceiptId,
+      fiscalReceiptNo: fiscal.fiscalReceiptNo,
+      fiscalQrPayload: fiscal.fiscalQrPayload,
+      fiscalStatus: fiscal.fiscalStatus,
       paidAt: new Date(),
       businessDate,
     },
   });
 
+  const callbackPayload = {
+    paymentMethod: paymentMethodLabel,
+    paymentLines,
+    fiscalStatus: fiscal.fiscalStatus,
+    fiscalReceiptId: fiscal.fiscalReceiptId,
+    fiscalReceiptNo: fiscal.fiscalReceiptNo,
+    fiscalQr: fiscal.fiscalQrPayload,
+  };
+
   try {
-    await notifySourceSettlementConfirmed(paid, input.paymentMethod, fiscalReceiptId);
+    await notifySourceSettlementConfirmed(paid, callbackPayload);
     return paid;
   } catch (err) {
     console.error('settlement callback failed', paid.id, err);

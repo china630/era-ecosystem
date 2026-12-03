@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { getFnbOrgProfile } from "@/lib/fnb-org-profile";
 import { businessDayBounds, currentBusinessDayKey } from "@/lib/business-day";
+import { isBillableTicketLine } from "@/lib/ticket-line-billing";
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -24,10 +25,10 @@ export async function recalculateTicketTotals(ticketId: string) {
       select: { discountPercent: true },
     }),
   ]);
-  const subtotal = lines.reduce(
-    (sum, line) => sum + line.qty * Number(line.unitPriceAzn),
-    0,
-  );
+  const subtotal = lines.reduce((sum, line) => {
+    if (!isBillableTicketLine(line)) return sum;
+    return sum + line.qty * Number(line.unitPriceAzn);
+  }, 0);
   const discountPercent = Number(ticket?.discountPercent ?? 0);
   const total = applyDiscount(subtotal, discountPercent);
   return prisma.ticket.update({

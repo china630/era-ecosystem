@@ -509,26 +509,40 @@ enum SiteIndustryItemRole {
  * Public product page / mega-menu profile (separate from billing Satellite row).
  */
 model SatellitePublicProfile {
-  satelliteKey String                @id @map("satellite_key")
-  satellite    Satellite             @relation(fields: [satelliteKey], references: [key], onDelete: Cascade)
-  publicSlug   String                @unique @map("public_slug")
-  visibility   SiteCatalogVisibility @default(VISIBLE)
-  maturity     SiteCatalogMaturity   @default(prod)
-  sortOrder    Int                   @default(0) @map("sort_order")
+  satelliteKey   String                @id @map("satellite_key")
+  satellite      Satellite             @relation(fields: [satelliteKey], references: [key], onDelete: Cascade)
+  publicSlug     String                @unique @map("public_slug")
+  visibility     SiteCatalogVisibility @default(VISIBLE)
+  maturity       SiteCatalogMaturity   @default(prod)
+  sortOrder      Int                   @default(0) @map("sort_order")
   /// Localized display names `{az,ru,en}`.
-  names        Json                  @default("{}")
+  names          Json                  @default("{}")
   /// Localized short descriptions `{az,ru,en}`.
-  descriptions Json                  @default("{}")
+  descriptions   Json                  @default("{}")
   /// Localized taglines `{az,ru,en}`.
-  tagline      Json                  @default("{}")
+  tagline        Json                  @default("{}")
   /// Localized long body / HTML-safe markdown `{az,ru,en}`.
-  body         Json                  @default("{}")
-  imageUrl     String?               @map("image_url")
-  showOnSite   Boolean               @default(true) @map("show_on_site")
+  body           Json                  @default("{}")
+  /// Fact summary 1–2 sentences `{az,ru,en}` for hero / meta / llms.
+  summary        Json                  @default("{}")
+  /// "What it does" bullets `{az:[..],ru:[..],en:[..]}`.
+  features       Json                  @default("{}")
+  /// Audience copy `{az,ru,en}` or chip maps.
+  audience       Json                  @default("{}")
+  /// Product FAQ `[{q:{az,ru,en},a:{az,ru,en}}]`.
+  faq            Json                  @default("[]")
+  /// SEO `{title:{az,ru,en},description:{az,ru,en},ogImageUrl?,noindex?}`.
+  seo            Json                  @default("{}")
+  /// draft | approved — public API emits marketing text only when approved.
+  contentStatus  String                @default("draft") @map("content_status")
+  /// Provenance `[{path,heading?,note?}]`.
+  contentSources Json                  @default("[]") @map("content_sources")
+  imageUrl       String?               @map("image_url")
+  showOnSite     Boolean               @default(true) @map("show_on_site")
   /// core | industry | platform — mega-menu grouping.
-  kind         String                @default("industry")
-  createdAt    DateTime              @default(now()) @map("created_at")
-  updatedAt    DateTime              @updatedAt @map("updated_at")
+  kind           String                @default("industry")
+  createdAt      DateTime              @default(now()) @map("created_at")
+  updatedAt      DateTime              @updatedAt @map("updated_at")
 
   @@index([visibility, sortOrder])
   @@map("satellite_public_profiles")
@@ -548,6 +562,16 @@ model PricingModulePublicProfile {
   descriptions     Json                  @default("{}")
   tagline          Json                  @default("{}")
   body             Json                  @default("{}")
+  /// fixed | gate | capacity | per_person | per_unit | usage | take_rate | one_shot | included
+  priceModel       String                @default("fixed") @map("price_model")
+  /// Unit label for capacity/per_unit `{az,ru,en}`.
+  priceUnit        Json                  @default("{}") @map("price_unit")
+  /// Short inclusion note `{az,ru,en}` e.g. "5 cabinets included, then 19 AZN".
+  priceNote        Json                  @default("{}") @map("price_note")
+  /// Optional 2–4 feature bullets `{az:[..],ru:[..],en:[..]}`.
+  features         Json                  @default("{}")
+  contentStatus    String                @default("draft") @map("content_status")
+  contentSources   Json                  @default("[]") @map("content_sources")
   imageUrl         String?               @map("image_url")
   showAsSubsection Boolean               @default(true) @map("show_as_subsection")
   /// Optional accordion group on product page (admin-editable).
@@ -559,6 +583,23 @@ model PricingModulePublicProfile {
 
   @@index([visibility, sortOrder])
   @@map("pricing_module_public_profiles")
+}
+
+/**
+ * Industry mega-menu group (7 groups → many industries).
+ */
+model SiteIndustryGroup {
+  slug         String                @id
+  names        Json                  @default("{}")
+  descriptions Json                  @default("{}")
+  sortOrder    Int                   @default(0) @map("sort_order")
+  visibility   SiteCatalogVisibility @default(VISIBLE)
+  industries   SiteIndustry[]
+  createdAt    DateTime              @default(now()) @map("created_at")
+  updatedAt    DateTime              @updatedAt @map("updated_at")
+
+  @@index([visibility, sortOrder])
+  @@map("site_industry_groups")
 }
 
 /**
@@ -574,6 +615,23 @@ model SiteIndustry {
   descriptions     Json                  @default("{}")
   tagline          Json                  @default("{}")
   body             Json                  @default("{}")
+  summary          Json                  @default("{}")
+  /// Pain cards `[{az,ru,en}]` or `{az:[],ru:[],en:[]}`.
+  pains            Json                  @default("[]")
+  solutions        Json                  @default("[]")
+  faq              Json                  @default("[]")
+  seo              Json                  @default("{}")
+  contentStatus    String                @default("draft") @map("content_status")
+  contentSources   Json                  @default("[]") @map("content_sources")
+  /// FK → site_industry_groups.slug
+  groupSlug        String?               @map("group_slug")
+  group            SiteIndustryGroup?    @relation(fields: [groupSlug], references: [slug], onDelete: SetNull)
+  /// Extra groups where this industry also appears (one canonical URL).
+  alsoGroupSlugs   Json                  @default("[]") @map("also_group_slugs")
+  /// For in_development industries: what works today `{az,ru,en}` + product links.
+  servedNow        Json                  @default("{}") @map("served_now")
+  /// Old slugs that 301 here (e.g. leasing-nbco → nbco-mfi).
+  slugAliases      Json                  @default("[]") @map("slug_aliases")
   imageUrl         String?               @map("image_url")
   /// Calc deep-link payload `{ moduleKeys: string[], capacity?: object }`.
   calcPrefill      Json?                 @map("calc_prefill")
@@ -583,6 +641,7 @@ model SiteIndustry {
   presets          SiteIndustryPreset[]
 
   @@index([visibility, sortOrder])
+  @@index([groupSlug, sortOrder])
   @@map("site_industries")
 }
 
@@ -610,24 +669,44 @@ model SiteIndustryItem {
  * Seeded from historical quote-selection presets; admin can change without redeploy.
  */
 model SiteIndustryPreset {
-  id           String                @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
-  slug         String                @unique
-  industrySlug String                @map("industry_slug")
-  industry     SiteIndustry          @relation(fields: [industrySlug], references: [slug], onDelete: Cascade)
-  visibility   SiteCatalogVisibility @default(VISIBLE)
-  sortOrder    Int                   @default(0) @map("sort_order")
-  isDefault    Boolean               @default(false) @map("is_default")
-  names        Json                  @default("{}")
-  descriptions Json                  @default("{}")
+  id             String                @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  slug           String                @unique
+  industrySlug   String                @map("industry_slug")
+  industry       SiteIndustry          @relation(fields: [industrySlug], references: [slug], onDelete: Cascade)
+  visibility     SiteCatalogVisibility @default(VISIBLE)
+  sortOrder      Int                   @default(0) @map("sort_order")
+  isDefault      Boolean               @default(false) @map("is_default")
+  /// Null = inherit industry maturity.
+  maturity       SiteCatalogMaturity?
+  names          Json                  @default("{}")
+  descriptions   Json                  @default("{}")
+  contentSources Json                  @default("[]") @map("content_sources")
   /// CalcState-shaped payload: foundation, moduleKeys, capacity, scalePresets, …
-  calcPrefill  Json                  @default("{}") @map("calc_prefill")
+  calcPrefill    Json                  @default("{}") @map("calc_prefill")
   /// Optional scale chips: [{ key, names, capacity }].
-  scalePresets Json                  @default("[]") @map("scale_presets")
-  createdAt    DateTime              @default(now()) @map("created_at")
-  updatedAt    DateTime              @updatedAt @map("updated_at")
+  scalePresets   Json                  @default("[]") @map("scale_presets")
+  createdAt      DateTime              @default(now()) @map("created_at")
+  updatedAt      DateTime              @updatedAt @map("updated_at")
 
   @@index([industrySlug, visibility, sortOrder])
   @@map("site_industry_presets")
+}
+
+/**
+ * SEO meta for static marketing pages (home, pricing, calculator, …).
+ */
+model SitePageMeta {
+  pageKey     String   @map("page_key")
+  locale      String
+  title       String
+  description String
+  ogImageUrl  String?  @map("og_image_url")
+  noindex     Boolean  @default(false)
+  faq         Json     @default("[]")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@id([pageKey, locale])
+  @@map("site_page_meta")
 }
 
 /**

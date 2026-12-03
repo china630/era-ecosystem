@@ -91,7 +91,37 @@
     "name": "Название",
     "cancel": "Отмена",
     "check": "Проверить",
-    "notFound": "Не найдено"
+    "notFound": "Не найдено",
+    "search": "Поиск",
+    "status": "Статус",
+    "failed": "Не удалось",
+    "loadError": "Не удалось загрузить",
+    "saveFailed": "Не удалось сохранить",
+    "filterReset": "Сбросить",
+    "required": "Обязательно",
+    "busy": "…",
+    "dash": "—",
+    "close": "Закрыть"
+  },
+  "adminUsers": {
+    "title": "Пользователи",
+    "subtitle": "Локальный персонал и боты — логин, роль, статус",
+    "createUser": "Создать пользователя",
+    "editUser": "Редактировать",
+    "login": "Логин",
+    "fullName": "ФИО",
+    "role": "Роль",
+    "password": "Пароль",
+    "passwordOptional": "Новый пароль (необязательно)",
+    "allRoles": "Все роли",
+    "allStatuses": "Все статусы",
+    "statusActive": "Активен",
+    "statusDisabled": "Отключён",
+    "empty": "Пользователей пока нет — создайте логин агента или бота.",
+    "userCreated": "Пользователь {login} создан",
+    "userUpdated": "Пользователь {login} обновлён",
+    "workforceLocked": "Имя и пароль задаются при provision из workforce.",
+    "emptyCta": "Создать пользователя"
   },
   "nav": {
     "home": "Главная",
@@ -108,7 +138,8 @@
     "unsorted": "Неразобранное",
     "parties": "Компании",
     "customFields": "Поля",
-    "pipelines": "Воронки"
+    "pipelines": "Воронки",
+    "users": "Пользователи"
   },
   "leads": {
     "title": "ERA CRM Field",
@@ -150,7 +181,22 @@
     "finLinked": "Связано с MDM",
     "pipelineBack": "К воронке",
     "pipelineStage": "Стадия",
-    "stageChangeFailed": "Не удалось сменить стадию"
+    "stageChangeFailed": "Не удалось сменить стадию",
+    "pipelineEmptyTitle": "В воронке нет лидов",
+    "pipelineEmptyHint": "Создайте первый лид или подключите каналы для входящих.",
+    "columnEmpty": "На этой стадии лидов нет",
+    "loadFailed": "Не удалось загрузить лиды",
+    "createFailed": "Не удалось создать лид",
+    "convertFailed": "Конвертация не удалась",
+    "followUpFailed": "Не удалось запланировать follow-up",
+    "assignFailed": "Не удалось назначить",
+    "stageFailed": "Не удалось сменить стадию",
+    "fin": "FIN",
+    "followUpDatePlaceholder": "дд.мм.гггг",
+    "mergeFailed": "Объединение не удалось",
+    "mergePickLead": "Выберите дубликат лида",
+    "channel": "Канал",
+    "mergeHint": "Этот лид остаётся. Выберите дубликат, чтобы перенести визиты, звонки и задачи — дубликат будет удалён."
   },
   "leadCard": {
     "subtitle": "Стадия: {stage}",
@@ -208,8 +254,8 @@
     "selectionItemAdded": "Позиция добавлена",
     "selectionItemFailed": "Не удалось добавить позицию",
     "mergeTitle": "Слияние дубля",
-    "mergeHint": "Этот лид остаётся. Укажите id дубля — визиты, звонки, задачи переедут, дубль удалится.",
-    "mergeDupId": "Id дубля",
+    "mergeHint": "Этот лид остаётся. Выберите дубликат, чтобы перенести визиты, звонки и задачи — дубликат будет удалён.",
+    "mergeDupId": "Дубликат лида",
     "mergeRun": "Слить в этот лид",
     "mergeConfirm": "Слить дубль в этот лид? Дубль будет удалён.",
     "mergeDone": "Лиды слиты",
@@ -230,7 +276,9 @@
     "paymentLink": "Ссылка на оплату",
     "paymentNone": "Ссылки пока нет",
     "paymentMarkPaid": "Отметить оплачено",
-    "paymentMarkedPaid": "Отмечено оплачено"
+    "paymentMarkedPaid": "Отмечено оплачено",
+    "mergeFailed": "Объединение не удалось",
+    "mergePickLead": "Выберите дубликат лида"
   },
   "customFields": {
     "adminTitle": "Доп. поля",
@@ -264,7 +312,16 @@
     "email": "Email",
     "companyId": "Id компании (опц.)",
     "emptyCompanies": "Компаний пока нет",
-    "emptyContacts": "Контактов пока нет"
+    "emptyContacts": "Контактов пока нет",
+    "emptyTitle": "Компаний и контактов пока нет",
+    "emptyHint": "Добавьте компанию и контакт — они связываются с лидами и визитами.",
+    "companyLink": "Компания",
+    "companyOptional": "Без компании",
+    "loadFailed": "Не удалось загрузить стороны",
+    "addCompany": "Добавить компанию",
+    "addContact": "Добавить контакт",
+    "companyCreated": "Компания создана",
+    "contactCreated": "Контакт создан"
   },
   "import": {
     "title": "Импорт prospects",
@@ -296,19 +353,28 @@
     "selectLeadError": "Выберите лид",
     "logged": "Визит записан — событие {title}",
     "recent": "Недавние визиты",
-    "empty": "Визитов пока нет."
+    "empty": "Визитов пока нет.",
+    "emptyTitle": "Полевых визитов пока нет",
+    "emptyHint": "Запишите визит по открытому лиду.",
+    "loadFailed": "Не удалось загрузить визиты",
+    "logFailed": "Не удалось записать визит",
+    "allLeads": "Все лиды",
+    "addressPlaceholder": "Баку, ул. Низами 12",
+    "latPlaceholder": "40.4093",
+    "lngPlaceholder": "49.8671",
+    "notesPlaceholder": "Заметки по визиту"
   },
   "inbox": {
     "title": "Канальный inbox",
-    "subtitle": "C2 — WA/IG metadata stub",
+    "subtitle": "Канальные диалоги",
     "pipeline": "Pipeline",
-    "newThread": "Новый thread stub",
+    "newThread": "Новый thread",
     "channel": "Канал",
     "contactRef": "Контакт ref",
     "preview": "Превью",
-    "addThread": "Добавить thread stub",
+    "addThread": "Добавить thread",
     "contactRequired": "Нужен контакт ref",
-    "threadCreated": "Thread stub создан (только metadata)",
+    "threadCreated": "Thread создан",
     "threads": "Threads",
     "empty": "Inbox пуст.",
     "linked": "связан",
@@ -322,13 +388,26 @@
     "send": "Отправить",
     "leadCard": "Лид",
     "status": "Статус",
-    "selectConversation": "Выберите переписку"
+    "selectConversation": "Выберите переписку",
+    "emptyRailTitle": "Переписок пока нет",
+    "emptyRailHint": "Подключите WhatsApp, Instagram или телефонию в Интеграциях.",
+    "connectIntegrations": "Открыть интеграции",
+    "loading": "Загрузка inbox…",
+    "loadFailed": "Не удалось загрузить переписки",
+    "loadMessagesFailed": "Не удалось загрузить сообщения",
+    "sendFailed": "Не удалось отправить",
+    "linkFilter": "Связь с лидом",
+    "linkedOnly": "С лидом",
+    "unlinkedOnly": "Без лида"
   },
   "adminSettings": {
     "title": "Параметры CRM",
     "subtitle": "UI playbook + MDM VÖEN lookup",
     "leads": "Leads",
     "customFieldsLink": "Доп. поля",
+    "usersLink": "Пользователи",
+    "accessLink": "Доступ",
+    "integrationsLink": "Интеграции",
     "teamName": "Название команды",
     "voenLookup": "VÖEN lookup",
     "lookup": "Поиск",
@@ -344,18 +423,30 @@
     "createPromotion": "Создавать промокод",
     "promotionPercent": "Процент скидки",
     "bookingOffsetDays": "Смещение booking (дни)",
-    "convertSaved": "Настройки конверсии сохранены"
+    "convertSaved": "Настройки конверсии сохранены",
+    "teamLocalDefault": "Полевая команда",
+    "teamLocalHint": "Название команды — только локальная метка UI (не пишется в API)."
   },
   "unsorted": {
     "title": "Неразобранные лиды",
     "subtitle": "Принять, привязать или отклонить входящие",
     "pipeline": "Воронка",
     "empty": "Нет неразобранных лидов",
+    "emptyTitle": "Очередь неразобранных пуста",
+    "emptyHint": "Входящие черновики с каналов появляются здесь до принятия в воронку.",
+    "ctaIntegrations": "Подключить каналы",
+    "ctaInbox": "Открыть inbox",
     "accept": "Принять",
     "reject": "Отклонить",
     "link": "Привязать к лиду",
     "linkTarget": "ID целевого лида",
-    "linkTargetPlaceholder": "ID лида для объединения"
+    "linkTargetPlaceholder": "ID лида для объединения",
+    "loadFailed": "Не удалось загрузить неразобранные",
+    "channel": "Канал",
+    "lead": "Лид",
+    "accepted": "Принято в воронку",
+    "rejected": "Отклонено",
+    "linked": "Привязано к лиду"
   },
   "auth": {
     "loginFailed": "Вход не выполнен",
@@ -391,13 +482,21 @@
     "col_admin": "Админ",
     "entity_lead": "Лид",
     "entity_inbox": "Входящие",
+    "entity_conversation": "Переписки",
+    "entity_call": "Звонки",
+    "entity_task": "Задачи",
     "entity_visit": "Визит",
     "entity_lookup": "Списки",
     "entity_users": "Пользователи",
+    "entity_reports": "Отчёты",
     "entity_pipeline": "Воронка",
+    "entity_integrations": "Интеграции",
     "entity_access": "Доступ",
+    "entity_staff_users": "Сотрудники",
     "title": "Роли и доступ",
     "subtitle": "Пакеты ролей и экраны и действия, которые они дают",
+    "manageUsers": "Управление пользователями",
+    "manageUsersHint": "Создайте агентов и ботов на экране Пользователи, затем назначьте роли здесь.",
     "loading": "Загрузка…",
     "loadFailed": "Не удалось загрузить роли",
     "saveFailed": "Не удалось сохранить",
@@ -433,6 +532,7 @@
       "screen_inbox": "Входящие",
       "screen_visits": "Визиты",
       "screen_admin_access": "Экран доступа",
+      "screen_admin_users": "Экран пользователей",
       "api_leads_read": "Просмотр лидов",
       "api_leads_write": "Создание и правка лидов",
       "api_leads_stage": "Смена этапа воронки",
@@ -449,7 +549,9 @@
       "admin_import": "Импорт лидов",
       "admin_pipeline": "Правила воронки и настройки",
       "admin_access_manage": "Управление ролями и доступом"
-    }
+    },
+    "readOnlyHint": "Только просмотр — для правок нужен Access manage.",
+    "deleteConfirm": "Удалить роль {code}? Это необратимо."
   },
   "adminLinks": {
     "title": "Связи интеграции",
@@ -534,12 +636,23 @@
     "periodStart": "Начало периода (YYYY-MM-DD)",
     "periodEnd": "Конец периода (YYYY-MM-DD)",
     "target": "Цель WON",
-    "goalsEmpty": "Целей пока нет"
+    "goalsEmpty": "Целей пока нет",
+    "chartNoData": "Данных воронки пока нет — столбцы появятся, когда лиды двигаются по стадиям.",
+    "loadFailed": "Не удалось загрузить отчёты",
+    "goalCreated": "Цель создана",
+    "datePlaceholder": "дд.мм.гггг"
   },
   "callsRealtime": {
     "incoming": "Входящий звонок",
     "unknown": "Неизвестный номер",
     "openLead": "Открыть лид",
     "dismiss": "Закрыть"
+  },
+  "notifications": {
+    "bellAria": "Уведомления",
+    "title": "Уведомления",
+    "empty": "Нет уведомлений",
+    "markAll": "Отметить все прочитанными",
+    "close": "Закрыть"
   }
 }

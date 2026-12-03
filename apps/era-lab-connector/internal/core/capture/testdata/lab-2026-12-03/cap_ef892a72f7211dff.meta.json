@@ -1,0 +1,29 @@
+{
+  "id": "cap_ef892a72f7211dff",
+  "listener": "mythic-18-tcp",
+  "device": "mythic",
+  "transport": "tcp-server",
+  "remoteIp": "10.10.50.203",
+  "remotePort": 1024,
+  "size": 34,
+  "protocol": "mythic-c2",
+  "receivedAt": "2026-12-03T04:35:41.0446699Z",
+  "notes": {
+    "sampleId": "",
+    "patientId": "",
+    "testName": "",
+    "screenValue": "",
+    "comment": ""
+  },
+  "complete": false,
+  "frameEnd": "idle",
+  "encoding": "utf-8",
+  "connId": "conn_18e5a8d75536f0ac",
+  "reads": 1,
+  "dupKey": "mythic|6f7bac3edf7ad9867ba4ce2f87e3650583f93ff2bf24c90ce7ada8beb83da7fe",
+  "crc": "crc_unverified",
+  "crcDetail": "incomplete",
+  "truncated": true,
+  "idStatus": "absent",
+  "idReason": "no_id"
+}

@@ -7,12 +7,16 @@
 | `/reports/x` | `GET /api/reports/x`, `GET /api/reports/handover` | X report (open till line, hideable blocks) plus room handover and one cash act per outlet |
 | `/reports/journal` | `GET /api/reports/journal` | Manager day journal. White till, yellow room, purple limit. `screen:sales` |
 | `/admin/limits` | `GET/POST /api/admin/limit-holders`, `POST …/settle` | Debt ceiling per person. Ceiling returns only after settle |
-| `/sales` | `GET /api/sales?scope=today\|shift&date=&channel=&method=&shiftId=` | Sales journal (`screen:sales` — cashier and manager, not waiter). “Today” is the business day. Rows show who closed the check and the shift open time. Drawer filter lists that day’s shifts. Cash drawer is one strip per closed shift |
+| `/sales` | `GET /api/sales?scope=today\|shift&date=&channel=&method=&shiftId=` | Sales journal (`screen:sales` — cashier and manager, not waiter). “Today” is the business day. Rows show who closed the check and the shift open time. Drawer filter lists that day’s shifts. Cash drawer is one strip per closed shift. Closed-check Stage1 actions: change-tender / transfer-to-room / refund |
+| `/admin/fiscal-status` | `GET /api/admin/fiscal-status`, `POST /api/tickets/:id/fiscal/retry`, `POST …/fiscal/manual-mark` | Manager fiscal watch list (`screen:sales`). Retry + manual mark with PIN |
+| `/reports/day-close` | `GET/POST /api/shifts/:id/day-close`, `POST …/card-settlement` | Gün sonu sheet + card settlement entry (`screen:sales` / executive) |
+| `/print/adisyon/[ticketId]` | `GET /api/tickets/:id` | Browser 80mm adisyon (Stage1 HTML print) |
 | `/select-outlet` | `GET /api/outlets`, `POST /api/outlets/select` | Elektra gate after password/SSO — pick outlet; cookie `era_fb_outlet_id`. ADR fnb-outlet-capabilities-and-gate |
 | `/pin` | `POST /api/auth/terminal` (`outletId` / `needOutlet`), `POST /api/auth/pin` | Tablet pair: password → outlet tiles → name + PIN |
 | `/m/[slug]` | `GET /api/public/menu/[slug]` | Public QR read-only (no guest order). Outlet by `publicSlug` per pool org (orch registry / process org) with the tenant filter on; registry down → 503 |
 | `/orders` | tickets, pay, offline replay | Cashier / manager |
 | `/kds` | kds fire | `fnb_kitchen_kds` |
+| `/garson` | `GET /api/print-jobs?type=KITCHEN_READY`, PATCH print-job | Waiter board — KDS DONE → PrintJob notify (`fnb_kitchen_kds`) |
 | `/admin/access` | `/api/admin/roles`, `…/permissions`, refresh-permissions, `GET /api/internal/v1/workforce/roles` | `admin:access_manage` + `screen:admin.access` — Variant A matrix; role code+name pushed to CP catalog |
 | `/admin/menu` | menu CRUD, `/api/menu/[id]/prices`, `/api/menu/export`, `/api/menu/suggest`, `GET /api/admin/finance-products`, `GET /api/admin/hotel-revenue-codes` | `api:menu.manage` for the menu. The revenue list and the outlet revenue code use `api:hotel.revenue_codes`. Charge order: menu category, then outlet |
 | `/admin/tables` | tables | `api:tables.manage` / `screen:admin.tables` |

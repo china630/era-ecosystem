@@ -43,7 +43,7 @@ export function PricingCoreSuiteBanner({
               <p className="mt-3 m-0 text-[15px] font-semibold leading-snug text-[#34495E]">
                 {coreSuite.postTrialPriceLine}
               </p>
-              <p className="mt-2 m-0 text-[13px] leading-relaxed text-[#7F8C8D]">{coreSuite.body}</p>
+              <p className="mt-2 m-0 text-[13px] leading-relaxed text-[#5A6A75]">{coreSuite.body}</p>
               <ul className="mt-3 grid list-none gap-1.5 p-0 sm:grid-cols-2">
                 {coreSuite.bullets.map((item) => (
                   <li key={item} className="flex gap-2 text-[12px] leading-snug text-slate-700">

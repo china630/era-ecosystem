@@ -5,10 +5,13 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import {
   CARD_CONTAINER_CLASS,
+  DatePicker,
   Field,
   PageHeader,
   PRIMARY_BUTTON_CLASS,
   SECONDARY_BUTTON_CLASS,
+  showApiError,
+  showSuccess,
 } from "@era/satellite-kit/ui";
 
 type Goal = {
@@ -18,6 +21,59 @@ type Goal = {
   periodStart: string;
   periodEnd: string;
 };
+
+type BarRow = { label: string; count: number };
+
+function FunnelBarChart({
+  rows,
+  emptyMessage,
+  ariaLabel,
+}: {
+  rows: BarRow[];
+  emptyMessage: string;
+  ariaLabel: string;
+}) {
+  const max = Math.max(1, ...rows.map((r) => r.count));
+  const total = rows.reduce((s, r) => s + r.count, 0);
+  const padded =
+    rows.length > 0
+      ? rows
+      : [
+          { label: "—", count: 0 },
+          { label: "—", count: 0 },
+          { label: "—", count: 0 },
+        ];
+
+  return (
+    <div
+      className="space-y-2 rounded border border-dashed border-[#ECF0F1] bg-[#FAFBFC] p-4"
+      role="img"
+      aria-label={ariaLabel}
+    >
+      {total === 0 ? (
+        <p className="mb-3 text-center text-[13px] text-[#7F8C8D]">{emptyMessage}</p>
+      ) : null}
+      <ul className="space-y-2">
+        {padded.map((row, i) => (
+          <li key={`${row.label}-${i}`} className="flex items-center gap-3 text-sm">
+            <span className="w-28 shrink-0 truncate text-[#34495E]" title={row.label}>
+              {row.label}
+            </span>
+            <div className="h-5 min-w-0 flex-1 overflow-hidden rounded bg-[#ECF0F1]">
+              <div
+                className="h-full rounded bg-[#3498DB] transition-all"
+                style={{ width: `${(row.count / max) * 100}%`, minWidth: row.count > 0 ? "4px" : 0 }}
+              />
+            </div>
+            <span className="w-8 shrink-0 text-right font-mono text-[12px] text-[#7F8C8D]">
+              {row.count}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 export default function ReportsPage() {
   const t = useTranslations("reports");
@@ -50,7 +106,7 @@ export default function ReportsPage() {
     const funnel = await funnelRes.json();
     const goalsJson = await goalsRes.json();
     if (!funnelRes.ok) {
-      setError(funnel.error ?? "Failed");
+      showApiError(funnel, t("loadFailed"));
       return;
     }
     setData(funnel);
@@ -91,9 +147,10 @@ export default function ReportsPage() {
       });
       const json = await res.json();
       if (!res.ok) {
-        setError(json.error ?? "Failed");
+        showApiError(json, tc("saveFailed"));
         return;
       }
+      showSuccess(t("goalCreated"));
       await load();
     } finally {
       setBusy(false);
@@ -111,25 +168,27 @@ export default function ReportsPage() {
           {t("openUnsorted")}
         </Link>
       </section>
-      <section className={CARD_CONTAINER_CLASS}>
-        <h2 className="mb-2 font-medium">{t("currentStages")}</h2>
-        <ul className="space-y-1 text-sm">
-          {(data?.currentStageCounts ?? []).map((row) => (
-            <li key={row.stage}>
-              {row.stage}: {row._count._all}
-            </li>
-          ))}
-        </ul>
+      <section className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}>
+        <h2 className="font-medium">{t("currentStages")}</h2>
+        <FunnelBarChart
+          ariaLabel={t("currentStages")}
+          emptyMessage={t("chartNoData")}
+          rows={(data?.currentStageCounts ?? []).map((row) => ({
+            label: row.stage,
+            count: row._count._all,
+          }))}
+        />
       </section>
-      <section className={CARD_CONTAINER_CLASS}>
-        <h2 className="mb-2 font-medium">{t("stageCounts")}</h2>
-        <ul className="space-y-1 text-sm">
-          {(data?.stageCounts ?? []).map((row) => (
-            <li key={row.toStage}>
-              {row.toStage}: {row._count._all}
-            </li>
-          ))}
-        </ul>
+      <section className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}>
+        <h2 className="font-medium">{t("stageCounts")}</h2>
+        <FunnelBarChart
+          ariaLabel={t("stageCounts")}
+          emptyMessage={t("chartNoData")}
+          rows={(data?.stageCounts ?? []).map((row) => ({
+            label: row.toStage,
+            count: row._count._all,
+          }))}
+        />
       </section>
       <section className={CARD_CONTAINER_CLASS}>
         <h2 className="mb-2 font-medium">{t("avgHoursTitle")}</h2>
@@ -165,23 +224,21 @@ export default function ReportsPage() {
         <h2 className="font-medium">{t("goalsTitle")}</h2>
         <p className="text-xs text-[#7F8C8D]">{t("goalsHint")}</p>
         <div className="grid gap-2 sm:grid-cols-3">
-          <Field
+          <DatePicker
             label={t("periodStart")}
-            preset="shortText"
             value={periodStart}
-            onChange={(e) => setPeriodStart(e.target.value)}
-            placeholder="2026-01-01"
+            onChange={setPeriodStart}
+            placeholder={t("datePlaceholder")}
           />
-          <Field
+          <DatePicker
             label={t("periodEnd")}
-            preset="shortText"
             value={periodEnd}
-            onChange={(e) => setPeriodEnd(e.target.value)}
-            placeholder="2026-12-31"
+            onChange={setPeriodEnd}
+            placeholder={t("datePlaceholder")}
           />
           <Field
             label={t("target")}
-            preset="shortText"
+            preset="amount"
             value={targetValue}
             onChange={(e) => setTargetValue(e.target.value)}
           />

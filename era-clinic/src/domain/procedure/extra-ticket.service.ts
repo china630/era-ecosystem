@@ -99,25 +99,41 @@ export async function listExtrasAwaitingTicket(
   const todayBounds = bakuDayBounds(todayBakuYmd());
   const todayStart = todayBounds.start;
   const todayEnd = todayBounds.end;
+  const fromRaw = filter?.dateFrom?.trim() ?? "";
+  const toRaw = filter?.dateTo?.trim() ?? "";
   let rangeStart = todayStart;
   let rangeEnd: Date | null = null;
+  let dueWindowStart = todayStart;
+  let dueWindowEnd = todayEnd;
   if (scope !== "due") {
-    const from = filter?.dateFrom?.trim() ?? "";
-    const to = filter?.dateTo?.trim() ?? "";
-    if (!from || !to) {
+    if (!fromRaw || !toRaw) {
       return { dualRun, orders: [], needsFilter: false, needsDates: true, truncated: false, scope };
     }
     try {
-      rangeStart = bakuDayBounds(from).start;
-      rangeEnd = bakuDayBounds(to).end;
+      rangeStart = bakuDayBounds(fromRaw).start;
+      rangeEnd = bakuDayBounds(toRaw).end;
     } catch {
       return { dualRun, orders: [], needsFilter: false, needsDates: true, truncated: false, scope };
     }
     if (rangeEnd.getTime() <= rangeStart.getTime()) {
       return { dualRun, orders: [], needsFilter: false, needsDates: true, truncated: false, scope };
     }
+  } else if (fromRaw || toRaw) {
+    // Optional narrow: both dates required. One-sided must not silently keep the live desk.
+    if (!fromRaw || !toRaw) {
+      return { dualRun, orders: [], needsFilter: false, needsDates: true, truncated: false, scope };
+    }
+    try {
+      dueWindowStart = bakuDayBounds(fromRaw).start;
+      dueWindowEnd = bakuDayBounds(toRaw).end;
+    } catch {
+      return { dualRun, orders: [], needsFilter: false, needsDates: true, truncated: false, scope };
+    }
+    if (dueWindowEnd.getTime() <= dueWindowStart.getTime()) {
+      return { dualRun, orders: [], needsFilter: false, needsDates: true, truncated: false, scope };
+    }
   }
-  const start = todayStart;
+  const start = dueWindowStart;
   const history = scope !== "due";
   if (!history) {
     await purgeAbandonedExtraProposals();
@@ -196,7 +212,7 @@ export async function listExtrasAwaitingTicket(
                 },
                 {
                   extraTicketIssuedAt: { not: null },
-                  scheduledAt: { gte: start, lt: todayEnd },
+                  scheduledAt: { gte: start, lt: dueWindowEnd },
                   status: { not: "CANCELLED" },
                   amountNet: { gt: 0 },
                 },
@@ -240,16 +256,16 @@ export async function listExtrasAwaitingTicket(
             }
           : {
               OR: [
-                // Unpaid labs stay on the open desk until paid. Procedures keep today's window.
+                // Unpaid labs stay on the open desk until paid. Procedures keep the due window.
                 { settledAt: null },
                 {
                   settledAt: { not: null },
                   paymentReceiptRef: { not: null },
                   OR: [
-                    { scheduledCollectionAt: { gte: start, lt: todayEnd } },
+                    { scheduledCollectionAt: { gte: start, lt: dueWindowEnd } },
                     {
                       scheduledCollectionAt: null,
-                      createdAt: { gte: start, lt: todayEnd },
+                      createdAt: { gte: start, lt: dueWindowEnd },
                     },
                   ],
                 },
@@ -329,10 +345,10 @@ export async function listExtrasAwaitingTicket(
                   settledAt: { not: null },
                   paymentReceiptRef: { not: null },
                   OR: [
-                    { appointment: { scheduledAt: { gte: start, lt: todayEnd } } },
+                    { appointment: { scheduledAt: { gte: start, lt: dueWindowEnd } } },
                     {
                       appointment: null,
-                      createdAt: { gte: start, lt: todayEnd },
+                      createdAt: { gte: start, lt: dueWindowEnd },
                     },
                   ],
                 },
@@ -379,7 +395,7 @@ export async function listExtrasAwaitingTicket(
       status: row.status,
       scheduledAt: row.scheduledAt,
       issuedAt: row.extraTicketIssuedAt,
-      todayStart,
+      todayStart: dueWindowStart,
     });
     if (stayDue && bucket === "overdue") bucket = "due";
     const keepIssuedToday =
@@ -387,8 +403,8 @@ export async function listExtrasAwaitingTicket(
       bucket === "issued" &&
       dueDeskKeepsIssuedToday({
         scheduledAt: row.scheduledAt,
-        todayStart,
-        todayEnd,
+        todayStart: dueWindowStart,
+        todayEnd: dueWindowEnd,
       });
     if (!bucket || (!extraListBucketMatches(scope, bucket) && !keepIssuedToday)) return null;
     if (bucket === "due" || bucket === "overdue") {

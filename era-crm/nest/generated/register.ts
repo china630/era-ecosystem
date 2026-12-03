@@ -33,11 +33,15 @@ import { register as register31 } from "./leads__id_stage";
 import { register as register32 } from "./leads_import__batchId";
 import { register as register33 } from "./lookups__id";
 import { register as register34 } from "./selections_warranty";
+import { register as register35 } from "./admin_users__id";
+import { register as register36 } from "./integration_staff-provision";
 
 export function registerCrmRoutes(http: { get: Function; post: Function; put: Function; patch: Function; delete: Function }) {
   register0(http);
   register1(http);
   register2(http);
+  register35(http);
+  register36(http);
   register3(http);
   register4(http);
   register5(http);

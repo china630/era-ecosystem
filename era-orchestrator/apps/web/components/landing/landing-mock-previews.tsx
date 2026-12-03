@@ -14,7 +14,7 @@ export function BankStatementMock({
       <p className="m-0 text-[12px] font-semibold text-[#34495E]">{copy.panelTitle}</p>
       <div className="mt-3 overflow-hidden rounded-lg border border-[#D5DADF]">
         <table className="w-full border-collapse text-left text-[12px]">
-          <thead className="bg-[#F4F5F7] text-[#7F8C8D]">
+          <thead className="bg-[#F4F5F7] text-[#5A6A75]">
             <tr>
               <th className="px-3 py-2 font-medium">{copy.colDate}</th>
               <th className="px-3 py-2 font-medium">{copy.colDescription}</th>
@@ -67,12 +67,12 @@ export function ManufacturingOrderMock({
         <span className="rounded-md bg-indigo-50 px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-indigo-700">
           {copy.statusLabel}
         </span>
-        <span className="text-[12px] text-[#7F8C8D]">{copy.progress}</span>
+        <span className="text-[12px] text-[#5A6A75]">{copy.progress}</span>
       </div>
       <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#EBEDF0]">
         <div className="h-full w-[68%] rounded-full bg-gradient-to-r from-[#2980B9] to-indigo-500" />
       </div>
-      <p className="mt-3 text-[11px] text-[#7F8C8D]">{copy.accountFlow}</p>
+      <p className="mt-3 text-[11px] text-[#5A6A75]">{copy.accountFlow}</p>
     </div>
   );
 }
@@ -93,12 +93,12 @@ export function TaxLimitWidgetMock({
       <div>
         <div className="flex items-end justify-between gap-4">
           <div>
-            <p className="m-0 text-[11px] text-[#7F8C8D]">{copy.ytdLabel}</p>
+            <p className="m-0 text-[11px] text-[#5A6A75]">{copy.ytdLabel}</p>
             <p className="mt-0.5 text-lg font-bold tabular-nums text-[#34495E]">{copy.amount}</p>
           </div>
           <div className="text-right">
-            <p className="m-0 text-[11px] text-[#7F8C8D]">{copy.limitLabel}</p>
-            <p className="mt-0.5 text-[13px] font-semibold tabular-nums text-[#7F8C8D]">{copy.limit}</p>
+            <p className="m-0 text-[11px] text-[#5A6A75]">{copy.limitLabel}</p>
+            <p className="mt-0.5 text-[13px] font-semibold tabular-nums text-[#5A6A75]">{copy.limit}</p>
           </div>
         </div>
         <div className="mt-4 h-3 overflow-hidden rounded-full bg-[#EBEDF0]">

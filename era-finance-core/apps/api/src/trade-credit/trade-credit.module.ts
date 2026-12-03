@@ -1,4 +1,5 @@
-import { Module } from "@nestjs/common";
+import { Module, forwardRef } from "@nestjs/common";
+import { AuditModule } from "../audit/audit.module";
 import { BillingModule } from "../billing/billing.module";
 import { PrismaModule } from "../prisma/prisma.module";
 import { TaxModule } from "../tax/tax.module";
@@ -12,7 +13,7 @@ import { TradeCreditService } from "./trade-credit.service";
 import { BuyerSessionGuard } from "./buyer-session.guard";
 
 @Module({
-  imports: [PrismaModule, BillingModule, TaxModule],
+  imports: [PrismaModule, BillingModule, TaxModule, forwardRef(() => AuditModule)],
   controllers: [
     TradeCreditController,
     TradeCreditInternalController,

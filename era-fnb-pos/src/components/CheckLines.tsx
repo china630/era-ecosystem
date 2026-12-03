@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { MODAL_CHECKBOX_CLASS, MODAL_INPUT_CLASS } from "@era/satellite-kit/ui";
 
@@ -10,11 +11,14 @@ export type CheckLine = {
   unitPriceAzn: string | number;
 };
 
+const LONG_PRESS_MS = 450;
+
 export function CheckLines({
   lines,
   onQty,
   onRemove,
   onToggle,
+  onLongPress,
   selectedIds,
   labels,
   azn: _azn,
@@ -25,6 +29,8 @@ export function CheckLines({
   onQty?: (line: CheckLine, qty: number) => void;
   onRemove?: (line: CheckLine) => void;
   onToggle?: (line: CheckLine) => void;
+  /** Stage1 touch: long-press ≥450ms moves line to another ticket. */
+  onLongPress?: (line: CheckLine) => void;
   selectedIds?: string[];
   labels: { name: string; qty: string; price: string; sum: string; minus: string; plus: string; remove?: string };
   azn: string;
@@ -42,13 +48,32 @@ export function CheckLines({
     onChange: (value: string) => void;
   };
 }) {
+  const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pressedId = useRef<string | null>(null);
+
+  function clearPress() {
+    if (pressTimer.current) clearTimeout(pressTimer.current);
+    pressTimer.current = null;
+    pressedId.current = null;
+  }
+
+  function startPress(line: CheckLine) {
+    if (!onLongPress) return;
+    clearPress();
+    pressedId.current = line.id;
+    pressTimer.current = setTimeout(() => {
+      if (pressedId.current === line.id) onLongPress(line);
+      clearPress();
+    }, LONG_PRESS_MS);
+  }
+
   const cols = (
     <colgroup>
       <col />
-      <col className="w-[6.25rem]" />
+      <col className="w-[7.5rem]" />
       <col className="w-16" />
       <col className="w-16" />
-      {onRemove ? <col className="w-8" /> : null}
+      {onRemove ? <col className="w-10" /> : null}
     </colgroup>
   );
   return (
@@ -62,7 +87,7 @@ export function CheckLines({
           <th className="pb-2 text-center font-medium">{labels.qty}</th>
           <th className="pb-2 text-right font-medium">{labels.price}</th>
           <th className="pb-2 text-right font-medium">{labels.sum}</th>
-          {onRemove ? <th className="pb-2 w-8" /> : null}
+          {onRemove ? <th className="pb-2 w-10" /> : null}
         </tr>
       </thead>
       <tbody>
@@ -70,7 +95,20 @@ export function CheckLines({
           const price = Number(line.unitPriceAzn);
           const sum = line.qty * price;
           return (
-            <tr key={line.id} className="border-t border-[#F0F3F4]">
+            <tr
+              key={line.id}
+              className="border-t border-[#F0F3F4] select-none"
+              onPointerDown={() => startPress(line)}
+              onPointerUp={clearPress}
+              onPointerLeave={clearPress}
+              onPointerCancel={clearPress}
+              onContextMenu={(e) => {
+                if (onLongPress) {
+                  e.preventDefault();
+                  onLongPress(line);
+                }
+              }}
+            >
               <td className="py-2 pr-2 font-medium text-[#2C3E50]">
                 <span className="flex items-center gap-2">
                   {onToggle ? (
@@ -89,20 +127,20 @@ export function CheckLines({
                   <span className="flex items-center justify-center gap-1">
                     <button
                       type="button"
-                      className="flex h-6 w-6 items-center justify-center rounded border border-[#D5DADF] text-[#34495E]"
+                      className="flex h-14 w-14 min-h-14 min-w-14 items-center justify-center rounded border border-[#D5DADF] text-[#34495E]"
                       aria-label={labels.minus}
                       onClick={() => onQty(line, line.qty - 1)}
                     >
-                      <Minus className="h-3.5 w-3.5" />
+                      <Minus className="h-5 w-5" />
                     </button>
-                    <span className="w-5 text-center tabular-nums">{line.qty}</span>
+                    <span className="w-6 text-center tabular-nums">{line.qty}</span>
                     <button
                       type="button"
-                      className="flex h-6 w-6 items-center justify-center rounded border border-[#D5DADF] text-[#34495E]"
+                      className="flex h-14 w-14 min-h-14 min-w-14 items-center justify-center rounded border border-[#D5DADF] text-[#34495E]"
                       aria-label={labels.plus}
                       onClick={() => onQty(line, line.qty + 1)}
                     >
-                      <Plus className="h-3.5 w-3.5" />
+                      <Plus className="h-5 w-5" />
                     </button>
                   </span>
                 ) : (
@@ -119,11 +157,11 @@ export function CheckLines({
                 <td className="py-2 pl-1 text-right">
                   <button
                     type="button"
-                    className="rounded p-1 text-[#C0392B]"
+                    className="flex h-14 w-14 min-h-14 items-center justify-center rounded text-[#C0392B]"
                     aria-label={labels.remove ?? labels.minus}
                     onClick={() => onRemove(line)}
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 className="h-5 w-5" />
                   </button>
                 </td>
               ) : null}

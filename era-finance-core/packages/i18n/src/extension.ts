@@ -113,7 +113,7 @@ export const extensionResources = {
           selectInvoice: "Qaimə",
           awaitSignHint: "Portaldakı «İmzala» düyməsini özünüz basın — genişləndirmə sizin əvəzinizə imzalamır.",
           close: "Gizlət",
-          bulkRun: "Bulk başladın",
+          bulkRun: "Toplu başlat",
           bulkPause: "Pauza",
           bulkResume: "Davam et",
           bulkCancel: "Ləğv et",

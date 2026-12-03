@@ -113,9 +113,14 @@
     "forbidden": "Bu səhifəyə girişiniz yoxdur"
   },
   "nav": {
+    "home": "Ana səhifə",
+    "orders": "Sifarişlər",
+    "pickLists": "Yığım siyahıları",
     "importOrders": "İdxal sifarişləri",
+    "settings": "Parametrlər",
     "access": "Giriş hüquqları",
-    "links": "Əlaqələr"
+    "links": "Əlaqələr",
+    "logout": "Çıxış"
   },
   "settingsAccess": {
     "title": "Rollar və giriş",

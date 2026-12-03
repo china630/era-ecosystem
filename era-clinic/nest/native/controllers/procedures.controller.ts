@@ -108,9 +108,19 @@ export class ProceduresController {
       status: { in: statuses },
     };
 
-    // HOLD_UNTIL_PAY rows have no cabin and stay off every nurse board.
+    // HOLD_UNTIL_PAY / unpaid FIXED without cabin stay off the board.
+    // Unpaid OPEN with plan STAFF is visible (red) so the nurse sees her day queue.
+    const openUnpaidWithStaff: Prisma.ProcedureOrderWhereInput = {
+      status: "PENDING_PAY",
+      schedulingMode: "OPEN",
+      allocations: { some: { role: "STAFF", practitionerId: { not: null } } },
+    };
     const seatedUnpaidOnly: Prisma.ProcedureOrderWhereInput = {
-      OR: [{ status: { not: "PENDING_PAY" } }, { resourceId: { not: null } }],
+      OR: [
+        { status: { not: "PENDING_PAY" } },
+        { resourceId: { not: null } },
+        openUnpaidWithStaff,
+      ],
     };
     if (mine) {
       where.AND = [
@@ -120,6 +130,7 @@ export class ProceduresController {
             { inPackage: true },
             { extraTicketIssuedAt: { not: null } },
             { status: "PENDING_PAY", resourceId: { not: null } },
+            openUnpaidWithStaff,
           ],
         },
       ];

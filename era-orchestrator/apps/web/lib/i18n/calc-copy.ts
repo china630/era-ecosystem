@@ -99,7 +99,7 @@ const ru: CalcCopy = {
   nav: "Калькулятор",
   title: "Калькулятор подписки",
   subtitle:
-    "Соберите ERA Core, спутники, модули и квоты. Сумма считается по тем же правилам, что каталог: пакеты, XOR, ёмкость и метры.",
+    "Соберите ERA Core, спутники, модули и квоты. Сумма считается по тем же правилам, что каталог: пакеты, взаимоисключения, ёмкость и метры.",
   presets: "Сценарии",
   preset: {
     core: "Только учёт",
@@ -213,7 +213,7 @@ const az: CalcCopy = {
   nav: "Kalkulyator",
   title: "Abunə kalkulyatoru",
   subtitle:
-    "ERA Core, məhsullar, modullar və kvotaları yığın. Məbləğ kataloqla eyni qaydadır: paketlər, XOR, tutum və metrlər.",
+    "ERA Core, məhsullar, modullar və kvotaları yığın. Məbləğ kataloqla eyni qaydadır: paketlər, qarşılıqlı istisnalar, tutum və metrlər.",
   presets: "Ssenarilər",
   preset: {
     core: "Yalnız uçot",
@@ -327,7 +327,7 @@ const en: CalcCopy = {
   nav: "Calculator",
   title: "Subscription calculator",
   subtitle:
-    "Assemble ERA Core, products, modules, and quotas. The total uses the same rules as the catalog: bundles, XOR, capacity, and meters.",
+    "Assemble ERA Core, products, modules, and quotas. The total uses the same rules as the catalog: bundles, exclusivity, capacity, and meters.",
   presets: "Scenarios",
   preset: {
     core: "Accounting only",

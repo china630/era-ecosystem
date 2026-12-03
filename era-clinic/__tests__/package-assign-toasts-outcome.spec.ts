@@ -20,6 +20,7 @@ const t = (key: string, values?: { count?: number; name?: string; reason?: strin
   if (key === "packageAssignMissNoCabin") return "no cabin";
   if (key === "packageAssignMissDayFull") return "day full";
   if (key === "packageAssignMissNoSlot") return "no slot";
+  if (key === "packageAssignMissNoDay") return "no day";
   if (key === "packageAssignMissBusy") return "busy";
   return `${key}:${values?.count ?? 0}`;
 };
@@ -116,6 +117,20 @@ describe("toastPackageAssignOutcome", () => {
     const rows = body.split("\n");
     expect(rows).toHaveLength(9);
     expect(rows[8]).toBe("more:2");
+  });
+});
+
+describe("buildPackageAssignMissToastLines horizon collapse", () => {
+  it("merges no_slot + no_day for the same SKU into one line", () => {
+    const lines = buildPackageAssignMissToastLines(
+      [
+        { procedureCode: "N", procedureName: "Naftalan", reason: "no_slot" },
+        { procedureCode: "N", procedureName: "Naftalan", reason: "no_day" },
+      ],
+      t,
+    );
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toContain("Naftalan");
   });
 });
 

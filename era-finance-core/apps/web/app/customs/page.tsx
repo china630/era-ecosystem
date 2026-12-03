@@ -195,7 +195,7 @@ export default function CustomsPage() {
               <th className={DATA_TABLE_TH_LEFT_CLASS}>
                 <input
                   type="checkbox"
-                  aria-label="select all"
+                  aria-label={t("common.selectAll")}
                   checked={
                     pagedRows.length > 0 && pagedRows.every((r) => selectedIds.includes(r.id))
                   }

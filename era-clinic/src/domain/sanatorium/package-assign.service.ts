@@ -21,7 +21,10 @@ import {
   CARE_TEAM_REQUIRED,
   episodeCareTeamDenied,
 } from "@/domain/sanatorium/episode-care-team-gates";
-import { countEpisodeCareDoctors } from "@/domain/sanatorium/episode-care-team.service";
+import {
+  countEpisodeCareDoctors,
+  resolveEpisodePrescriberId,
+} from "@/domain/sanatorium/episode-care-team.service";
 import {
   defaultBathModeFromSettings,
   getSchedulingSettings,
@@ -371,6 +374,8 @@ export function paramsLinesFromOrder(
     listTitles?: Map<string, { titleEn?: string | null; titleRu?: string | null; titleAz?: string | null }>;
     /** Assign modal cards: UI language only (no `az (en)` echo). */
     localeOnly?: boolean;
+    /** Hide day-block (N gün) on assign cards / stay grid (planner-only). */
+    omitDayBlock?: boolean;
   },
 ): string[] {
   const lang = uiLang(opts?.locale);
@@ -401,6 +406,7 @@ export function paramsLinesFromOrder(
       ...formatPhysioFieldsPrint(lang, pf as PhysioOrderFields, {
         program: program ? bilingualTitle(lang, program, titleOpts) : null,
         substance: substance ? bilingualTitle(lang, substance, titleOpts) : null,
+        omitDayBlock: opts?.omitDayBlock === true,
       }),
     );
   }
@@ -520,6 +526,8 @@ export type StayPlanMark = {
   paid: boolean;
   /** Package vs paid-extra lane (unpaid extra = !inPackage && !paid). */
   inPackage: boolean;
+  /** Package block burned (pool/alias). Null/empty → grid falls back to procedureCode. */
+  packageQuotaCode: string | null;
   open: boolean;
   /** Wall time for a cabin row. Empty for open attendance. */
   time: string;
@@ -647,7 +655,7 @@ export async function getPackageAssignSnapshot(
   daySeriesCodes: string[];
   /** A live package or paid procedure is already on the stay. Saxla does not ask the start hour again. */
   courseStarted: boolean;
-  /** Working days left for OPEN pin (today…checkout−1). Caps Miqdar / Say / stepper. */
+  /** Working days in stay tail (today…checkout−1 inclusive). Caps Miqdar / Say / stepper with tail occupancy. */
   staySeatMax: number;
 }> {
   // Heal leaked unpaid SCHEDULED extras before board/stay marks (dynamic import: avoid cycle).
@@ -900,6 +908,8 @@ export async function getPackageAssignSnapshot(
         },
       },
     },
+    // First-created regime first → assign lane addedAt / within-block stay-grid firstAt.
+    orderBy: [{ createdAt: "asc" }, { scheduledAt: "asc" }],
   });
 
   const counts = new Map<string, { circ: number; consumed: number }>();
@@ -945,9 +955,11 @@ export async function getPackageAssignSnapshot(
     const displayCode = isBathTransferQuota(line.procedureCode)
       ? bathTransferSku(line.procedureCode)
       : line.procedureCode;
+    // Catalog locale wins over template/snapshot Cyrillic snapshots.
     const displayName =
-      nameByCode.get(displayCode) ??
       catalogNames.get(displayCode) ??
+      nameByCode.get(displayCode) ??
+      catalogNames.get(line.procedureCode) ??
       nameByCode.get(line.procedureCode) ??
       line.procedureCode;
     const snapRow = snapByCode.get(line.procedureCode);
@@ -1071,7 +1083,12 @@ export async function getPackageAssignSnapshot(
       packageQuotaCode: isPackageQuotaAlias(stampedQuota) ? o.procedureCode : stampedQuota,
       regimeKey,
     });
-    const lines = paramsLinesFromOrder(o, { locale, listTitles, localeOnly: true });
+    const lines = paramsLinesFromOrder(o, {
+      locale,
+      listTitles,
+      localeOnly: true,
+      omitDayBlock: true,
+    });
     const movable =
       !started &&
       bakuDateKey(o.scheduledAt) >= todayBakuYmd() &&
@@ -1234,7 +1251,15 @@ export async function getPackageAssignSnapshot(
   }
 
   const sexBlocked = await blockedProcedureCodesForGuest(episode.patientRef?.sex);
-  const stayPlan = await buildStayPlan(episodeId, instance.startsOn, instance.endsOn, orders, locale, listTitles);
+  const stayPlan = await buildStayPlan(
+    episodeId,
+    instance.startsOn,
+    instance.endsOn,
+    orders,
+    locale,
+    listTitles,
+    catalogNames,
+  );
   const paidLive = await prisma.procedureOrder.count({
     where: {
       clinicalEpisodeId: episodeId,
@@ -1281,6 +1306,7 @@ async function buildStayPlan(
   packageOrders: Array<{
     procedureCode: string;
     procedureName: string;
+    packageQuotaCode?: string | null;
     status: string;
     scheduledAt: Date;
     checkedInAt: Date | null;
@@ -1298,6 +1324,7 @@ async function buildStayPlan(
   }>,
   locale: string,
   listTitles: Map<string, { titleEn: string; titleRu: string; titleAz: string }>,
+  catalogNames?: Map<string, string>,
 ): Promise<StayPlan> {
   const checkoutYmd = bakuDateKey(endsOn);
   const startYmd = bakuDateKey(startsOn);
@@ -1306,7 +1333,10 @@ async function buildStayPlan(
     days.push(ymd);
   }
   const { listClinicDays } = await import("@/domain/planning/clinic-day");
-  const clinicDays = days.length > 0 ? await listClinicDays(days[0]!, days[days.length - 1]!) : [];
+  const clinicDays =
+    days.length > 0
+      ? await listClinicDays(days[0]!, addBakuDays(days[days.length - 1]!, 1))
+      : [];
   const closedDays = clinicDays.filter((day) => !day.working).map((day) => day.ymd);
   const marks: StayPlanMark[] = [];
   const push = (
@@ -1326,11 +1356,17 @@ async function buildStayPlan(
       ymd,
       procedureCode: order.procedureCode,
       regimeKey: regimeFromOrderSites(order),
-      procedureName: order.procedureName,
-      paramsLabel: paramsLinesFromOrder(order, { locale, listTitles, localeOnly: true }).join(" · "),
+      procedureName: catalogNames?.get(order.procedureCode) || order.procedureName,
+      paramsLabel: paramsLinesFromOrder(order, {
+        locale,
+        listTitles,
+        localeOnly: true,
+        omitDayBlock: true,
+      }).join(" · "),
       done: started,
       paid: opts.paid,
       inPackage: opts.inPackage,
+      packageQuotaCode: order.packageQuotaCode?.trim() || null,
       open,
       time: open ? "" : bakuTimeLabel(order.scheduledAt),
       cabin: order.resource?.name ?? "",
@@ -1346,6 +1382,7 @@ async function buildStayPlan(
     select: {
       procedureCode: true,
       procedureName: true,
+      packageQuotaCode: true,
       status: true,
       scheduledAt: true,
       checkedInAt: true,
@@ -2016,7 +2053,10 @@ export async function assignPackageProcedures(
       const already = usedInRequest.get(line.procedureCode) ?? 0;
       const remaining = Math.max(
         0,
-        (await remainingUnifiedStayQty(episodeId, line.procedureCode, open)) - already,
+        (await remainingUnifiedStayQty(episodeId, line.procedureCode, open, {
+          // Allow one checkout-morning bucket so Saxla can hold leftovers and ask.
+          includeCheckoutMorning: true,
+        })) - already,
       );
       if (line.qty > remaining) {
         throw new PackageAssignError(
@@ -2070,6 +2110,10 @@ export async function assignPackageProcedures(
   let suspended: SuspendedPackageSeat[] = [];
   const nameByCode = new Map<string, string>();
   let seq = 0;
+  const prescribedByPractitionerId = await resolveEpisodePrescriberId(
+    episodeId,
+    opts?.confirmedByUserId,
+  );
   try {
   await dropUnseatedInPackageOrders(
     (
@@ -2128,6 +2172,7 @@ export async function assignPackageProcedures(
           inPackage: true,
           packageQuotaCode: line.quotaCode,
           preferredPractitionerId,
+          prescribedByPractitionerId,
           schedulingMode: pt.openAttendance === true ? "OPEN" : "FIXED",
           patientOrigin: episode.patientOrigin,
           reservationId: episode.reservationId ?? undefined,
@@ -2568,6 +2613,7 @@ export async function replacePackageProcedures(
       episodeId,
       input.toCode,
       toType?.openAttendance === true,
+      { includeCheckoutMorning: true },
     );
     if (stayMax < 1 || input.qty > stayMax) {
       throw new PackageAssignError(
@@ -3111,6 +3157,7 @@ export async function cancelFutureScheduledPastEnd(
 /**
  * Seat package rows that stayed PROPOSED because the stay days were full.
  * Only the checkout calendar day, and only until 12:00.
+ * Day-series (naftalan) leftovers are pinned onto endsOn — Saxla never auto-plants there.
  */
 export async function placeProposedOnCheckoutMorning(
   episodeId: string,
@@ -3125,16 +3172,43 @@ export async function placeProposedOnCheckoutMorning(
   });
   const endsOn = episode?.programInstance?.endsOn ?? null;
   if (!endsOn) return { placed: 0, misses: [] };
+  const checkoutYmd = bakuDateKey(endsOn);
   const orders = await prisma.procedureOrder.findMany({
     where: { clinicalEpisodeId: episodeId, status: "PROPOSED", inPackage: true },
     select: {
       id: true,
       procedureCode: true,
+      procedureName: true,
       procedureType: { select: { openAttendance: true } },
     },
   });
+  const { listClinicDays } = await import("@/domain/planning/clinic-day");
+  const { isCheckoutMorningSoftEligible } = await import(
+    "@/domain/sanatorium/checkout-morning"
+  );
+  const clinicDays = await listClinicDays(checkoutYmd, checkoutYmd);
+  const closedDays = clinicDays.filter((day) => !day.working).map((day) => day.ymd);
+  if (
+    !isCheckoutMorningSoftEligible({
+      checkoutYmd,
+      todayYmd: todayBakuYmd(),
+      closedDays,
+    })
+  ) {
+    // Sunday / clinic-closed / past checkout — never pinStrict into a closed morning.
+    return {
+      placed: 0,
+      misses: orders.map((row) => ({
+        ymd: checkoutYmd,
+        procedureCode: row.procedureCode,
+        procedureName: row.procedureName,
+        reason: "closed",
+      })),
+    };
+  }
   const openOrders = orders.filter((row) => row.procedureType?.openAttendance === true);
-  const cabinIds = orders.filter((row) => row.procedureType?.openAttendance !== true).map((row) => row.id);
+  const cabinOrders = orders.filter((row) => row.procedureType?.openAttendance !== true);
+  const cabinIds = cabinOrders.map((row) => row.id);
   const { compactOpenRegimeQueues } = await import("@/domain/procedure/open-attendance");
   const { placeConfirmedProcedures } = await import("@/lib/treatment-planner.service");
   let placed = 0;
@@ -3156,17 +3230,24 @@ export async function placeProposedOnCheckoutMorning(
     );
   }
   if (cabinIds.length === 0) return { placed, misses };
+  const pinYmdByOrderId: Record<string, string> = {};
+  for (const row of cabinOrders) {
+    // Day-series and FIXED leftovers: force the checkout civil day (ask-only bucket).
+    pinYmdByOrderId[row.id] = checkoutYmd;
+  }
   try {
     const placement = await placeConfirmedProcedures(cabinIds, {
       confirmedByUserId,
       scheduleBefore: endsOn,
       checkoutMorning: true,
+      pinYmdByOrderId,
+      pinStrict: true,
       deadlineMs: Date.now() + PLACE_CONFIRMED_BUDGET_MS,
     });
     placed += placement.placed;
     misses.push(
       ...placement.failures.map((row) => ({
-        ymd: row.ymd ?? "",
+        ymd: row.ymd ?? checkoutYmd,
         procedureCode: row.procedureCode,
         procedureName: row.procedureName,
         reason: row.reason,

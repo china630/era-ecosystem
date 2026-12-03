@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { CalendarDays, Pencil, Plus, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { localizedCatalogDescription } from "@era/clinic-domain";
@@ -209,8 +209,25 @@ export default function MasterDataPage() {
   const t = useTranslations("masterData");
   const tc = useTranslations("common");
   const locale = useLocale();
+  const router = useRouter();
   const searchParams = useSearchParams();
   const [tab, setTab] = useState<Tab>(() => tabFromQuery(searchParams.get("tab")));
+
+  const selectTab = useCallback(
+    (next: Tab) => {
+      setTab(next);
+      // Bare URL = practitioners (matches Facility nav); other tabs keep ?tab=.
+      const href =
+        next === "practitioners" ? "/admin/master-data" : `/admin/master-data?tab=${next}`;
+      router.replace(href, { scroll: false });
+    },
+    [router],
+  );
+
+  useEffect(() => {
+    const fromQuery = tabFromQuery(searchParams.get("tab"));
+    setTab((prev) => (prev === fromQuery ? prev : fromQuery));
+  }, [searchParams]);
   const [q, setQ] = useState("");
   const debouncedQ = useDebouncedValue(q, 300);
   const [practitioners, setPractitioners] = useState<Practitioner[]>([]);
@@ -997,7 +1014,7 @@ export default function MasterDataPage() {
             key={x.id}
             type="button"
             className={tab === x.id ? TAB_ITEM_ACTIVE_CLASS : TAB_ITEM_CLASS}
-            onClick={() => setTab(x.id)}
+            onClick={() => selectTab(x.id)}
           >
             {x.label}
           </button>

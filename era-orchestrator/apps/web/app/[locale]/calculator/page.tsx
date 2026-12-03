@@ -1,11 +1,30 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { isLocale, type Locale } from "@era/i18n-common";
 import { SitePublicShell } from "../../../components/site/site-public-shell";
 import { CalcWizardView } from "../../../components/calc/calc-wizard-view";
+import { buildStaticPageMetadata } from "../../../lib/site/build-static-page-metadata";
 import { fetchSiteCatalog } from "../../../lib/site/fetch-site-catalog";
 import { fetchPublicPricingSnapshot } from "../../../lib/pricing/fetch-public-pricing";
-export const dynamic = "force-dynamic";
+
+export const revalidate = 120;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale: raw } = await params;
+  if (!isLocale(raw)) return {};
+  const locale = raw as Locale;
+  const t = await getTranslations({ locale, namespace: "site.calculator" });
+  return buildStaticPageMetadata(locale, "calculator", "/calculator", {
+    title: t("title"),
+    description: t("intro"),
+  });
+}
 
 function CalcWizardFallback() {
   return (

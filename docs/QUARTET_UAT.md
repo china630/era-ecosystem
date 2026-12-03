@@ -57,7 +57,7 @@ Manual: Orch web → **`/workspace`** → **Open** (Hotel/FB/Clinic) → lands l
 | 3 | Hotel PMS + POS bridge | [era-hotel-pms/doc/UAT-SMOKE.md](../era-hotel-pms/doc/UAT-SMOKE.md) |
 | 4 | FB pay + room charge | [era-fnb-pos/doc/UAT-SMOKE.md](../era-fnb-pos/doc/UAT-SMOKE.md) |
 | 4b | FB mixed settlement (walk-in pay / in-house room charge) | [ADR fb-mixed-settlement](./adr/fb-mixed-settlement-routing.md) |
-| 5 | FB E8 consumption event → Finance worker | FB pay with `STOCK_CONSUMPTION_ENABLED=true` |
+| 5 | FB E8 consumption event → Finance worker | FB pay with FnbSetting `stock.consumptionEnabled=true` |
 | 6 | Entitlement-gated platform hooks | Pay without loyalty module → no promotion row |
 | 7 | Orch `/workspace` module modal | Owner: **Modul əlavə et** → toggle satellite modules; disable shows end-of-month billing toast |
 

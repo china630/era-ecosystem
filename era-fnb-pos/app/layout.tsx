@@ -9,7 +9,12 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
-  return { title: t("title"), description: t("description") };
+  return {
+    title: t("title"),
+    description: t("description"),
+    manifest: "/manifest.webmanifest",
+    themeColor: "#2980B9",
+  };
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

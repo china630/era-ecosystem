@@ -233,11 +233,20 @@ export function flatOverridesToNested(
  * Подмешивает оверрайды из API. Язык — **только** `i18n.language` (тот же, что детектор / `changeLanguage`
  * в `client-i18n.ts`); не использовать `resolvedLanguage`, чтобы запрос БД и `addResourceBundle` всегда
  * совпадали с тем, что пользователь выбрал в UI.
+ *
+ * DB overrides exist only for **ru** and **az** (`uiLangRuAz`). When the UI language is **en**,
+ * this still fetches/merges the **az** override bundle onto the `az` store key path used for
+ * fallback — it does **not** call a separate EN overrides API (EN is bundle-only).
+ * Runs post-mount via `I18nOverridesLoader` — never blocks first paint / auth shell.
  */
 export async function applyTranslationOverrides(
   i18n: I18nType,
   signal?: AbortSignal,
 ): Promise<void> {
+  // EN UI uses the bundled dictionary only — no TranslationOverride rows for `en`.
+  const raw = (i18n.language ?? "").trim().toLowerCase();
+  if (raw === "en" || raw.startsWith("en-")) return;
+
   const loc = uiLangRuAz(i18n.language);
   const base =
     typeof window !== "undefined"

@@ -31,9 +31,10 @@ function mapStatus(status: string): StayProcedureStatus {
 function timingOf(scheduledAt: Date, today: string): "future" | "past" | "other" {
   const day = bakuDateKey(scheduledAt);
   if (day > today) return "future";
-  if (day < today) return "past";
-  // Same calendar day: still ahead of check-out morning → treat as future to clear.
-  return "future";
+  // Past + today (Asia/Baku): attendance / NO_SHOW territory — not future clear.
+  // Same-day seats are closed by `closeEpisodes` (FIXED → NO_SHOW, OPEN → CANCELLED).
+  if (day <= today) return "past";
+  return "other";
 }
 
 /** Paid extras and package sessions for one hotel reservation. Hotel does not store the plan. */
@@ -129,7 +130,8 @@ export async function clearStayProceduresAtCheckout(reservationId: string): Prom
   for (const row of snap.futurePackage) {
     const order = await prisma.procedureOrder.findUnique({ where: { id: row.orderId } });
     if (!order) continue;
-    if (["COMPLETED", "CHECKED_IN", "CANCELLED"].includes(order.status)) continue;
+    // Do not overwrite NO_SHOW (matrix evidence) stamped by closeEpisodes.
+    if (["COMPLETED", "CHECKED_IN", "CANCELLED", "NO_SHOW"].includes(order.status)) continue;
     if (order.status === "SCHEDULED" || order.status === "PROPOSED") {
       await releaseProcedureOccupancy([order.id]);
     }

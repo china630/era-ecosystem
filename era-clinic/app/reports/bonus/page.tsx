@@ -1,36 +1,66 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   CatalogField,
+  DATA_TABLE_CLASS,
+  DATA_TABLE_HEAD_ROW_CLASS,
+  DATA_TABLE_TD_CLASS,
+  DATA_TABLE_TH_LEFT_CLASS,
+  DATA_TABLE_TR_CLASS,
   DatePicker,
+  EraListFilterBar,
+  EraListWorkspace,
   LIST_PAGE_SHELL_CLASS,
+  ListPaginationFooter,
+  MODAL_FIELD_LABEL_CLASS,
+  MODAL_INPUT_CLASS,
+  MODAL_WIDE_CLASS,
+  ModalFooter,
   ModalShell,
-  PRIMARY_BUTTON_CLASS,
   PageHeader,
   SECONDARY_BUTTON_CLASS,
+  TEXT_MUTED_CLASS,
   showApiError,
   showSuccess,
 } from "@era/satellite-kit/ui";
-import { addBakuDays, todayBakuYmd } from "@/lib/baku-day";
+import { defaultReportRangeBaku } from "@/lib/baku-day";
 import type { BonusSchedule } from "@/domain/reports/bonus-schedule";
-import { BONUS_CATEGORIES } from "@/domain/reports/bonus-schedule";
+import { BONUS_CATEGORIES, type BonusCategory } from "@/domain/reports/bonus-schedule";
+import type { TurnoverByCategory } from "@/domain/reports/bonus-compute";
+import {
+  compareReportNumber,
+  compareReportText,
+  reportSortMark,
+  sliceReportPage,
+  toggleReportSort,
+  type ReportSortDir,
+} from "@/components/reports/report-list-chrome";
 
 type Person = { id: string; fullName: string; staffKind: string };
+type MonthLine = {
+  practitionerId: string;
+  name: string;
+  coefficient: number;
+  turnoverByCategory: TurnoverByCategory;
+  turnover: number;
+  bonus: number;
+};
 type Month = {
-  lines: Array<{
-    practitionerId: string;
-    name: string;
-    turnover: number;
-    bonus: number;
-    shareOfTotal: number;
-  }>;
+  lines: MonthLine[];
   fundTurnover: number;
   fundBonus: number;
-  fundShare: number;
   total: number;
 };
+
+type SortKey = "name" | "coef" | "turnover" | "bonus" | BonusCategory;
+
+const COL_COUNT = 2 + BONUS_CATEGORIES.length + 2;
+
+function emptyCats(): TurnoverByCategory {
+  return Object.fromEntries(BONUS_CATEGORIES.map((key) => [key, 0])) as TurnoverByCategory;
+}
 
 function withDoctors(schedule: BonusSchedule): BonusSchedule {
   const extra = [schedule.labPractitionerId, schedule.usPractitionerId].filter(
@@ -47,35 +77,75 @@ function withDoctors(schedule: BonusSchedule): BonusSchedule {
   };
 }
 
+function normalizeLine(raw: Partial<MonthLine> & { practitionerId: string; name: string }): MonthLine {
+  const cats = { ...emptyCats(), ...(raw.turnoverByCategory ?? {}) };
+  const turnover =
+    typeof raw.turnover === "number"
+      ? raw.turnover
+      : BONUS_CATEGORIES.reduce((sum, key) => sum + (cats[key] ?? 0), 0);
+  return {
+    practitionerId: raw.practitionerId,
+    name: raw.name,
+    coefficient: typeof raw.coefficient === "number" ? raw.coefficient : 100,
+    turnoverByCategory: cats,
+    turnover,
+    bonus: typeof raw.bonus === "number" ? raw.bonus : 0,
+  };
+}
+
 export default function BonusReportPage() {
   const t = useTranslations("bonusReport");
   const tc = useTranslations("nav");
-  const [from, setFrom] = useState(addBakuDays(todayBakuYmd(), -30));
-  const [to, setTo] = useState(todayBakuYmd());
+  const common = useTranslations("common");
+  const initialRange = defaultReportRangeBaku();
+  const [from, setFrom] = useState(initialRange.from);
+  const [to, setTo] = useState(initialRange.to);
   const [schedule, setSchedule] = useState<BonusSchedule | null>(null);
   const [people, setPeople] = useState<Person[]>([]);
   const [month, setMonth] = useState<Month | null>(null);
+  const [busy, setBusy] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [draft, setDraft] = useState<BonusSchedule | null>(null);
   const [pickId, setPickId] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
+  const [sortKey, setSortKey] = useState<SortKey>("bonus");
+  const [sortDir, setSortDir] = useState<ReportSortDir>("desc");
 
   async function load(nextFrom = from, nextTo = to) {
+    setBusy(true);
     const res = await fetch(`/api/reports/bonus?from=${nextFrom}&to=${nextTo}`);
     const body = await res.json();
+    setBusy(false);
     if (!res.ok) {
-      showApiError(body, t("save"));
+      showApiError(body, t("loadFailed"));
       return;
     }
     const data = body.data ?? body;
     setSchedule(withDoctors(data.schedule));
     setPeople(data.people ?? []);
-    setMonth(data.month);
+    const rawMonth = data.month;
+    setMonth(
+      rawMonth
+        ? {
+            lines: (rawMonth.lines ?? []).map((line: MonthLine) => normalizeLine(line)),
+            fundTurnover: rawMonth.fundTurnover ?? 0,
+            fundBonus: rawMonth.fundBonus ?? 0,
+            total: rawMonth.total ?? 0,
+          }
+        : null,
+    );
+    setPage(1);
   }
 
   useEffect(() => {
     void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [from, to]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [pageSize, sortKey, sortDir]);
 
   function openSettings() {
     if (!schedule) return;
@@ -130,206 +200,362 @@ export default function BonusReportPage() {
     });
   }
 
-  if (!schedule) return null;
+  const sortedLines = useMemo(() => {
+    const lines = month?.lines ?? [];
+    const copy = [...lines];
+    copy.sort((a, b) => {
+      if (sortKey === "name") return compareReportText(a.name, b.name, sortDir);
+      if (sortKey === "coef") return compareReportNumber(a.coefficient, b.coefficient, sortDir);
+      if (sortKey === "turnover") return compareReportNumber(a.turnover, b.turnover, sortDir);
+      if (sortKey === "bonus") return compareReportNumber(a.bonus, b.bonus, sortDir);
+      return compareReportNumber(
+        a.turnoverByCategory[sortKey] ?? 0,
+        b.turnoverByCategory[sortKey] ?? 0,
+        sortDir,
+      );
+    });
+    return copy;
+  }, [month?.lines, sortKey, sortDir]);
 
-  const sheet = draft ?? schedule;
+  const paged = sliceReportPage(sortedLines, page, pageSize);
+
+  function onSort(key: SortKey) {
+    const next = toggleReportSort(sortKey, sortDir, key, key === "name" ? "asc" : "desc");
+    setSortKey(next.key);
+    setSortDir(next.dir);
+  }
+
   const nameById = new Map(people.map((p) => [p.id, p.fullName]));
   const staffOptions = people.map((p) => ({ value: p.id, label: p.fullName }));
-  const available = staffOptions.filter((p) => !sheet.memberIds.includes(p.value));
+  const sheet = draft ?? schedule;
+  const available = sheet
+    ? staffOptions.filter((p) => !sheet.memberIds.includes(p.value))
+    : staffOptions;
+
+  const numTd = `${DATA_TABLE_TD_CLASS} tabular-nums`;
 
   return (
     <div className={LIST_PAGE_SHELL_CLASS}>
       <PageHeader
         title={tc("bonusReport")}
+        subtitle={t("subtitle")}
         actions={
           <button type="button" className={SECONDARY_BUTTON_CLASS} onClick={openSettings}>
             {t("settings")}
           </button>
         }
       />
-      <div className="mb-4 flex flex-wrap gap-3">
-        <DatePicker label={t("from")} value={from} onChange={setFrom} placeholder="dd.mm.yyyy" />
-        <DatePicker label={t("to")} value={to} onChange={setTo} placeholder="dd.mm.yyyy" />
-      </div>
-      {month && month.lines.length === 0 ? (
-        <p className="mb-3 text-sm text-slate-600">{t("emptyRoster")}</p>
-      ) : null}
-      {month ? (
-        <table className="w-full border-collapse text-sm">
-          <thead>
-            <tr>
-              <th className="border px-2 py-1 text-right">{t("shareOfTotal")}</th>
-              <th className="border px-2 py-1 text-left">{t("name")}</th>
-              <th className="border px-2 py-1 text-right">{t("turnover")}</th>
-              <th className="border px-2 py-1 text-right">{t("bonus")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {month.lines.map((line) => (
-              <tr key={line.practitionerId}>
-                <td className="border px-2 py-1 text-right">{line.shareOfTotal}</td>
-                <td className="border px-2 py-1">{line.name}</td>
-                <td className="border px-2 py-1 text-right">{line.turnover}</td>
-                <td className="border px-2 py-1 text-right">{line.bonus}</td>
-              </tr>
-            ))}
-            <tr>
-              <td className="border px-2 py-1 text-right">{month.fundShare}</td>
-              <td className="border px-2 py-1">{t("fundRow")}</td>
-              <td className="border px-2 py-1 text-right">{month.fundTurnover}</td>
-              <td className="border px-2 py-1 text-right">{month.fundBonus}</td>
-            </tr>
-            <tr>
-              <td className="border px-2 py-1" />
-              <td className="border px-2 py-1 font-semibold">{t("total")}</td>
-              <td className="border px-2 py-1" />
-              <td className="border px-2 py-1 text-right font-semibold">{month.total}</td>
-            </tr>
-          </tbody>
-        </table>
-      ) : null}
-
-      <ModalShell open={settingsOpen && draft != null} title={t("settings")} onClose={closeSettings}>
-        {draft ? (
-        <>
-        <div className="grid gap-3 md:grid-cols-3 text-sm">
-          <label>
-            {t("vat")}
-            <input
-              className="mt-1 w-full rounded border px-2 py-1"
-              type="number"
-              value={draft.vatPercent}
-              onChange={(e) => setDraft({ ...draft, vatPercent: Number(e.target.value) })}
+      <EraListWorkspace
+        filter={
+          <EraListFilterBar
+            resetLabel={common("filterReset")}
+            onReset={() => {
+              const next = defaultReportRangeBaku();
+              setFrom(next.from);
+              setTo(next.to);
+            }}
+          >
+            <DatePicker
+              label={t("from")}
+              value={from}
+              onChange={setFrom}
+              placeholder={common("datePlaceholder")}
+              openCalendarLabel={common("openCalendar")}
             />
-          </label>
-          <label>
-            {t("profit")}
-            <input
-              className="mt-1 w-full rounded border px-2 py-1"
-              type="number"
-              value={draft.profitTaxPercent}
-              onChange={(e) => setDraft({ ...draft, profitTaxPercent: Number(e.target.value) })}
+            <DatePicker
+              label={t("to")}
+              value={to}
+              onChange={setTo}
+              placeholder={common("datePlaceholder")}
+              openCalendarLabel={common("openCalendar")}
             />
-          </label>
-          <label>
-            {t("fund")}
-            <input
-              className="mt-1 w-full rounded border px-2 py-1"
-              type="number"
-              value={draft.fundPercent}
-              onChange={(e) => setDraft({ ...draft, fundPercent: Number(e.target.value) })}
-            />
-          </label>
-          <CatalogField
-            kind="SEARCHABLE"
-            label={t("labDoctor")}
-            value={draft.labPractitionerId ?? ""}
-            options={[{ value: "", label: t("none") }, ...staffOptions]}
-            onChange={(value) =>
-              setDraft(withDoctors({ ...draft, labPractitionerId: String(value) || null }))
-            }
-          />
-          <CatalogField
-            kind="SEARCHABLE"
-            label={t("usDoctor")}
-            value={draft.usPractitionerId ?? ""}
-            options={[{ value: "", label: t("none") }, ...staffOptions]}
-            onChange={(value) =>
-              setDraft(withDoctors({ ...draft, usPractitionerId: String(value) || null }))
-            }
-          />
-        </div>
-        <div className="mt-4 flex flex-wrap items-end gap-2 text-sm">
-          <div className="min-w-64 flex-1">
-            <CatalogField
-              kind="SEARCHABLE"
-              label={t("addMember")}
-              value={pickId}
-              options={[{ value: "", label: t("none") }, ...available]}
-              onChange={(value) => setPickId(String(value ?? ""))}
-            />
-          </div>
-          <button type="button" className={SECONDARY_BUTTON_CLASS} disabled={!pickId} onClick={addMember}>
-            {t("add")}
-          </button>
-        </div>
-        <table className="mt-3 w-full border-collapse text-sm">
-          <thead>
-            <tr>
-              <th className="border px-2 py-1 text-left">{t("name")}</th>
-              <th className="border px-2 py-1">{t("coef")}</th>
-              <th className="border px-2 py-1" />
-            </tr>
-          </thead>
-          <tbody>
-            {draft.memberIds.map((id) => (
-              <tr key={id}>
-                <td className="border px-2 py-1">{nameById.get(id) ?? id}</td>
-                <td className="border px-2 py-1">
-                  <input
-                    className="w-20 rounded border px-1"
-                    type="number"
-                    value={draft.coefficients[id] ?? 100}
-                    onChange={(e) =>
-                      setDraft({
-                        ...draft,
-                        coefficients: { ...draft.coefficients, [id]: Number(e.target.value) },
-                      })
-                    }
-                  />
-                </td>
-                <td className="border px-2 py-1">
-                  <button type="button" className="text-[#1F4E79]" onClick={() => removeMember(id)}>
-                    {t("remove")}
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <div className="mt-4 grid gap-4 md:grid-cols-2 text-sm">
-          {(["walkIn", "inHouse"] as const).map((group) => (
-            <table key={group} className="w-full border-collapse">
-              <caption className="mb-1 text-left">{group === "walkIn" ? t("walkIn") : t("inHouse")}</caption>
+          </EraListFilterBar>
+        }
+        toolbar={
+          !schedule ? (
+            <p className={`text-sm ${TEXT_MUTED_CLASS}`}>{common("loading")}</p>
+          ) : month && month.lines.length === 0 ? (
+            <p className={`text-sm ${TEXT_MUTED_CLASS}`}>{t("emptyRoster")}</p>
+          ) : null
+        }
+        table={
+          <div className="overflow-x-auto">
+            <table className={DATA_TABLE_CLASS}>
               <thead>
-                <tr>
-                  <th className="border px-1" />
-                  <th className="border px-1">{t("refer")}</th>
-                  <th className="border px-1">{t("perform")}</th>
+                <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
+                  {(
+                    [
+                      ["name", t("name")],
+                      ["coef", t("coef")],
+                      ...BONUS_CATEGORIES.map((key) => [key, t(key)] as const),
+                      ["turnover", t("turnover")],
+                      ["bonus", t("bonus")],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <th key={key} className={DATA_TABLE_TH_LEFT_CLASS}>
+                      <button type="button" onClick={() => onSort(key)}>
+                        {label}
+                        {reportSortMark(sortKey, key, sortDir)}
+                      </button>
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody>
-                {BONUS_CATEGORIES.map((key) => (
-                  <tr key={key}>
-                    <td className="border px-1">{t(key)}</td>
-                    {(["refer", "perform"] as const).map((side) => (
-                      <td key={side} className="border px-1">
-                        <input
-                          className="w-16 rounded border px-1"
-                          type="number"
-                          value={draft[group][key][side]}
-                          onChange={(e) =>
-                            setDraft({
-                              ...draft,
-                              [group]: {
-                                ...draft[group],
-                                [key]: { ...draft[group][key], [side]: Number(e.target.value) },
-                              },
-                            })
-                          }
-                        />
-                      </td>
-                    ))}
+                {!month || sortedLines.length === 0 ? (
+                  <tr className={DATA_TABLE_TR_CLASS}>
+                    <td className={DATA_TABLE_TD_CLASS} colSpan={COL_COUNT}>
+                      {busy ? common("loading") : t("empty")}
+                    </td>
                   </tr>
-                ))}
+                ) : (
+                  <>
+                    {paged.map((line) => (
+                      <tr key={line.practitionerId} className={DATA_TABLE_TR_CLASS}>
+                        <td className={DATA_TABLE_TD_CLASS}>{line.name}</td>
+                        <td className={numTd}>{line.coefficient}</td>
+                        {BONUS_CATEGORIES.map((key) => (
+                          <td key={key} className={numTd}>
+                            {line.turnoverByCategory[key] || ""}
+                          </td>
+                        ))}
+                        <td className={numTd}>{line.turnover}</td>
+                        <td className={numTd}>{line.bonus}</td>
+                      </tr>
+                    ))}
+                    <tr className={DATA_TABLE_TR_CLASS}>
+                      <td className={DATA_TABLE_TD_CLASS}>{t("fundRow")}</td>
+                      <td className={numTd} />
+                      {BONUS_CATEGORIES.map((key) => (
+                        <td key={key} className={numTd} />
+                      ))}
+                      <td className={numTd}>{month.fundTurnover}</td>
+                      <td className={numTd}>{month.fundBonus}</td>
+                    </tr>
+                    <tr className={DATA_TABLE_TR_CLASS}>
+                      <td className={`${DATA_TABLE_TD_CLASS} font-semibold`}>{t("total")}</td>
+                      <td className={numTd} />
+                      {BONUS_CATEGORIES.map((key) => (
+                        <td key={key} className={numTd} />
+                      ))}
+                      <td className={numTd} />
+                      <td className={`${numTd} font-semibold`}>{month.total}</td>
+                    </tr>
+                  </>
+                )}
               </tbody>
             </table>
-          ))}
-        </div>
-        <button type="button" className={`${PRIMARY_BUTTON_CLASS} mt-4`} onClick={() => void save()}>
-          {t("save")}
-        </button>
-        </>
+          </div>
+        }
+        footer={
+          <ListPaginationFooter
+            page={page}
+            pageSize={pageSize}
+            total={sortedLines.length}
+            loading={busy}
+            onPageChange={setPage}
+            onPageSizeChange={(n) => {
+              setPageSize(n);
+              setPage(1);
+            }}
+            labels={{
+              rowsPerPage: common("rowsPerPage"),
+              pageOf: common("pageOf"),
+              prev: common("prev"),
+              next: common("next"),
+            }}
+          />
+        }
+      />
+
+      <ModalShell
+        open={settingsOpen && draft != null}
+        title={t("settings")}
+        onClose={closeSettings}
+        maxWidthClass={MODAL_WIDE_CLASS}
+        closeLabel={common("close")}
+        footer={
+          <ModalFooter
+            onCancel={closeSettings}
+            onSubmit={() => void save()}
+            cancelLabel={common("close")}
+            submitLabel={t("save")}
+          />
+        }
+      >
+        {draft ? (
+          <div className="space-y-5 text-[13px]">
+            <section className="grid gap-3 sm:grid-cols-3">
+              <label>
+                <span className={MODAL_FIELD_LABEL_CLASS}>{t("vat")}</span>
+                <input
+                  className={MODAL_INPUT_CLASS}
+                  type="number"
+                  value={draft.vatPercent}
+                  onChange={(e) => setDraft({ ...draft, vatPercent: Number(e.target.value) })}
+                />
+              </label>
+              <label>
+                <span className={MODAL_FIELD_LABEL_CLASS}>{t("profit")}</span>
+                <input
+                  className={MODAL_INPUT_CLASS}
+                  type="number"
+                  value={draft.profitTaxPercent}
+                  onChange={(e) =>
+                    setDraft({ ...draft, profitTaxPercent: Number(e.target.value) })
+                  }
+                />
+              </label>
+              <label>
+                <span className={MODAL_FIELD_LABEL_CLASS}>{t("fund")}</span>
+                <input
+                  className={MODAL_INPUT_CLASS}
+                  type="number"
+                  value={draft.fundPercent}
+                  onChange={(e) => setDraft({ ...draft, fundPercent: Number(e.target.value) })}
+                />
+              </label>
+            </section>
+
+            <section className="grid gap-3 sm:grid-cols-2">
+              <CatalogField
+                kind="SEARCHABLE"
+                label={t("labDoctor")}
+                value={draft.labPractitionerId ?? ""}
+                options={[{ value: "", label: t("none") }, ...staffOptions]}
+                onChange={(value) =>
+                  setDraft(withDoctors({ ...draft, labPractitionerId: String(value) || null }))
+                }
+              />
+              <CatalogField
+                kind="SEARCHABLE"
+                label={t("usDoctor")}
+                value={draft.usPractitionerId ?? ""}
+                options={[{ value: "", label: t("none") }, ...staffOptions]}
+                onChange={(value) =>
+                  setDraft(withDoctors({ ...draft, usPractitionerId: String(value) || null }))
+                }
+              />
+            </section>
+
+            <section className="space-y-2">
+              <div className="flex flex-wrap items-end gap-2">
+                <div className="min-w-64 flex-1">
+                  <CatalogField
+                    kind="SEARCHABLE"
+                    label={t("addMember")}
+                    value={pickId}
+                    options={[{ value: "", label: t("none") }, ...available]}
+                    onChange={(value) => setPickId(String(value ?? ""))}
+                  />
+                </div>
+                <button
+                  type="button"
+                  className={SECONDARY_BUTTON_CLASS}
+                  disabled={!pickId}
+                  onClick={addMember}
+                >
+                  {t("add")}
+                </button>
+              </div>
+              <table className={`${DATA_TABLE_CLASS} w-full`}>
+                <thead>
+                  <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
+                    <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("name")}</th>
+                    <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("coef")}</th>
+                    <th className={DATA_TABLE_TH_LEFT_CLASS} />
+                  </tr>
+                </thead>
+                <tbody>
+                  {draft.memberIds.length === 0 ? (
+                    <tr className={DATA_TABLE_TR_CLASS}>
+                      <td className={`${DATA_TABLE_TD_CLASS} ${TEXT_MUTED_CLASS}`} colSpan={3}>
+                        {t("emptyRoster")}
+                      </td>
+                    </tr>
+                  ) : (
+                    draft.memberIds.map((id) => (
+                      <tr key={id} className={DATA_TABLE_TR_CLASS}>
+                        <td className={DATA_TABLE_TD_CLASS}>{nameById.get(id) ?? id}</td>
+                        <td className={DATA_TABLE_TD_CLASS}>
+                          <input
+                            className={`${MODAL_INPUT_CLASS} w-[6ch]`}
+                            type="number"
+                            value={draft.coefficients[id] ?? 100}
+                            onChange={(e) =>
+                              setDraft({
+                                ...draft,
+                                coefficients: {
+                                  ...draft.coefficients,
+                                  [id]: Number(e.target.value),
+                                },
+                              })
+                            }
+                          />
+                        </td>
+                        <td className={DATA_TABLE_TD_CLASS}>
+                          <button
+                            type="button"
+                            className={SECONDARY_BUTTON_CLASS}
+                            onClick={() => removeMember(id)}
+                          >
+                            {t("remove")}
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </section>
+
+            <section className="grid gap-4 lg:grid-cols-2">
+              {(["walkIn", "inHouse"] as const).map((group) => (
+                <div key={group}>
+                  <p className={`${MODAL_FIELD_LABEL_CLASS} mb-2`}>
+                    {group === "walkIn" ? t("walkIn") : t("inHouse")}
+                  </p>
+                  <table className={`${DATA_TABLE_CLASS} w-full`}>
+                    <thead>
+                      <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
+                        <th className={DATA_TABLE_TH_LEFT_CLASS} />
+                        <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("refer")}</th>
+                        <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("perform")}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {BONUS_CATEGORIES.map((key) => (
+                        <tr key={key} className={DATA_TABLE_TR_CLASS}>
+                          <td className={DATA_TABLE_TD_CLASS}>{t(key)}</td>
+                          {(["refer", "perform"] as const).map((side) => (
+                            <td key={side} className={DATA_TABLE_TD_CLASS}>
+                              <input
+                                className={`${MODAL_INPUT_CLASS} w-[6ch]`}
+                                type="number"
+                                value={draft[group][key][side]}
+                                onChange={(e) =>
+                                  setDraft({
+                                    ...draft,
+                                    [group]: {
+                                      ...draft[group],
+                                      [key]: {
+                                        ...draft[group][key],
+                                        [side]: Number(e.target.value),
+                                      },
+                                    },
+                                  })
+                                }
+                              />
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ))}
+            </section>
+          </div>
         ) : null}
       </ModalShell>
     </div>

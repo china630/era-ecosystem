@@ -68,6 +68,12 @@ const patchSchema = z.object({
   hotelFolioRevenueCode: z.string().max(32).nullable().optional(),
   noShowKeepsCharge: z.boolean().optional(),
   noShowBurnsQuota: z.boolean().optional(),
+  capacityWarnPct: z.number().min(0).max(100).optional(),
+  capacityCriticalPct: z.number().min(0).max(100).optional(),
+  capacityProcsPerGuestWeek: z.number().int().min(1).max(40).optional(),
+  capacityGuestWarnEq: z.number().int().min(1).max(10000).nullable().optional(),
+  capacityGuestCriticalEq: z.number().int().min(1).max(10000).nullable().optional(),
+  capacityGuestEqMode: z.enum(["off", "warn", "block"]).optional(),
   printLogoDataUrl: z.string().nullable().optional(),
   printClinicNameEn: z.string().nullable().optional(),
   printClinicNameRu: z.string().nullable().optional(),
@@ -106,6 +112,12 @@ const patchSchema = z.object({
     })
     .optional(),
   procedurePrintExtraLang: z.enum(["az", "ru", "en"]).nullable().optional(),
+  labStabilityDefaultHours: z.number().int().min(0).max(720).optional(),
+  labAutoPublishDefault: z.boolean().optional(),
+  labUnreleasedArchiveDays: z.number().int().min(1).max(365).optional(),
+  lisUnmatchedAutoArchiveDays: z.number().int().min(1).max(365).optional(),
+  lisUnmatchedRetentionDays: z.number().int().min(1).max(365).optional(),
+  lisUnmatchedHighlightHours: z.number().int().min(1).max(168).optional(),
 });
 
 @Controller()

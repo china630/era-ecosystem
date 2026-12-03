@@ -1,0 +1,19 @@
+templateKey: wondfo.finecare-plus.capture
+schemaVersion: 2
+status: draft
+driver: raw-capture
+displayName: "Wondfo Finecare Plus (capture)"
+sendMode: CAPTURE_ONLY
+captureMode: true
+enabled: true
+device: { vendor: Wondfo, model: "Finecare Plus", category: POCT }
+transport:
+  type: tcp-server
+  port: 8001
+  allowedRemoteIps: []
+pipeline:
+  framer: autodetect
+  parser: autodetect
+selectors:
+  barcode: "" # [уточнить by raw capture]
+mapping: []

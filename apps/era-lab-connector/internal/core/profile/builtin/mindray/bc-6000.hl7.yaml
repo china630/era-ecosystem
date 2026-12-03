@@ -1,0 +1,21 @@
+templateKey: mindray.bc-6000.hl7@1.0.0
+schemaVersion: 2
+status: unverified
+driver: hl7-generic
+dialect: mindray-hl7
+sources:
+  - "https://pdfcoffee.com/bc-6000-series-communication-protocol-v10-english-pdf-free.html"
+device: { vendor: Mindray, model: "BC-6000 / BC-6200", category: HEMATOLOGY }
+transport: { type: tcp-client, host: "127.0.0.1", port: 0, reconnectBackoff: "5s..60s" }
+pipeline: { framer: mllp, parser: hl7v2, hl7: { expectedVersion: "2.3.1", encoding: utf-8 } } # MSH-18 UNICODE [уточнить]
+ack: { type: hl7-ack, messageType: "ACK^R01", code: AA, when: after-persist }
+hostQuery: { enabled: false, request: "ORM^O01", respond: ["ORR^O02"], deadlineSec: 10 }
+selectors:
+  barcode: "OBR-3 | OBR-2" # [уточнить]
+  testCode: "OBX-3.2 | OBX-3.1" # [уточнить]
+  value: "OBX-5"
+  units: "OBX-6"
+  refRange: "OBX-7"
+  flags: "OBX-8"
+graphics: ignore
+sendMode: TECH_REVIEW

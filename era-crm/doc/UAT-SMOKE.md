@@ -142,13 +142,21 @@ Evidence: unsigned — **SCREEN only; not SHOW / not SHIPPED**.
 
 Evidence unsigned — **not SHOW / not SHIPPED**. MSM/Collabo/Meta sandbox remain external blockers.
 
+## CRM-USERS-01 — staff users + provision (SCREEN; not SHIPPED)
+
+- [ ] As owner / `SALES_LEAD`: open `/admin/users` → **Create user** (login, full name, password, role `SALES_AGENT`) → row appears.
+- [ ] Log out → `/login` as that user → nav is agent-scoped (no Import / Access / Users).
+- [ ] Edit user → disable → login refused or session blocked by ACTIVE check.
+- [ ] Optional: Orch workforce grant → `POST /api/integration/staff-provision` creates/updates CRM user with `cpEmploymentId`.
+- [ ] `npm run db:seed:demo` fills pipeline/visits/inbox/tasks/unsorted for Demo lab.
+
 ## CRM-RBAC-01 — access matrix (SCREEN; not SHIPPED)
 
 ADR: [crm-domain-permissions-and-rbac.md](../../docs/adr/crm-domain-permissions-and-rbac.md). Proof: `__tests__/crm-rbac*.spec.ts`.
 
-- [ ] Log in as `SALES_LEAD` → nav shows **Access** → `/admin/access` lists the six system packages (`SALES_AGENT`, `SALES_LEAD`, `FIELD_REP`, `BUSINESS_OWNER`, `PLATFORM_MEMBER`, `SATELLITE_OPERATOR`).
-- [ ] Log in as `SALES_AGENT` → nav has no Import / Settings / Access; opening `/admin/import` lands on `/login` with the "no access" message; `/leads` shows no assign control.
+- [ ] Log in as `SALES_LEAD` → nav shows **Users** + **Access** → `/admin/access` lists the six system packages (`SALES_AGENT`, `SALES_LEAD`, `FIELD_REP`, `BUSINESS_OWNER`, `PLATFORM_MEMBER`, `SATELLITE_OPERATOR`).
+- [ ] Log in as `SALES_AGENT` → nav has no Import / Settings / Access / Users; opening `/admin/import` lands on `/login` with the "no access" message; `/leads` shows no assign control.
 - [ ] As `SALES_LEAD`: untick `api:leads.assign` on `SALES_LEAD` → Save → the assign control disappears and assign returns 403; **Reset to defaults** restores it.
-- [ ] Clone `SALES_AGENT` as `KEY_ACCOUNT`, tick `api:leads.assign` → assign an agent user to it in **Assign a role to a user** → that user can assign leads; delete `KEY_ACCOUNT` is refused while the user holds it.
+- [ ] Clone `SALES_AGENT` as `KEY_ACCOUNT`, tick `api:leads.assign` → create user on `/admin/users` → assign role on Access → that user can assign leads; delete `KEY_ACCOUNT` is refused while the user holds it.
 - [ ] `SALES_LEAD` cannot assign `BUSINESS_OWNER` (403); SSO owner can.
 

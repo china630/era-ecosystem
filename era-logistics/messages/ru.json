@@ -165,8 +165,15 @@
     "forbidden": "У вас нет доступа к этой странице"
   },
   "nav": {
+    "home": "Главная",
+    "trips": "Рейсы",
+    "fleet": "Автопарк",
+    "customs": "Таможня",
+    "fuelReport": "Отчёт по топливу",
+    "settings": "Настройки",
     "access": "Доступ",
-    "links": "Связи"
+    "links": "Связи",
+    "logout": "Выход"
   },
   "settingsAccess": {
     "entityColumn": "Сущность",

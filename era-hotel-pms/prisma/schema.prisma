@@ -3012,8 +3012,13 @@ model SettlementPendingCharge {
   cashShiftId      String?
   cashShift        CashShift?               @relation(fields: [cashShiftId], references: [id], onDelete: SetNull)
   paymentMethod    String?
+  /// JSON array of hub payment lines (method, amount, terminal, optional RRN).
+  paymentTendersJson String?                @db.Text
   fiscalReceiptId  String?
+  fiscalReceiptNo  String?
   fiscalQrPayload  String?
+  /// DONE | NOT_CONFIGURED | PENDING after hub pay / fiscal attempt
+  fiscalStatus     String?
   paidAt           DateTime?
   voidReason       String?
   voidedAt         DateTime?

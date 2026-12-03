@@ -68,8 +68,12 @@ export async function lookupHotelStayWindow(
     };
     const checkInDate = data.data?.checkInDate ?? data.checkInDate;
     const checkOutDate = data.data?.checkOutDate ?? data.checkOutDate;
-    if (!checkInDate || !checkOutDate) return null;
-    return { checkInDate, checkOutDate };
+    // Open stays may omit check-out; night math treats null/empty as exclusive "today".
+    if (!checkInDate) return null;
+    return {
+      checkInDate,
+      checkOutDate: checkOutDate?.trim() ? checkOutDate : "",
+    };
   } catch {
     return null;
   }

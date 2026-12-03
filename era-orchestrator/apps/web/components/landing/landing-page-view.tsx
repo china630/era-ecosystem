@@ -77,7 +77,7 @@ export function LandingPageView({
       <div className="mx-auto max-w-6xl px-4 py-8 md:py-12">
         <LandingFaq faq={copy.faq} />
       </div>
-      <LandingBottomCta copy={copy.bottomCta} calcLabel={calcNavLabel(locale)} />
+      <LandingBottomCta copy={copy.bottomCta} calcLabel={calcNavLabel(locale)} locale={locale} />
     </main>
   );
 

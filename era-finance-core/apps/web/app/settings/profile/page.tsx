@@ -123,7 +123,8 @@ export default function ProfileSettingsPage() {
       }
       toast.success(t("profile.saved"));
       await refreshSession();
-      await i18n.changeLanguage(locale === "AZ" ? "az" : "ru");
+      const { changeUiLanguage } = await import("../../../lib/i18n/client-i18n");
+      await changeUiLanguage(locale === "AZ" ? "az" : "ru");
       await load();
     } finally {
       setSavingProfile(false);

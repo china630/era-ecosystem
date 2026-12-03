@@ -10,7 +10,11 @@ import { SiteJsonLd } from "../../components/site/site-json-ld";
 import { getSiteNavCopy } from "../../lib/i18n/site-nav-copy";
 import { fetchSiteCatalog } from "../../lib/site/fetch-site-catalog";
 import { fetchSiteContacts } from "../../lib/site/fetch-site-contacts";
-import { buildSiteMetadata, jsonLdOrganization } from "../../lib/site/site-metadata";
+import { buildStaticPageMetadata } from "../../lib/site/build-static-page-metadata";
+import { fetchSiteSeoConfig } from "../../lib/site/fetch-site-seo-config";
+import { jsonLdOrganization, jsonLdWebSite } from "../../lib/site/site-metadata";
+
+export const revalidate = 120;
 
 export function generateStaticParams() {
   return [{ locale: "az" }, { locale: "ru" }, { locale: "en" }];
@@ -25,9 +29,7 @@ export async function generateMetadata({
   if (!isLocale(raw)) return {};
   const locale = raw as Locale;
   const t = await getTranslations({ locale, namespace: "site.home" });
-  return buildSiteMetadata({
-    locale,
-    path: "/",
+  return buildStaticPageMetadata(locale, "home", "/", {
     title: t("seoTitle"),
     description: t("seoDescription"),
   });
@@ -42,15 +44,16 @@ export default async function LocaleHomePage({
   const { locale: raw } = await params;
   if (!isLocale(raw)) notFound();
   const locale = raw as Locale;
-  const [catalog, labels, contacts] = await Promise.all([
+  const [catalog, labels, contacts, seoConfig] = await Promise.all([
     fetchSiteCatalog(locale),
     Promise.resolve(getSiteNavCopy(locale)),
     fetchSiteContacts(),
+    fetchSiteSeoConfig(),
   ]);
 
   return (
     <LandingPageShell>
-      <SiteJsonLd data={jsonLdOrganization(contacts)} />
+      <SiteJsonLd data={[jsonLdOrganization(contacts, seoConfig.organization), jsonLdWebSite(locale)]} />
       <SiteHeader locale={locale} catalog={catalog} labels={labels} />
       <LandingPageView initialLocale={locale} hideChrome catalog={catalog} />
       <SiteFooter locale={locale} catalog={catalog} labels={labels} />

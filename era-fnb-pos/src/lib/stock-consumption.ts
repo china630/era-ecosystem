@@ -2,8 +2,17 @@ import { SATELLITE_FB_STOCK_CONSUMPTION_COMPLETED } from "@era/contracts";
 import { prisma } from "@/lib/prisma";
 import { dispatchSatelliteEvent } from "@/lib/dispatch-satellite-event";
 
-export function isStockConsumptionEnabled(): boolean {
-  return process.env.STOCK_CONSUMPTION_ENABLED === "true";
+export async function isStockConsumptionEnabledForOrg(
+  organizationId: string,
+  outletId?: string | null,
+): Promise<boolean> {
+  const { getFnbSetting } = await import("@/lib/fnb-settings");
+  return Boolean(
+    await getFnbSetting("stock.consumptionEnabled", {
+      org: organizationId,
+      outlet: outletId,
+    }),
+  );
 }
 
 export type StockLineShape = {
@@ -32,8 +41,6 @@ export async function dispatchStockConsumptionIfEnabled(
   paymentMethod: string,
   amountAzn: number,
 ): Promise<void> {
-  if (!isStockConsumptionEnabled()) return;
-
   const ticket = await prisma.ticket.findUnique({
     where: { id: ticketId },
     include: {
@@ -42,6 +49,12 @@ export async function dispatchStockConsumptionIfEnabled(
     },
   });
   if (!ticket) return;
+
+  if (
+    !(await isStockConsumptionEnabledForOrg(ticket.organizationId, ticket.outletId))
+  ) {
+    return;
+  }
 
   const lines = buildStockConsumptionLines(ticket.lines);
   if (lines.length === 0) return;

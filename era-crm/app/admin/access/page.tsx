@@ -1,18 +1,30 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import {
   CARD_CONTAINER_CLASS,
   CatalogField,
+  Field,
+  FORM_STACK_CLASS,
+  ModalFooter,
+  ModalShell,
   OPS_NAV_PROFILE_REFRESH_EVENT,
   PageHeader,
   PRIMARY_BUTTON_CLASS,
   SECONDARY_BUTTON_CLASS,
   showApiError,
   showSuccess,
+  useCan,
 } from "@era/satellite-kit/ui";
-import { ACCESS_MANAGER_ROLE, ENTITY_ACCESS_MATRIX, type AccessColumn, type Permission } from "@/lib/auth/permissions";
+import {
+  ACCESS_MANAGER_ROLE,
+  ENTITY_ACCESS_MATRIX,
+  PERMISSIONS,
+  type AccessColumn,
+  type Permission,
+} from "@/lib/auth/permissions";
 
 type RoleRow = {
   code: string;
@@ -31,8 +43,12 @@ type UserRow = {
   roleCode: string;
 };
 
+const cloneFormId = "crm-access-clone-form";
+
 export default function AccessPage() {
   const t = useTranslations("settingsAccess");
+  const tc = useTranslations("common");
+  const canManage = useCan(PERMISSIONS.ACCESS_MANAGE);
   const [roles, setRoles] = useState<RoleRow[]>([]);
   const [users, setUsers] = useState<UserRow[]>([]);
   const [selectedCode, setSelectedCode] = useState("");
@@ -40,6 +56,7 @@ export default function AccessPage() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [newCode, setNewCode] = useState("");
   const [newName, setNewName] = useState("");
   const [cloneFrom, setCloneFrom] = useState<string>(ACCESS_MANAGER_ROLE);
@@ -125,7 +142,7 @@ export default function AccessPage() {
   }
 
   async function patchPermissions(body: Record<string, unknown>, okMessage: string) {
-    if (!selectedCode) return;
+    if (!canManage || !selectedCode) return;
     setBusy(true);
     try {
       const res = await fetch(`/api/admin/roles/${encodeURIComponent(selectedCode)}/permissions`, {
@@ -148,6 +165,7 @@ export default function AccessPage() {
   }
 
   async function createRole() {
+    if (!canManage) return;
     setBusy(true);
     try {
       const res = await fetch("/api/admin/roles", {
@@ -174,9 +192,10 @@ export default function AccessPage() {
   }
 
   async function deleteRole() {
-    if (!selectedRole || selectedRole.isSystem) return;
+    if (!canManage || !selectedRole || selectedRole.isSystem) return;
     if ((selectedRole.userCount ?? 0) > 0) {
       showApiError({ error: t("deleteInUse") });
+      setDeleteOpen(false);
       return;
     }
     setBusy(true);
@@ -189,6 +208,7 @@ export default function AccessPage() {
         return;
       }
       showSuccess(t("deleted"));
+      setDeleteOpen(false);
       setSelectedCode("");
       await loadRoles();
     } catch (e) {
@@ -199,7 +219,7 @@ export default function AccessPage() {
   }
 
   async function assignRole() {
-    if (!assignUserId || !assignRoleCode) return;
+    if (!canManage || !assignUserId || !assignRoleCode) return;
     setBusy(true);
     try {
       const res = await fetch("/api/admin/users", {
@@ -223,7 +243,15 @@ export default function AccessPage() {
 
   return (
     <main className="space-y-4 p-4">
-      <PageHeader title={t("title")} subtitle={t("subtitle")} />
+      <PageHeader
+        title={t("title")}
+        subtitle={t("subtitle")}
+        actions={
+          <Link href="/admin/users" className={PRIMARY_BUTTON_CLASS}>
+            {t("manageUsers")}
+          </Link>
+        }
+      />
       <div className={CARD_CONTAINER_CLASS}>
         {loading ? (
           <p className="text-sm text-[var(--era-muted)]">{t("loading")}</p>
@@ -239,77 +267,49 @@ export default function AccessPage() {
                   options={roleOptions}
                 />
               </div>
-              <button
-                type="button"
-                className={SECONDARY_BUTTON_CLASS}
-                disabled={busy}
-                onClick={() => setShowCreate((s) => !s)}
-              >
-                {t("clone")}
-              </button>
-              <button
-                type="button"
-                className={PRIMARY_BUTTON_CLASS}
-                disabled={busy || !selectedCode}
-                onClick={() => void patchPermissions({ permissions: [...draft] }, t("saved"))}
-              >
-                {t("save")}
-              </button>
-              <button
-                type="button"
-                className={SECONDARY_BUTTON_CLASS}
-                disabled={busy || !selectedCode}
-                onClick={() => void patchPermissions({ resetToDefaults: true }, t("resetDone"))}
-              >
-                {t("reset")}
-              </button>
-              {selectedRole && !selectedRole.isSystem ? (
-                <button
-                  type="button"
-                  className={SECONDARY_BUTTON_CLASS}
-                  disabled={busy}
-                  onClick={() => void deleteRole()}
-                >
-                  {t("delete")}
-                </button>
-              ) : null}
+              {canManage ? (
+                <>
+                  <button
+                    type="button"
+                    className={SECONDARY_BUTTON_CLASS}
+                    disabled={busy}
+                    onClick={() => setShowCreate(true)}
+                  >
+                    {t("clone")}
+                  </button>
+                  <button
+                    type="button"
+                    className={PRIMARY_BUTTON_CLASS}
+                    disabled={busy || !selectedCode}
+                    onClick={() => void patchPermissions({ permissions: [...draft] }, t("saved"))}
+                  >
+                    {t("save")}
+                  </button>
+                  <button
+                    type="button"
+                    className={SECONDARY_BUTTON_CLASS}
+                    disabled={busy || !selectedCode}
+                    onClick={() =>
+                      void patchPermissions({ resetToDefaults: true }, t("resetDone"))
+                    }
+                  >
+                    {t("reset")}
+                  </button>
+                  {selectedRole && !selectedRole.isSystem ? (
+                    <button
+                      type="button"
+                      className={SECONDARY_BUTTON_CLASS}
+                      disabled={busy}
+                      onClick={() => setDeleteOpen(true)}
+                    >
+                      {t("delete")}
+                    </button>
+                  ) : null}
+                </>
+              ) : (
+                <p className="text-[12px] text-[#7F8C8D]">{t("readOnlyHint")}</p>
+              )}
             </div>
-
-            {showCreate ? (
-              <div className="grid gap-3 rounded border border-[var(--era-border)] p-3 md:grid-cols-4">
-                <label className="grid gap-1 text-sm">
-                  <span>{t("newCode")}</span>
-                  <input
-                    className="rounded border border-[var(--era-border)] px-2 py-1.5"
-                    value={newCode}
-                    onChange={(e) => setNewCode(e.target.value.toUpperCase())}
-                  />
-                </label>
-                <label className="grid gap-1 text-sm">
-                  <span>{t("newName")}</span>
-                  <input
-                    className="rounded border border-[var(--era-border)] px-2 py-1.5"
-                    value={newName}
-                    onChange={(e) => setNewName(e.target.value)}
-                  />
-                </label>
-                <CatalogField
-                  kind="CLOSED_SMALL"
-                  label={t("cloneFrom")}
-                  value={cloneFrom}
-                  onChange={(v) => setCloneFrom(String(v))}
-                  options={roleOptions}
-                />
-                <button
-                  type="button"
-                  className={PRIMARY_BUTTON_CLASS}
-                  disabled={busy || !newCode || !newName}
-                  onClick={() => void createRole()}
-                >
-                  {t("create")}
-                </button>
-              </div>
-            ) : null}
 
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
@@ -335,6 +335,7 @@ export default function AccessPage() {
                                 <input
                                   type="checkbox"
                                   checked={draft.has(perm)}
+                                  disabled={!canManage}
                                   onChange={() => togglePermission(perm)}
                                 />
                                 <span>{permLabel(perm)}</span>
@@ -354,6 +355,7 @@ export default function AccessPage() {
 
       <div className={CARD_CONTAINER_CLASS}>
         <h3 className="mb-3 text-sm font-semibold">{t("assignTitle")}</h3>
+        <p className="mb-3 text-[13px] text-[#7F8C8D]">{t("manageUsersHint")}</p>
         <div className="flex flex-wrap items-end gap-3">
           <div className="min-w-[260px] flex-1">
             <CatalogField
@@ -373,16 +375,85 @@ export default function AccessPage() {
               options={roleOptions}
             />
           </div>
-          <button
-            type="button"
-            className={PRIMARY_BUTTON_CLASS}
-            disabled={busy || !assignUserId || !assignRoleCode}
-            onClick={() => void assignRole()}
-          >
-            {t("assign")}
-          </button>
+          {canManage ? (
+            <button
+              type="button"
+              className={PRIMARY_BUTTON_CLASS}
+              disabled={busy || !assignUserId || !assignRoleCode}
+              onClick={() => void assignRole()}
+            >
+              {t("assign")}
+            </button>
+          ) : null}
         </div>
       </div>
+
+      <ModalShell
+        open={showCreate}
+        title={t("clone")}
+        onClose={() => setShowCreate(false)}
+        closeLabel={tc("close")}
+        footer={
+          <ModalFooter
+            formId={cloneFormId}
+            onCancel={() => setShowCreate(false)}
+            submitLabel={t("create")}
+            cancelLabel={tc("cancel")}
+            submitDisabled={busy || !newCode || !newName}
+          />
+        }
+      >
+        <form
+          id={cloneFormId}
+          className={FORM_STACK_CLASS}
+          onSubmit={(e) => {
+            e.preventDefault();
+            void createRole();
+          }}
+        >
+          <Field
+            label={t("newCode")}
+            preset="code"
+            value={newCode}
+            onChange={(e) => setNewCode(e.target.value.toUpperCase())}
+            required
+          />
+          <Field
+            label={t("newName")}
+            preset="shortText"
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            required
+          />
+          <CatalogField
+            kind="CLOSED_SMALL"
+            label={t("cloneFrom")}
+            value={cloneFrom}
+            onChange={(v) => setCloneFrom(String(v))}
+            options={roleOptions}
+          />
+        </form>
+      </ModalShell>
+
+      <ModalShell
+        open={deleteOpen}
+        title={t("delete")}
+        onClose={() => setDeleteOpen(false)}
+        closeLabel={tc("close")}
+        footer={
+          <ModalFooter
+            onCancel={() => setDeleteOpen(false)}
+            onSubmit={() => void deleteRole()}
+            submitLabel={t("delete")}
+            cancelLabel={tc("cancel")}
+            submitDisabled={busy}
+          />
+        }
+      >
+        <p className="text-[13px] text-[#34495E]">
+          {t("deleteConfirm", { code: selectedRole?.code ?? "" })}
+        </p>
+      </ModalShell>
     </main>
   );
 }

@@ -16,6 +16,7 @@ import { CARD_CLASS } from "@/lib/design-system";
 import { CheckLines, type CheckLine } from "@/components/CheckLines";
 import { SaleTable, type SaleRowView, type SaleTotalsView } from "@/components/SaleTable";
 import { CashDrawerBlock } from "@/components/CashDrawerBlock";
+import ClosedTicketActions from "@/components/ClosedTicketActions";
 import type { CashDrawerView } from "@/lib/cash-drawer";
 
 type Report = {
@@ -27,6 +28,7 @@ type Report = {
 };
 
 type CheckView = {
+  id?: string;
   dayNo: number | null;
   subtotalAzn?: string | number | null;
   discountPercent?: string | number | null;
@@ -42,6 +44,7 @@ type CheckView = {
   serviceChannel?: string | null;
   table?: { name?: string | null; code?: string | null } | null;
   lines: CheckLine[];
+  paymentId?: string | null;
 };
 
 const EMPTY: SaleTotalsView = { cash: 0, card: 0, transfer: 0, count: 0, sum: 0 };
@@ -94,9 +97,15 @@ export default function SalesJournalPanel() {
           (line: { kitchenStatus?: string }) => line.kitchenStatus !== "VOID",
         )
       : [];
+    const payments = Array.isArray(data.payments) ? data.payments : [];
+    const firstPay = payments.find(
+      (p: { status?: string; id?: string }) => (p.status ?? "APPROVED") === "APPROVED",
+    );
     setCheck({
       ...(data as CheckView),
+      id: typeof data.id === "string" ? data.id : id,
       lines,
+      paymentId: typeof firstPay?.id === "string" ? firstPay.id : null,
       shiftOpenedAt:
         data.shift && typeof data.shift.openedAt === "string" ? data.shift.openedAt : null,
     });
@@ -314,6 +323,18 @@ export default function SalesJournalPanel() {
                 </div>
               );
             })()}
+            {check.id ? (
+              <div className="mt-4 border-t border-[#ECF0F1] pt-3">
+                <ClosedTicketActions
+                  ticketId={check.id}
+                  paymentId={check.paymentId}
+                  onDone={() => {
+                    setCheck(null);
+                    void load();
+                  }}
+                />
+              </div>
+            ) : null}
           </>
         ) : null}
       </ModalShell>

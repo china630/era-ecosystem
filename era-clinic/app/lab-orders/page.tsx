@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { Check, ChevronDown, ChevronRight, Eye, Plus, Trash2 } from "lucide-react";
@@ -51,6 +52,8 @@ import {
   parseLabListLane,
   type LabListLane,
 } from "@/domain/lab/lab-order-lane";
+import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
+import { useClinicAuth } from "@/hooks/useClinicAuth";
 
 type ModalityRef = { code: string; titleEn: string; titleRu: string; titleAz: string };
 type DiagnosticServiceRef = {
@@ -203,6 +206,10 @@ function amountLabel(order: LabOrder, inPackageLabel: string): string {
 }
 
 export default function LabOrdersPage() {
+  const { auth } = useClinicAuth();
+  const canUnmatchedOverview =
+    auth?.permissions.includes(CLINIC_PERMISSION.LIS_UNMATCHED_OVERVIEW) ?? false;
+  const [unmatchedOpen, setUnmatchedOpen] = useState<number | null>(null);
   const t = useTranslations("labOrders");
   const tc = useTranslations("common");
   const locale = useLocale();
@@ -289,6 +296,17 @@ export default function LabOrdersPage() {
     const fromQuery = searchParams.get("order");
     if (fromQuery) setWorkflowId(fromQuery);
   }, [searchParams]);
+
+  useEffect(() => {
+    if (!canUnmatchedOverview) return;
+    void (async () => {
+      const res = await fetch("/api/lis/unmatched/summary").catch(() => null);
+      if (!res?.ok) return;
+      const body = (await res.json()) as { byConnector?: Record<string, { open: number }> };
+      const open = Object.values(body.byConnector ?? {}).reduce((n, b) => n + (b.open ?? 0), 0);
+      setUnmatchedOpen(open);
+    })();
+  }, [canUnmatchedOverview]);
 
   const lane = parseLabListLane(searchParams.get("lane"));
 
@@ -547,10 +565,25 @@ export default function LabOrdersPage() {
         <PageHeader
           title={filters.lane === "diagnostic" ? t("titleDiagnostic") : t("titleLab")}
           actions={
-            <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={() => setCreateOpen(true)}>
-              <Plus className="h-4 w-4" aria-hidden />
-              {filters.lane === "diagnostic" ? t("createTitleDiagnostic") : t("createTitle")}
-            </button>
+            <>
+              {canUnmatchedOverview ? (
+                <Link
+                  href="/lab-orders/unmatched"
+                  className="mr-3 inline-flex items-center gap-1.5 rounded-md border border-amber-300 bg-amber-50 px-3 py-1.5 text-[13px] font-medium text-amber-900 hover:bg-amber-100"
+                >
+                  {t("unmatchedBadge")}
+                  {unmatchedOpen != null && unmatchedOpen > 0 ? (
+                    <span className="rounded-full bg-amber-600 px-1.5 text-[11px] text-white">
+                      {unmatchedOpen}
+                    </span>
+                  ) : null}
+                </Link>
+              ) : null}
+              <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={() => setCreateOpen(true)}>
+                <Plus className="h-4 w-4" aria-hidden />
+                {filters.lane === "diagnostic" ? t("createTitleDiagnostic") : t("createTitle")}
+              </button>
+            </>
           }
         />
       </div>
@@ -597,19 +630,6 @@ export default function LabOrdersPage() {
                 </option>
               ))}
             </FieldSelect>
-            <FieldSelect
-              label={t("modalityFilter")}
-              preset="select"
-              value={filters.modality}
-              onChange={(e) => patchFilters({ modality: e.target.value })}
-            >
-              <option value="">{tc("all")}</option>
-              {modalities.map((m) => (
-                <option key={m.code} value={m.code}>
-                  {pickL10n(m.title, locale)}
-                </option>
-              ))}
-            </FieldSelect>
             <DatePicker
               label={t("dateFrom")}
               value={filters.dateFrom}
@@ -624,9 +644,35 @@ export default function LabOrdersPage() {
               placeholder={tc("datePlaceholder")}
               openCalendarLabel={tc("openCalendar")}
             />
+            <FieldSelect
+              label={t("modalityFilter")}
+              preset="select"
+              value={filters.modality}
+              onChange={(e) => patchFilters({ modality: e.target.value })}
+            >
+              <option value="">{tc("all")}</option>
+              {modalities.map((m) => (
+                <option key={m.code} value={m.code}>
+                  {pickL10n(m.title, locale)}
+                </option>
+              ))}
+            </FieldSelect>
           </EraListFilterBar>
         }
         table={
+          <>
+            <p className={`px-3 py-2 text-[12px] ${TEXT_MUTED_CLASS}`}>
+              {t.rich("unpaidOnExtraTicketsHint", {
+                link: (chunks) => (
+                  <a
+                    href="/reception/extra-tickets"
+                    className="font-medium text-[#0F766E] underline-offset-2 hover:underline"
+                  >
+                    {chunks}
+                  </a>
+                ),
+              })}
+            </p>
           <table className={DATA_TABLE_CLASS}>
             <thead>
               <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
@@ -785,6 +831,7 @@ export default function LabOrdersPage() {
               )}
             </tbody>
           </table>
+          </>
         }
         footer={
           <ListPaginationFooter

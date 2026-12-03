@@ -55,6 +55,48 @@ export function stayMonthTitle(ymd: string, locale: string): string {
   return MONTH_NAMES[lang][month - 1]!;
 }
 
+/** Short weekday under stay day numbers (Asia/Baku civil calendar). */
+const WEEKDAY_SHORT: Record<"az" | "en" | "ru", string[]> = {
+  // Sun … Sat — index matches Intl en-US short weekday below.
+  az: ["B.", "B.e", "Ç.a", "Ç.", "C.a", "C.", "Ş."],
+  en: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"],
+  ru: ["вс", "пн", "вт", "ср", "чт", "пт", "сб"],
+};
+
+const EN_WEEKDAY_INDEX: Record<string, number> = {
+  Sun: 0,
+  Mon: 1,
+  Tue: 2,
+  Wed: 3,
+  Thu: 4,
+  Fri: 5,
+  Sat: 6,
+};
+
+function bakuNoonUtc(ymd: string): Date {
+  const [y, m, d] = ymd.split("-").map(Number);
+  return new Date(Date.UTC(y, (m ?? 1) - 1, d ?? 1, 8));
+}
+
+export function isBakuSundayYmd(ymd: string): boolean {
+  return (
+    new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Baku", weekday: "short" }).format(
+      bakuNoonUtc(ymd),
+    ) === "Sun"
+  );
+}
+
+export function stayWeekdayShort(ymd: string, locale: string): string {
+  const lang = locale.startsWith("ru") ? "ru" : locale.startsWith("en") ? "en" : "az";
+  const short = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Baku",
+    weekday: "short",
+  }).format(bakuNoonUtc(ymd));
+  const idx = EN_WEEKDAY_INDEX[short];
+  if (idx == null) return short;
+  return WEEKDAY_SHORT[lang][idx]!;
+}
+
 /** Check-in−1 … checkout+1 (shared with procedure-load heat). */
 export function stayWindowDays(plan: {
   days: string[];

@@ -379,7 +379,15 @@ export function formatLateralityLabel(
 export function formatPhysioFieldsPrint(
   lang: "en" | "az" | "ru",
   fields: PhysioOrderFields,
-  labels?: { program?: string | null; substance?: string | null },
+  labels?: {
+    program?: string | null;
+    substance?: string | null;
+    /**
+     * Guest procedure sheet + package-assign cards: day-block (2/3/5 gün) is
+     * planner rhythm noise, not for the guest / assign receipt.
+     */
+    omitDayBlock?: boolean;
+  },
 ): string[] {
   const bits: string[] = [];
   if (fields.amplipulsWorkKind) bits.push(loc(lang, fields.amplipulsWorkKind));
@@ -392,7 +400,7 @@ export function formatPhysioFieldsPrint(
   if (fields.extraOil) bits.push(lang === "ru" ? "больше масла" : lang === "az" ? "bol yağ" : "extra oil");
   if (fields.holdOrStop) bits.push(lang === "ru" ? "стоп" : lang === "az" ? "dayandırılsın" : "hold/stop");
   if (fields.spineLevel) bits.push(fields.spineLevel);
-  if (fields.dayBlock) bits.push(locDayBlock(lang, fields.dayBlock));
+  if (fields.dayBlock && !labels?.omitDayBlock) bits.push(locDayBlock(lang, fields.dayBlock));
   if (fields.bathSequence) bits.push(loc(lang, fields.bathSequence));
   if (fields.naftalanFill) bits.push(loc(lang, fields.naftalanFill));
   if (fields.intensity) bits.push(loc(lang, fields.intensity));

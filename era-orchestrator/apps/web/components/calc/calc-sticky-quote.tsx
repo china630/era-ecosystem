@@ -8,8 +8,10 @@ import { getCalcCopy } from "../../lib/i18n/calc-copy";
 import { getCalcWizardCopy, type CalcWizardCopy } from "../../lib/i18n/calc-wizard-copy";
 import { getPricingStorefrontUiCopy } from "../../lib/i18n/pricing-storefront-copy";
 import { appUrl } from "../../lib/site/site-origins";
-import type { CalcState, QuoteLine, QuoteResult } from "../../lib/pricing/quote-calculator";
+import { siteLocalePath } from "../../lib/site/locale-path";
 import { serializeCalcState } from "../../lib/pricing/quote-selection";
+import type { CalcState, QuoteCapacityDriver, QuoteLine, QuoteResult } from "../../lib/pricing/quote-calculator";
+import { displayedLineAmount } from "../../lib/pricing/quote-display";
 
 export function fmtAzn(n: number): string {
   const digits = Math.abs(n - Math.round(n)) < 0.001 ? 0 : 2;
@@ -25,8 +27,11 @@ export function CalcStickyQuote({
   locale,
   state,
   quote,
+  catalogYearlyPercent,
+  capacityDrivers = [],
   copied,
   onShare,
+  onYearly,
   wizard = true,
   compact = false,
   className = "",
@@ -34,8 +39,11 @@ export function CalcStickyQuote({
   locale: Locale;
   state: CalcState;
   quote: QuoteResult | null;
+  catalogYearlyPercent: number;
+  capacityDrivers?: QuoteCapacityDriver[];
   copied: boolean;
   onShare: () => void;
+  onYearly?: (yearly: boolean) => void;
   wizard?: boolean;
   compact?: boolean;
   className?: string;
@@ -46,10 +54,31 @@ export function CalcStickyQuote({
 
   const summaryRows = useMemo(() => {
     if (!quote) return [];
-    return summarizeQuoteLines(quote, wiz, ui);
-  }, [quote, wiz, ui]);
+    return summarizeQuoteLines(
+      quote,
+      state.yearly,
+      catalogYearlyPercent,
+      state.moduleKeys,
+      capacityDrivers,
+      wiz,
+      calc,
+      ui,
+    );
+  }, [quote, state.yearly, catalogYearlyPercent, state.moduleKeys, capacityDrivers, wiz, calc, ui]);
 
-  const expertHref = `/calc?q=${encodeURIComponent(serializeCalcState(state))}`;
+  const buildHref = useMemo(() => {
+    const sp = new URLSearchParams();
+    sp.set("mode", "build");
+    sp.set("q", serializeCalcState(state));
+    return siteLocalePath(locale, `/calculator?${sp.toString()}`);
+  }, [locale, state]);
+
+  const demoHref = useMemo(() => {
+    const sp = new URLSearchParams();
+    sp.set("q", serializeCalcState(state));
+    return siteLocalePath(locale, `/demo?${sp.toString()}`);
+  }, [locale, state]);
+
   const registerHref = `${appUrl(`/register-org?locale=${locale}&q=${encodeURIComponent(serializeCalcState(state))}`)}`;
 
   const inner = (
@@ -67,6 +96,16 @@ export function CalcStickyQuote({
           "—"
         )}
       </p>
+      {onYearly && catalogYearlyPercent > 0 ? (
+        <label className="mt-2 flex items-center gap-2 text-[13px] text-[#34495E]">
+          <input
+            type="checkbox"
+            checked={state.yearly}
+            onChange={(e) => onYearly(e.target.checked)}
+          />
+          {wiz.yearlyToggle}
+        </label>
+      ) : null}
       {!compact && summaryRows.length > 0 ? (
         <div className="mt-3 space-y-0 border-t border-[#D5DADF] pt-2">
           {summaryRows.map((row) => (
@@ -85,10 +124,11 @@ export function CalcStickyQuote({
           {quoteActionsBlock({
             wiz,
             registerHref,
-            expertHref,
+            buildHref,
+            demoHref,
             copied,
             onShare,
-            onTrial: () => emitCalcEvent("cta_trial_click", { place: "calc" }),
+            onTrial: () => emitCalcEvent("calc_cta_trial", { place: "calc" }),
           })}
           <p className="m-0 mt-2 text-[12px] leading-snug text-[#5A6A75]">{wiz.quoteFootnote}</p>
         </>
@@ -125,14 +165,16 @@ export function CalcStickyQuote({
 function quoteActionsBlock({
   wiz,
   registerHref,
-  expertHref,
+  buildHref,
+  demoHref,
   copied,
   onShare,
   onTrial,
 }: {
   wiz: CalcWizardCopy;
   registerHref: string;
-  expertHref: string;
+  buildHref: string;
+  demoHref: string;
   copied: boolean;
   onShare: () => void;
   onTrial: () => void;
@@ -146,8 +188,10 @@ function quoteActionsBlock({
       >
         {wiz.trialCta}
       </a>
-      <RequestQuoteStub wiz={wiz} />
-      <Link href={expertHref} className={`${SECONDARY_BUTTON_CLASS} w-full text-center text-sm no-underline`}>
+      <Link href={demoHref} className={`${SECONDARY_BUTTON_CLASS} w-full text-center text-sm no-underline`}>
+        {wiz.quoteCta}
+      </Link>
+      <Link href={buildHref} className={`${SECONDARY_BUTTON_CLASS} w-full text-center text-sm no-underline`}>
         {wiz.expertCta}
       </Link>
       <button
@@ -164,73 +208,86 @@ function quoteActionsBlock({
   );
 }
 
-function RequestQuoteStub({ wiz }: { wiz: CalcWizardCopy }) {
-  return (
-    <details className="rounded-[10px] border border-[#2980B9]/35 bg-[#EBF5FB]/40 px-3 py-2">
-      <summary className="cursor-pointer text-sm font-semibold text-[#2471A3]">{wiz.quoteCta}</summary>
-      <form
-        className="mt-2 space-y-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          alert(wiz.requestQuoteThanks);
-        }}
-      >
-        <label className="block text-[13px] text-[#34495E]">
-          {wiz.requestQuoteName}
-          <input
-            type="text"
-            name="name"
-            className="mt-1 w-full rounded-lg border border-[#D5DADF] bg-white px-3 py-2 text-sm"
-          />
-        </label>
-        <label className="block text-[13px] text-[#34495E]">
-          {wiz.requestQuoteEmail}
-          <input
-            type="email"
-            name="email"
-            className="mt-1 w-full rounded-lg border border-[#D5DADF] bg-white px-3 py-2 text-sm"
-          />
-        </label>
-        <button type="submit" className={`${SECONDARY_BUTTON_CLASS} w-full text-sm`}>
-          {wiz.requestQuoteSend}
-        </button>
-      </form>
-    </details>
-  );
-}
-
 type SummaryRow = { id: string; label: string; amount: number };
 
 function summarizeQuoteLines(
   quote: QuoteResult,
+  yearly: boolean,
+  yearlyDiscountPercent: number,
+  moduleKeys: string[],
+  capacityDrivers: QuoteCapacityDriver[],
   wiz: CalcWizardCopy,
+  calc: ReturnType<typeof getCalcCopy>,
   ui: ReturnType<typeof getPricingStorefrontUiCopy>,
 ): SummaryRow[] {
   const rows: SummaryRow[] = [];
   for (const line of quote.lines) {
-    if (line.group === "usage" || line.group === "once" || line.group === "people") continue;
-    const label = humanLineLabel(line, wiz, ui);
+    if (line.group === "once") continue;
+    const label = humanLineLabel(line, moduleKeys, capacityDrivers, wiz, calc, ui);
     if (!label) continue;
-    rows.push({ id: line.id, label, amount: line.amountAzn });
+    const amount = displayedLineAmount(line, yearly, yearlyDiscountPercent);
+    rows.push({ id: line.id, label, amount });
+  }
+  const usageTotal = quote.usageMonthlyAzn;
+  if (usageTotal > 0) {
+    rows.push({
+      id: "usage-estimate",
+      label: wiz.usageEstimateTitle,
+      amount: usageTotal,
+    });
   }
   return rows;
 }
 
+function workforceTierLabel(keys: readonly string[], calc: ReturnType<typeof getCalcCopy>): string {
+  if (keys.includes("platform_workforce_premium")) return calc.workforcePremium;
+  if (keys.includes("platform_workforce_pro")) return calc.workforcePro;
+  if (keys.includes("platform_workforce_base") || keys.includes("platform_workforce")) {
+    return calc.workforceEssential;
+  }
+  return "Workforce";
+}
+
 function humanLineLabel(
   line: QuoteLine,
+  moduleKeys: string[],
+  capacityDrivers: QuoteCapacityDriver[],
   wiz: CalcWizardCopy,
+  calc: ReturnType<typeof getCalcCopy>,
   ui: ReturnType<typeof getPricingStorefrontUiCopy>,
 ): string {
   if (line.kind === "foundation") return wiz.lineCore;
   if (line.kind === "bundle") return line.name ?? wiz.lineBundle;
   if (line.kind === "module" && line.key?.startsWith("industry_")) {
     const title = line.key ? ui.industryCopy[line.key]?.title ?? line.name : line.name;
-    return title ? `${wiz.lineAccess} ${title}` : wiz.lineAccess;
+    const meta = line.key ? ui.industryCopy[line.key] : undefined;
+    const driver = line.key ? capacityDrivers.find((d) => d.satelliteKey === line.key) : undefined;
+    const gatePrice = line.amountAzn;
+    if (title && driver) {
+      const unitOne = meta?.capacityUnit ?? driver.unit;
+      return wiz.gateLine(
+        title,
+        fmtAzn(gatePrice),
+        driver.includedInGate,
+        fmtAzn(driver.unitAzn),
+        unitOne,
+      );
+    }
+    return title ? `${wiz.lineAccess} ${title} — ${fmtAzn(gatePrice)}` : wiz.lineAccess;
+  }
+  if (line.kind === "workforce" && line.headcount && line.rate != null) {
+    return wiz.workforceLine(
+      workforceTierLabel(moduleKeys, calc),
+      line.headcount,
+      fmtAzn(line.rate),
+      fmtAzn(line.amountAzn),
+    );
   }
   if (line.kind === "module" || line.kind === "oneShot") {
     return line.key
       ? ui.hospitalityModuleNames[line.key] ??
           ui.industryModuleNames[line.key] ??
+          ui.platformAddonNames[line.key] ??
           line.name ??
           line.key
       : (line.name ?? "");

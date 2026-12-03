@@ -798,19 +798,33 @@ export async function placeConfirmedProcedures(
     return { placed: 0, placedIds: [], missingCabinNames, failures };
   }
 
-  const prescribedByPractitionerId = opts?.confirmedByUserId
-      ? (
-          await prisma.practitioner.findFirst({
-            where: { userId: opts.confirmedByUserId },
-            select: { id: true },
-          })
-        )?.id ?? null
-      : null;
+  // Prefer confirming DOCTOR; else earliest episode care doctor (package Saxla
+  // often runs as reception — still attribute to the care-team physician).
+  let prescribedByPractitionerId: string | null = null;
+  if (opts?.confirmedByUserId) {
+    const actor = await prisma.practitioner.findFirst({
+      where: { userId: opts.confirmedByUserId, active: true },
+      select: { id: true, staffKind: true },
+    });
+    if (actor?.staffKind === "DOCTOR") prescribedByPractitionerId = actor.id;
+  }
+  if (!prescribedByPractitionerId && episodeId) {
+    const { resolveEpisodePrescriberId } = await import(
+      "@/domain/sanatorium/episode-care-team.service"
+    );
+    prescribedByPractitionerId = await resolveEpisodePrescriberId(
+      episodeId,
+      opts?.confirmedByUserId,
+    );
+  }
   const orderById = new Map(orders.map((order) => [order.id, order]));
   const written: string[] = [];
   for (const row of scanned.planned) {
     const order = orderById.get(row.orderId);
     const accessCode = order?.accessCode?.trim() || (await generateUniqueAccessCode(row.organizationId));
+    // Keep an existing stamp (package create / doctor prescribe); only fill when null.
+    const stampPrescriber =
+      order?.prescribedByPractitionerId ?? prescribedByPractitionerId ?? null;
     const seated = await updateProcedureOrderIfPresent(
       row.orderId,
       {
@@ -820,7 +834,7 @@ export async function placeConfirmedProcedures(
         resourceId: row.resourceId,
         confirmedAt: new Date(),
         confirmedByUserId: opts?.confirmedByUserId,
-        prescribedByPractitionerId,
+        ...(stampPrescriber ? { prescribedByPractitionerId: stampPrescriber } : {}),
         accessCode,
         bodyPart: row.bodyPart ?? undefined,
       },
@@ -903,7 +917,12 @@ export async function loadOccupancyForScan(
       startsAt: true,
       endsAt: true,
       procedureOrderId: true,
-      procedureOrder: { select: { procedureType: { select: { resourceGapMinutes: true } } } },
+      procedureOrder: {
+        select: {
+          procedureTypeId: true,
+          procedureType: { select: { resourceGapMinutes: true } },
+        },
+      },
     },
   });
   return rows.map((row) => ({
@@ -914,6 +933,7 @@ export async function loadOccupancyForScan(
     endsAt: row.endsAt,
     procedureOrderId: row.procedureOrderId,
     resourceGapMinutes: row.procedureOrder.procedureType?.resourceGapMinutes ?? 5,
+    procedureTypeId: row.procedureOrder.procedureTypeId ?? null,
   }));
 }
 
@@ -932,9 +952,20 @@ export async function ensurePreferredStaffInPool(
   });
   if (people.length === 0) return;
   const personIds = people.map((person) => person.id);
+  const typeIds = [
+    ...new Set(orders.map((order) => order.procedureTypeId).filter((id): id is string => Boolean(id))),
+  ];
   const from = bakuDayBounds(fromYmd).start;
   const to = bakuDayBounds(horizonEndYmd).start;
-  const [absences, dayOffs] = await Promise.all([
+  const yearMonths = new Set<string>();
+  {
+    let cursor = fromYmd;
+    while (cursor < horizonEndYmd) {
+      yearMonths.add(cursor.slice(0, 7));
+      cursor = addBakuDays(cursor, 1);
+    }
+  }
+  const [absences, dayOffs, dutyHomes] = await Promise.all([
     prisma.staffAbsence.findMany({
       where: { practitionerId: { in: personIds }, startsOn: { lte: to }, endsOn: { gte: from } },
       select: { practitionerId: true, startsOn: true, endsOn: true },
@@ -943,6 +974,33 @@ export async function ensurePreferredStaffInPool(
       where: { practitionerId: { in: personIds }, kind: "DAY_OFF", date: { gte: from, lt: to } },
       select: { practitionerId: true, date: true },
     }),
+    typeIds.length === 0 || yearMonths.size === 0
+      ? Promise.resolve(
+          [] as Array<{
+            practitionerId: string | null;
+            procedureTypeId: string;
+            homeResourceId: string | null;
+            roster: { yearMonth: string };
+          }>,
+        )
+      : prisma.staffDutyLine.findMany({
+          where: {
+            practitionerId: { in: personIds },
+            procedureTypeId: { in: typeIds },
+            homeResourceId: { not: null },
+            roster: {
+              staffKind: "NURSE",
+              status: "APPROVED",
+              yearMonth: { in: [...yearMonths] },
+            },
+          },
+          select: {
+            practitionerId: true,
+            procedureTypeId: true,
+            homeResourceId: true,
+            roster: { select: { yearMonth: true } },
+          },
+        }),
   ]);
   const absenceByPerson = new Map<string, Array<{ startsOn: Date; endsOn: Date }>>();
   for (const row of absences) {
@@ -951,6 +1009,15 @@ export async function ensurePreferredStaffInPool(
     absenceByPerson.set(row.practitionerId, list);
   }
   const dayOffKey = new Set(dayOffs.map((row) => `${row.practitionerId}|${bakuDateKey(row.date)}`));
+  /** yearMonth|procedureTypeId|practitionerId → home LOCATION */
+  const homeByKey = new Map<string, string>();
+  for (const row of dutyHomes) {
+    if (!row.practitionerId || !row.homeResourceId) continue;
+    homeByKey.set(
+      `${row.roster.yearMonth}|${row.procedureTypeId}|${row.practitionerId}`,
+      row.homeResourceId,
+    );
+  }
   const byId = new Map(people.map((person) => [person.id, person]));
   const ymds: string[] = [];
   let cursor = fromYmd;
@@ -965,9 +1032,21 @@ export async function ensurePreferredStaffInPool(
       if (dayOffKey.has(`${person.id}|${ymd}`)) continue;
       if (isAbsentOnYmd(absenceByPerson.get(person.id) ?? [], ymd)) continue;
       const key = `${order.procedureTypeId}|${ymd}`;
+      const homeResourceId =
+        homeByKey.get(`${ymd.slice(0, 7)}|${order.procedureTypeId}|${person.id}`) ?? null;
       const list = staffByTypeAndYmd.get(key) ?? [];
-      if (!list.some((row) => row.id === person.id)) {
-        list.push(person);
+      const existing = list.find((row) => row.id === person.id);
+      if (existing) {
+        if (!existing.homeResourceId && homeResourceId) {
+          existing.homeResourceId = homeResourceId;
+        }
+      } else {
+        list.push({
+          id: person.id,
+          fullName: person.fullName,
+          code: person.code,
+          homeResourceId,
+        });
         staffByTypeAndYmd.set(key, list);
       }
     }
@@ -1079,10 +1158,18 @@ export async function loadStaffByDayForScan(
     for (const ymd of ymds) {
       const yearMonth = ymd.slice(0, 7);
       const roster = rosters.find((row) => row.yearMonth === yearMonth) ?? null;
-      const postedList = (roster?.lines ?? [])
-        .filter((line) => line.procedureTypeId === typeId && line.practitioner?.active)
-        .map((line) => line.practitioner!)
-        .map((person) => ({ id: person.id, code: person.code, fullName: person.fullName }));
+      const postedRows = (roster?.lines ?? []).filter(
+        (line) => line.procedureTypeId === typeId && line.practitioner?.active,
+      );
+      const homeByPerson = new Map(
+        postedRows.map((line) => [line.practitioner!.id, line.homeResourceId ?? null]),
+      );
+      const postedList = postedRows.map((line) => ({
+        id: line.practitioner!.id,
+        code: line.practitioner!.code,
+        fullName: line.practitioner!.fullName,
+        homeResourceId: homeByPerson.get(line.practitioner!.id) ?? null,
+      }));
       const absentIds = postedList
         .filter(
           (person) =>
@@ -1094,7 +1181,12 @@ export async function loadStaffByDayForScan(
         (row) => row.procedureTypeId === typeId && bakuDateKey(row.dutyDate) === ymd && row.practitioner?.active,
       );
       const dayOverride = ov?.practitioner
-        ? { id: ov.practitioner.id, code: ov.practitioner.code, fullName: ov.practitioner.fullName }
+        ? {
+            id: ov.practitioner.id,
+            code: ov.practitioner.code,
+            fullName: ov.practitioner.fullName,
+            homeResourceId: homeByPerson.get(ov.practitioner.id) ?? null,
+          }
         : null;
       const people = resolveDutyCandidates({
         rosterStatus: roster?.status ?? null,
@@ -1106,7 +1198,10 @@ export async function loadStaffByDayForScan(
         skilled,
         dayOverridePractitionerId: dayOverride?.id ?? null,
         dayOverride,
-      });
+      }).map((person) => ({
+        ...person,
+        homeResourceId: person.homeResourceId ?? homeByPerson.get(person.id) ?? null,
+      }));
       out.set(`${typeId}|${ymd}`, people);
     }
   }

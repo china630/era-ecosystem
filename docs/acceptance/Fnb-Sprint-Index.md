@@ -31,8 +31,15 @@ Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not cl
 | S-AUD | Mutation audit Layer A belt (ecosystem standard) | [~] | FNB-AUD-01 / AC-FNB-AUD 🟡; Wave B PAY/DISCOUNT/ROOM_CHARGE/DEFER_HUB + PosShift; Wave E compound `(organizationId, createdAt)` 2026-10-29; hash-chain deferred; UAT open — not SHIPPED; out of BE/SHOW rollup; Gate/Pilot/edition unchanged |
 | S-CEDVEL | Weekly staff cədvəl (WEEK_PERSON) | [~] | FNB-CEDVEL-01 / AC-FNB-CEDVEL 🟡; `/admin/cedvel` last before Settings; PIN StaffRoster separate; UAT open — not SHIPPED/SHOW; out of BE/SHOW rollup; Gate/Pilot/edition unchanged |
 | S-HALL | Nafta hall till (grid, limit, X, handover) | [~] | FNB-HALL-01 API/SCREEN; UAT FB-HALL-01 open — not SHIPPED/SHOW; out of BE rollup; Gate/Pilot/edition unchanged |
+| S-STAGE1 | Stage 1 full web (v4 fiscal/pay/hub/day-close) | [~] | FNB-STAGE1-01 / AC-FNB-STAGE1 🟡; residual close (split/PWA/Garson/portions/CRM/labor); UAT-FNB-STAGE1 unsigned — not SHIPPED/SHOW; out of BE rollup; Gate/Pilot/edition/`fnb.yaml` unchanged |
 
 Markers: `[ ]` · `[~]` · `[x]` · `[blocked]` · Gate: `gate[x]`
+
+**2026-12-03 (closeout re-verify):** checklist 1–6 — COVERAGE/IM/PRM/UI-board/Sprint aligned; AC-FNB-STAGE1 🟡 SCREEN; Gate/BE ✅ UI/Demo 🟡 Pilot `[ ]` `mvp`; `fnb.yaml`/`hotel.yaml` untouched; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
+
+**2026-12-03:** Stage1 residual close — engineering thin follow-ups landed; still API/SCREEN / AC 🟡 / UAT unsigned; Gate/BE/Demo/Pilot/Edition/Sell unchanged; `fnb.yaml` untouched. `era-readiness-matrix` skipped.
+
+**2026-12-03:** Stage1 v4 deepen + second-pass closeout — COVERAGE FNB-STAGE1-01 API/SCREEN (OpsUI Floor+Orders+sales); IM AC-FNB-STAGE1 🟡; PRM UI SCREEN 🟡 not SHOW; Gate/BE/Demo/Pilot/Edition/Sell unchanged; `fnb.yaml` untouched. `era-readiness-matrix` skipped.
 
 **2026-11-10:** FNB-HALL-01 room number kept on the linked guest. Still API/SCREEN, no Scaffold ✅, UI 🟡 not SHOW. Gate/Pilot/edition/Sell unchanged. `fnb.yaml` untouched. `era-readiness-matrix` skipped.
 

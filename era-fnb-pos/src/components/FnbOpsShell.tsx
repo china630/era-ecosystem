@@ -34,6 +34,9 @@ import {
   type OpsNavProfile,
 } from "@era/satellite-kit/ui";
 import OfflineReplayBridge from "@/components/OfflineReplayBridge";
+import PwaRegister from "@/components/PwaRegister";
+import OfflineStatusChip from "@/components/OfflineStatusChip";
+import FiscalRouteBadge from "@/components/FiscalRouteBadge";
 import { bakuDateTimeDisplay } from "@era/satellite-kit/time";
 import { PERMISSIONS, type Permission } from "@/lib/auth/permissions";
 import { sessionHasFnbPermission } from "@/lib/auth/permission-check";
@@ -43,6 +46,7 @@ const LINK_SCREENS: Record<string, Permission> = {
   "/floor": PERMISSIONS.SCREEN_FLOOR,
   "/orders": PERMISSIONS.SCREEN_ORDERS,
   "/kds": PERMISSIONS.SCREEN_KDS,
+  "/garson": PERMISSIONS.SCREEN_KDS,
   "/admin/menu": PERMISSIONS.SCREEN_ADMIN_MENU,
   "/admin/tables": PERMISSIONS.SCREEN_ADMIN_TABLES,
   "/admin/buffet": PERMISSIONS.SCREEN_ADMIN_BUFFET,
@@ -52,6 +56,8 @@ const LINK_SCREENS: Record<string, Permission> = {
   "/admin/buffet/norms": PERMISSIONS.SCREEN_ADMIN_BUFFET,
   "/admin/buffet/cost-run": PERMISSIONS.SCREEN_ADMIN_BUFFET,
   "/admin/settings": PERMISSIONS.SCREEN_ADMIN_SETTINGS,
+  "/admin/fiscal-status": PERMISSIONS.SCREEN_SALES,
+  "/reports/day-close": PERMISSIONS.SCREEN_SALES,
   "/admin/import": PERMISSIONS.SCREEN_ADMIN_IMPORT,
   "/admin/cedvel": PERMISSIONS.SCREEN_ADMIN_ROSTER,
   "/admin/access": PERMISSIONS.SCREEN_ADMIN_ACCESS,
@@ -107,6 +113,14 @@ function buildShellLinks(caps: CapFlags): ShellLink[] {
     {
       href: "/kds",
       key: "kds",
+      icon: ChefHat,
+      preset: HALLS,
+      module: "fnb_kitchen_kds",
+      when: caps.till,
+    },
+    {
+      href: "/garson",
+      key: "garson",
       icon: ChefHat,
       preset: HALLS,
       module: "fnb_kitchen_kds",
@@ -181,6 +195,20 @@ function buildShellLinks(caps: CapFlags): ShellLink[] {
     { href: "/sales", key: "sales", icon: ScrollText, preset: HALLS, when: caps.till },
     { href: "/reports/journal", key: "journal", icon: ScrollText, preset: HALLS, when: caps.till },
     { href: "/reports/x", key: "xReport", icon: ScrollText, preset: HALLS, when: caps.till },
+    {
+      href: "/admin/fiscal-status",
+      key: "fiscalStatus",
+      icon: ScrollText,
+      preset: HALLS,
+      when: caps.till,
+    },
+    {
+      href: "/reports/day-close",
+      key: "dayClose",
+      icon: ScrollText,
+      preset: HALLS,
+      when: caps.till,
+    },
     { href: "/admin/limits", key: "limits", icon: Shield, preset: HALLS, when: caps.till },
     { href: "/admin/import", key: "import", icon: Upload, preset: HALLS },
     {
@@ -196,7 +224,7 @@ function buildShellLinks(caps: CapFlags): ShellLink[] {
   ];
 }
 
-function BakuNow() {
+function OpsTierBar() {
   const [label, setLabel] = useState("");
   useEffect(() => {
     const tick = () => setLabel(bakuDateTimeDisplay(new Date()));
@@ -204,9 +232,16 @@ function BakuNow() {
     const id = window.setInterval(tick, 30_000);
     return () => window.clearInterval(id);
   }, []);
-  if (!label) return null;
   return (
-    <p className="whitespace-nowrap text-sm font-semibold tabular-nums text-[#2C3E50]">{label}</p>
+    <div className="flex items-center gap-3">
+      {label ? (
+        <p className="m-0 whitespace-nowrap text-sm font-semibold tabular-nums text-[#2C3E50]">
+          {label}
+        </p>
+      ) : null}
+      <OfflineStatusChip />
+      <FiscalRouteBadge />
+    </div>
   );
 }
 
@@ -381,9 +416,10 @@ export default function FnbOpsShell({ children }: { children: React.ReactNode })
       }
       notifications={<SatelliteNotificationBell labels={SATELLITE_NOTIFICATION_LABELS_EN} />}
       locale={<SatelliteHeaderLocale locale={locale} />}
-      tierBar={<BakuNow />}
+      tierBar={<OpsTierBar />}
     >
       <OfflineReplayBridge />
+      <PwaRegister />
       {children}
     </EraAppRouteShell>
   );

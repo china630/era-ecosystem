@@ -203,6 +203,7 @@ model Organization {
   referral                        Referral?
   ownershipDisputes               OwnershipDispute[]
   securityState                   OrganizationSecurityState?
+  securityIncidents               OrganizationSecurityIncident[]
   dataSnapshots                   OrganizationDataSnapshot[]
   tenantRollbackRecords           TenantRollbackRecord[]
   entityActivities                EntityActivity[]
@@ -5333,6 +5334,38 @@ model OrganizationSecurityState {
   activeDispute   OwnershipDispute? @relation("ActiveDispute", fields: [activeDisputeId], references: [id], onDelete: SetNull)
 
   @@map("organization_security_states")
+}
+
+enum AuditChainBreakClassification {
+  NULL_HASH
+  SECRET_MISMATCH
+  CONCURRENT_APPEND_RACE
+  PAYLOAD_TAMPER
+  UNKNOWN
+}
+
+/// Snapshot when HARD_BLOCK_PLATFORM is applied (or re-diagnosed) for audit-chain breaks.
+model OrganizationSecurityIncident {
+  id                 String                        @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId     String                        @map("organization_id") @db.Uuid
+  trigger            String                        @default("AUDIT_CHAIN_CRON") @db.VarChar(64)
+  blockedAt          DateTime                      @default(now()) @map("blocked_at") @db.Timestamptz(6)
+  totalLogs          Int                           @map("total_logs")
+  compromisedCount   Int                           @map("compromised_count")
+  nullHashCount      Int                           @default(0) @map("null_hash_count")
+  byEntityType       Json                          @default("{}") @map("by_entity_type")
+  burstScore         Float                         @default(0) @map("burst_score")
+  classification     AuditChainBreakClassification
+  compromisedIdSample String[]                     @default([]) @map("compromised_id_sample")
+  report             Json                          @default("{}")
+  liftedAt           DateTime?                     @map("lifted_at") @db.Timestamptz(6)
+  resealedAt         DateTime?                     @map("resealed_at") @db.Timestamptz(6)
+  createdAt          DateTime                      @default(now()) @map("created_at")
+  organization       Organization                  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, blockedAt])
+  @@index([classification, blockedAt])
+  @@map("organization_security_incidents")
 }
 
 model OrganizationDataSnapshot {

@@ -58,6 +58,12 @@ export function routePermissions(pathname: string): Permission[] | null {
   ) {
     return [PERMISSIONS.SCREEN_ADMIN_ROSTER];
   }
+  if (
+    pathname === "/admin/fiscal-status" ||
+    pathname.startsWith("/admin/fiscal-status/")
+  ) {
+    return [PERMISSIONS.SCREEN_SALES];
+  }
   if (pathname.startsWith("/admin")) {
     return [PERMISSIONS.SCREEN_ADMIN_SETTINGS];
   }
@@ -73,7 +79,15 @@ export function routePermissions(pathname: string): Permission[] | null {
   if (pathname === "/reports" || pathname.startsWith("/reports/")) {
     return [PERMISSIONS.SCREEN_SALES, PERMISSIONS.SCREEN_EXECUTIVE];
   }
-  if (pathname === "/kds" || pathname.startsWith("/kds/")) {
+  if (pathname.startsWith("/print/")) {
+    return [PERMISSIONS.SCREEN_ORDERS, PERMISSIONS.SCREEN_FLOOR];
+  }
+  if (
+    pathname === "/kds" ||
+    pathname.startsWith("/kds/") ||
+    pathname === "/garson" ||
+    pathname.startsWith("/garson/")
+  ) {
     return [PERMISSIONS.SCREEN_KDS];
   }
   if (pathname === "/calendar" || pathname.startsWith("/calendar/")) {

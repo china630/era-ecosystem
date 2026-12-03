@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Info, Maximize2, Printer, X } from "lucide-react";
+import { History, Info, Maximize2, Printer, X } from "lucide-react";
 import {
   APP_SHELL_CLASS,
   CARD_CONTAINER_CLASS,
@@ -19,6 +19,7 @@ import {
   PageHeader,
   PRIMARY_BUTTON_CLASS,
   SECONDARY_BUTTON_CLASS,
+  TABLE_ROW_ICON_BTN_CLASS,
   TEXT_MUTED_CLASS,
   TEXT_SUCCESS_CLASS,
   ViewportOverlay,
@@ -34,6 +35,7 @@ import {
   compareOpenUnseatedFirst,
   isOpenUnseatedOrder,
 } from "@/domain/procedure/open-attendance-order";
+import { ProcedureOrderTracePanel } from "@/components/sanatorium/ProcedureOrderTracePanel";
 
 type NurseInstruction = {
   bodyPart: string | null;
@@ -110,6 +112,7 @@ function placeOrder(
 
 export default function NursePage() {
   const t = useTranslations("nurse");
+  const tTrace = useTranslations("procedureTrace");
   const tc = useTranslations("common");
   const locale = useLocale();
   const { auth } = useClinicAuth();
@@ -137,6 +140,7 @@ export default function NursePage() {
   const [view, setView] = useState<"board" | "list">("board");
   const [fourCols, setFourCols] = useState(false);
   const [info, setInfo] = useState<Proc | null>(null);
+  const [traceOrderId, setTraceOrderId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [cardErrors, setCardErrors] = useState<Record<string, string>>({});
   const boardRef = useRef<HTMLDivElement | null>(null);
@@ -315,7 +319,13 @@ export default function NursePage() {
     const source = boardReady ? orders : [];
     return source
       .filter((order) => {
-        if (order.status === "PENDING_PAY") return Boolean(order.resourceId || order.resource);
+        if (order.status === "PENDING_PAY") {
+          return Boolean(
+            order.resourceId ||
+              order.resource ||
+              order.schedulingMode === "OPEN",
+          );
+        }
         return (
           order.status === "SCHEDULED" ||
           order.status === "CHECKED_IN" ||
@@ -844,6 +854,19 @@ export default function NursePage() {
         subtitle={info?.procedureName}
         onClose={() => setInfo(null)}
         closeLabel={tc("close")}
+        headerActions={
+          auth?.isPlatformSuperAdmin && info?.id ? (
+            <button
+              type="button"
+              className={TABLE_ROW_ICON_BTN_CLASS}
+              aria-label={tTrace("openTrace")}
+              title={tTrace("openTrace")}
+              onClick={() => setTraceOrderId(info.id)}
+            >
+              <History className="h-4 w-4 text-[#2980B9]" aria-hidden />
+            </button>
+          ) : null
+        }
       >
         {instructionEmpty ? (
           <p className={`text-sm ${TEXT_MUTED_CLASS}`}>{t("detailsEmpty")}</p>
@@ -882,6 +905,11 @@ export default function NursePage() {
           </dl>
         )}
       </ModalShell>
+      <ProcedureOrderTracePanel
+        open={Boolean(traceOrderId)}
+        orderId={traceOrderId}
+        onClose={() => setTraceOrderId(null)}
+      />
     </>
   );
 }

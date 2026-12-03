@@ -17,7 +17,15 @@ import {
   PageHeader,
   showApiError,
 } from "@era/satellite-kit/ui";
-import { todayBakuYmd } from "@/lib/baku-day";
+import { defaultReportRangeBaku } from "@/lib/baku-day";
+import {
+  compareReportNumber,
+  compareReportText,
+  reportSortMark,
+  sliceReportPage,
+  toggleReportSort,
+  type ReportSortDir,
+} from "@/components/reports/report-list-chrome";
 
 type PunchKind = "" | "procedure" | "lab" | "diagnostic";
 
@@ -34,9 +42,15 @@ type PunchRow = {
   amount: number;
 };
 
-function monthStartBaku() {
-  return `${todayBakuYmd().slice(0, 8)}01`;
-}
+type SortKey =
+  | "ymd"
+  | "kind"
+  | "service"
+  | "room"
+  | "guest"
+  | "doctor"
+  | "cashier"
+  | "amount";
 
 export default function PaidPunchReportPage() {
   const t = useTranslations("common");
@@ -44,8 +58,9 @@ export default function PaidPunchReportPage() {
   const tc = useTranslations("nav");
   const locale = useLocale();
 
-  const [from, setFrom] = useState(monthStartBaku());
-  const [to, setTo] = useState(todayBakuYmd());
+  const initialRange = defaultReportRangeBaku();
+  const [from, setFrom] = useState(initialRange.from);
+  const [to, setTo] = useState(initialRange.to);
   const [kind, setKind] = useState<PunchKind>("");
   const [room, setRoom] = useState("");
   const [guest, setGuest] = useState("");
@@ -60,6 +75,8 @@ export default function PaidPunchReportPage() {
   const [busy, setBusy] = useState(false);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
+  const [sortKey, setSortKey] = useState<SortKey>("ymd");
+  const [sortDir, setSortDir] = useState<ReportSortDir>("desc");
 
   const url = useMemo(() => {
     const params = new URLSearchParams({ from, to, locale });
@@ -74,7 +91,7 @@ export default function PaidPunchReportPage() {
 
   useEffect(() => {
     setPage(1);
-  }, [url, pageSize]);
+  }, [url, pageSize, sortKey, sortDir]);
 
   useEffect(() => {
     let cancelled = false;
@@ -171,9 +188,46 @@ export default function PaidPunchReportPage() {
     };
   }, [url, tr]);
 
-  const paged = items.slice((page - 1) * pageSize, page * pageSize);
   const kindLabel = (value: PunchRow["kind"]) =>
     value === "procedure" ? tr("kindProcedure") : value === "lab" ? tr("kindLab") : tr("kindDiagnostic");
+
+  const sorted = useMemo(() => {
+    const copy = [...items];
+    copy.sort((a, b) => {
+      switch (sortKey) {
+        case "ymd":
+          return compareReportText(a.ymd, b.ymd, sortDir);
+        case "kind":
+          return compareReportText(a.kind, b.kind, sortDir);
+        case "service":
+          return compareReportText(`${a.code} ${a.name}`, `${b.code} ${b.name}`, sortDir);
+        case "room":
+          return compareReportText(a.room, b.room, sortDir);
+        case "guest":
+          return compareReportText(a.guest, b.guest, sortDir);
+        case "doctor":
+          return compareReportText(a.doctor, b.doctor, sortDir);
+        case "cashier":
+          return compareReportText(a.cashier, b.cashier, sortDir);
+        default:
+          return compareReportNumber(a.amount, b.amount, sortDir);
+      }
+    });
+    return copy;
+  }, [items, sortKey, sortDir]);
+
+  const paged = sliceReportPage(sorted, page, pageSize);
+
+  function onSort(key: SortKey) {
+    const next = toggleReportSort(
+      sortKey,
+      sortDir,
+      key,
+      key === "amount" || key === "ymd" ? "desc" : "asc",
+    );
+    setSortKey(next.key);
+    setSortDir(next.dir);
+  }
 
   return (
     <div className={LIST_PAGE_SHELL_CLASS}>
@@ -183,8 +237,9 @@ export default function PaidPunchReportPage() {
           <EraListFilterBar
             resetLabel={t("filterReset")}
             onReset={() => {
-              setFrom(monthStartBaku());
-              setTo(todayBakuYmd());
+              const next = defaultReportRangeBaku();
+              setFrom(next.from);
+              setTo(next.to);
               setKind("");
               setRoom("");
               setGuest("");
@@ -273,18 +328,29 @@ export default function PaidPunchReportPage() {
           <table className={DATA_TABLE_CLASS}>
             <thead>
               <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
-                <th className={DATA_TABLE_TH_LEFT_CLASS}>{tr("colDate")}</th>
-                <th className={DATA_TABLE_TH_LEFT_CLASS}>{tr("kind")}</th>
-                <th className={DATA_TABLE_TH_LEFT_CLASS}>{tr("colService")}</th>
-                <th className={DATA_TABLE_TH_LEFT_CLASS}>{tr("room")}</th>
-                <th className={DATA_TABLE_TH_LEFT_CLASS}>{tr("guest")}</th>
-                <th className={DATA_TABLE_TH_LEFT_CLASS}>{tr("doctor")}</th>
-                <th className={DATA_TABLE_TH_LEFT_CLASS}>{tr("cashier")}</th>
-                <th className={DATA_TABLE_TH_LEFT_CLASS}>{tr("colAmount")}</th>
+                {(
+                  [
+                    ["ymd", tr("colDate")],
+                    ["kind", tr("kind")],
+                    ["service", tr("colService")],
+                    ["room", tr("room")],
+                    ["guest", tr("guest")],
+                    ["doctor", tr("doctor")],
+                    ["cashier", tr("cashier")],
+                    ["amount", tr("colAmount")],
+                  ] as const
+                ).map(([key, label]) => (
+                  <th key={key} className={DATA_TABLE_TH_LEFT_CLASS}>
+                    <button type="button" onClick={() => onSort(key)}>
+                      {label}
+                      {reportSortMark(sortKey, key, sortDir)}
+                    </button>
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
-              {items.length === 0 ? (
+              {sorted.length === 0 ? (
                 <tr className={DATA_TABLE_TR_CLASS}>
                   <td className={DATA_TABLE_TD_CLASS} colSpan={8}>
                     {tr("empty")}
@@ -323,7 +389,7 @@ export default function PaidPunchReportPage() {
           <ListPaginationFooter
             page={page}
             pageSize={pageSize}
-            total={items.length}
+            total={sorted.length}
             loading={busy}
             onPageChange={setPage}
             onPageSizeChange={(n) => {

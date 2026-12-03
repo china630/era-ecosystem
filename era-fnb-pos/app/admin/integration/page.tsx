@@ -8,7 +8,7 @@ type IntegrationSettings = {
   organizationId: string | null;
   controlPlaneUrl: string | null;
   platformSubscription: unknown;
-  kkmDriver: string;
+  kkmDriver: string | null;
   stockConsumptionEnabled: boolean;
 };
 
@@ -40,11 +40,12 @@ export default function IntegrationAdminPage() {
             {data.organizationId ?? tc("emDash")}
           </p>
           <p>
-            <span className="font-medium">{t("kkmDriver")}:</span> {data.kkmDriver}
+            <span className="font-medium">{t("kkmDriver")}:</span>{" "}
+            {data.kkmDriver ?? tc("emDash")}
           </p>
           <p>
             <span className="font-medium">{t("e8Consumption")}:</span>{" "}
-            {data.stockConsumptionEnabled ? t("enabled") : t("disabledEnv")}
+            {data.stockConsumptionEnabled ? t("enabled") : t("disabledSetting")}
           </p>
           <div>
             <p className="mb-1 font-medium">{t("platformSubscription")}</p>

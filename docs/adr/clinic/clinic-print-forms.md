@@ -27,6 +27,6 @@ Checkup and procedure-schedule prints take optional `?episode=` (selected course
 ## Consequences
 
 - Print labels live in src/domain/print/print-labels.ts (not UI i18n cookie).
-- A4 chrome (`PrintShell`): header date is one line (`Tarix 2026-10-16`). Lab/USM date = result ready (`completedAt` / `publishedAt` / `resultDate`). Procedure and checkup date = print day (Asia/Baku). Patient block is two columns — identity left, episode stay (doctor, arrival, departure, nights, room) right. Procedure table has no doctor column; sites and settings print in Notes.
+- A4 chrome (`PrintShell`): header date is one line (`Tarix 2026-10-16`). Lab/USM date = result ready (`completedAt` / `publishedAt` / `resultDate`). Procedure and checkup date = print day (Asia/Baku). Patient block is two columns — identity left, episode stay (doctor, arrival, departure, nights, room) right. Procedure table has no doctor column; sites and settings print in Notes. Guest procedure sheet (`/print/procedures`) omits physio `dayBlock` (2/3/5 gün / günaşırı) — planner bath rhythm stays on the order and Saxla UI, not on the guest Qeyd (`formatPhysioFieldsPrint({ omitDayBlock: true })`, 2026-12-02).
 - Catalog admin must maintain value options and imaging phrases for full trilingual fidelity.
 - Free-text legacy imaging results still print as-entered (single language).

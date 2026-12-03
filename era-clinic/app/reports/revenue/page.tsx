@@ -17,25 +17,40 @@ import {
   TEXT_MUTED_CLASS,
   showApiError,
 } from "@era/satellite-kit/ui";
-import { addBakuDays, todayBakuYmd } from "@/lib/baku-day";
+import { defaultReportRangeBaku } from "@/lib/baku-day";
+import {
+  compareReportNumber,
+  compareReportText,
+  reportSortMark,
+  sliceReportPage,
+  toggleReportSort,
+  type ReportSortDir,
+} from "@/components/reports/report-list-chrome";
 
 type RevenueItem = {
   revenueCode: string;
   quantity: number;
   amount: number;
+  name?: string | null;
+  label?: string;
 };
+
+type SortKey = "code" | "qty" | "amount";
 
 export default function RevenueReportPage() {
   const t = useTranslations("common");
   const tr = useTranslations("revenueReport");
   const tc = useTranslations("nav");
-  const [from, setFrom] = useState(addBakuDays(todayBakuYmd(), -30));
-  const [to, setTo] = useState(todayBakuYmd());
+  const initialRange = defaultReportRangeBaku();
+  const [from, setFrom] = useState(initialRange.from);
+  const [to, setTo] = useState(initialRange.to);
   const [items, setItems] = useState<RevenueItem[]>([]);
   const [grandTotal, setGrandTotal] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
+  const [sortKey, setSortKey] = useState<SortKey>("amount");
+  const [sortDir, setSortDir] = useState<ReportSortDir>("desc");
 
   const url = useMemo(() => {
     const params = new URLSearchParams({ from, to });
@@ -44,14 +59,18 @@ export default function RevenueReportPage() {
 
   useEffect(() => {
     setPage(1);
-  }, [from, to, pageSize]);
+  }, [from, to, pageSize, sortKey, sortDir]);
 
   useEffect(() => {
     let cancelled = false;
     setBusy(true);
     void fetch(url)
       .then(async (res) => {
-        const body = (await res.json()) as { items?: RevenueItem[]; grandTotal?: number; error?: string };
+        const body = (await res.json()) as {
+          items?: RevenueItem[];
+          grandTotal?: number;
+          error?: string;
+        };
         if (!res.ok) {
           showApiError(body, tr("loadFailed"));
           return;
@@ -69,7 +88,29 @@ export default function RevenueReportPage() {
     };
   }, [url, tr]);
 
-  const paged = items.slice((page - 1) * pageSize, page * pageSize);
+  function displayLabel(row: RevenueItem): string {
+    return row.label?.trim() || row.revenueCode;
+  }
+
+  const sorted = useMemo(() => {
+    const copy = [...items];
+    copy.sort((a, b) => {
+      if (sortKey === "code") {
+        return compareReportText(displayLabel(a), displayLabel(b), sortDir);
+      }
+      if (sortKey === "qty") return compareReportNumber(a.quantity, b.quantity, sortDir);
+      return compareReportNumber(a.amount, b.amount, sortDir);
+    });
+    return copy;
+  }, [items, sortKey, sortDir]);
+
+  const paged = sliceReportPage(sorted, page, pageSize);
+
+  function onSort(key: SortKey) {
+    const next = toggleReportSort(sortKey, sortDir, key, key === "code" ? "asc" : "desc");
+    setSortKey(next.key);
+    setSortDir(next.dir);
+  }
 
   return (
     <div className={LIST_PAGE_SHELL_CLASS}>
@@ -79,8 +120,9 @@ export default function RevenueReportPage() {
           <EraListFilterBar
             resetLabel={t("filterReset")}
             onReset={() => {
-              setFrom(addBakuDays(todayBakuYmd(), -30));
-              setTo(todayBakuYmd());
+              const next = defaultReportRangeBaku();
+              setFrom(next.from);
+              setTo(next.to);
             }}
           >
             <DatePicker
@@ -99,35 +141,60 @@ export default function RevenueReportPage() {
             />
           </EraListFilterBar>
         }
-        toolbar={
-          grandTotal != null ? (
-            <p className={`text-sm ${TEXT_MUTED_CLASS}`}>{tr("grandTotal", { amount: grandTotal.toFixed(2) })}</p>
-          ) : null
-        }
         table={
           <table className={DATA_TABLE_CLASS}>
             <thead>
               <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
-                <th className={DATA_TABLE_TH_LEFT_CLASS}>{tr("colCode")}</th>
-                <th className={DATA_TABLE_TH_LEFT_CLASS}>{tr("colQty")}</th>
-                <th className={DATA_TABLE_TH_LEFT_CLASS}>{tr("colAmount")}</th>
+                <th className={DATA_TABLE_TH_LEFT_CLASS}>
+                  <button type="button" onClick={() => onSort("code")}>
+                    {tr("colCode")}
+                    {reportSortMark(sortKey, "code", sortDir)}
+                  </button>
+                </th>
+                <th className={DATA_TABLE_TH_LEFT_CLASS}>
+                  <button type="button" onClick={() => onSort("qty")}>
+                    {tr("colQty")}
+                    {reportSortMark(sortKey, "qty", sortDir)}
+                  </button>
+                </th>
+                <th className={DATA_TABLE_TH_LEFT_CLASS}>
+                  <button type="button" onClick={() => onSort("amount")}>
+                    {tr("colAmount")}
+                    {reportSortMark(sortKey, "amount", sortDir)}
+                  </button>
+                </th>
               </tr>
             </thead>
             <tbody>
-              {items.length === 0 ? (
+              {sorted.length === 0 ? (
                 <tr className={DATA_TABLE_TR_CLASS}>
                   <td className={DATA_TABLE_TD_CLASS} colSpan={3}>
                     {tr("empty")}
                   </td>
                 </tr>
               ) : (
-                paged.map((row) => (
-                  <tr key={row.revenueCode} className={DATA_TABLE_TR_CLASS}>
-                    <td className={DATA_TABLE_TD_CLASS}>{row.revenueCode}</td>
-                    <td className={DATA_TABLE_TD_CLASS}>{row.quantity}</td>
-                    <td className={DATA_TABLE_TD_CLASS}>{row.amount.toFixed(2)}</td>
+                <>
+                  {paged.map((row) => (
+                    <tr key={row.revenueCode} className={DATA_TABLE_TR_CLASS}>
+                      <td className={DATA_TABLE_TD_CLASS}>
+                        <div>{displayLabel(row)}</div>
+                        {row.name ? (
+                          <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{row.revenueCode}</p>
+                        ) : null}
+                      </td>
+                      <td className={DATA_TABLE_TD_CLASS}>{row.quantity}</td>
+                      <td className={DATA_TABLE_TD_CLASS}>{row.amount.toFixed(2)}</td>
+                    </tr>
+                  ))}
+                  <tr className={DATA_TABLE_TR_CLASS}>
+                    <td className={`${DATA_TABLE_TD_CLASS} font-semibold`} colSpan={2}>
+                      {tr("footerTotal")}
+                    </td>
+                    <td className={`${DATA_TABLE_TD_CLASS} font-semibold`}>
+                      {(grandTotal ?? sorted.reduce((s, r) => s + r.amount, 0)).toFixed(2)} AZN
+                    </td>
                   </tr>
-                ))
+                </>
               )}
             </tbody>
           </table>
@@ -136,7 +203,7 @@ export default function RevenueReportPage() {
           <ListPaginationFooter
             page={page}
             pageSize={pageSize}
-            total={items.length}
+            total={sorted.length}
             loading={busy}
             onPageChange={setPage}
             onPageSizeChange={(n) => {

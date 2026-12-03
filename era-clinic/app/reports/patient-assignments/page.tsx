@@ -12,6 +12,7 @@ import {
   EraListFilterBar,
   EraListWorkspace,
   LIST_PAGE_SHELL_CLASS,
+  ListPaginationFooter,
   PageHeader,
   PRIMARY_BUTTON_CLASS,
   SECONDARY_BUTTON_CLASS,
@@ -19,12 +20,22 @@ import {
   showApiError,
 } from "@era/satellite-kit/ui";
 import { PrintLanguageDialog } from "@/components/print/PrintLanguageDialog";
+import {
+  compareReportNumber,
+  compareReportText,
+  reportSortMark,
+  sliceReportPage,
+  toggleReportSort,
+  type ReportSortDir,
+} from "@/components/reports/report-list-chrome";
 
 type LedgerRow = {
   id: string;
   kind: "procedure" | "lab" | "visit";
   code: string;
   name: string;
+  status: string;
+  inPackage: boolean;
   assigned: number;
   completed: number;
   scheduledAtLabel: string | null;
@@ -45,6 +56,18 @@ type LedgerPayload = {
   totals: { assigned: number; completed: number; amount: number };
 };
 
+type SortKey =
+  | "kind"
+  | "code"
+  | "name"
+  | "status"
+  | "inPackage"
+  | "assigned"
+  | "completed"
+  | "when"
+  | "room"
+  | "amount";
+
 export default function PatientAssignmentsReportPage() {
   const t = useTranslations("common");
   const tr = useTranslations("patientAssignmentReport");
@@ -64,6 +87,10 @@ export default function PatientAssignmentsReportPage() {
   const [payload, setPayload] = useState<LedgerPayload | null>(null);
   const [busy, setBusy] = useState(false);
   const [printOpen, setPrintOpen] = useState(false);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
+  const [sortKey, setSortKey] = useState<SortKey>("when");
+  const [sortDir, setSortDir] = useState<ReportSortDir>("asc");
 
   const kindOptions = useMemo(
     () => [
@@ -186,6 +213,7 @@ export default function PatientAssignmentsReportPage() {
         }
         if (cancelled) return;
         setPayload(body as LedgerPayload);
+        setPage(1);
       })
       .catch(() => showApiError({ error: tr("loadFailed") }))
       .finally(() => {
@@ -196,6 +224,10 @@ export default function PatientAssignmentsReportPage() {
     };
   }, [reportUrl, tr]);
 
+  useEffect(() => {
+    setPage(1);
+  }, [roomNumber, kind, pageSize, sortKey, sortDir]);
+
   const roomOptions = useMemo(() => {
     const rooms = payload?.rooms ?? [];
     return [
@@ -203,6 +235,51 @@ export default function PatientAssignmentsReportPage() {
       ...rooms.map((r) => ({ value: r, label: r })),
     ];
   }, [payload?.rooms, tr]);
+
+  const sorted = useMemo(() => {
+    const rows = payload?.rows ?? [];
+    const copy = [...rows];
+    copy.sort((a, b) => {
+      switch (sortKey) {
+        case "kind":
+          return compareReportText(a.kind, b.kind, sortDir);
+        case "code":
+          return compareReportText(a.code, b.code, sortDir);
+        case "name":
+          return compareReportText(a.name, b.name, sortDir);
+        case "status":
+          return compareReportText(a.status, b.status, sortDir);
+        case "inPackage":
+          return compareReportNumber(a.inPackage ? 1 : 0, b.inPackage ? 1 : 0, sortDir);
+        case "assigned":
+          return compareReportNumber(a.assigned, b.assigned, sortDir);
+        case "completed":
+          return compareReportNumber(a.completed, b.completed, sortDir);
+        case "when":
+          return compareReportText(a.scheduledAtLabel ?? "", b.scheduledAtLabel ?? "", sortDir);
+        case "room":
+          return compareReportText(a.roomNumber ?? "", b.roomNumber ?? "", sortDir);
+        case "amount":
+          return compareReportNumber(a.amount, b.amount, sortDir);
+        default:
+          return 0;
+      }
+    });
+    return copy;
+  }, [payload?.rows, sortKey, sortDir]);
+
+  const paged = sliceReportPage(sorted, page, pageSize);
+
+  function onSort(key: SortKey) {
+    const next = toggleReportSort(
+      sortKey,
+      sortDir,
+      key,
+      key === "amount" || key === "assigned" || key === "completed" ? "desc" : "asc",
+    );
+    setSortKey(next.key);
+    setSortDir(next.dir);
+  }
 
   const printHref = episodeId
     ? `/print/patient-assignments/${encodeURIComponent(episodeId)}${
@@ -244,11 +321,12 @@ export default function PatientAssignmentsReportPage() {
             </div>
             <div className="min-w-[220px]">
               <CatalogField
-                kind="CLOSED_MEDIUM"
+                kind="SEARCHABLE"
                 label={tr("episode")}
                 value={episodeId}
                 onChange={(v) => setEpisodeId(String(v ?? ""))}
                 options={episodeOptions}
+                emptyLabel={tr("pickEpisode")}
                 disabled={!patientId || episodeOptions.length === 0}
               />
             </div>
@@ -259,6 +337,7 @@ export default function PatientAssignmentsReportPage() {
                 value={roomNumber}
                 onChange={(v) => setRoomNumber(String(v ?? ""))}
                 options={roomOptions}
+                emptyLabel={tr("roomAll")}
                 disabled={!payload}
               />
             </div>
@@ -269,6 +348,7 @@ export default function PatientAssignmentsReportPage() {
                 value={kind}
                 onChange={(v) => setKind(String(v ?? "all"))}
                 options={kindOptions}
+                emptyLabel={null}
               />
             </div>
           </EraListFilterBar>
@@ -300,30 +380,46 @@ export default function PatientAssignmentsReportPage() {
           <table className={DATA_TABLE_CLASS}>
             <thead>
               <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
-                <th className={DATA_TABLE_TH_LEFT_CLASS}>{tr("colName")}</th>
-                <th className={DATA_TABLE_TH_LEFT_CLASS}>{tr("colAssigned")}</th>
-                <th className={DATA_TABLE_TH_LEFT_CLASS}>{tr("colCompleted")}</th>
-                <th className={DATA_TABLE_TH_LEFT_CLASS}>{tr("colWhen")}</th>
-                <th className={DATA_TABLE_TH_LEFT_CLASS}>{tr("colRoom")}</th>
-                <th className={DATA_TABLE_TH_LEFT_CLASS}>{tr("colAmount")}</th>
+                {(
+                  [
+                    ["kind", tr("colKind")],
+                    ["code", tr("colCode")],
+                    ["name", tr("colName")],
+                    ["status", tr("colStatus")],
+                    ["inPackage", tr("colPackage")],
+                    ["assigned", tr("colAssigned")],
+                    ["completed", tr("colCompleted")],
+                    ["when", tr("colWhen")],
+                    ["room", tr("colRoom")],
+                    ["amount", tr("colAmount")],
+                  ] as const
+                ).map(([key, label]) => (
+                  <th key={key} className={DATA_TABLE_TH_LEFT_CLASS}>
+                    <button type="button" onClick={() => onSort(key)}>
+                      {label}
+                      {reportSortMark(sortKey, key, sortDir)}
+                    </button>
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
-              {!payload || payload.rows.length === 0 ? (
+              {!payload || sorted.length === 0 ? (
                 <tr className={DATA_TABLE_TR_CLASS}>
-                  <td className={DATA_TABLE_TD_CLASS} colSpan={6}>
+                  <td className={DATA_TABLE_TD_CLASS} colSpan={10}>
                     {busy ? t("loading") : tr("empty")}
                   </td>
                 </tr>
               ) : (
                 <>
-                  {payload.rows.map((row) => (
+                  {paged.map((row) => (
                     <tr key={row.id} className={DATA_TABLE_TR_CLASS}>
+                      <td className={DATA_TABLE_TD_CLASS}>{tr(`kind_${row.kind}`)}</td>
+                      <td className={DATA_TABLE_TD_CLASS}>{row.code}</td>
+                      <td className={DATA_TABLE_TD_CLASS}>{row.name}</td>
+                      <td className={DATA_TABLE_TD_CLASS}>{row.status}</td>
                       <td className={DATA_TABLE_TD_CLASS}>
-                        <div className="font-medium">{row.name}</div>
-                        <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>
-                          {row.code} · {tr(`kind_${row.kind}`)}
-                        </p>
+                        {row.inPackage ? tr("packageYes") : tr("packageNo")}
                       </td>
                       <td className={DATA_TABLE_TD_CLASS}>{row.assigned}</td>
                       <td className={DATA_TABLE_TD_CLASS}>{row.completed}</td>
@@ -337,7 +433,7 @@ export default function PatientAssignmentsReportPage() {
                     </tr>
                   ))}
                   <tr className={DATA_TABLE_TR_CLASS}>
-                    <td className={`${DATA_TABLE_TD_CLASS} font-semibold`}>
+                    <td className={`${DATA_TABLE_TD_CLASS} font-semibold`} colSpan={5}>
                       {tr("totals")}
                     </td>
                     <td className={`${DATA_TABLE_TD_CLASS} font-semibold`}>
@@ -356,6 +452,25 @@ export default function PatientAssignmentsReportPage() {
               )}
             </tbody>
           </table>
+        }
+        footer={
+          <ListPaginationFooter
+            page={page}
+            pageSize={pageSize}
+            total={sorted.length}
+            loading={busy}
+            onPageChange={setPage}
+            onPageSizeChange={(n) => {
+              setPageSize(n);
+              setPage(1);
+            }}
+            labels={{
+              rowsPerPage: t("rowsPerPage"),
+              pageOf: t("pageOf"),
+              prev: t("prev"),
+              next: t("next"),
+            }}
+          />
         }
       />
       <PrintLanguageDialog

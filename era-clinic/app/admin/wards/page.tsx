@@ -183,7 +183,7 @@ export default function WardsAdminPage() {
         actions={
           <>
             <Link href="/admin/master-data" className={SECONDARY_BUTTON_CLASS}>
-              ← {tNav("masterData")}
+              ← {tNav("sectionFacility")}
             </Link>
             <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={openCreateWard}>
               <Plus className="h-4 w-4" aria-hidden />

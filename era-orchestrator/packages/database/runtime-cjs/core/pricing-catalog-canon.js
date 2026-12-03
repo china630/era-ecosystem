@@ -4,12 +4,14 @@
  * commercial clinic SKUs, capacity meters. Entitlement + seed share this file.
  */
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.WORKFORCE_HEADCOUNT_RATE_AZN = exports.CLINIC_MODULE_CAPACITY = exports.CLINIC_CAPACITY_UNIT_AZN = exports.CLINIC_CAPACITY_INCLUDED = exports.OUTLET_OVERAGE_AZN = exports.CAPACITY_DRIVERS = exports.PASS_THROUGH_CATALOG_KEYS = exports.INDUSTRY_SUBMODULE_PREFIX_TO_GATE = exports.RETIRED_CLINIC_MODULE_KEYS = exports.CLINIC_COMMERCIAL_MODULE_KEYS = exports.ONE_SHOT_CATALOG_KEYS = exports.CATALOG_MUTEX_GROUPS = exports.WORKFORCE_HUB_KEYS = exports.WORKFORCE_XOR = exports.DATA_HUB_XOR = exports.CATALOG_PALETTE_AZN = void 0;
+exports.WORKFORCE_HEADCOUNT_RATE_AZN = exports.CLINIC_MODULE_CAPACITY = exports.CLINIC_CAPACITY_UNIT_AZN = exports.CLINIC_CAPACITY_INCLUDED = exports.OUTLET_OVERAGE_AZN = exports.CAPACITY_DRIVERS = exports.PASS_THROUGH_CATALOG_KEYS = exports.INDUSTRY_SUBMODULE_PREFIX_TO_GATE = exports.RETIRED_CONSTRUCTION_MODULE_KEYS = exports.RETIRED_CLINIC_MODULE_KEYS = exports.CLINIC_COMMERCIAL_MODULE_KEYS = exports.ONE_SHOT_CATALOG_KEYS = exports.CATALOG_MUTEX_GROUPS = exports.WORKFORCE_HUB_KEYS = exports.WORKFORCE_XOR = exports.DATA_HUB_XOR = exports.CATALOG_PALETTE_AZN = void 0;
 exports.isOneShotCatalogKey = isOneShotCatalogKey;
 exports.isKafeEdition = isKafeEdition;
 exports.isKafeSignup = isKafeSignup;
 exports.shouldWaiveEraFoundation = shouldWaiveEraFoundation;
 exports.rewriteClinicActiveModules = rewriteClinicActiveModules;
+exports.rewriteConstructionActiveModules = rewriteConstructionActiveModules;
+exports.rewriteCatalogActiveModules = rewriteCatalogActiveModules;
 exports.clinicRoomBillableModule = clinicRoomBillableModule;
 exports.clinicCapacityOverage = clinicCapacityOverage;
 exports.isWorkforceHubKey = isWorkforceHubKey;
@@ -133,7 +135,13 @@ function rewriteClinicActiveModules(modules) {
     }
     return [...set];
 }
+/**
+ * Retired construction catalog keys.
+ * `construction_boq_ks` mixed ops BOQ with Finance KS print — replaced by `construction_boq`
+ * (ops) + Finance `contract_payapp_ks` (PayApp / KS-2 KS-3 print).
+ */
 exports.RETIRED_CONSTRUCTION_MODULE_KEYS = ["construction_boq_ks"];
+/** Map legacy construction SKUs onto the current construction + Finance split. */
 function rewriteConstructionActiveModules(modules) {
     const set = new Set(modules.map((m) => m.trim()).filter(Boolean));
     if (set.has("construction_boq_ks")) {
@@ -144,11 +152,10 @@ function rewriteConstructionActiveModules(modules) {
     }
     return [...set];
 }
+/** Clinic then construction rewrites (used by `syncPricingModuleCatalog`). */
 function rewriteCatalogActiveModules(modules) {
     return rewriteConstructionActiveModules(rewriteClinicActiveModules(modules));
 }
-exports.rewriteConstructionActiveModules = rewriteConstructionActiveModules;
-exports.rewriteCatalogActiveModules = rewriteCatalogActiveModules;
 exports.INDUSTRY_SUBMODULE_PREFIX_TO_GATE = {
     hotel_: "industry_hotel_pms",
     clinic_: "industry_clinic",
@@ -205,6 +212,14 @@ function inferSatelliteKeyFromModuleKey(key) {
     for (const [prefix, gate] of Object.entries(exports.INDUSTRY_SUBMODULE_PREFIX_TO_GATE)) {
         if (key.startsWith(prefix))
             return gate;
+    }
+    if (key === "platform_workforce" ||
+        key.startsWith("platform_workforce_")) {
+        return "platform_workforce";
+    }
+    if (key === "platform_reference_data" ||
+        key.startsWith("platform_datahub_")) {
+        return "platform_datahub";
     }
     return null;
 }

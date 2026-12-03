@@ -208,4 +208,21 @@ describe("public quote calculator", () => {
     });
     expect(q.lines.some((l) => l.kind === "capacity")).toBe(false);
   });
+
+  it("K3: hotel city with 20 rooms totals 231.40 AZN/mo after trial", () => {
+    const state = {
+      ...applyPreset("hotel_city", cat),
+      capacity: { industry_hotel_pms: 20 },
+    };
+    const q = quoteMonthly(cat, state);
+    expect(q.monthlyTotalAzn).toBe(231.4);
+  });
+
+  it("K10: yearly billing applies 20% to recurring only (city 171.40 → 137.12/mo)", () => {
+    const state = { ...applyPreset("hotel_city", cat), yearly: true };
+    const q = quoteMonthly(cat, state);
+    expect(q.recurringMonthlyAzn).toBe(171.4);
+    expect(q.recurringPerMonthAzn).toBe(137.12);
+    expect(q.monthlyTotalAzn).toBe(137.12);
+  });
 });

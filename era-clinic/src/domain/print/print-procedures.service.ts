@@ -167,6 +167,7 @@ function procedureBits(
   const fieldBits = formatPhysioFieldsPrint(lang, fields, {
     program: titleOf(program),
     substance: titleOf(substance),
+    omitDayBlock: true,
   });
   return {
     zones: siteBits.filter(Boolean).join(", "),

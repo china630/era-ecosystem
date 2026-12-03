@@ -899,7 +899,7 @@ export class AuthService {
       throw new UnauthorizedException("Invalid credentials");
     }
     const memberships = await this.prisma.organizationMembership.findMany({
-      where: { userId: user.id },
+      where: { userId: user.id, deletedAt: null },
       orderBy: { joinedAt: "asc" },
       include: { organization: true },
     });
@@ -1299,7 +1299,7 @@ export class AuthService {
 
   private async listOrganizationsForUser(userId: string): Promise<OrgSummary[]> {
     const rows = await this.prisma.organizationMembership.findMany({
-      where: { userId },
+      where: { userId, deletedAt: null },
       orderBy: { joinedAt: "asc" },
       include: { organization: true },
     });
@@ -1753,7 +1753,7 @@ export class AuthService {
       throw new NotFoundException("User not found");
     }
     const memberships = await this.prisma.organizationMembership.findMany({
-      where: { userId: targetUserId },
+      where: { userId: targetUserId, deletedAt: null },
       orderBy: { joinedAt: "asc" },
       include: { organization: true },
     });
@@ -2062,7 +2062,7 @@ export class AuthService {
 
   async listMembers(organizationId: string) {
     return this.prisma.organizationMembership.findMany({
-      where: { organizationId },
+      where: { organizationId, deletedAt: null },
       orderBy: { joinedAt: "asc" },
       include: {
         user: {

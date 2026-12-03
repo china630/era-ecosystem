@@ -48,11 +48,13 @@ export default function XReportPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6 p-6 print:p-0">
-      <div className="flex gap-2 print:hidden">
-        <button type="button" className="rounded border px-2 py-1 text-sm" onClick={() => setSheet("x")}>{t("sheetX")}</button>
-        <button type="button" className="rounded border px-2 py-1 text-sm" onClick={() => setSheet("rooms")}>{t("sheetRooms")}</button>
-        <button type="button" className="rounded border px-2 py-1 text-sm" onClick={() => setSheet("cash")}>{t("sheetCash")}</button>
+      <div className="flex flex-wrap gap-2 print:hidden">
+        <button type="button" className="min-h-14 rounded border px-3 py-2 text-sm" onClick={() => setSheet("x")}>{t("sheetX")}</button>
+        <button type="button" className="min-h-14 rounded border px-3 py-2 text-sm" onClick={() => setSheet("rooms")}>{t("sheetRooms")}</button>
+        <button type="button" className="min-h-14 rounded border px-3 py-2 text-sm" onClick={() => setSheet("cash")}>{t("sheetCash")}</button>
+        <button type="button" className="min-h-14 rounded border px-3 py-2 text-sm" onClick={() => window.print()}>{t("printSheet")}</button>
       </div>
+      <p className="text-xs text-neutral-500 print:hidden">{t("eqaimeStub")}</p>
       {sheet === "x" ? (
       <>
       <header>

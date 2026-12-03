@@ -62,7 +62,7 @@ export class PmsPosShiftStatusController {
       openedAt: body.openedAt,
       closedAt: body.closedAt,
     });
-    return new Response(null, { status: 204 });
+    httpRes.status(204).end();
   
         });
       })();

@@ -16,8 +16,45 @@ import {
 } from "@/lib/services/sanatorium.service";
 import { instantiateProgramFromTemplate } from "@/lib/sanatorium-scheduler.service";
 import { releaseProcedureOccupancy } from "@/domain/procedure/procedure-allocation.service";
+import {
+  markProcedureNoShow,
+  SYSTEM_ATTENDANCE_ACTOR,
+} from "@/domain/procedure/procedure-attendance.service";
+import { bakuDayBounds, todayBakuYmd } from "@/lib/baku-day";
 import { prisma } from "@/lib/prisma";
 import { enterRequestTenant } from "@/lib/request-organization";
+
+/**
+ * Stay close / hotel checkout: past + today (Baku) unattended FIXED SCHEDULED →
+ * NO_SHOW (matrix bar kept). OPEN day-buckets never auto-NO_SHOW (quota). Future
+ * SCHEDULED and drafts/unpaid → CANCELLED (occupancy cleared).
+ */
+export function splitStayCloseProcedureOrders(
+  orders: Array<{
+    id: string;
+    status: string;
+    scheduledAt: Date | null;
+    schedulingMode?: string | null;
+  }>,
+  todayEndExclusive: Date,
+): { noShowIds: string[]; cancelIds: string[] } {
+  const noShowIds: string[] = [];
+  const cancelIds: string[] = [];
+  for (const row of orders) {
+    const openDayBucket = row.schedulingMode === "OPEN";
+    if (
+      row.status === "SCHEDULED" &&
+      !openDayBucket &&
+      row.scheduledAt &&
+      row.scheduledAt.getTime() < todayEndExclusive.getTime()
+    ) {
+      noShowIds.push(row.id);
+    } else {
+      cancelIds.push(row.id);
+    }
+  }
+  return { noShowIds, cancelIds };
+}
 
 async function ensureEpisodeAndProgram(
   event: {
@@ -139,13 +176,29 @@ export async function closeEpisodes(
       status: { in: ["SCHEDULED", "PROPOSED", "PENDING_PAY"] },
       ...orderMatch,
     },
-    select: { id: true },
+    select: { id: true, status: true, scheduledAt: true, schedulingMode: true },
   });
-  const orderIds = live.map((row) => row.id);
-  if (orderIds.length > 0) {
-    await releaseProcedureOccupancy(orderIds);
+  const { end: todayEndExclusive } = bakuDayBounds(todayBakuYmd());
+  const { noShowIds, cancelIds } = splitStayCloseProcedureOrders(live, todayEndExclusive);
+
+  let noShowMarked = 0;
+  for (const orderId of noShowIds) {
+    try {
+      await markProcedureNoShow(orderId, SYSTEM_ATTENDANCE_ACTOR);
+      noShowMarked += 1;
+    } catch {
+      // Already transitioned or missing — leave for cancel fallback below.
+      cancelIds.push(orderId);
+    }
+  }
+
+  if (cancelIds.length > 0) {
+    await releaseProcedureOccupancy(cancelIds);
     await prisma.procedureOrder.updateMany({
-      where: { id: { in: orderIds } },
+      where: {
+        id: { in: cancelIds },
+        status: { in: ["SCHEDULED", "PROPOSED", "PENDING_PAY"] },
+      },
       data: { status: "CANCELLED", cancelledAt: new Date(), cancelReason: reason },
     });
   }
@@ -183,7 +236,12 @@ export async function closeEpisodes(
     },
     data: { status: "CANCELLED" },
   });
-  return { closed: ids.length, cancelled: orderIds.length, cancelledOrderIds: orderIds };
+  return {
+    closed: ids.length,
+    cancelled: cancelIds.length,
+    cancelledOrderIds: cancelIds,
+    noShowMarked,
+  };
 }
 
 export async function handleGuestCheckedOut(

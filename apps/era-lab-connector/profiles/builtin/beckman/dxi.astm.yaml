@@ -1,0 +1,11 @@
+templateKey: beckman.dxi.astm@1.0.0
+schemaVersion: 2
+status: unverified
+driver: astm-generic
+sources:
+  - "https://www.beckmancoulter.com/download/file/wsr-228138/C03112AF?type=pdf"
+device: { vendor: Beckman Coulter, model: "UniCel DxI 800 / Access 2", category: IMMUNO }
+transport: { type: serial, port: COM1, baud: 9600, dataBits: 8, parity: none, stopBits: 1 }
+astm: { lowLevel: e1381, queryResponse: orders }
+selectors: { barcode: "O-3", testCode: "R-3.4", value: "R-4", units: "R-5", flags: "R-7", observedAt: "R-13" }
+sendMode: TECH_REVIEW

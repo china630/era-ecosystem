@@ -14,14 +14,14 @@ export function LandingFaq({ faq }: { faq: LandingMarketingCopy["faq"] }) {
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-[#34495E] [&::-webkit-details-marker]:hidden">
                 <span>{item.question}</span>
                 <span
-                  className="shrink-0 text-[#7F8C8D] transition-transform duration-200 group-open:rotate-180"
+                  className="shrink-0 text-[#5A6A75] transition-transform duration-200 group-open:rotate-180"
                   aria-hidden
                 >
                   ▾
                 </span>
               </summary>
               <div className="border-t border-[#D5DADF]/80 px-4 py-3">
-                <p className="m-0 text-sm leading-relaxed text-[#7F8C8D]">{item.answer}</p>
+                <p className="m-0 text-sm leading-relaxed text-[#5A6A75]">{item.answer}</p>
                 {item.chips && item.chips.length > 0 ? (
                   <ul className="mt-3 flex list-none flex-wrap gap-1.5 p-0">
                     {item.chips.map((chip) => (

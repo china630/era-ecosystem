@@ -7,6 +7,7 @@ describe("CounterpartiesService.scanMergeIntegrity (M3/M4)", () => {
       {} as ConstructorParameters<typeof CounterpartiesService>[1],
       {} as ConstructorParameters<typeof CounterpartiesService>[2],
       {} as ConstructorParameters<typeof CounterpartiesService>[3],
+      { appendTenantAuditChainEntry: jest.fn() } as never,
     );
   }
 

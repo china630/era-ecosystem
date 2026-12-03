@@ -23,6 +23,10 @@ import type {
 } from "../../lib/site/site-catalog-types";
 import { calcHrefForIndustry } from "../../lib/site/calc-href-for-industry";
 import { calcWizardHref } from "../../lib/site/calc-wizard-href";
+import {
+  industriesInGroup,
+  sortedIndustryGroups,
+} from "../../lib/site/industry-catalog-helpers";
 import { siteProductIcon } from "../../lib/site/site-product-icons";
 import { PilotBadge } from "./pilot-badge";
 import { SiteLocaleLinks } from "./site-locale-links";
@@ -57,8 +61,15 @@ export function SiteHeader({ locale, catalog, labels }: Props) {
   const [openMenu, setOpenMenu] = useState<DesktopMenu>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSection, setMobileSection] = useState<MobileSection>(null);
+  const industryGroups = sortedIndustryGroups(catalog);
+  const [selectedGroupSlug, setSelectedGroupSlug] = useState<string | null>(
+    industryGroups[0]?.slug ?? catalog.industries[0]?.groupSlug ?? null,
+  );
+  const groupIndustries = selectedGroupSlug
+    ? industriesInGroup(catalog, selectedGroupSlug)
+    : catalog.industries;
   const [previewSlug, setPreviewSlug] = useState<string | null>(
-    catalog.industries[0]?.slug ?? null,
+    groupIndustries[0]?.slug ?? catalog.industries[0]?.slug ?? null,
   );
   const menuId = useId();
   const mobilePanelId = useId();
@@ -157,10 +168,16 @@ export function SiteHeader({ locale, catalog, labels }: Props) {
       <div className="relative mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 lg:gap-4">
         <Link
           href={siteLocalePath(locale, "/")}
-          className="shrink-0 text-lg font-bold tracking-tight text-[#34495E] no-underline"
+          className="shrink-0 no-underline"
           onClick={closeMobile}
         >
-          ERA 365
+          <img
+            src="/brand/logo.svg"
+            alt="ERA 365"
+            className="h-8 w-auto"
+            width={132}
+            height={32}
+          />
         </Link>
 
         <nav
@@ -261,10 +278,35 @@ export function SiteHeader({ locale, catalog, labels }: Props) {
             onMouseEnter={clearCloseTimer}
             onMouseLeave={scheduleClose}
           >
-            <div className="grid items-start gap-6 lg:grid-cols-[1.1fr_1fr]">
+            <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)_minmax(0,1fr)]">
               <PanelSection title={labels.industries}>
-                <ul className="m-0 grid list-none gap-0.5 p-0 sm:grid-cols-2">
-                  {catalog.industries.map((ind) => (
+                <ul className="m-0 list-none gap-0.5 space-y-0.5 p-0">
+                  {industryGroups.map((group) => (
+                    <li key={group.slug}>
+                      <button
+                        type="button"
+                        className={`w-full rounded-lg px-2 py-2 text-left text-sm font-medium ${
+                          selectedGroupSlug === group.slug
+                            ? "bg-[#EBF5FB] text-[#2980B9]"
+                            : "text-[#34495E] hover:bg-[#EBEDF0]"
+                        }`}
+                        onMouseEnter={() => {
+                          setSelectedGroupSlug(group.slug);
+                          const first = industriesInGroup(catalog, group.slug)[0];
+                          if (first) setPreviewSlug(first.slug);
+                        }}
+                        onFocus={() => setSelectedGroupSlug(group.slug)}
+                        onClick={() => setSelectedGroupSlug(group.slug)}
+                      >
+                        {group.name}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </PanelSection>
+              <PanelSection title={labels.allIndustries}>
+                <ul className="m-0 grid list-none gap-0.5 p-0 sm:grid-cols-1">
+                  {groupIndustries.map((ind) => (
                     <li key={ind.slug}>
                       <Link
                         href={siteLocalePath(locale, `/industries/${ind.slug}`)}
@@ -283,9 +325,14 @@ export function SiteHeader({ locale, catalog, labels }: Props) {
                         }
                       >
                         <span className="font-medium">{ind.name}</span>
-                        {ind.maturity === "pilot" || ind.maturity === "in_development" ? (
+                        {ind.maturity === "pilot" ? (
                           <span className="text-[11px] font-semibold text-[#5A6A75]">
                             {labels.pilot.toLowerCase()}
+                          </span>
+                        ) : null}
+                        {ind.maturity === "in_development" ? (
+                          <span className="text-[11px] font-semibold text-[#5A6A75]">
+                            {labels.comingSoon}
                           </span>
                         ) : null}
                       </Link>
@@ -293,21 +340,19 @@ export function SiteHeader({ locale, catalog, labels }: Props) {
                   ))}
                 </ul>
               </PanelSection>
-              {previewIndustry ? (
+              {previewIndustry && previewIndustry.maturity !== "in_development" ? (
                 <IndustryBundle industry={previewIndustry} locale={locale} labels={labels} />
               ) : (
-                <div />
+                <div className="hidden lg:block" />
               )}
             </div>
-            <CalcPromoStrip
-              href={
-                previewIndustry
-                  ? calcHrefForIndustry(locale, previewIndustry)
-                  : calcHref
-              }
-              labels={labels}
-              location="megamenu_industries"
-            />
+            {previewIndustry && previewIndustry.maturity !== "in_development" ? (
+              <CalcPromoStrip
+                href={calcHrefForIndustry(locale, previewIndustry)}
+                labels={{ ...labels, calcCardCta: labels.megamenuPickBusiness }}
+                location="megamenu_industries"
+              />
+            ) : null}
             <div className="mt-4 border-t border-[#D5DADF]/80 pt-3">
               <Link
                 href={siteLocalePath(locale, "/industries")}
@@ -404,19 +449,31 @@ export function SiteHeader({ locale, catalog, labels }: Props) {
                 setMobileSection((p) => (p === "industries" ? null : "industries"))
               }
             >
-              <ul className="m-0 list-none space-y-1 p-0">
-                {catalog.industries.map((ind) => (
-                  <li key={ind.slug}>
-                    <Link
-                      href={siteLocalePath(locale, `/industries/${ind.slug}`)}
-                      className="block rounded-lg px-2 py-2 text-sm text-[#34495E] no-underline hover:bg-[#EBEDF0]"
-                      onClick={closeMobile}
-                    >
-                      {ind.name}
-                    </Link>
-                  </li>
+              <div className="space-y-2">
+                {industryGroups.map((group) => (
+                  <details key={group.slug} className="rounded-lg border border-[#EBEDF0] px-2 py-1">
+                    <summary className="cursor-pointer list-none py-2 text-sm font-semibold text-[#34495E] [&::-webkit-details-marker]:hidden">
+                      {group.name}
+                    </summary>
+                    <ul className="m-0 list-none space-y-1 pb-2 pl-1 p-0">
+                      {industriesInGroup(catalog, group.slug).map((ind) => (
+                        <li key={ind.slug}>
+                          <Link
+                            href={siteLocalePath(locale, `/industries/${ind.slug}`)}
+                            className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm text-[#34495E] no-underline hover:bg-[#EBEDF0]"
+                            onClick={closeMobile}
+                          >
+                            {ind.name}
+                            {ind.maturity === "in_development" ? (
+                              <span className="text-[11px] text-[#5A6A75]">{labels.comingSoon}</span>
+                            ) : null}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
                 ))}
-              </ul>
+              </div>
             </MobileAccordion>
             <Link
               href={siteLocalePath(locale, "/pricing")}

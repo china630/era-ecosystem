@@ -22,6 +22,7 @@ async function fetchSiteCatalogRaw(locale: string): Promise<SiteCatalogResponse>
       ...body,
       edges: body.edges ?? [],
       industryPresets: body.industryPresets ?? [],
+      industryGroups: body.industryGroups ?? [],
       satellites: body.satellites ?? [],
       industries: body.industries ?? [],
     };

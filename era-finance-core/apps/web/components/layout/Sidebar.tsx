@@ -130,6 +130,7 @@ function LockGlyph({ className }: { className?: string }) {
 }
 
 function SidebarLogo({ layoutCollapsed }: { layoutCollapsed: boolean }) {
+  const { t } = useTranslation();
   return (
     <div
       className={[
@@ -171,8 +172,8 @@ function SidebarLogo({ layoutCollapsed }: { layoutCollapsed: boolean }) {
         </svg>
       </div>
       <div className={["leading-tight", layoutCollapsed ? "lg:hidden" : ""].join(" ")}>
-        <div className="text-[15px] font-semibold text-gray-900">ERA Finance</div>
-        <div className="text-[12px] text-gray-500">Budget & accounting</div>
+        <div className="text-[15px] font-semibold text-gray-900">{t("appTitle")}</div>
+        <div className="text-[12px] text-gray-500">{t("appTagline")}</div>
       </div>
     </div>
   );
@@ -1434,6 +1435,14 @@ export function MainSidebar({
               label={t("nav.superAdminData")}
               isActive={pathname.startsWith("/admin/data")}
               icon={Database}
+              nested
+              onNavClick={onNavClick}
+            />
+            <SideNavItem
+              href="/admin/security-blocks"
+              label={t("nav.securityBlocks")}
+              isActive={pathname.startsWith("/admin/security-blocks")}
+              icon={Shield}
               nested
               onNavClick={onNavClick}
             />

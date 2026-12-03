@@ -1,6 +1,7 @@
 name: CI
 
 on:
+  workflow_dispatch:
   pull_request:
     # `labeled` re-runs CI when era-ship adds ci-full to an already open PR.
     types: [opened, synchronize, reopened, labeled]

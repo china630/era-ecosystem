@@ -209,7 +209,7 @@ export const uiEn: PricingStorefrontUiCopy = {
   platformAddonsHint:
     "Cross-vertical orchestrator services. Workforce — 2 / 4 / 6 AZN per person (Essential / Professional / Premium).",
   platformAddonsXor:
-    "XOR: Data HUB Bronze / Silver / Gold · Loyalty XOR Retail promotions · Delivery XOR F&B delivery hub.",
+    "Choose one Data HUB tier (Bronze / Silver / Gold). Loyalty cannot combine with Retail promotions; platform delivery cannot combine with the F&B delivery hub.",
   industryCopy: {
     industry_hotel_pms: {
       title: "Hotel PMS",
@@ -226,13 +226,13 @@ export const uiEn: PricingStorefrontUiCopy = {
     },
     industry_fnb_pos: {
       title: "F&B POS",
-      intro: "Kitchen KDS, waiter PIN, recipes. XOR: platform_delivery vs fnb_delivery_hub.",
+      intro: "Kitchen KDS, waiter PIN, recipes. Platform delivery and F&B delivery hub are alternatives — pick one.",
       gateLabel: "F&B Base access (1 POS)",
       capacityUnit: "POS",
     },
     industry_retail: {
       title: "Retail POS",
-      intro: "Promo and omni. XOR: platform_loyalty vs retail_promotions.",
+      intro: "Promo and omni. Platform loyalty and Retail promotions are alternatives — pick one.",
       gateLabel: "Retail Base access (1 POS)",
       capacityUnit: "POS",
     },
@@ -305,8 +305,8 @@ export const uiEn: PricingStorefrontUiCopy = {
     platform_portal: "Client Portal",
     platform_domain: "White-label domain (one login host)",
     platform_domain_org: "White-label domain org pack (all satellite logins)",
-    platform_loyalty: "Loyalty (XOR retail promo)",
-    platform_delivery: "Delivery (XOR F&B hub)",
+    platform_loyalty: "Loyalty (not with Retail promotions)",
+    platform_delivery: "Delivery (not with F&B hub)",
   },
   industryRegisterCta: "Sign up",
   industryAfterSignup: "individual modules are in Billing → Modules after sign-in.",

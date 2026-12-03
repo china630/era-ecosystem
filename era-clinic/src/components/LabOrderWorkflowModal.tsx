@@ -192,6 +192,9 @@ export function LabOrderWorkflowModal({ open, orderId, onClose, onChanged }: Pro
   const blankFileRef = useRef<HTMLInputElement>(null);
   const [resultsModalOpen, setResultsModalOpen] = useState(false);
   const [printNotice, setPrintNotice] = useState("");
+  const [specimens, setSpecimens] = useState<
+    Array<{ id: string; barcode: string; labelCode: string | null; containerType: string; printCount: number }>
+  >([]);
   const [printOpen, setPrintOpen] = useState(false);
 
   const loadOrder = useCallback(
@@ -275,14 +278,39 @@ export function LabOrderWorkflowModal({ open, orderId, onClose, onChanged }: Pro
     [orderId],
   );
 
+  const loadSpecimens = useCallback(async () => {
+    if (!orderId) return;
+    const res = await fetch(`/api/lab-orders/${orderId}/specimens`);
+    if (!res.ok) return;
+    const data = (await res.json()) as {
+      specimens?: Array<{
+        id: string;
+        barcode: string;
+        labelCode?: string | null;
+        containerType: string;
+        printCount: number;
+      }>;
+    };
+    setSpecimens(
+      (data.specimens ?? []).map((s) => ({
+        ...s,
+        labelCode: s.labelCode ?? null,
+      })),
+    );
+  }, [orderId]);
+
   useEffect(() => {
-    if (open && orderId) void loadOrder();
+    if (open && orderId) {
+      void loadOrder();
+      void loadSpecimens();
+    }
     if (!open) {
       setResultsModalOpen(false);
       setPrintNotice("");
       setPrintOpen(false);
+      setSpecimens([]);
     }
-  }, [open, orderId, loadOrder]);
+  }, [open, orderId, loadOrder, loadSpecimens]);
 
   const resultRows = useMemo<LabResultRow[]>(() => {
     if (!order) return [];
@@ -378,6 +406,58 @@ export function LabOrderWorkflowModal({ open, orderId, onClose, onChanged }: Pro
     onClose();
   }
 
+  async function reprintSpecimen(specimenId: string, browserOnly = false) {
+    setBusy(true);
+    const res = await fetch(`/api/lab-specimens/${specimenId}/print`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(browserOnly ? { target: "BROWSER" } : {}),
+    });
+    const data = (await res.json().catch(() => ({}))) as {
+      printRoute?: string;
+      labelUrl?: string;
+      error?: string;
+    };
+    setBusy(false);
+    if (!res.ok) {
+      showApiError(data, t("actionFailed"));
+      return;
+    }
+    if (data.printRoute === "BROWSER" && data.labelUrl) {
+      setPrintNotice(t("browserPrintFallback"));
+      window.open(data.labelUrl, "_blank", "noopener,noreferrer");
+    } else {
+      setPrintNotice(t("connectorPrintQueued"));
+    }
+    await loadSpecimens();
+  }
+
+  async function printAllSpecimens() {
+    if (specimens.length === 0) return;
+    setBusy(true);
+  let queued = false;
+  for (const s of specimens) {
+    const res = await fetch(`/api/lab-specimens/${s.id}/print`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({}),
+    });
+    const data = (await res.json().catch(() => ({}))) as { printRoute?: string; labelUrl?: string };
+    if (!res.ok) {
+      showApiError(data, t("actionFailed"));
+      break;
+    }
+    if (data.printRoute === "BROWSER" && data.labelUrl) {
+      window.open(data.labelUrl, "_blank", "noopener,noreferrer");
+    } else if (data.printRoute === "CONNECTOR") {
+      queued = true;
+    }
+  }
+  setBusy(false);
+  setPrintNotice(queued ? t("connectorPrintQueued") : t("browserPrintFallback"));
+  await loadSpecimens();
+  }
+
   async function runAction(path: string, body?: unknown) {
     if (!orderId) return;
     setBusy(true);
@@ -394,6 +474,38 @@ export function LabOrderWorkflowModal({ open, orderId, onClose, onChanged }: Pro
     }
     setBusy(false);
     if (path === "results") setResultsModalOpen(false);
+    if (path === "collect") {
+      const collected = data as {
+        specimens?: Array<{
+          id: string;
+          barcode: string;
+          labelCode?: string | null;
+          containerType: string;
+          printCount?: number;
+        }>;
+        printRoute?: string;
+      };
+      if (collected.specimens?.length) {
+        setSpecimens(
+          collected.specimens.map((s) => ({
+            id: s.id,
+            barcode: s.barcode,
+            labelCode: s.labelCode ?? null,
+            containerType: s.containerType,
+            printCount: s.printCount ?? 0,
+          })),
+        );
+      } else {
+        await loadSpecimens();
+      }
+      if (collected.printRoute === "CONNECTOR") {
+        setPrintNotice(t("connectorPrintQueued"));
+      } else if ((collected.specimens ?? []).some((s) => !s.labelCode)) {
+        setPrintNotice(t("labelMissingPatientId"));
+      } else {
+        setPrintNotice("");
+      }
+    }
     const fresh = await loadOrder({ silent: true });
     if (fresh) onChanged?.({ id: fresh.id, status: fresh.status });
   }
@@ -442,6 +554,7 @@ export function LabOrderWorkflowModal({ open, orderId, onClose, onChanged }: Pro
   const canCollect = useCan(CLINIC_PERMISSION.API_LAB_ORDERS_COLLECT);
   const canWriteResults = useCan(CLINIC_PERMISSION.API_LAB_ORDERS_WRITE);
   const canPublish = useCan(CLINIC_PERMISSION.API_LAB_ORDERS_PUBLISH);
+  const canPrintSpecimens = useCan(CLINIC_PERMISSION.API_LAB_SPECIMENS_PRINT);
   const canComplete = useCan(CLINIC_PERMISSION.API_LAB_ORDERS_COMPLETE);
   const canBlank = useCan(CLINIC_PERMISSION.API_LAB_ORDERS_BLANK);
   const currentStep = order ? stepIndex(order.status) : 0;
@@ -533,46 +646,68 @@ export function LabOrderWorkflowModal({ open, orderId, onClose, onChanged }: Pro
 
               {printNotice ? <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{printNotice}</p> : null}
 
-              <ol className="flex flex-wrap gap-2">
+              <ol className="flex flex-wrap gap-1.5">
                 {STEP_KEYS.map((stepKey, idx) => (
                   <li
                     key={stepKey}
-                    className={`rounded border px-3 py-2 text-[12px] ${
+                    className={`rounded border px-2 py-1 text-[11px] ${
                       idx < currentStep
                         ? "border-green-500 bg-green-50 text-green-800"
                         : idx === currentStep
                           ? CHIP_ACTIVE_CLASS
                           : `${CHIP_CLASS} border-slate-200 ${TEXT_MUTED_CLASS}`
                     }`}
+                    title={t(`steps.${stepKey}Hint`)}
                   >
-                    <div>
-                      {idx + 1}. {t(`steps.${stepKey}`)}
-                    </div>
-                    <div className="text-[10px] opacity-75">{t(`steps.${stepKey}Hint`)}</div>
+                    {idx + 1}. {t(`steps.${stepKey}`)}
                   </li>
                 ))}
               </ol>
 
-              {order.status === "ORDERED" && canCollect ? (
-                <button
-                  type="button"
-                  className={PRIMARY_BUTTON_CLASS}
-                  disabled={busy}
-                  onClick={() => void runAction("collect")}
-                >
-                  {t("markCollected")}
-                </button>
-              ) : null}
-
-              {(order.status === "COLLECTED" || order.status === "IN_PROGRESS") && canWriteResults ? (
-                <button
-                  type="button"
-                  className={PRIMARY_BUTTON_CLASS}
-                  disabled={busy}
-                  onClick={openResultsEntry}
-                >
-                  {t("saveResults")}
-                </button>
+              {specimens.length > 0 ? (
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="m-0 text-[13px] font-semibold">{t("specimensTitle")}</h3>
+                    {canPrintSpecimens ? (
+                      <button
+                        type="button"
+                        className={SECONDARY_BUTTON_CLASS}
+                        disabled={busy}
+                        onClick={() => void printAllSpecimens()}
+                      >
+                        {tList("printAll")}
+                      </button>
+                    ) : null}
+                  </div>
+                  <ul className="space-y-1 text-[13px]">
+                    {specimens.map((s) => (
+                      <li key={s.id} className="flex flex-wrap items-center gap-2">
+                        <span className="font-medium tabular-nums">{s.labelCode ?? "—"}</span>
+                        <span className={TEXT_MUTED_CLASS}>· {s.containerType}</span>
+                        {canPrintSpecimens ? (
+                          <>
+                            <button
+                              type="button"
+                              className={SECONDARY_BUTTON_CLASS}
+                              disabled={busy}
+                              onClick={() => void reprintSpecimen(s.id)}
+                            >
+                              {t("printLabel")}
+                            </button>
+                            <button
+                              type="button"
+                              className={SECONDARY_BUTTON_CLASS}
+                              disabled={busy}
+                              onClick={() => void reprintSpecimen(s.id, true)}
+                            >
+                              {t("browserPrintLabel")}
+                            </button>
+                          </>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ) : null}
 
               <div className="space-y-2">
@@ -669,19 +804,28 @@ export function LabOrderWorkflowModal({ open, orderId, onClose, onChanged }: Pro
                 </button>
               ) : null}
 
-              {order.status === "RESULT_READY" ? (
-                <div className="flex flex-wrap gap-2">
-                  {canWriteResults ? (
+              <div className="flex justify-end pt-2">
+                {order.status === "ORDERED" && canCollect ? (
                   <button
                     type="button"
-                    className={SECONDARY_BUTTON_CLASS}
+                    className={PRIMARY_BUTTON_CLASS}
+                    disabled={busy}
+                    onClick={() => void runAction("collect")}
+                  >
+                    {t("markCollected")}
+                  </button>
+                ) : null}
+                {(order.status === "COLLECTED" || order.status === "IN_PROGRESS") && canWriteResults ? (
+                  <button
+                    type="button"
+                    className={PRIMARY_BUTTON_CLASS}
                     disabled={busy}
                     onClick={openResultsEntry}
                   >
-                    {t("editResults")}
+                    {t("saveResults")}
                   </button>
-                  ) : null}
-                  {canPublish ? (
+                ) : null}
+                {order.status === "RESULT_READY" && canPublish ? (
                   <button
                     type="button"
                     className={PRIMARY_BUTTON_CLASS}
@@ -690,15 +834,8 @@ export function LabOrderWorkflowModal({ open, orderId, onClose, onChanged }: Pro
                   >
                     {t("publishToDoctor")}
                   </button>
-                  ) : null}
-                </div>
-              ) : null}
-
-              {order.status === "PUBLISHED" && canComplete ? (
-                <div className="space-y-2">
-                  {canWriteResults ? null : (
-                    <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{t("resultsReadOnly")}</p>
-                  )}
+                ) : null}
+                {order.status === "PUBLISHED" && canComplete ? (
                   <button
                     type="button"
                     className={PRIMARY_BUTTON_CLASS}
@@ -707,8 +844,8 @@ export function LabOrderWorkflowModal({ open, orderId, onClose, onChanged }: Pro
                   >
                     {t("completeBilling")}
                   </button>
-                </div>
-              ) : null}
+                ) : null}
+              </div>
 
               {order.status === "COMPLETED" ? (
                 <div className="space-y-1">

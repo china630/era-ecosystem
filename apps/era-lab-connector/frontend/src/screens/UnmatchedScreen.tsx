@@ -1,0 +1,232 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ConnectorService } from '../../bindings/era/lab-connector/internal/app';
+import type { MsgKey } from '../i18n';
+import { formatUnmatchedReason } from '../lib/unmatchedReason';
+import { useAction } from '../lib/useAction';
+import { useToast } from '../ui/Toast';
+import { Button } from '../ui/Button';
+import { Checkbox } from '../ui/Checkbox';
+import { patientidPreview } from '../lib/patientIdPreview';
+
+type Props = {
+  rows: any[];
+  tr: (k: MsgKey) => string;
+  tz: string;
+  fmtLocal: (iso: string, tz: string) => string;
+  onRefresh: () => Promise<void>;
+  setRows: (fn: (r: any[]) => any[]) => void;
+  onLinkOrder?: (patientRaw: string, packetId: string) => void;
+};
+
+const CLOSE_REASONS = ['qc', 'repeat', 'wrong_sample', 'other'] as const;
+
+export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, onLinkOrder }: Props) {
+  const toast = useToast();
+  const { busy, run } = useAction();
+  const [tab, setTab] = useState<'open' | 'archive'>('open');
+  const [archiveRows, setArchiveRows] = useState<any[]>([]);
+  const [archiveQ, setArchiveQ] = useState('');
+  const [archiveAuto, setArchiveAuto] = useState(false);
+  const [assignModal, setAssignModal] = useState<{ itemId: string; initial: string } | null>(null);
+  const [assignPid, setAssignPid] = useState('');
+  const [closeModal, setCloseModal] = useState<any | null>(null);
+  const [closeReason, setCloseReason] = useState<(typeof CLOSE_REASONS)[number]>('wrong_sample');
+  const [closeComment, setCloseComment] = useState('');
+
+  const closeOtherNeedsComment =
+    closeReason === 'other' && !closeComment.trim();
+
+  const loadArchive = useCallback(async () => {
+    const page = await ConnectorService.ListArchive(archiveQ, archiveAuto);
+    setArchiveRows(page?.items ?? []);
+  }, [archiveQ, archiveAuto]);
+
+  useEffect(() => {
+    if (tab === 'archive') void loadArchive();
+  }, [tab, loadArchive]);
+
+  const pidPreview = useMemo(() => patientidPreview(assignPid), [assignPid]);
+
+  const showAssign = (u: any) => {
+    const id = u.itemId || u.packetId;
+    setAssignModal({ itemId: id, initial: u.patientRaw || '' });
+    setAssignPid(u.pidCurrent || u.patientRaw || '');
+  };
+
+  return (
+    <section className="card">
+      <div className="row">
+        <Button variant={tab === 'open' ? 'primary' : 'secondary'} onClick={() => setTab('open')}>{tr('unmatched.tabOpen')}</Button>
+        <Button variant={tab === 'archive' ? 'primary' : 'secondary'} onClick={() => setTab('archive')}>{tr('archive.title')}</Button>
+      </div>
+
+      {tab === 'open' ? (
+        <table className="grid">
+          <thead>
+            <tr>
+              <th>{tr('col_date')}</th>
+              <th>{tr('col_device')}</th>
+              <th>{tr('col_reason')}</th>
+              <th>{tr('col_id')}</th>
+              <th>{tr('col_tests')}</th>
+              <th>{tr('reviewed')}</th>
+              <th>{tr('col_actions')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((u) => (
+              <tr key={`${u.itemId || u.packetId}-${u.rawName || ''}`} className={u.highlighted ? 'row-highlight' : ''}>
+                <td>{fmtLocal(u.receivedAt, tz)}</td>
+                <td>{u.device || '—'}</td>
+                <td>
+                  {formatUnmatchedReason(u.reason, u.rawName, tr)}
+                  {u.autoArchived ? <span className="tag-auto-archived">{tr('unmatched.autoClosed')}</span> : null}
+                </td>
+                <td>{u.patientRaw || '—'}</td>
+                <td>
+                  {u.sentCount != null || u.remainingCount != null
+                    ? `${u.sentCount ?? 0}/${u.remainingCount ?? u.count ?? '—'}`
+                    : (u.count ?? '—')}
+                </td>
+                <td>
+                  <Checkbox
+                    checked={!!u.reviewed}
+                    onCheckedChange={(checked) => {
+                      const snapshot = rows;
+                      setRows((list) => list.map((r) => ((r.itemId || r.packetId) === (u.itemId || u.packetId) ? { ...r, reviewed: checked } : r)));
+                      void ConnectorService.MarkReviewedKind(u.itemKind || 'auto', u.packetId, checked).then((res: any) => {
+                        if (!res?.ok) {
+                          setRows(() => snapshot);
+                          toast.error(res?.message || res?.code || tr('reviewError'), true);
+                        }
+                      }).catch((e: any) => {
+                        setRows(() => snapshot);
+                        toast.error(String(e?.message || e || tr('reviewError')), true);
+                      });
+                    }}
+                  />
+                </td>
+                <td className="row">
+                  {!u.patientRaw || u.reason === 'no_id' || u.reason === 'bad_id' || u.reason === 'bad_format' ? (
+                    <Button size="sm" disabled={!!u.deliveredEra} title={u.deliveredEra ? tr('unmatched.deliveredHint') : undefined} onClick={() => showAssign(u)}>
+                      {tr('btn.enterId')}
+                    </Button>
+                  ) : (
+                    <Button size="sm" disabled={!!u.deliveredEra} onClick={() => showAssign(u)}>{tr('btn.rebind')}</Button>
+                  )}
+                  <Button size="sm" variant="danger" onClick={() => { setCloseModal(u); setCloseReason('wrong_sample'); setCloseComment(''); }}>{tr('btn.close')}</Button>
+                  {u.patientRaw && onLinkOrder ? (
+                    <Button size="sm" variant="ghost" onClick={() => onLinkOrder(u.patientRaw, u.packetId)}>{tr('linkToOrder')}</Button>
+                  ) : null}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <>
+          <div className="row">
+            <input value={archiveQ} onChange={(e) => setArchiveQ(e.target.value)} placeholder={tr('archive.searchPh')} />
+            <Checkbox label={tr('archive.filterAuto')} checked={archiveAuto} onCheckedChange={setArchiveAuto} />
+            <Button onClick={() => void loadArchive()}>{tr('refresh')}</Button>
+          </div>
+          <table className="grid">
+            <thead>
+              <tr>
+                <th>{tr('col_date')}</th>
+                <th>{tr('col_device')}</th>
+                <th>{tr('col_reason')}</th>
+                <th>{tr('col_id')}</th>
+                <th>{tr('col_actions')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {archiveRows.length === 0 ? (
+                <tr><td colSpan={5}>{tr('archive.empty')}</td></tr>
+              ) : archiveRows.map((u) => (
+                <tr key={u.itemId || u.packetId}>
+                  <td>{fmtLocal(u.receivedAt, tz)}</td>
+                  <td>{u.device || '—'}</td>
+                  <td>{u.closeReason || u.reason}{u.autoArchived ? ` (${tr('unmatched.autoClosed')})` : ''}</td>
+                  <td>{u.patientRaw || '—'}</td>
+                  <td>
+                    <Button size="sm" onClick={() => void run(async () => {
+                      const res = await ConnectorService.RestoreUnmatched(u.itemId || u.packetId);
+                      if (!res?.ok) throw new Error(res?.message || res?.code || tr('toast.error'));
+                      await loadArchive();
+                      await onRefresh();
+                    }, { success: tr('toast.restored') })} disabled={busy}>{tr('btn.restore')}</Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
+
+      {assignModal ? (
+        <div className="modal-backdrop" onClick={() => setAssignModal(null)}>
+          <div className="modal confirm" onClick={(e) => e.stopPropagation()}>
+            <h3>{tr('unmatched.assignTitle')}</h3>
+            <label>
+              {tr('unmatched.idPh')}
+              <input value={assignPid} onChange={(e) => setAssignPid(e.target.value)} />
+            </label>
+            {pidPreview ? <p className="muted">{tr('idDisplay')}: {pidPreview.display} · {tr('idCanon')}: {pidPreview.canon}</p> : null}
+            <div className="row">
+              <Button onClick={() => setAssignModal(null)}>{tr('cancel')}</Button>
+              <Button
+                variant="primary"
+                disabled={!pidPreview?.ok || busy}
+                onClick={() => void run(async () => {
+                  const res = await ConnectorService.AssignID(assignModal.itemId, assignPid);
+                  if (!res?.ok) throw new Error(res?.message || res?.code || tr('toast.error'));
+                  if (res.code === 'sent') toast.success(tr('toast.sent'));
+                  else if (res.code === 'stored') toast.success(tr('toast.stored'));
+                  setAssignModal(null);
+                  await onRefresh();
+                }, { success: tr('toast.sent') })}
+              >
+                {tr('unmatched.continue')}
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {closeModal ? (
+        <div className="modal-backdrop" onClick={() => setCloseModal(null)}>
+          <div className="modal confirm" onClick={(e) => e.stopPropagation()}>
+            <h3>{tr('unmatched.closeTitle')}</h3>
+            <select value={closeReason} onChange={(e) => setCloseReason(e.target.value as (typeof CLOSE_REASONS)[number])}>
+              {CLOSE_REASONS.map((r) => {
+                const k = (r === 'wrong_sample' ? 'closeReason.wrongSample' : `closeReason.${r}`) as MsgKey;
+                return <option key={r} value={r}>{tr(k)}</option>;
+              })}
+            </select>
+            <textarea value={closeComment} onChange={(e) => setCloseComment(e.target.value)} rows={3} />
+            {closeOtherNeedsComment ? (
+              <p className="muted">{tr('closeReason.otherRequired')}</p>
+            ) : null}
+            <div className="row">
+              <Button onClick={() => setCloseModal(null)}>{tr('cancel')}</Button>
+              <Button
+                variant="primary"
+                disabled={busy || closeOtherNeedsComment}
+                onClick={() => void run(async () => {
+                  const id = closeModal.itemId || closeModal.packetId;
+                  const res = await ConnectorService.CloseUnmatched(id, closeReason, closeComment);
+                  if (!res?.ok) throw new Error(res?.message || res?.code || tr('toast.error'));
+                  setCloseModal(null);
+                  await onRefresh();
+                }, { success: tr('toast.closed') })}
+              >
+                {tr('btn.close')}
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </section>
+  );
+}

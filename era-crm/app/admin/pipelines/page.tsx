@@ -290,6 +290,7 @@ export default function AdminPipelinesPage() {
         <div className="flex flex-wrap gap-2">
           <Field
             label={t("pipelineName")}
+            preset="shortText"
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
@@ -377,6 +378,7 @@ export default function AdminPipelinesPage() {
               <div className="grid gap-2 sm:grid-cols-3">
                 <Field
                   label={t("stageName")}
+                  preset="shortText"
                   value={stageName}
                   onChange={(e) => setStageName(e.target.value)}
                 />

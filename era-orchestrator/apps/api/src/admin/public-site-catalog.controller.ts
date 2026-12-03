@@ -41,4 +41,12 @@ export class PublicSiteCatalogController {
   ) {
     return this.catalog.getPublicIndustry(slug, locale);
   }
+
+  @Get("page-meta")
+  async pageMeta(
+    @Query("pageKey") pageKey?: string,
+    @Query("locale") locale?: string,
+  ) {
+    return this.catalog.getPublicPageMeta(pageKey ?? "", locale);
+  }
 }

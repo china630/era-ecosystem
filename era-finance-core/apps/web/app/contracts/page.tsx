@@ -90,29 +90,29 @@ export default function ContractsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Contracts"
-        subtitle="Commercial contract registry and limits"
+        title={t("contractsPage.title")}
+        subtitle={t("contractsPage.subtitle")}
         actions={
           <Link href={`${(process.env.NEXT_PUBLIC_ORCH_WEB_URL ?? "http://127.0.0.1:3000").replace(/\/$/, "")}/settings/subscription`} className={SECONDARY_BUTTON_CLASS}>
-            Subscription
+            {t("contractsPage.subscription")}
           </Link>
         }
       />
 
       {moduleLocked ? (
         <EmptyState
-          title="Contract Management is not enabled"
-          description="Enable the contract_management_pro module to use the contract registry."
+          title={t("contractsPage.paywallTitle")}
+          description={t("contractsPage.paywallBody")}
           action={
             <Link href={`${(process.env.NEXT_PUBLIC_ORCH_WEB_URL ?? "http://127.0.0.1:3000").replace(/\/$/, "")}/settings/subscription`} className={PRIMARY_BUTTON_CLASS}>
-              Manage subscription
+              {t("contractsPage.manageSubscription")}
             </Link>
           }
         />
       ) : (
         <>
           {err ? <p className="text-sm text-red-600">{err}</p> : null}
-          {loading ? <p className="text-gray-600">Loading…</p> : null}
+          {loading ? <p className="text-gray-600">{t("common.loading")}</p> : null}
 
           {!loading && (
             <>
@@ -120,11 +120,11 @@ export default function ContractsPage() {
                 <table className={`${DATA_TABLE_CLASS} min-w-full`}>
                   <thead>
                     <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
-                      <th className={DATA_TABLE_TH_LEFT_CLASS}>Number</th>
-                      <th className={DATA_TABLE_TH_LEFT_CLASS}>Type</th>
-                      <th className={DATA_TABLE_TH_LEFT_CLASS}>Status</th>
-                      <th className={DATA_TABLE_TH_LEFT_CLASS}>Counterparty</th>
-                      <th className={DATA_TABLE_TH_LEFT_CLASS}>Limit</th>
+                      <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("common.number")}</th>
+                      <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("common.type")}</th>
+                      <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("common.status")}</th>
+                      <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("common.counterparty")}</th>
+                      <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("common.limit")}</th>
                     </tr>
                   </thead>
                   <tbody>

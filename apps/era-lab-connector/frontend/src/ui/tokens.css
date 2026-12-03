@@ -1,0 +1,34 @@
+:root {
+  --era-bg: #ebedf0;
+  --era-text: #34495e;
+  --era-border: #d5dadf;
+  --era-card-radius: 16px;
+  --era-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+  --era-thead-bg: #f8fafc;
+  --era-thead-text: #475569;
+  --era-row-hover: #f1f5f9;
+  --era-closed-row: #fffbeb;
+  --era-closed-hover: #fef3c7;
+  --era-primary: #2980b9;
+  --era-primary-hover: #2471a3;
+  --era-danger: #e74c3c;
+  --era-success: #27ae60;
+  --era-muted: #7f8c8d;
+  --era-warn: #f1c40f;
+  --era-dot-red: #e74c3c;
+  --era-dot-yellow: #f1c40f;
+  --era-dot-green: #27ae60;
+  --era-dot-gray: #cbd5e1;
+  --era-font: "Segoe UI", system-ui, sans-serif;
+  --era-focus-ring: 0 0 0 2px var(--era-bg), 0 0 0 4px var(--era-primary);
+  --era-btn-pressed: translateY(1px);
+}
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body {
+  font-family: var(--era-font);
+  font-size: 13px;
+  color: var(--era-text);
+  background: var(--era-bg);
+}

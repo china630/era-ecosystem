@@ -1,0 +1,231 @@
+openapi: 3.0.3
+info:
+  title: ERA F&B POS API
+  version: 1.0.0-draft
+  description: |
+    Skeleton OpenAPI for era-fnb-pos POS flows (F0).
+    Incomplete — covers main paths only; see `doc/API-INVENTORY.md` for full Nest surface.
+
+servers:
+  - url: http://localhost:3202
+    description: Local dev (Next + Nest edge)
+
+tags:
+  - name: auth
+  - name: tickets
+  - name: payments
+  - name: shifts
+  - name: fiscal
+  - name: hub
+  - name: admin
+
+paths:
+  /api/auth/login:
+    post:
+      tags: [auth]
+      summary: Staff login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [login, password]
+              properties:
+                login: { type: string }
+                password: { type: string }
+      responses:
+        "200":
+          description: Session cookie set
+        "401":
+          description: Invalid credentials
+    get:
+      tags: [auth]
+      summary: Login page metadata
+      responses:
+        "200":
+          description: OK
+
+  /api/auth/me:
+    get:
+      tags: [auth]
+      summary: Current staff session
+      responses:
+        "200":
+          description: Session payload
+        "401":
+          description: Unauthorized
+
+  /api/auth/logout:
+    post:
+      tags: [auth]
+      summary: Clear session
+      responses:
+        "200":
+          description: Logged out
+
+  /api/tickets:
+    get:
+      tags: [tickets]
+      summary: List open tickets
+      responses:
+        "200":
+          description: Ticket list
+    post:
+      tags: [tickets]
+      summary: Create ticket
+      responses:
+        "201":
+          description: Created
+
+  /api/tickets/{id}:
+    get:
+      tags: [tickets]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Ticket detail
+
+  /api/tickets/{id}/lines:
+    post:
+      tags: [tickets]
+      summary: Add line
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "201":
+          description: Line added
+
+  /api/tickets/{id}/pay:
+    post:
+      tags: [payments]
+      summary: Record payment on open ticket
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                method: { type: string, enum: [CASH, CARD, ROOM, TRANSFER, LIMIT, IKRAM, CARI] }
+                amountAzn: { type: number }
+                clientOpId: { type: string }
+                rrn: { type: string, description: Optional; visible when payments.bankRefFieldsEnabled }
+      responses:
+        "200":
+          description: Payment recorded
+        "409":
+          description: Duplicate clientOpId
+
+  /api/tickets/{id}/defer-to-hub:
+    post:
+      tags: [hub]
+      summary: Defer settlement to hotel hub (VIA_HOTEL_HUB)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Pending hub settlement
+
+  /api/tickets/{id}/void:
+    post:
+      tags: [tickets]
+      summary: Void ticket
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Voided
+
+  /api/shifts/open:
+    post:
+      tags: [shifts]
+      summary: Open POS shift
+      responses:
+        "201":
+          description: Shift opened
+
+  /api/shifts/close:
+    post:
+      tags: [shifts]
+      summary: Close POS shift
+      responses:
+        "200":
+          description: Shift closed
+
+  /api/fiscal/devices:
+    get:
+      tags: [fiscal]
+      summary: Kit fiscal/bank devices (read-only catalog)
+      responses:
+        "200":
+          description: Device list from org catalog
+
+  /api/admin/fnb-settings:
+    get:
+      tags: [admin]
+      summary: Resolved FnbSetting bundle (org + optional outlet)
+      parameters:
+        - name: outletId
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Settings including §2.5 toggles
+    patch:
+      tags: [admin]
+      summary: Update FnbSetting keys (manager/admin)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                outletId: { type: string, nullable: true }
+                payments.bankRefFieldsEnabled: { type: boolean }
+                payments.bankSlipReconcileMode:
+                  type: string
+                  enum: [DAILY_TOTAL, PER_SLIP]
+                fiscal.cashlessEntryMode:
+                  type: string
+                  enum: [MANUAL_TENDER, TERMINAL_LINKED]
+                payments.allowedSplitCombos:
+                  oneOf:
+                    - type: string
+                      enum: [ALL]
+                    - type: array
+                      items: { type: string }
+                card.rrnPattern: { type: string }
+                stock.consumptionEnabled: { type: boolean }
+                pms.stub: { type: boolean }
+                notify.recipient: { type: string }
+      responses:
+        "200":
+          description: Updated settings
+
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: era_fnb_session
+
+security:
+  - sessionCookie: []

@@ -19,7 +19,8 @@ describe("TimesheetService CP attendance master", () => {
     const subscriptionAccess = {
       hasModule: jest.fn().mockResolvedValue(true),
     } as never;
-    const svc = new TimesheetService(prisma, calendar, mdm, subscriptionAccess);
+    const audit = { appendTenantAuditChainEntry: jest.fn() } as never;
+    const svc = new TimesheetService(prisma, calendar, mdm, subscriptionAccess, audit);
 
     await expect(svc.autofill("org-1", "ts-1")).rejects.toBeInstanceOf(
       ConflictException,

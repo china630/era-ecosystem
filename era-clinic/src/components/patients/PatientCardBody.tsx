@@ -18,6 +18,7 @@ import {
   type LaneGatePolicy,
 } from "@/domain/sanatorium/lane-gate-policy";
 import { PatientCardCareTeam } from "@/components/patients/PatientCardCareTeam";
+import { PatientCardLabUnreleased } from "@/components/patients/PatientCardLabUnreleased";
 import { PrintLanguageDialog } from "@/components/print/PrintLanguageDialog";
 import { birthDateToInputValue } from "@/domain/patient/patient-demographics";
 import { bakuDateDisplay, bakuDateKey } from "@/lib/baku-day";
@@ -179,6 +180,7 @@ export function PatientCardBody({
   const tc = useTranslations("common");
   const { auth } = useClinicAuth();
   const isSuperAdmin = Boolean(auth?.isPlatformSuperAdmin);
+  const canViewLabUnreleased = Boolean(auth?.permissions?.includes("lab.unreleased.view"));
   const [patient, setPatient] = useState<PatientCardPatient | null>(null);
   const [episodes, setEpisodes] = useState<EpisodeOption[]>([]);
   const [selectedEpisodeId, setSelectedEpisodeId] = useState<string | null>(null);
@@ -766,6 +768,7 @@ export function PatientCardBody({
               readOnly={episodeReadOnly}
               onTeamChange={onCareTeamChange}
             />
+            {canViewLabUnreleased ? <PatientCardLabUnreleased patientId={patientId} /> : null}
           </div>
         ) : null}
 
@@ -1009,6 +1012,7 @@ export function PatientCardBody({
           episodeId={selectedEpisodeId}
           open={historyOpen}
           onClose={() => setHistoryOpen(false)}
+          showProcedureTab={isSuperAdmin}
         />
       ) : null}
     </div>

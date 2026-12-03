@@ -35,7 +35,6 @@ const PUBLIC_MARKETING_PREFIXES = [
   "/satellites",
   "/industries",
   "/pricing",
-  // `/calc` stays unprefixed — CalcPageView owns `?q=` history.replaceState.
   "/calculator",
   "/demo",
   "/contact",

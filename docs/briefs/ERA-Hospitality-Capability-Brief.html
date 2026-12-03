@@ -328,7 +328,7 @@ a { color: #1f4e79; text-decoration: none; }
 <tr><td>Procedure TTK BOM</td><td><code>/admin/master-data</code></td><td><strong>API</strong> (CLI-47; UAT open)</td></tr>
 </table>
 <p><strong>Procedure planning:</strong> program / package quotas expand to <code>PROPOSED</code> procedure orders; doctor confirms; FIFO placement onto resources (<code>placeConfirmedProcedures</code>). Time layers: occupancy vs cabin resource gap vs guest rest vs pair rules (<code>resourceGapMinutes</code>, <code>patientRestMinutes</code>).</p>
-<p><strong>Hotel capacity foresight (CLI-27, SHIPPED):</strong> clinic reads hotel capacity; soft warn at ≤15% remaining; critical <strong>blocks medical booking</strong>; bus <code>CAPACITY_CHANGED</code>.</p>
+<p><strong>Hotel capacity foresight (CLI-27, SHIPPED):</strong> hotel pulls clinic <code>/api/capacity/summary</code>; soft warn ≤ tenant warn% remaining (default 15); critical (slots empty <strong>or</strong> guest-eq mode=<code>block</code>) <strong>blocks medical booking</strong>; guest-eq mode default <strong>off</strong> (Nafta-safe); bus <code>CAPACITY_CHANGED</code>.</p>
 <p><strong>Workforce (CLI-WF-01, SHIPPED):</strong> CP hire → clinic <code>DOCTOR</code> login.</p>
 <h3 id="5-3-explicitly-out-of-clinic-v1">5.3 Explicitly out of clinic v1</h3>
 <p>Full HIS (OR, MAR, ward pharmacy, DRG), production HL7/FHIR, DICOM/PACS, national e-recept, full EMR, full insurance TPA / pre-auth, pharmacy warehouse (Finance or retail — <strong>not</strong> procedure TTK).</p>

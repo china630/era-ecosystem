@@ -26,6 +26,7 @@ import { getTenantWorkHours } from "@/domain/settings/scheduling-settings";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { cabinMatchesGuest } from "@/domain/procedure/resource-sex";
 import {
+  findSkilledFreePractitioner,
   listPhysicalRequirementResources,
   replaceProcedureAllocations,
 } from "@/domain/procedure/procedure-allocation.service";
@@ -236,7 +237,7 @@ export async function pinOpenAttendanceOrders(
   const orders = await prisma.procedureOrder.findMany({
     where: { id: { in: orderIds } },
     include: {
-      procedureType: { select: { durationMin: true, openAttendance: true } },
+      procedureType: { select: { id: true, durationMin: true, openAttendance: true } },
       clinicalEpisode: { select: { programInstance: { select: { endsOn: true } } } },
     },
   });
@@ -320,14 +321,16 @@ export async function pinOpenAttendanceOrders(
     }
   }
 
-  const prescribedByPractitionerId = opts?.confirmedByUserId
-    ? (
-        await prisma.practitioner.findFirst({
-          where: { userId: opts.confirmedByUserId },
-          select: { id: true },
-        })
-      )?.id ?? null
-    : null;
+  const { resolveEpisodePrescriberId } = await import(
+    "@/domain/sanatorium/episode-care-team.service"
+  );
+  const prescriberByEpisode = new Map<string, string | null>();
+  for (const eid of episodeIds) {
+    prescriberByEpisode.set(
+      eid,
+      await resolveEpisodePrescriberId(eid, opts?.confirmedByUserId),
+    );
+  }
 
   const placedIds: string[] = [];
   const failures: Array<{
@@ -390,12 +393,38 @@ export async function pinOpenAttendanceOrders(
       `${String(workHours.dayStartHour).padStart(2, "0")}:00`,
     );
     const endsAt = new Date(scheduledAt.getTime() + duration * 60_000);
+    const procedureTypeId = order.procedureTypeId ?? order.procedureType?.id ?? null;
+    // OPEN is a day queue, not an exclusive wall-clock seat — SOFT + roster/skill.
+    const staffId = procedureTypeId
+      ? await resolveStaffForOpenAttendancePin({
+          procedureTypeId,
+          startsAt: scheduledAt,
+          endsAt,
+          preferredPractitionerId: order.preferredPractitionerId,
+          excludeOrderId: order.id,
+        })
+      : null;
+    if (!staffId) {
+      failures.push({
+        orderId: order.id,
+        procedureCode: order.procedureCode,
+        procedureName: order.procedureName,
+        reason: "staff_missing",
+        ymd,
+      });
+      continue;
+    }
     const accessCode =
       order.accessCode?.trim() ||
       (await generateUniqueAccessCode(order.organizationId));
     const { updateProcedureOrderIfPresent } = await import(
       "@/domain/procedure/procedure-order-if-present"
     );
+    const stampPrescriber =
+      order.prescribedByPractitionerId ??
+      (order.clinicalEpisodeId
+        ? (prescriberByEpisode.get(order.clinicalEpisodeId) ?? null)
+        : null);
     const written = await updateProcedureOrderIfPresent(
       order.id,
       {
@@ -406,12 +435,20 @@ export async function pinOpenAttendanceOrders(
         resourceId: null,
         confirmedAt: new Date(),
         confirmedByUserId: opts?.confirmedByUserId,
-        prescribedByPractitionerId,
+        ...(stampPrescriber ? { prescribedByPractitionerId: stampPrescriber } : {}),
         accessCode,
       },
       "pinOpenAttendance",
     );
     if (!written) continue;
+    await replaceProcedureAllocations(order.id, [
+      {
+        role: "STAFF",
+        practitionerId: staffId,
+        startsAt: scheduledAt,
+        endsAt,
+      },
+    ]);
     placedIds.push(order.id);
     noteOpenAttendanceDay(
       codesOnDay,
@@ -453,10 +490,44 @@ async function generateUniqueAccessCode(organizationId: string): Promise<string>
   throw new Error("Unable to generate unique procedure access code");
 }
 
+/**
+ * Nurse for an OPEN day-bucket: day override → APPROVED post → preferred skill →
+ * skilled pool when unposted. SOFT so many OPEN rows can share one nurse that day.
+ */
+export async function resolveStaffForOpenAttendancePin(input: {
+  procedureTypeId: string;
+  startsAt: Date;
+  endsAt: Date;
+  preferredPractitionerId?: string | null;
+  excludeOrderId?: string;
+}): Promise<string | null> {
+  const staff = await findSkilledFreePractitioner({
+    procedureTypeId: input.procedureTypeId,
+    startsAt: input.startsAt,
+    endsAt: input.endsAt,
+    preferPractitionerId: input.preferredPractitionerId,
+    excludeOrderId: input.excludeOrderId,
+    staffMode: "SOFT",
+    skillWhenUnposted: true,
+  });
+  return staff?.id ?? null;
+}
+
 async function pickStaffForSeat(
   procedureTypeId: string,
   preferredPractitionerId?: string | null,
+  window?: { startsAt: Date; endsAt: Date; excludeOrderId?: string },
 ): Promise<string | null> {
+  if (window) {
+    const fromRoster = await resolveStaffForOpenAttendancePin({
+      procedureTypeId,
+      startsAt: window.startsAt,
+      endsAt: window.endsAt,
+      preferredPractitionerId,
+      excludeOrderId: window.excludeOrderId,
+    });
+    if (fromRoster) return fromRoster;
+  }
   if (preferredPractitionerId) {
     const preferred = await prisma.practitionerSkill.findFirst({
       where: {
@@ -498,7 +569,11 @@ async function applyActualOccupancyOnCheckIn(input: {
   });
   let staffId = existingStaff?.practitionerId ?? null;
   if (!staffId && input.procedureTypeId) {
-    staffId = await pickStaffForSeat(input.procedureTypeId, input.preferredPractitionerId);
+    staffId = await pickStaffForSeat(input.procedureTypeId, input.preferredPractitionerId, {
+      startsAt: now,
+      endsAt: actualEndsAt,
+      excludeOrderId: input.orderId,
+    });
   }
 
   const { updateProcedureOrderIfPresent } = await import(

@@ -15,6 +15,7 @@ import {
   TimesheetEntryType,
   TimesheetStatus,
 } from "@erafinance/database";
+import { AuditService } from "../audit/audit.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { OrchestratorMdmClientService } from "../orchestrator/orchestrator-mdm-client.service";
 import { SubscriptionAccessService } from "../subscription/subscription-access.service";
@@ -72,6 +73,7 @@ export class TimesheetService {
     private readonly calendar: HrCalendarService,
     private readonly mdm: OrchestratorMdmClientService,
     private readonly subscriptionAccess: SubscriptionAccessService,
+    private readonly audit: AuditService,
     @Optional()
     @Inject(forwardRef(() => MgmtLaborDeltaService))
     private readonly mgmtLaborDelta?: MgmtLaborDeltaService,
@@ -524,16 +526,17 @@ export class TimesheetService {
     }
 
     const t0 = Date.now();
-    await this.prisma.auditLog.createMany({
-      data: uniqueIds.map((employeeId) => ({
+    for (const employeeId of uniqueIds) {
+      await this.audit.appendTenantAuditChainEntry({
         organizationId,
         userId: null,
         entityType: "Timesheet",
         entityId: timesheetId,
         action: "MASS_APPROVE_EMPLOYEE",
-        newValues: { employeeId } as object,
-      })),
-    });
+        newValues: { employeeId },
+        changes: { source: "TimesheetService.massApprove" },
+      });
+    }
     const elapsedMs = Date.now() - t0;
     if (uniqueIds.length >= 100) {
       this.logger.log(

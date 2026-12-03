@@ -44,9 +44,20 @@ export type SaleLine = {
   discount?: number;
 };
 
+export type TenderExternal = {
+  rrn?: string;
+  authCode?: string;
+  terminalLabel?: string;
+  tid?: string;
+  mid?: string;
+};
+
 export type Tender = {
   method: string;
   amount: number;
+  /** EXTERNAL = card already authorized on a physical terminal (no kit bankAuthorize). */
+  entryMode?: "POS" | "EXTERNAL";
+  external?: TenderExternal;
 };
 
 export type SaleInput = {

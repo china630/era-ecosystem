@@ -21,7 +21,6 @@ import {
   HeaderProfileMenu,
   SatelliteHeaderLocale,
   SatelliteNotificationBell,
-  SATELLITE_NOTIFICATION_LABELS_EN,
   useOpsNavProfile,
   visibleOpsNavItems,
   type EraOpsNavItem,
@@ -33,6 +32,7 @@ import IncomingCallToast from "@/components/IncomingCallToast";
 export default function CrmOpsShell({ children }: { children: React.ReactNode }) {
   const t = useTranslations("nav");
   const tMeta = useTranslations("meta");
+  const tNotify = useTranslations("notifications");
   const locale = useLocale() as Locale;
   const { profile, status } = useOpsNavProfile();
 
@@ -67,6 +67,12 @@ export default function CrmOpsShell({ children }: { children: React.ReactNode })
         anyPermission: [P.SCREEN_ADMIN_INTEGRATIONS, P.ADMIN_INTEGRATIONS],
       },
       {
+        href: "/admin/users",
+        label: t("users"),
+        icon: Users,
+        anyPermission: [P.SCREEN_ADMIN_USERS, P.ACCESS_MANAGE],
+      },
+      {
         href: "/admin/access",
         label: t("access"),
         icon: ShieldCheck,
@@ -96,13 +102,23 @@ export default function CrmOpsShell({ children }: { children: React.ReactNode })
           email={profile?.email ?? undefined}
           items={profileItems}
           onLogout={() => void logout()}
-          logoutLabel={t("logout", { defaultValue: "Logout" })}
+          logoutLabel={t("logout")}
         />
       }
       organization={
         <HeaderOrganization variant="label" organizationName={profile?.organizationName} />
       }
-      notifications={<SatelliteNotificationBell labels={SATELLITE_NOTIFICATION_LABELS_EN} />}
+      notifications={
+        <SatelliteNotificationBell
+          labels={{
+            bellAria: tNotify("bellAria"),
+            title: tNotify("title"),
+            empty: tNotify("empty"),
+            markAll: tNotify("markAll"),
+            close: tNotify("close"),
+          }}
+        />
+      }
       locale={<SatelliteHeaderLocale locale={locale} />}
     >
       {children}

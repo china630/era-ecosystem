@@ -97,10 +97,9 @@ export default function ExtraTicketsPage() {
     const params = new URLSearchParams({ locale, scope });
     if (room.trim()) params.set("room", room.trim());
     if (qDebounced.trim()) params.set("q", qDebounced.trim());
-    if (scope !== "due") {
-      if (dateFrom) params.set("dateFrom", dateFrom);
-      if (dateTo) params.set("dateTo", dateTo);
-    }
+    // Dates always sent when set — empty on "due" = live desk; set = narrow window.
+    if (dateFrom) params.set("dateFrom", dateFrom);
+    if (dateTo) params.set("dateTo", dateTo);
     const res = await fetch(`/api/procedures/issue-ticket?${params}`);
     const d = await res.json();
     const payload = d.data ?? d;
@@ -236,7 +235,10 @@ export default function ExtraTicketsPage() {
   function changeScope(next: ListScope) {
     setScope(next);
     setSelected(new Set());
-    if (next === "due") return;
+    if (next === "due") {
+      // Live desk: empty dates = today onward (optional narrow stays if user set them).
+      return;
+    }
     const today = todayBakuYmd();
     if (!dateFrom || !dateTo) {
       if (next === "overdue") {
@@ -423,41 +425,45 @@ export default function ExtraTicketsPage() {
             />
             <CatalogField
               kind="CLOSED_SMALL"
+              label={t("filterScope")}
+              value={scope}
+              onChange={(v) => changeScope((v as ListScope) || "due")}
+              options={scopeOptions}
+            />
+            <DatePicker
+              label={t("filterDateFrom")}
+              value={dateFrom}
+              onChange={setDateFrom}
+              placeholder={tc("datePlaceholder")}
+              openCalendarLabel={tc("openCalendar")}
+            />
+            <DatePicker
+              label={t("filterDateTo")}
+              value={dateTo}
+              onChange={setDateTo}
+              placeholder={tc("datePlaceholder")}
+              openCalendarLabel={tc("openCalendar")}
+            />
+            <CatalogField
+              kind="CLOSED_SMALL"
               label={t("origin")}
               value={origin}
               onChange={(v) => setOrigin(String(v ?? ""))}
               options={originOptions}
               emptyLabel={tc("all")}
             />
-            <CatalogField
-              kind="CLOSED_SMALL"
-              label={t("filterScope")}
-              value={scope}
-              onChange={(v) => changeScope((v as ListScope) || "due")}
-              options={scopeOptions}
-            />
-            {scope !== "due" ? (
-              <>
-                <DatePicker
-                  label={t("filterDateFrom")}
-                  value={dateFrom}
-                  onChange={setDateFrom}
-                  placeholder={tc("datePlaceholder")}
-                  openCalendarLabel={tc("openCalendar")}
-                />
-                <DatePicker
-                  label={t("filterDateTo")}
-                  value={dateTo}
-                  onChange={setDateTo}
-                  placeholder={tc("datePlaceholder")}
-                  openCalendarLabel={tc("openCalendar")}
-                />
-              </>
-            ) : null}
           </EraListFilterBar>
         }
         table={
           <>
+            {needsDates ? (
+              <p className={`px-3 py-2 text-[12px] text-amber-800`}>{t("pickDates")}</p>
+            ) : scope === "due" && !dateFrom && !dateTo ? (
+              <p className={`px-3 py-2 text-[12px] ${TEXT_MUTED_CLASS}`}>{t("datesOptionalOnDue")}</p>
+            ) : null}
+            {needsFilter ? (
+              <p className={`px-3 py-2 text-[12px] text-amber-800`}>{t("pickRoomOrName")}</p>
+            ) : null}
             {truncated ? (
               <p className={`px-3 py-2 text-[12px] text-amber-800`}>{t("listTruncated")}</p>
             ) : null}

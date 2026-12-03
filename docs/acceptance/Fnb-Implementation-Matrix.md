@@ -9,6 +9,8 @@
 
 **BE deepen (2026-08-17):** Negative-path suites landed — `__tests__/fnb-pos-negative.spec.ts`, `fnb-inv-negative.spec.ts`, `fnb-labor-negative.spec.ts`.
 
+**Closeout (2026-12-03 Stage1 residual close):** split modes + undo/long-press move, modifier CSV + portions, Garson/PrintJob, PWA+catalog cache, CRM phone shell, password `clock-session`, X print + e-Qaimə stub; hotel PAID closed-actions. Still **AC-FNB-STAGE1 🟡** (UAT unsigned). Prior deepen closeout stands. No Scaffold ✅ / Pilot. Gate/edition unchanged. `fnb.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-11-26 native handlers):** Public Nest handlers invoke the async wrapper. Health proof is `HealthController` in `__tests__/api-health.spec.ts`. Generated health route stays deleted. No new Scaffold ✅. Pilot field stays [ ]. Gate/edition unchanged. `fnb.yaml` untouched.
 
 **Civil date labels (2026-10-30, controls 2026-10-31):** Buffet plan and forecast dates render `дд.мм.гггг` via `bakuDateDisplay`. Forecast, admin, page chrome, daily menu, and the calendar use kit `DatePicker`. Request bodies stay `YYYY-MM-DD`. No Scaffold ✅ / Pilot change.
@@ -25,21 +27,24 @@
 | AC-FNB-CEDVEL | Weekly staff cədvəl (WEEK_PERSON) | 🟡 | [ ] | ADR hotel-department-duty-schedules; `/admin/cedvel` (before Settings); COVERAGE FNB-CEDVEL-01; `fnb-rbac`; `__tests__/fnb-cedvel-catalog.spec.ts`; UAT-SMOKE FNB-CEDVEL-01 | **Out of BE rollup.** Click-cell + copy week; P2002-safe binding/week; settings collapsed; UAT open — max 🟡; PIN StaffRoster unchanged |
 | AC-FNB-RBAC | Configurable role×permission matrix + custom roles (Variant A) | 🟡 | [ ] | `fnb-rbac` + `entity-matrix` + page inventory + role-name grep + staff-provision unknown; ADR fnb-domain-permissions-and-rbac; `/admin/access` entity grid, catalog v7 | **Out of BE rollup** until field UAT; do not flip Scaffold ✅ without Pilot evidence |
 | AC-FNB-AUD | Mutation audit Layer A (HTTP belt) + Layer B enrich | 🟡 | [ ] | ADR era-mutation-audit-standard; FNB-AUD-01; kit belt + `/admin/audit`; CI fail-closed; Wave B PAY/DISCOUNT/ROOM_CHARGE/DEFER_HUB + PosShift; Wave E compound `(organizationId, createdAt)` | **Out of Scaffold BE rollup.** Belt + SCREEN + Layer B money/shift + Wave E index landed; UAT open — max 🟡; hash-chain deferred. Does not darken BE ✅. |
+| AC-FNB-STAGE1 | Stage 1 full web (fiscal route, multi-tender, EXTERNAL card, hub fiscal mirror, day-close) | 🟡 | [ ] | prompt v4; FNB-STAGE1-01; `__tests__/fiscal-route.spec.ts` + `fiscal-close-routes` + `external-card-no-bank-auth` + `closed-check-payment-actions`; hotel `settlement-pending-pay`; UAT-FNB-STAGE1 | **Out of Scaffold BE rollup.** Residual close landed (split/touch/PWA/Garson/portions/CRM/labor); UAT unsigned — **no Scaffold ✅**. Does not reopen AC-FNB-POS ✅ |
 
 **Topology note (out of BE rollup):** F&B tenant roots carry `organizationId` + kit filter (CP-TENANT-01 API). Wave 3: login/SSO JWT org + `enterSatelliteTenant` + ops `requestOrganizationId()`. SHARED F&B pool still not an AC this edition — see Fnb-Acceptance-System.
 
-**Edition / wave rollup (BE only)** = worst(Scaffold of in-scope ACs except AC-FNB-RBAC / AC-FNB-AUD / AC-FNB-CEDVEL) → **✅**.  
+**Edition / wave rollup (BE only)** = worst(Scaffold of in-scope ACs except AC-FNB-RBAC / AC-FNB-AUD / AC-FNB-CEDVEL / AC-FNB-STAGE1) → **✅**.  
 Do not call this table «product readiness».
 
 AC-FNB-RBAC is 🟡 (Variant A shipped; field UAT open) and stays **out of Scaffold BE rollup**.
 AC-FNB-AUD is 🟡 (belt + `/admin/audit` SCREEN + Wave B money/shift Layer B + Wave E compound index; UAT open; hash-chain deferred) and stays **out of Scaffold BE rollup**.
 AC-FNB-CEDVEL is 🟡 (WEEK_PERSON `/admin/cedvel`; UAT open) and stays **out of Scaffold BE rollup**.
+AC-FNB-STAGE1 is 🟡 (Stage1 v4 API/SCREEN; residual engineering closed; UAT open) and stays **out of Scaffold BE rollup**.
 
 ### Residual register
 
 | AC | Residual | Severity | Status |
 |----|----------|----------|--------|
 | Pilot lab / field | UAT signoff / customer | Out of BE plan | Owned by UI/lab plan |
+| AC-FNB-STAGE1 | Signed UAT-FNB-STAGE1 + applied migrations; live CRM / e-Qaimə S2S / hotel kit fiscal deepen | Out of BE rollup | API/SCREEN until signoff; see `era-fnb-pos/doc/FNB-STAGE1-TODO.md` |
 | (no TENANT AC) | SHARED F&B pool | Out of BE rollup | Wave 3 request tenant code; topology note only — not an AC this edition |
 | AC-FNB-RBAC | Field UAT / SHOW | Out of BE rollup | SCREEN until signoff |
 | (no AC) | Edition / hall preset / hotel mode split + owner upgrade (FNB-09 / FNB-10) | Out of BE rollup | API: unit tests `fnb-rbac.spec.ts` (edition resolve, preset clamp, metered kitchen; `hotelMode=false` on `fnb` stays `fnb`), orch `fnb-edition.service.spec.ts` + `kafe-foundation.spec.ts`; UAT step open |
@@ -54,6 +59,11 @@ AC-FNB-CEDVEL is 🟡 (WEEK_PERSON `/admin/cedvel`; UAT open) and stays **out of
 | Suite | AC |
 |-------|----|
 | `era-fnb-pos/__tests__/fnb-pos-negative.spec.ts` | AC-FNB-POS |
+| `era-fnb-pos/__tests__/fiscal-route.spec.ts` | AC-FNB-STAGE1 |
+| `era-fnb-pos/__tests__/fiscal-close-routes.spec.ts` | AC-FNB-STAGE1 |
+| `era-fnb-pos/__tests__/external-card-no-bank-auth.spec.ts` | AC-FNB-STAGE1 |
+| `era-fnb-pos/__tests__/closed-check-payment-actions.spec.ts` | AC-FNB-STAGE1 |
+| `era-hotel-pms/__tests__/settlement-pending-pay.spec.ts` | AC-FNB-STAGE1 / HOT-CASH-02 F6.H |
 | `era-fnb-pos/__tests__/fnb-inv-negative.spec.ts` | AC-FNB-INV |
 | `era-fnb-pos/__tests__/fnb-labor-negative.spec.ts` | AC-FNB-LABOR |
 | `era-fnb-pos/__tests__/fnb-rbac.spec.ts` | AC-FNB-RBAC |

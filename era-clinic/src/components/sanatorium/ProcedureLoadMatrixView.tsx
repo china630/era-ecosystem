@@ -10,6 +10,7 @@ import {
   STAY_DAY_SLOTS,
   stayMonthSpans,
   stayMonthTitle,
+  stayWeekdayShort,
 } from "@/domain/sanatorium/stay-day-axis";
 
 export function ProcedureLoadMatrixView({
@@ -99,6 +100,17 @@ export function ProcedureLoadMatrixView({
             {days.map((ymd) => (
               <th key={ymd} className="px-0.5 py-1 text-center font-normal tabular-nums">
                 {ymd.slice(8)}
+              </th>
+            ))}
+          </tr>
+          <tr>
+            <th className="sticky left-0 z-10 w-36 bg-white px-1 py-0 text-left font-medium"> </th>
+            {days.map((ymd) => (
+              <th
+                key={`wd-${ymd}`}
+                className={`px-0.5 pb-1 text-center text-[10px] font-medium leading-none ${TEXT_MUTED_CLASS}`}
+              >
+                {stayWeekdayShort(ymd, locale)}
               </th>
             ))}
           </tr>

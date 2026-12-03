@@ -80,7 +80,7 @@ flowchart TB
 |---------|-------|------------------|
 | `SATELLITE_FB_SALE_COMPLETED` | Pay при settlement **LOCAL_CASHIER** (standalone / own cashier) | ticketId, receiptId, amountNet, paymentMethod — **GL journal** in Finance |
 | `SATELLITE_FB_SHIFT_CLOSED` | Z-close PosShift | totalSales, ticketCount — cash recon stub (retail parity) |
-| **E8** `SATELLITE_FB_STOCK_CONSUMPTION_COMPLETED` | Закрытие чека (если `STOCK_CONSUMPTION_ENABLED`) | lines[]: sku, qty — **ERP списывает** |
+| **E8** `SATELLITE_FB_STOCK_CONSUMPTION_COMPLETED` | Закрытие чека (если `FnbSetting` `stock.consumptionEnabled`) | lines[]: sku, qty — **ERP списывает** |
 | **E2** `invoice_issued` | B2B счёт на юрлицо (редко в зале) | через Finance, не блокер v1 |
 
 **Не эмитить SALE** при `HOTEL_FOLIO` / `HOTEL_HUB` — выручка идёт через hotel folio / Front Cash → night audit.

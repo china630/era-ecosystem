@@ -20,7 +20,7 @@ export class HealthController {
   return sendJson(httpRes, {
     ok: true,
     service: "era-fnb-pos",
-    pmsStub: isPmsStubMode(),
+    pmsStub: await isPmsStubMode(),
   });
 
         });

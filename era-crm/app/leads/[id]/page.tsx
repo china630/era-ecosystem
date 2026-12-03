@@ -8,10 +8,13 @@ import {
   CARD_CONTAINER_CLASS,
   CatalogField,
   Field,
+  ModalFooter,
   ModalShell,
   PRIMARY_BUTTON_CLASS,
   SECONDARY_BUTTON_CLASS,
   PageHeader,
+  showApiError,
+  showSuccess,
 } from "@era/satellite-kit/ui";
 import { bakuDateTimeDisplay } from "@era/satellite-kit/time";
 
@@ -71,7 +74,6 @@ export default function LeadDetailPage() {
   const tc = useTranslations("common");
   const tLeads = useTranslations("leads");
   const [lead, setLead] = useState<LeadDetail | null>(null);
-  const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const [warrantyOpen, setWarrantyOpen] = useState(false);
   const [warSubject, setWarSubject] = useState("");
@@ -108,6 +110,10 @@ export default function LeadDetailPage() {
   const [callTo, setCallTo] = useState("");
   const [connectionId, setConnectionId] = useState("");
   const [mergeDupId, setMergeDupId] = useState("");
+  const [mergeConfirmOpen, setMergeConfirmOpen] = useState(false);
+  const [mergeLeadOptions, setMergeLeadOptions] = useState<
+    { value: string; label: string }[]
+  >([]);
   const [fieldDefs, setFieldDefs] = useState<
     { key: string; label: string; fieldType: string; optionsJson: string }[]
   >([]);
@@ -206,7 +212,7 @@ export default function LeadDetailPage() {
         setBoardStages([]);
       }
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : "Error");
+      showApiError({ error: err instanceof Error ? err.message : tc("failed") });
     } finally {
       setLoading(false);
     }
@@ -231,10 +237,10 @@ export default function LeadDetailPage() {
     });
     const data = await res.json();
     if (!res.ok) {
-      setMessage(data.error ?? "Save failed");
+      showApiError(data, tc("saveFailed"));
       return;
     }
-    setMessage(t("customSaved"));
+    showSuccess(t("customSaved"));
     await load();
   }
 
@@ -247,7 +253,7 @@ export default function LeadDetailPage() {
     });
     const data = await res.json();
     if (!res.ok) {
-      setMessage(data.error ?? "Tag failed");
+      showApiError(data, tc("failed"));
       return;
     }
     setTagDraft("");
@@ -258,7 +264,7 @@ export default function LeadDetailPage() {
     const res = await fetch(`/api/leads/${id}/tags/${tagId}`, { method: "DELETE" });
     if (!res.ok) {
       const data = await res.json();
-      setMessage(data.error ?? "Remove tag failed");
+      showApiError(data, tc("failed"));
       return;
     }
     await load();
@@ -266,7 +272,7 @@ export default function LeadDetailPage() {
 
   async function originate() {
     if (!connectionId || !callTo.trim()) {
-      setMessage(t("callNeedConnection"));
+      showApiError({ error: t("callNeedConnection") });
       return;
     }
     const res = await fetch("/api/calls/originate", {
@@ -276,15 +282,32 @@ export default function LeadDetailPage() {
     });
     const data = await res.json();
     if (!res.ok) {
-      setMessage(data.error ?? "Originate failed");
+      showApiError(data, tc("failed"));
       return;
     }
-    setMessage(t("callQueued"));
+    showSuccess(t("callQueued"));
     await load();
   }
 
   useEffect(() => {
     void load();
+  }, [id]);
+
+  useEffect(() => {
+    fetch("/api/leads")
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        const list = Array.isArray(data) ? data : [];
+        setMergeLeadOptions(
+          list
+            .filter((row: { id: string }) => row.id !== id)
+            .map((row: { id: string; title: string; contactRef?: string }) => ({
+              value: row.id,
+              label: `${row.title}${row.contactRef ? ` · ${row.contactRef}` : ""}`,
+            })),
+        );
+      })
+      .catch(() => setMergeLeadOptions([]));
   }, [id]);
 
   async function changeStage(stage: string) {
@@ -295,10 +318,10 @@ export default function LeadDetailPage() {
     });
     const data = await res.json();
     if (!res.ok) {
-      setMessage(data.error ?? tLeads("stageChangeFailed"));
+      showApiError(data, tLeads("stageChangeFailed"));
       return;
     }
-    setMessage(t("stageUpdated"));
+    showSuccess(t("stageUpdated"));
     await load();
   }
 
@@ -310,10 +333,10 @@ export default function LeadDetailPage() {
     });
     const data = await res.json();
     if (!res.ok) {
-      setMessage(data.error ?? tLeads("stageChangeFailed"));
+      showApiError(data, tLeads("stageChangeFailed"));
       return;
     }
-    setMessage(t("stageUpdated"));
+    showSuccess(t("stageUpdated"));
     await load();
   }
 
@@ -321,34 +344,34 @@ export default function LeadDetailPage() {
     const res = await fetch(`/api/leads/${id}/convert`, { method: "POST" });
     const data = await res.json();
     if (!res.ok) {
-      setMessage(data.error ?? "Convert failed");
+      showApiError(data, tLeads("convertFailed"));
       return;
     }
-    setMessage(tLeads("converted", { id: id.slice(0, 8) }));
+    showSuccess(tLeads("converted", { id: id.slice(0, 8) }));
     await load();
   }
 
   async function mergeDuplicate() {
     const duplicateLeadId = mergeDupId.trim();
     if (!duplicateLeadId) return;
-    if (!window.confirm(t("mergeConfirm"))) return;
     const res = await fetch("/api/leads/merge", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ survivorLeadId: id, duplicateLeadId }),
     });
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      setMessage(data.error ?? "Merge failed");
+      showApiError(data, t("mergeFailed"));
       return;
     }
     setMergeDupId("");
-    setMessage(t("mergeDone"));
+    setMergeConfirmOpen(false);
+    showSuccess(t("mergeDone"));
     await load();
   }
 
   if (loading) return <p className="p-6 text-[13px]">{tc("loading")}</p>;
-  if (!lead) return <p className="p-6 text-[13px]">{message || tc("notFound")}</p>;
+  if (!lead) return <p className="p-6 text-[13px]">{tc("notFound")}</p>;
 
   return (
     <>
@@ -362,8 +385,6 @@ export default function LeadDetailPage() {
         }
       />
       <div className={`${CARD_CONTAINER_CLASS} p-6 space-y-6`}>
-        {message && <p className="text-[13px]">{message}</p>}
-
         <section>
           <h2 className="text-[13px] font-semibold uppercase text-[#7F8C8D]">
             {t("partyBlock")}
@@ -420,38 +441,26 @@ export default function LeadDetailPage() {
           <h2 className="text-[13px] font-semibold uppercase text-[#7F8C8D]">
             {t("actions")}
           </h2>
-          <div className="mt-2 flex flex-wrap gap-2">
+          <div className="mt-2 flex flex-wrap items-end gap-2">
             {boardStages.length > 0 ? (
-              <select
-                className="rounded border px-2 py-1 text-[13px]"
-                aria-label={tLeads("pipelineStage")}
+              <CatalogField
+                kind="CLOSED_MEDIUM"
+                label={tLeads("pipelineStage")}
                 value={lead.stageId ?? ""}
-                onChange={(e) => {
-                  if (e.target.value) void changePipelineStage(e.target.value);
+                onChange={(v) => {
+                  const next = String(v ?? "");
+                  if (next) void changePipelineStage(next);
                 }}
-              >
-                {!lead.stageId ? (
-                  <option value="">{lead.stage}</option>
-                ) : null}
-                {boardStages.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
+                options={boardStages.map((s) => ({ value: s.id, label: s.name }))}
+              />
             ) : (
-              <select
-                className="rounded border px-2 py-1 text-[13px]"
-                aria-label={tLeads("pipelineStage")}
+              <CatalogField
+                kind="CLOSED_SMALL"
+                label={tLeads("pipelineStage")}
                 value={lead.stage}
-                onChange={(e) => void changeStage(e.target.value)}
-              >
-                {STAGES.map((s) => (
-                  <option key={s} value={s}>
-                    {s}
-                  </option>
-                ))}
-              </select>
+                onChange={(v) => void changeStage(String(v ?? ""))}
+                options={STAGES.map((s) => ({ value: s, label: s }))}
+              />
             )}
             {lead.stage !== "WON" && lead.stage !== "LOST" && (
               <button
@@ -519,10 +528,10 @@ export default function LeadDetailPage() {
                     });
                     if (!res.ok) {
                       const data = await res.json();
-                      setMessage(data.error ?? "Payment update failed");
+                      showApiError(data, tc("failed"));
                       return;
                     }
-                    setMessage(t("paymentMarkedPaid"));
+                    showSuccess(t("paymentMarkedPaid"));
                     await load();
                   })();
                 }}
@@ -655,17 +664,19 @@ export default function LeadDetailPage() {
             </h3>
             <p className="text-xs text-[#7F8C8D]">{t("mergeHint")}</p>
             <div className="flex flex-wrap items-end gap-2">
-              <Field
+              <CatalogField
+                kind="ENTITY_REF"
                 label={t("mergeDupId")}
-                preset="shortText"
                 value={mergeDupId}
-                onChange={(e) => setMergeDupId(e.target.value)}
+                onChange={(v) => setMergeDupId(String(v ?? ""))}
+                options={mergeLeadOptions}
+                emptyLabel={t("mergePickLead")}
               />
               <button
                 type="button"
                 className={SECONDARY_BUTTON_CLASS}
                 disabled={!mergeDupId.trim()}
-                onClick={() => void mergeDuplicate()}
+                onClick={() => setMergeConfirmOpen(true)}
               >
                 {t("mergeRun")}
               </button>
@@ -818,10 +829,10 @@ export default function LeadDetailPage() {
                           });
                           if (!res.ok) {
                             const data = await res.json();
-                            setMessage(data.error ?? t("selectionStatusFailed"));
+                            showApiError(data, t("selectionStatusFailed"));
                             return;
                           }
-                          setMessage(t("selectionStatusUpdated"));
+                          showSuccess(t("selectionStatusUpdated"));
                           await load();
                         })();
                       }}
@@ -888,10 +899,10 @@ export default function LeadDetailPage() {
                         });
                         if (!res.ok) {
                           const data = await res.json();
-                          setMessage(data.error ?? t("warrantyStatusFailed"));
+                          showApiError(data, t("warrantyStatusFailed"));
                           return;
                         }
-                        setMessage(t("warrantyStatusUpdated"));
+                        showSuccess(t("warrantyStatusUpdated"));
                         await load();
                       })();
                     }}
@@ -954,11 +965,11 @@ export default function LeadDetailPage() {
                     setBusy(false);
                     if (!res.ok) {
                       const data = await res.json();
-                      setMessage(data.error ?? t("warrantyCreateFailed"));
+                      showApiError(data, t("warrantyCreateFailed"));
                       return;
                     }
                     setWarrantyOpen(false);
-                    setMessage(t("warrantyCreated"));
+                    showSuccess(t("warrantyCreated"));
                     await load();
                   })();
                 }}
@@ -1031,11 +1042,11 @@ export default function LeadDetailPage() {
                     setBusy(false);
                     if (!res.ok) {
                       const data = await res.json();
-                      setMessage(data.error ?? t("selectionItemFailed"));
+                      showApiError(data, t("selectionItemFailed"));
                       return;
                     }
                     setItemOpenFor(null);
-                    setMessage(t("selectionItemAdded"));
+                    showSuccess(t("selectionItemAdded"));
                     await load();
                   })();
                 }}
@@ -1069,6 +1080,23 @@ export default function LeadDetailPage() {
           </div>
         </ModalShell>
       ) : null}
+
+      <ModalShell
+        open={mergeConfirmOpen}
+        title={t("mergeTitle")}
+        onClose={() => setMergeConfirmOpen(false)}
+        closeLabel={tc("close")}
+        footer={
+          <ModalFooter
+            onCancel={() => setMergeConfirmOpen(false)}
+            onSubmit={() => void mergeDuplicate()}
+            submitLabel={t("mergeRun")}
+            cancelLabel={tc("cancel")}
+          />
+        }
+      >
+        <p className="text-[13px] text-[#34495E]">{t("mergeConfirm")}</p>
+      </ModalShell>
     </>
   );
 }

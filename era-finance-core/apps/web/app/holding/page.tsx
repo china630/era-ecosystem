@@ -251,10 +251,14 @@ export default function HoldingDashboardPage() {
               <thead>
                 <tr className="border-b border-[#E0E6ED]">
                   <th className="px-3 py-2 text-left font-semibold text-[#34495E]">
-                    {t("holdingReport.colOrg", { defaultValue: "Şirkət" })}
+                    {t("holdingReport.colOrg")}
                   </th>
-                  <th className="px-3 py-2 text-left font-semibold text-[#34495E]">VÖEN</th>
-                  <th className="px-3 py-2 text-right font-semibold text-[#34495E]">Cash/Bank</th>
+                  <th className="px-3 py-2 text-left font-semibold text-[#34495E]">
+                    {t("holdingReport.colVoen")}
+                  </th>
+                  <th className="px-3 py-2 text-right font-semibold text-[#34495E]">
+                    {t("holdingReport.colCashBank")}
+                  </th>
                   <th className="px-3 py-2 text-right font-semibold text-[#34495E]">AZN</th>
                 </tr>
               </thead>

@@ -18,7 +18,8 @@ export function LocaleFaqPanel({
 }) {
   return (
     <>
-      <p className="mb-4">
+      <h1 className="m-0 text-2xl font-bold text-[#34495E]">{title}</h1>
+      <p className="mb-4 mt-4">
         <Link
           href={calcWizardHref(locale, { mode: "pick" })}
           className="text-sm font-semibold text-[#2980B9] no-underline"
@@ -26,7 +27,7 @@ export function LocaleFaqPanel({
           {calcLinkLabel}
         </Link>
       </p>
-      <FaqSection title={title} items={items} />
+      <FaqSection title={locale === "ru" ? "Вопросы" : locale === "en" ? "Questions" : "Suallar"} items={items} />
     </>
   );
 }

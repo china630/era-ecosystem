@@ -1,0 +1,27 @@
+# ERA Lab Connector 0.2.0 — listeners (empty ack/framer → device defaults)
+listeners:
+  - name: mindray-hl7
+    device: mindray
+    transport: tcp-server
+    addr: "0.0.0.0:7118"
+    allow: ["10.10.50.201", "127.0.0.1"]
+  - name: finecare-tcp
+    device: finecare
+    transport: tcp-server
+    addr: "0.0.0.0:8001"
+    allow: ["10.10.50.202", "127.0.0.1"]
+  - name: finecare-udp-8001
+    device: finecare
+    transport: udp-server
+    addr: "0.0.0.0:8001"
+    allow: ["10.10.50.202", "127.0.0.1"]
+  - name: finecare-udp-20035
+    device: finecare
+    transport: udp-server
+    addr: "0.0.0.0:20035"
+    allow: ["10.10.50.202", "127.0.0.1"]
+  - name: mythic-18-tcp
+    device: mythic
+    transport: tcp-server
+    addr: "0.0.0.0:8002"
+    allow: ["10.10.50.203", "127.0.0.1"]

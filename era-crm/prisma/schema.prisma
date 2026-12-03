@@ -294,12 +294,17 @@ model User {
   role            Role      @relation(fields: [roleId], references: [id])
   status          String    @default("ACTIVE")
   isCrossSystem   Boolean   @default(false) @map("is_cross_system")
+  /// Control-plane employment id when provisioned from Orch workforce.
+  cpEmploymentId  String?   @map("cp_employment_id")
+  globalPersonId  String?   @map("global_person_id")
+  positionTitle   String?   @map("position_title")
   lastLoginAt     DateTime? @map("last_login_at")
   createdAt       DateTime  @default(now()) @map("created_at")
   ownedLeads      Lead[]
   @@unique([organizationId, login])
   @@unique([organizationId, phone])
   @@index([organizationId])
+  @@index([organizationId, cpEmploymentId])
 }
 
 enum InboxChannel {

@@ -44,6 +44,10 @@ export const PERMISSIONS = {
   TICKETS_DISCOUNT: "api:tickets.discount",
   TICKETS_VOID: "api:tickets.void",
   TICKETS_OFFLINE_REPLAY: "api:tickets.offline_replay",
+  CARD_REFUND: "api:tickets.card_refund",
+  PAYMENT_OVERRIDE: "api:tickets.payment_override",
+  CLOSED_CHECK_TENDER_CHANGE: "api:tickets.closed_tender_change",
+  TRANSFER_PAID_TO_ROOM: "api:tickets.transfer_paid_to_room",
 
   // Hotel-only (edition gate ∩ grant)
   ROOM_CHARGE: "api:tickets.room_charge",
@@ -165,6 +169,10 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
       PERMISSIONS.TICKETS_DISCOUNT,
       PERMISSIONS.TICKETS_VOID,
       PERMISSIONS.TICKETS_OFFLINE_REPLAY,
+      PERMISSIONS.CARD_REFUND,
+      PERMISSIONS.PAYMENT_OVERRIDE,
+      PERMISSIONS.CLOSED_CHECK_TENDER_CHANGE,
+      PERMISSIONS.TRANSFER_PAID_TO_ROOM,
       PERMISSIONS.MENU_SOLD_OUT,
       PERMISSIONS.SHIFTS_OPEN,
       PERMISSIONS.SHIFTS_CLOSE,
@@ -248,6 +256,8 @@ export function cashierPermissions(edition: FnbEdition): Permission[] {
     PERMISSIONS.TICKETS_DISCOUNT,
     PERMISSIONS.SHIFTS_CLOSE,
     PERMISSIONS.SCREEN_SALES,
+    PERMISSIONS.CARD_REFUND,
+    PERMISSIONS.PAYMENT_OVERRIDE,
   ];
   if (edition === "fnb") {
     return [...base, ...HOTEL_TILL_EXTRA];
@@ -429,6 +439,10 @@ export const ENTITY_ACCESS_MATRIX: {
         PERMISSIONS.TICKETS_DISCOUNT,
         PERMISSIONS.TICKETS_VOID,
         PERMISSIONS.TICKETS_OFFLINE_REPLAY,
+        PERMISSIONS.CARD_REFUND,
+        PERMISSIONS.PAYMENT_OVERRIDE,
+        PERMISSIONS.CLOSED_CHECK_TENDER_CHANGE,
+        PERMISSIONS.TRANSFER_PAID_TO_ROOM,
       ],
     },
   },

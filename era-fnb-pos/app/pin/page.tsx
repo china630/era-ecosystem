@@ -129,10 +129,25 @@ function PinForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ staffId, pin }),
       });
-      const body = (await res.json().catch(() => null)) as { error?: string } | null;
+      const body = (await res.json().catch(() => null)) as {
+        error?: string;
+        user?: { login?: string };
+      } | null;
       if (!res.ok) {
         showApiError(body, pinError(body, res.status));
         return;
+      }
+      const staffCode = body?.user?.login?.trim();
+      if (staffCode) {
+        void fetch("/api/labor/clock", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            staffCode,
+            pin,
+            eventType: "CLOCK_IN",
+          }),
+        }).catch(() => undefined);
       }
       window.location.href = "/floor";
     } finally {

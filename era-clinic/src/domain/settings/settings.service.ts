@@ -15,6 +15,16 @@ import type {
 } from "@prisma/client";
 import { parseExtraProcedureRoute } from "@/domain/sanatorium/extra-procedure-route";
 import { normalizeLaneGate, type LaneGatePolicy } from "@/domain/sanatorium/lane-gates";
+import {
+  DEFAULT_CRITICAL_PCT,
+  DEFAULT_PROCS_PER_GUEST_WEEK,
+  DEFAULT_WARN_PCT,
+  clampGuestEq,
+  clampPct,
+  clampProcsPerGuest,
+  parseGuestEqMode,
+  type CapacityGuestEqMode,
+} from "@/lib/capacity-thresholds";
 
 const DEFAULT_TENANT_CODE = "default";
 
@@ -105,6 +115,20 @@ export async function getClinicSettings() {
     hotelFolioRevenueCode: tenant.hotelFolioRevenueCode?.trim() || null,
     noShowKeepsCharge: tenant.noShowKeepsCharge !== false,
     noShowBurnsQuota: tenant.noShowBurnsQuota !== false,
+    capacityWarnPct: clampPct(
+      Number(tenant.capacityWarnPct ?? DEFAULT_WARN_PCT),
+      DEFAULT_WARN_PCT,
+    ),
+    capacityCriticalPct: clampPct(
+      Number(tenant.capacityCriticalPct ?? DEFAULT_CRITICAL_PCT),
+      DEFAULT_CRITICAL_PCT,
+    ),
+    capacityProcsPerGuestWeek: clampProcsPerGuest(
+      Number(tenant.capacityProcsPerGuestWeek ?? DEFAULT_PROCS_PER_GUEST_WEEK),
+    ),
+    capacityGuestWarnEq: clampGuestEq(tenant.capacityGuestWarnEq),
+    capacityGuestCriticalEq: clampGuestEq(tenant.capacityGuestCriticalEq),
+    capacityGuestEqMode: parseGuestEqMode(tenant.capacityGuestEqMode),
     extraProcedureRoute: parseExtraProcedureRoute(tenant.extraProcedureRoute),
     laneGate: normalizeLaneGate(tenant.laneGateJson),
     procedurePrintExtraLang:
@@ -119,6 +143,12 @@ export async function getClinicSettings() {
       );
       return resolveCpPrintLocks();
     })(),
+    labStabilityDefaultHours: tenant.labStabilityDefaultHours ?? 2,
+    labAutoPublishDefault: tenant.labAutoPublishDefault ?? false,
+    labUnreleasedArchiveDays: tenant.labUnreleasedArchiveDays ?? 30,
+    lisUnmatchedAutoArchiveDays: tenant.lisUnmatchedAutoArchiveDays ?? 7,
+    lisUnmatchedRetentionDays: tenant.lisUnmatchedRetentionDays ?? 90,
+    lisUnmatchedHighlightHours: tenant.lisUnmatchedHighlightHours ?? 24,
   };
 }
 
@@ -189,9 +219,21 @@ export async function updateClinicSettings(input: {
   hotelFolioRevenueCode?: string | null;
   noShowKeepsCharge?: boolean;
   noShowBurnsQuota?: boolean;
+  capacityWarnPct?: number;
+  capacityCriticalPct?: number;
+  capacityProcsPerGuestWeek?: number;
+  capacityGuestWarnEq?: number | null;
+  capacityGuestCriticalEq?: number | null;
+  capacityGuestEqMode?: CapacityGuestEqMode | string;
   extraProcedureRoute?: string | null;
   procedurePrintExtraLang?: string | null;
   laneGate?: LaneGatePolicy;
+  labStabilityDefaultHours?: number;
+  labAutoPublishDefault?: boolean;
+  labUnreleasedArchiveDays?: number;
+  lisUnmatchedAutoArchiveDays?: number;
+  lisUnmatchedRetentionDays?: number;
+  lisUnmatchedHighlightHours?: number;
 }) {
   // CP-ORG-PROFILE-01 Track A: ignore header branding writes when orch snapshot is cached.
   const cpLocks = await (async () => {
@@ -424,6 +466,33 @@ export async function updateClinicSettings(input: {
       ...(input.noShowBurnsQuota !== undefined
         ? { noShowBurnsQuota: input.noShowBurnsQuota }
         : {}),
+      ...(input.capacityWarnPct !== undefined
+        ? { capacityWarnPct: clampPct(Number(input.capacityWarnPct), DEFAULT_WARN_PCT) }
+        : {}),
+      ...(input.capacityCriticalPct !== undefined
+        ? {
+            capacityCriticalPct: clampPct(
+              Number(input.capacityCriticalPct),
+              DEFAULT_CRITICAL_PCT,
+            ),
+          }
+        : {}),
+      ...(input.capacityProcsPerGuestWeek !== undefined
+        ? {
+            capacityProcsPerGuestWeek: clampProcsPerGuest(
+              Number(input.capacityProcsPerGuestWeek),
+            ),
+          }
+        : {}),
+      ...(input.capacityGuestWarnEq !== undefined
+        ? { capacityGuestWarnEq: clampGuestEq(input.capacityGuestWarnEq) }
+        : {}),
+      ...(input.capacityGuestCriticalEq !== undefined
+        ? { capacityGuestCriticalEq: clampGuestEq(input.capacityGuestCriticalEq) }
+        : {}),
+      ...(input.capacityGuestEqMode !== undefined
+        ? { capacityGuestEqMode: parseGuestEqMode(input.capacityGuestEqMode) }
+        : {}),
       ...(input.extraProcedureRoute
         ? { extraProcedureRoute: parseExtraProcedureRoute(input.extraProcedureRoute) }
         : {}),
@@ -438,6 +507,49 @@ export async function updateClinicSettings(input: {
               input.procedurePrintExtraLang === "en"
                 ? input.procedurePrintExtraLang
                 : null,
+          }
+        : {}),
+      ...(input.labStabilityDefaultHours != null
+        ? {
+            labStabilityDefaultHours: Math.min(
+              720,
+              Math.max(0, Math.floor(input.labStabilityDefaultHours)),
+            ),
+          }
+        : {}),
+      ...(input.labAutoPublishDefault != null
+        ? { labAutoPublishDefault: Boolean(input.labAutoPublishDefault) }
+        : {}),
+      ...(input.labUnreleasedArchiveDays != null
+        ? {
+            labUnreleasedArchiveDays: Math.min(
+              365,
+              Math.max(1, Math.floor(input.labUnreleasedArchiveDays)),
+            ),
+          }
+        : {}),
+      ...(input.lisUnmatchedAutoArchiveDays != null
+        ? {
+            lisUnmatchedAutoArchiveDays: Math.min(
+              365,
+              Math.max(1, Math.floor(input.lisUnmatchedAutoArchiveDays)),
+            ),
+          }
+        : {}),
+      ...(input.lisUnmatchedRetentionDays != null
+        ? {
+            lisUnmatchedRetentionDays: Math.min(
+              365,
+              Math.max(1, Math.floor(input.lisUnmatchedRetentionDays)),
+            ),
+          }
+        : {}),
+      ...(input.lisUnmatchedHighlightHours != null
+        ? {
+            lisUnmatchedHighlightHours: Math.min(
+              720,
+              Math.max(1, Math.floor(input.lisUnmatchedHighlightHours)),
+            ),
           }
         : {}),
     },

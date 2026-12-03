@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Name=ERA Lab Connector
+Comment=ERA Clinic LIS laboratory connector
+# The Exec line includes %u to pass the URL to the application
+Exec=/usr/local/bin/era-lab-connector.exe %u
+Terminal=false
+Type=Application
+Icon=era-lab-connector.exe
+Categories=Utility;
+StartupWMClass=era-lab-connector.exe
+
+ 

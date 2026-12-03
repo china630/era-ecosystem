@@ -16,4 +16,4 @@ Related: [clinic-paid-diagnostics-from-episode.md](./clinic-paid-diagnostics-fro
 - A later paid prescribe of the same code does not create a second order. It keeps the existing row and, when that row is not in the package and not yet settled, writes the catalog price onto it.
 - Price and which packages include the code stay catalog and package data. No service code is special-cased in the branch.
 
-Reception day sheets live at `/reception/nurse-sheets`, not on the nurse board. The slice is explicit: all desk staff, one person, or one procedure type.
+Reception day sheets live at `/reception/nurse-sheets`, not on the nurse board. The desk shows nurses with sessions and/or a duty-roster home cabin for the date; print is per selected person (or one procedure sheet), not a naked “print everyone” control.

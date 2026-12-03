@@ -88,6 +88,8 @@ export default async function PrintPatientAssignmentsPage({
         <thead>
           <tr className="border-b border-black">
             <th className="p-1 text-left">{printLabel(lang, "procedureName")}</th>
+            <th className="p-1 text-left">{printLabel(lang, "status")}</th>
+            <th className="p-1 text-left">{printLabel(lang, "inPackage")}</th>
             <th className="p-1 text-left">{printLabel(lang, "assigned")}</th>
             <th className="p-1 text-left">{printLabel(lang, "completed")}</th>
             <th className="p-1 text-left">{printLabel(lang, "time")}</th>
@@ -98,7 +100,7 @@ export default async function PrintPatientAssignmentsPage({
         <tbody>
           {data.rows.length === 0 ? (
             <tr>
-              <td className="p-1" colSpan={6}>
+              <td className="p-1" colSpan={8}>
                 {printLabel(lang, "episodeSummaryEmpty")}
               </td>
             </tr>
@@ -107,7 +109,13 @@ export default async function PrintPatientAssignmentsPage({
               <tr key={row.id} className="border-b border-neutral-300 align-top">
                 <td className="p-1">
                   <div>{row.name}</div>
-                  <div className="text-neutral-600">{row.code}</div>
+                  <div className="text-neutral-600">{row.code} · {row.kind}</div>
+                </td>
+                <td className="p-1">{row.status}</td>
+                <td className="p-1">
+                  {row.inPackage
+                    ? printLabel(lang, "inPackageYes")
+                    : printLabel(lang, "inPackageNo")}
                 </td>
                 <td className="p-1">{row.assigned}</td>
                 <td className="p-1">{row.completed}</td>
@@ -120,7 +128,9 @@ export default async function PrintPatientAssignmentsPage({
             ))
           )}
           <tr>
-            <td className="p-1 font-semibold">{printLabel(lang, "total")}</td>
+            <td className="p-1 font-semibold" colSpan={3}>
+              {printLabel(lang, "total")}
+            </td>
             <td className="p-1 font-semibold">{data.totals.assigned}</td>
             <td className="p-1 font-semibold">{data.totals.completed}</td>
             <td className="p-1" />

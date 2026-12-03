@@ -39,7 +39,7 @@ PMS bridge (ready): [era-hotel-pms/doc/DELIVERY.md](../../era-hotel-pms/doc/DELI
 
 - [x] FB-08 Split bill — `POST /api/tickets/{id}/split` + UI checkboxes on `/orders`
 - [x] FB-09 Calendar → ticket — `POST /api/reservations/{id}/open-ticket` on `/calendar`
-- [x] FB-10 E8 consumption → ERP — `STOCK_CONSUMPTION_ENABLED=true` + `SATELLITE_FB_STOCK_CONSUMPTION_COMPLETED`
+- [x] FB-10 E8 consumption → ERP — `FnbSetting` `stock.consumptionEnabled` + `SATELLITE_FB_STOCK_CONSUMPTION_COMPLETED`
 - [x] KKM adapter + mock — `src/lib/kkm/`; vendor NBC/Cybernet = separate driver when hardware available
 - [x] i18n en/ru/az — `next-intl` + `messages/{en,ru,az}.json`
 - [x] FB-08 Manager discount — `POST /api/tickets/{id}/discount` + UI on `/orders`

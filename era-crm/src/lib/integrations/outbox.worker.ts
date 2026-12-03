@@ -205,7 +205,8 @@ async function startBullMqOnly(url: string): Promise<void> {
     await queue.add(
       "drain",
       {},
-      { repeat: { every: 2000 }, removeOnComplete: true, removeOnFail: 50 },
+      // BullMQ typings omit `repeat` on JobsOptions in this version; runtime accepts it.
+      { repeat: { every: 2000 }, removeOnComplete: true, removeOnFail: 50 } as never,
     );
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const _worker = new Worker(

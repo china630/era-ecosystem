@@ -40,6 +40,9 @@ const createSchema = z.object({
   sortOrder: z.number().int().optional(),
   active: z.boolean().optional(),
   packageOnly: z.boolean().optional(),
+  stabilityHours: z.number().int().min(0).max(720).nullable().optional(),
+  autoPublish: z.boolean().nullable().optional(),
+  fulfillRequiredCodes: z.array(z.string().min(1)).nullable().optional(),
 });
 
 @Controller()

@@ -17,6 +17,8 @@ export function SiteLocaleLinks({ locale }: { locale: Locale }) {
   const pathname = usePathname() ?? `/${locale}`;
   const bare = stripLocalePrefix(pathname);
   const onUnprefixedCalc = bare === "/calc" || bare.startsWith("/calc/");
+  const onLocaleCalculator =
+    bare === "/calculator" || bare.startsWith("/calculator/");
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const listId = useId();
@@ -49,7 +51,7 @@ export function SiteLocaleLinks({ locale }: { locale: Locale }) {
       >
         {locale.toUpperCase()}
         <ChevronDown
-          className={`h-3.5 w-3.5 text-[#7F8C8D] transition-transform ${open ? "rotate-180" : ""}`}
+          className={`h-3.5 w-3.5 text-[#5A6A75] transition-transform ${open ? "rotate-180" : ""}`}
           aria-hidden
         />
       </button>
@@ -60,7 +62,12 @@ export function SiteLocaleLinks({ locale }: { locale: Locale }) {
           className="absolute right-0 z-50 mt-1 min-w-[4.5rem] list-none rounded-xl border border-[#D5DADF] bg-white p-1 shadow-md"
         >
           {SITE_LOCALES.map((loc) => {
-            const href = onUnprefixedCalc ? "/calc" : swapLocaleInPath(pathname, loc);
+            const q =
+              typeof window !== "undefined" ? window.location.search : "";
+            const href =
+              onUnprefixedCalc || onLocaleCalculator
+                ? `/${loc}/calculator${q}`
+                : swapLocaleInPath(pathname, loc);
             const active = loc === locale;
             return (
               <li key={loc} role="option" aria-selected={active}>
@@ -73,11 +80,12 @@ export function SiteLocaleLinks({ locale }: { locale: Locale }) {
                   onClick={(e) => {
                     setLocaleCookie(loc);
                     setOpen(false);
-                    if (onUnprefixedCalc && loc !== locale) {
+                    if (
+                      (onUnprefixedCalc || onLocaleCalculator) &&
+                      loc !== locale
+                    ) {
                       e.preventDefault();
-                      const q =
-                        typeof window !== "undefined" ? window.location.search : "";
-                      window.location.assign(`/calc${q}`);
+                      window.location.assign(`/${loc}/calculator${q}`);
                     }
                   }}
                 >

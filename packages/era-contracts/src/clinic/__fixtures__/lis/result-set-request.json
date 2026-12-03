@@ -1,0 +1,27 @@
+{
+  "idempotencyKey": "b3f1synfixture0001",
+  "deviceId": "ldev_syn_fixture_001",
+  "profileVersion": 1,
+  "kind": "patient",
+  "barcode": "0000123455",
+  "deviceSampleId": "10",
+  "observedAt": "2026-12-02T08:41:10+04:00",
+  "receivedAt": "2026-12-02T04:41:12Z",
+  "match": { "specimenId": "lsp_syn_fixture_001", "labOrderId": "lbo_syn_fixture_001", "method": "BARCODE" },
+  "lines": [
+    {
+      "deviceCode": "GLU",
+      "analyteCode": "GLUCOSE",
+      "value": "5.8",
+      "unit": "mmol/L",
+      "refMin": "3.9",
+      "refMax": "6.1",
+      "flag": "NORMAL",
+      "deviceFlags": []
+    }
+  ],
+  "rules": [{ "rule": "deviceFlagHold", "outcome": "PASS" }],
+  "approval": null,
+  "sendMode": "AUTO_SEND",
+  "raw": { "sha256": "ab12", "protocol": "HL7v2.3.1", "includeRaw": false }
+}

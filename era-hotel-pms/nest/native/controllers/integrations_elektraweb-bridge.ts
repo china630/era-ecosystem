@@ -48,6 +48,21 @@ export class IntegrationsElektrawebBridgeController {
     const summary = await ingestElektrawebBridgeEnvelope(auth, envelope);
     return sendJson(httpRes, summary);
   } catch (err) {
+    if (
+      err instanceof Error &&
+      (err.name === "ElektrawebBridgeDisabledError" ||
+        (err as { code?: string }).code === "ELEKTRAWEB_BRIDGE_DISABLED")
+    ) {
+      return sendJson(
+        httpRes,
+        {
+          error: err.message,
+          code: "ELEKTRAWEB_BRIDGE_DISABLED",
+          retryable: false,
+        },
+        503,
+      );
+    }
     if (err instanceof Error && err.message.includes('HOTELID mismatch')) {
       return sendJson(httpRes, { error: err.message }, 409);
     }

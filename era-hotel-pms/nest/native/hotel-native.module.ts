@@ -372,6 +372,7 @@ import { SettlementPendingController } from "./controllers/settlement_pending";
 import { SettlementPendingBasketPayController } from "./controllers/settlement_pending_basket_pay";
 import { SettlementPendingSummaryController } from "./controllers/settlement_pending_summary";
 import { SettlementPendingIdPayController } from "./controllers/settlement_pending__id_pay";
+import { SettlementPendingIdClosedActionsController } from "./controllers/settlement_pending__id_closed-actions";
 import { SettlementPendingIdVoidController } from "./controllers/settlement_pending__id_void";
 import { SpaPlacesController } from "./controllers/spa_places";
 import { SpaSlotsController } from "./controllers/spa_slots";
@@ -772,6 +773,7 @@ import { StayMobilityRoutesController } from "./controllers/stay_mobility_routes
     SettlementPendingBasketPayController,
     SettlementPendingSummaryController,
     SettlementPendingIdPayController,
+    SettlementPendingIdClosedActionsController,
     SettlementPendingIdVoidController,
     SpaPlacesController,
     SpaSlotsController,

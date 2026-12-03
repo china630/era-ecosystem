@@ -33,7 +33,7 @@ export function packageAssignMissReasonText(
   opts?: { hitAttemptCap?: boolean },
 ): string {
   if (opts?.hitAttemptCap) return t("packageAssignMissBusy");
-  if (reason === "no_staff") return t("packageAssignMissNoStaff");
+  if (reason === "no_staff" || reason === "staff_missing") return t("packageAssignMissNoStaff");
   if (reason === "staff_busy") return t("packageAssignMissStaffBusy");
   if (reason === "cabin_sex") return t("packageAssignMissCabinSex");
   if (reason === "no_cabin" || reason === "cabin_busy") return t("packageAssignMissNoCabin");
@@ -122,30 +122,49 @@ export function buildPackageAssignMissToastLines(
   t: ToastT,
 ): string[] {
   if (!misses?.length) return [];
-  type Acc = { name: string; count: number; reason: string };
+  type Acc = {
+    name: string;
+    count: number;
+    reasonKey: string | undefined;
+    staffName: string;
+    hitAttemptCap: boolean;
+  };
   const groups = new Map<string, Acc>();
   for (const miss of misses) {
     const name = miss.procedureName || miss.procedureCode || "—";
     const code = miss.procedureCode || name;
-    const reasonText = packageAssignMissReasonText(miss.reason, (key) => t(key, { count: 0, name: "" }), {
+    // Same stay-horizon story as the outcome panel — one toast line per SKU.
+    const reasonFamily =
+      miss.reason === "no_slot" || miss.reason === "no_day" ? "horizon" : (miss.reason ?? "");
+    const key = `${code}\0${reasonFamily}\0${miss.hitAttemptCap === true ? "1" : "0"}\0${miss.staffName?.trim() ?? ""}`;
+    const prev = groups.get(key);
+    if (prev) {
+      prev.count += 1;
+      if (miss.reason === "no_day" && prev.reasonKey === "no_slot") prev.reasonKey = "no_day";
+      continue;
+    }
+    groups.set(key, {
+      name,
+      count: 1,
+      reasonKey: miss.reason,
+      staffName: miss.staffName?.trim() ?? "",
       hitAttemptCap: miss.hitAttemptCap === true,
     });
-    const reason = miss.staffName?.trim()
+  }
+  return [...groups.values()].map((row) => {
+    const reasonText = packageAssignMissReasonText(row.reasonKey, (key) => t(key, { count: 0, name: "" }), {
+      hitAttemptCap: row.hitAttemptCap,
+    });
+    const reason = row.staffName
       ? t("packageAssignMissNamed", {
           count: 0,
-          name: miss.staffName.trim(),
+          name: row.staffName,
           date: "",
           reason: reasonText,
         })
       : reasonText;
-    const key = `${code}\0${miss.reason ?? ""}\0${miss.hitAttemptCap === true ? "1" : "0"}\0${miss.staffName?.trim() ?? ""}`;
-    const prev = groups.get(key);
-    if (prev) prev.count += 1;
-    else groups.set(key, { name, count: 1, reason });
-  }
-  return [...groups.values()].map((row) =>
-    t("packageAssignNotPlacedLine", { count: row.count, name: row.name, reason: row.reason }),
-  );
+    return t("packageAssignNotPlacedLine", { count: row.count, name: row.name, reason });
+  });
 }
 
 /**

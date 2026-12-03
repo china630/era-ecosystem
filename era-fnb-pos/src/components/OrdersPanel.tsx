@@ -10,6 +10,9 @@ import { CheckLines } from "@/components/CheckLines";
 import { SlipTape, type SlipCopy } from "@/components/SlipTape";
 import { fnbCan } from "@/lib/auth/permission-check";
 import { PERMISSIONS } from "@/lib/auth/permissions";
+import { FnbApiError } from "@/lib/api/client";
+import { deferTicketToHub, fireTicket, payTicket } from "@/lib/api/tickets";
+import TicketPaymentsPanel from "@/components/TicketPaymentsPanel";
 
 type TicketLine = {
   id: string;
@@ -39,6 +42,7 @@ type Ticket = {
   dayNo?: number | null;
   totalAzn: string | number;
   discountPercent?: string | number;
+  covers?: number | null;
   serviceChannel?: string | null;
   walkInLabel?: string | null;
   beoId?: string | null;
@@ -84,6 +88,7 @@ export default function OrdersPanel() {
   const [settlementEnabled, setSettlementEnabled] = useState(false);
   const [hasKds, setHasKds] = useState(false);
   const [canPay, setCanPay] = useState<boolean | null>(null);
+  const [fiscalRoute, setFiscalRoute] = useState<string | null>(null);
   const [canDiscount, setCanDiscount] = useState<boolean | null>(null);
   const [cashReceived, setCashReceived] = useState("");
   const [payMethods, setPayMethods] = useState<Array<{ code: string; label: string }>>([
@@ -112,6 +117,12 @@ export default function OrdersPanel() {
   } | null>(null);
 
   useEffect(() => {
+    void fetch("/api/admin/fiscal-context")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (typeof d?.fiscalRoute === "string") setFiscalRoute(d.fiscalRoute);
+      })
+      .catch(() => undefined);
     void fetch("/api/payment-methods")
       .then((r) => (r.ok ? r.json() : null))
       .then((body) => {
@@ -234,16 +245,15 @@ export default function OrdersPanel() {
     };
   }, [hotelMode, selected?.roomChargeReservationId]);
 
-  async function fireTicket() {
+  async function fireTicketToKitchen() {
     if (!selected) return;
-    const res = await fetch(`/api/tickets/${selected.id}/fire`, { method: "POST" });
-    const data = await res.json();
-    if (!res.ok) {
-      showApiError(data, "Fire failed");
-      return;
+    try {
+      const { data } = await fireTicket(selected.id);
+      showSuccess(`Fired ${data.firedCount ?? 0} line(s) to kitchen`);
+      await load();
+    } catch (err) {
+      showApiError(err instanceof FnbApiError ? err.body : { error: "Fire failed" }, "Fire failed");
     }
-    showSuccess(`Fired ${data.firedCount} line(s) to kitchen`);
-    await load();
   }
 
   async function pay(method: string, extra?: { limitHolderId?: string }) {
@@ -261,17 +271,25 @@ export default function OrdersPanel() {
       return;
     }
     const paidDay = selected.dayNo ?? null;
-    const res = await fetch(`/api/tickets/${selected.id}/pay`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        method,
-        ...(method === "CASH" ? { cashTendered: got } : {}),
-        ...(method === "CARD" && bankTerminalId ? { bankTerminalId } : {}),
-        ...(extra?.limitHolderId ? { limitHolderId: extra.limitHolderId } : {}),
-      }),
-    }).catch(() => null);
-    if (!res || (!res.ok && typeof navigator !== "undefined" && !navigator.onLine)) {
+    const payBody = {
+      method,
+      ...(method === "CASH" ? { cashTendered: got } : {}),
+      ...(method === "CARD" && bankTerminalId ? { bankTerminalId } : {}),
+      ...(extra?.limitHolderId ? { limitHolderId: extra.limitHolderId } : {}),
+    };
+    let data: Awaited<ReturnType<typeof payTicket>>["data"] | null = null;
+    let payFailedOffline = false;
+    try {
+      const result = await payTicket(selected.id, payBody);
+      data = result.data;
+    } catch (err) {
+      if (err instanceof FnbApiError) {
+        data = err.body as typeof data;
+      } else {
+        payFailedOffline = true;
+      }
+    }
+    if (payFailedOffline) {
       window.dispatchEvent(
         new CustomEvent("era-fnb-offline", {
           detail: {
@@ -284,18 +302,17 @@ export default function OrdersPanel() {
       showApiError({ error: t("queuedOffline") });
       return;
     }
-    const data = await res.json();
-    if (!res.ok) {
-      if (data.code === "SHIFT_REQUIRED") {
+    if (!data || (data.error && data.amount == null)) {
+      if (data?.code === "SHIFT_REQUIRED") {
         showApiError({ error: tf("shiftRequired") });
         return;
       }
       showApiError(
-        data.error === "Nothing to pay"
+        data?.error === "Nothing to pay"
           ? { error: t("nothingToPay") }
-          : data.error === "Cash tendered is less than the check"
+          : data?.error === "Cash tendered is less than the check"
             ? { error: tf("cashShort") }
-            : data,
+            : data ?? { error: tc("failed") },
         tc("failed"),
       );
       return;
@@ -325,7 +342,7 @@ export default function OrdersPanel() {
         : null,
     });
     window.dispatchEvent(new Event("era-fnb-shift-refresh"));
-    if (data.slip) setSlip(data.slip);
+    if (data.slip) setSlip(data.slip as SlipCopy);
     setCashReceived("");
     setSelectedId(null);
     await load();
@@ -333,15 +350,14 @@ export default function OrdersPanel() {
 
   async function deferToHub() {
     if (!selected) return;
-    const res = await fetch(`/api/tickets/${selected.id}/defer-to-hub`, { method: "POST" });
-    const data = await res.json();
-    if (!res.ok) {
-      showApiError(data, t("deferFailed"));
-      return;
+    try {
+      await deferTicketToHub(selected.id);
+      showSuccess(t("deferSuccess"));
+      setSelectedId(null);
+      await load();
+    } catch (err) {
+      showApiError(err instanceof FnbApiError ? err.body : { error: t("deferFailed") }, t("deferFailed"));
     }
-    showSuccess(t("deferSuccess"));
-    setSelectedId(null);
-    await load();
   }
 
   async function searchInHouseGuests() {
@@ -731,7 +747,7 @@ export default function OrdersPanel() {
               <button
                 type="button"
                 className="rounded bg-[#2980B9] px-3 py-1.5 text-sm text-white"
-                onClick={() => void fireTicket()}
+                onClick={() => void fireTicketToKitchen()}
               >
                 {t("fireKitchen")}
               </button>
@@ -754,15 +770,17 @@ export default function OrdersPanel() {
                 >
                   {t("sendToReception")}
                 </button>
-              ) : canPay ? (
+              ) : canPay && selected ? (
                 <div className="flex w-full shrink-0 flex-col items-end gap-2">
-                  <div className="flex flex-wrap justify-end gap-2">
-                  {selected ? (
+                  <div className="flex w-full flex-col gap-2">
                     <button
                       type="button"
-                      className="rounded border px-3 py-1.5 text-sm"
+                      className="min-h-14 self-end rounded border px-3 py-1.5 text-sm"
                       onClick={() => {
-                        const gross = selected.lines.reduce((sum, line) => sum + line.qty * Number(line.unitPriceAzn), 0);
+                        const gross = selected.lines.reduce(
+                          (sum, line) => sum + line.qty * Number(line.unitPriceAzn),
+                          0,
+                        );
                         const total = Number(selected.totalAzn) || 0;
                         setSlip({
                           kind: "PRECHECK",
@@ -783,67 +801,62 @@ export default function OrdersPanel() {
                     >
                       {slips("precheck")}
                     </button>
-                  ) : null}
-                  {payMethods.map((row) => {
-                    const tone =
-                      row.code === "CASH"
-                        ? "bg-[#27AE60]"
-                        : row.code === "CARD"
-                          ? "bg-[#16A085]"
-                          : "bg-[#2980B9]";
-                    const label =
-                      row.code === "CASH"
-                        ? t("payCash")
-                        : row.code === "CARD"
-                          ? t("payCard")
-                          : row.code === "TRANSFER"
-                            ? t("payTransfer")
-                            : row.label;
-                    return (
-                      <button
-                        key={row.code}
-                        type="button"
-                        className={`rounded ${tone} px-3 py-1.5 text-sm text-white`}
-                        onClick={() => void pay(row.code)}
-                      >
-                        {label}
-                      </button>
-                    );
-                  })}
-                  {hallMode && (mayLimit || mayIkram) ? (
-                    <>
-                      {mayLimit ? (
-                      <CatalogField
-                        kind="SEARCHABLE"
-                        label={t("pickHolder")}
-                        options={holders.map((row) => ({
-                          value: row.id,
-                          label: `${row.displayName} · ${row.availableAzn.toFixed(2)}`,
-                        }))}
-                        value={holderId}
-                        onChange={(next) => setHolderId(String(next ?? ""))}
-                      />
-                      ) : null}
-                      {mayLimit ? (
-                      <button
-                        type="button"
-                        className="rounded bg-[#6C3483] px-3 py-1.5 text-sm text-white"
-                        onClick={() => void pay("LIMIT", { limitHolderId: holderId })}
-                      >
-                        {t("payLimit")}
-                      </button>
-                      ) : null}
-                      {mayIkram ? (
-                      <button
-                        type="button"
-                        className="rounded bg-[#7F8C8D] px-3 py-1.5 text-sm text-white"
-                        onClick={() => void pay("IKRAM")}
-                      >
-                        {t("payIkram")}
-                      </button>
-                      ) : null}
-                    </>
-                  ) : null}
+                    {hallMode && (mayLimit || mayIkram) ? (
+                      <div className="flex flex-wrap justify-end gap-2">
+                        {mayLimit ? (
+                          <CatalogField
+                            kind="SEARCHABLE"
+                            label={t("pickHolder")}
+                            options={holders.map((row) => ({
+                              value: row.id,
+                              label: `${row.displayName} · ${row.availableAzn.toFixed(2)}`,
+                            }))}
+                            value={holderId}
+                            onChange={(next) => setHolderId(String(next ?? ""))}
+                          />
+                        ) : null}
+                        {mayLimit ? (
+                          <button
+                            type="button"
+                            className="min-h-14 rounded bg-[#6C3483] px-3 py-1.5 text-sm text-white"
+                            onClick={() => void pay("LIMIT", { limitHolderId: holderId })}
+                          >
+                            {t("payLimit")}
+                          </button>
+                        ) : null}
+                        {mayIkram ? (
+                          <button
+                            type="button"
+                            className="min-h-14 rounded bg-[#7F8C8D] px-3 py-1.5 text-sm text-white"
+                            onClick={() => void pay("IKRAM")}
+                          >
+                            {t("payIkram")}
+                          </button>
+                        ) : null}
+                      </div>
+                    ) : null}
+                    <TicketPaymentsPanel
+                      ticketId={selected.id}
+                      dueAzn={Number(selected.totalAzn) || 0}
+                      canPay={!!canPay}
+                      fiscalRoute={
+                        fiscalRoute ??
+                        (deferWalkInToHub ? "VIA_HOTEL_HUB" : "DIRECT")
+                      }
+                      guestCount={Math.max(1, Number(selected.covers) || 1)}
+                      serviceChannel={selected.serviceChannel ?? null}
+                      onSplit={() => void load()}
+                      onPaid={(result) => {
+                        setLastPaid({
+                          dayNo: selected.dayNo ?? null,
+                          amount: Number(result?.amount ?? selected.totalAzn) || 0,
+                          change: null,
+                        });
+                        if (result?.slip) setSlip(result.slip as SlipCopy);
+                        void load();
+                      }}
+                      onRefresh={() => void load()}
+                    />
                   </div>
                 </div>
               ) : null}

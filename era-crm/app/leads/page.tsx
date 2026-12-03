@@ -7,15 +7,19 @@ import { useTranslations } from "next-intl";
 import {
   CARD_CONTAINER_CLASS,
   CatalogField,
+  DatePicker,
+  EraListFilterBar,
   Field,
   FieldRow,
-  FieldSelect,
   FORM_STACK_CLASS,
   ModalFooter,
   ModalShell,
   PRIMARY_BUTTON_CLASS,
+  SECONDARY_BUTTON_CLASS,
   VoenLookupField,
   PageHeader,
+  showApiError,
+  showSuccess,
   type CatalogOption,
 } from "@era/satellite-kit/ui";
 import { bakuDateTimeDisplay } from "@era/satellite-kit/time";
@@ -92,6 +96,13 @@ const FALLBACK_PROSPECT: CatalogOption[] = [
 
 const createLeadFormId = "crm-create-lead-form";
 
+function formatAznAmount(value: string | number | null | undefined): string | null {
+  if (value == null || value === "") return null;
+  const n = typeof value === "number" ? value : Number(value);
+  if (Number.isNaN(n)) return null;
+  return `${n.toLocaleString("en-US", { maximumFractionDigits: 0 })} AZN`;
+}
+
 function PipelineFallback() {
   const t = useTranslations("leads");
   return <p className="p-6 text-[13px]">{t("loadingPipeline")}</p>;
@@ -116,7 +127,6 @@ function LeadsPipelineContent() {
   const [myLeadsOnly, setMyLeadsOnly] = useState(false);
   const [prospectFilter, setProspectFilter] = useState("");
   const [loading, setLoading] = useState(true);
-  const [message, setMessage] = useState("");
   const [prefillNotice, setPrefillNotice] = useState("");
   const [showCreate, setShowCreate] = useState(false);
 
@@ -159,11 +169,14 @@ function LeadsPipelineContent() {
       if (prospect) params.set("prospectType", prospect);
       const qs = params.toString();
       const res = await fetch(`/api/leads${qs ? `?${qs}` : ""}`);
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Failed to load leads");
-      setLeads(data);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showApiError(data, t("loadFailed"));
+        return;
+      }
+      setLeads(Array.isArray(data) ? data : []);
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : "Error");
+      showApiError({ error: err instanceof Error ? err.message : t("loadFailed") });
     } finally {
       setLoading(false);
     }
@@ -247,13 +260,12 @@ function LeadsPipelineContent() {
     const data = await res.json();
     if (res.ok && data.globalPersonId) {
       setFormGlobalPersonId(data.globalPersonId);
-      setMessage(t("finLinked"));
+      showSuccess(t("finLinked"));
     }
   }
 
   async function createLead() {
     setCreating(true);
-    setMessage("");
     try {
       const body: Record<string, unknown> = {
         title: formTitle.trim() || formCompanyName.trim() || formPhone.trim(),
@@ -278,7 +290,7 @@ function LeadsPipelineContent() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Create failed");
-      setMessage(t("leadCreated", { id: data.id.slice(0, 8) }));
+      showSuccess(t("leadCreated", { id: data.id.slice(0, 8) }));
       setShowCreate(false);
       setFormTitle("");
       setFormTaxId("");
@@ -293,47 +305,48 @@ function LeadsPipelineContent() {
       setFormGlobalPersonId(null);
       await loadLeads(myLeadsOnly, prospectFilter);
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : "Error");
+      showApiError({ error: err instanceof Error ? err.message : t("createFailed") });
     } finally {
       setCreating(false);
     }
   }
 
   async function convertLead(id: string) {
-    setMessage("");
     try {
       const res = await fetch(`/api/leads/${id}/convert`, { method: "POST" });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Convert failed");
-      setMessage(t("converted", { id: id.slice(0, 8) }));
+      showSuccess(t("converted", { id: id.slice(0, 8) }));
       await loadLeads(myLeadsOnly, prospectFilter);
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : "Error");
+      showApiError({ error: err instanceof Error ? err.message : t("convertFailed") });
     }
   }
 
   async function scheduleFollowUp(leadId: string, nextContactAt: string) {
     if (!nextContactAt) return;
-    setMessage("");
     try {
+      const iso = nextContactAt.includes("T")
+        ? new Date(nextContactAt).toISOString()
+        : new Date(`${nextContactAt}T12:00:00`).toISOString();
       const res = await fetch(`/api/leads/${leadId}/follow-up`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          nextContactAt: new Date(nextContactAt).toISOString(),
-        }),
+        body: JSON.stringify({ nextContactAt: iso }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Follow-up failed");
-      setMessage(t("followUpScheduled", { id: leadId.slice(0, 8) }));
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showApiError(data, t("followUpFailed"));
+        return;
+      }
+      showSuccess(t("followUpScheduled", { id: leadId.slice(0, 8) }));
       await loadLeads(myLeadsOnly, prospectFilter);
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : "Error");
+      showApiError({ error: err instanceof Error ? err.message : t("followUpFailed") });
     }
   }
 
   async function scheduleFollowUpBusinessDays(leadId: string, days: number) {
-    setMessage("");
     try {
       const res = await fetch(`/api/leads/${leadId}/follow-up`, {
         method: "PATCH",
@@ -343,44 +356,51 @@ function LeadsPipelineContent() {
           fromDate: new Date().toISOString(),
         }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Follow-up failed");
-      setMessage(t("followUpScheduled", { id: leadId.slice(0, 8) }));
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showApiError(data, t("followUpFailed"));
+        return;
+      }
+      showSuccess(t("followUpScheduled", { id: leadId.slice(0, 8) }));
       await loadLeads(myLeadsOnly, prospectFilter);
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : "Error");
+      showApiError({ error: err instanceof Error ? err.message : t("followUpFailed") });
     }
   }
 
   async function assignLead(id: string, ownerId: string) {
-    setMessage("");
     try {
       const res = await fetch(`/api/leads/${id}/assign`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ownerId: ownerId || null }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Assign failed");
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showApiError(data, t("assignFailed"));
+        return;
+      }
       await loadLeads(myLeadsOnly, prospectFilter);
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : "Error");
+      showApiError({ error: err instanceof Error ? err.message : t("assignFailed") });
     }
   }
 
   async function moveToPipelineStage(leadId: string, stageId: string) {
-    setMessage("");
     try {
       const res = await fetch(`/api/leads/${leadId}/stage`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ stageId }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Stage update failed");
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showApiError(data, t("stageFailed"));
+        return;
+      }
       await loadLeads(myLeadsOnly, prospectFilter);
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : "Error");
+      showApiError({ error: err instanceof Error ? err.message : t("stageFailed") });
     }
   }
 
@@ -419,48 +439,56 @@ function LeadsPipelineContent() {
             >
               {t("createLead")}
             </button>
-            <Link href="/visits" className={PRIMARY_BUTTON_CLASS}>
+            <Link href="/visits" className={SECONDARY_BUTTON_CLASS}>
               {t("visits")}
             </Link>
-            <Link href="/inbox" className={PRIMARY_BUTTON_CLASS}>
+            <Link href="/inbox" className={SECONDARY_BUTTON_CLASS}>
               {t("inbox")}
             </Link>
-            <Link href="/" className={PRIMARY_BUTTON_CLASS}>
+            <Link href="/" className={SECONDARY_BUTTON_CLASS}>
               {tNav("home")}
             </Link>
           </div>
         }
       />
-      <div className={`${CARD_CONTAINER_CLASS} p-6 space-y-4`}>
-        <div className="flex flex-wrap items-center gap-4 text-[13px]">
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={myLeadsOnly}
-              onChange={(e) => setMyLeadsOnly(e.target.checked)}
-            />
-            {t("myLeads")}
-            {session && (
-              <span className="text-[#7F8C8D]">({session.fullName})</span>
-            )}
-          </label>
-          <label className="flex items-center gap-2">
-            {t("prospectFilter")}
-            <select
-              className="rounded border px-2 py-1"
-              value={prospectFilter}
-              onChange={(e) => setProspectFilter(e.target.value)}
-            >
-              <option value="">{tc("all")}</option>
-              <option value="CUSTOMER">{t("prospectCustomer")}</option>
-              <option value="PARTNER">{t("prospectPartner")}</option>
-              <option value="OTHER">{t("prospectOther")}</option>
-            </select>
-          </label>
-        </div>
+      <div className={`${CARD_CONTAINER_CLASS} space-y-4 p-6`}>
+        <EraListFilterBar
+          resetLabel={tc("filterReset")}
+          onReset={() => {
+            setMyLeadsOnly(false);
+            setProspectFilter("");
+            void loadLeads(false, "");
+          }}
+        >
+          <CatalogField
+            kind="CLOSED_SMALL"
+            label={t("myLeads")}
+            value={myLeadsOnly ? "1" : ""}
+            onChange={(v) => {
+              const mine = String(v ?? "") === "1";
+              setMyLeadsOnly(mine);
+              void loadLeads(mine, prospectFilter);
+            }}
+            options={[
+              { value: "1", label: session?.fullName ? `${t("myLeads")} (${session.fullName})` : t("myLeads") },
+            ]}
+            emptyLabel={tc("all")}
+          />
+          <CatalogField
+            kind="CLOSED_SMALL"
+            label={t("prospectFilter")}
+            value={prospectFilter}
+            onChange={(v) => {
+              const next = String(v ?? "");
+              setProspectFilter(next);
+              void loadLeads(myLeadsOnly, next);
+            }}
+            options={prospectOptions}
+            emptyLabel={tc("all")}
+          />
+        </EraListFilterBar>
 
         {loading && <p className="text-[13px]">{tc("loading")}</p>}
-        {message && <p className="text-[13px]">{message}</p>}
         {prefillNotice && (
           <p className="text-[13px] text-[#2980B9]">{prefillNotice}</p>
         )}
@@ -488,17 +516,18 @@ function LeadsPipelineContent() {
               void createLead();
             }}
           >
-            <FieldSelect
+            <CatalogField
+              kind="CLOSED_SMALL"
               label={t("partyKind")}
-              preset="selectWide"
               value={formPartyKind}
-              onChange={(e) =>
-                setFormPartyKind(e.target.value as "INDIVIDUAL" | "LEGAL_ENTITY")
+              onChange={(v) =>
+                setFormPartyKind(String(v) as "INDIVIDUAL" | "LEGAL_ENTITY")
               }
-            >
-              <option value="LEGAL_ENTITY">{t("legalEntity")}</option>
-              <option value="INDIVIDUAL">{t("individual")}</option>
-            </FieldSelect>
+              options={[
+                { value: "LEGAL_ENTITY", label: t("legalEntity") },
+                { value: "INDIVIDUAL", label: t("individual") },
+              ]}
+            />
             <Field
               label={tc("name")}
               preset="shortText"
@@ -547,7 +576,7 @@ function LeadsPipelineContent() {
             {formPartyKind === "INDIVIDUAL" && (
               <div className="flex gap-2 items-end">
                 <Field
-                  label="FIN"
+                  label={t("fin")}
                   preset="fin"
                   className="flex-1"
                   value={formFin}
@@ -597,6 +626,20 @@ function LeadsPipelineContent() {
           </form>
         </ModalShell>
 
+        {!loading && leads.length === 0 ? (
+          <div className="rounded border border-dashed border-[#BDC3C7] bg-[#F8F9FA] p-8 text-center">
+            <p className="text-[15px] font-medium text-[#34495E]">{t("pipelineEmptyTitle")}</p>
+            <p className="mt-1 text-[13px] text-[#7F8C8D]">{t("pipelineEmptyHint")}</p>
+            <button
+              type="button"
+              className={`${PRIMARY_BUTTON_CLASS} mt-4`}
+              onClick={() => setShowCreate(true)}
+            >
+              {t("createLead")}
+            </button>
+          </div>
+        ) : null}
+
         <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-6">
           {grouped.map(({ key, label, items, pipelineStageId }) => (
             <div key={key} className="rounded border p-3">
@@ -604,35 +647,48 @@ function LeadsPipelineContent() {
                 {label} ({items.length})
               </h3>
               <ul className="mt-2 space-y-2">
-                {items.map((lead) => (
-                  <li key={lead.id} className="rounded bg-[#F8F9FA] p-2 text-[12px]">
+                {items.length === 0 ? (
+                  <li className="rounded border border-dashed border-[#ECF0F1] px-2 py-3 text-center text-[11px] text-[#95A5A6]">
+                    {t("columnEmpty")}
+                  </li>
+                ) : null}
+                {items.map((lead) => {
+                  const amountLabel = formatAznAmount(lead.estimatedAmount);
+                  return (
+                  <li key={lead.id} className="rounded border border-[#ECF0F1] bg-[#F8F9FA] p-2.5 text-[12px] shadow-sm">
                     <Link
                       href={`/leads/${lead.id}`}
                       className="font-medium text-[#2980B9] hover:underline"
                     >
                       {lead.title}
                     </Link>
+                    {(lead.companyName || lead.contactRef) && (
+                      <div className="mt-1.5 space-y-0.5 text-[11px] text-[#7F8C8D]">
+                        {lead.companyName ? (
+                          <div className="font-medium text-[#34495E]">{lead.companyName}</div>
+                        ) : null}
+                        {lead.contactRef ? (
+                          <div>{t("contactPhone")}: {lead.contactRef}</div>
+                        ) : null}
+                      </div>
+                    )}
                     {boardStages && boardStages.length > 1 ? (
-                      <label className="mt-1 block text-[11px]">
-                        {t("pipelineStage")}
-                        <select
-                          className="mt-0.5 block w-full rounded border px-1 py-0.5"
+                      <div className="mt-1">
+                        <CatalogField
+                          kind="CLOSED_MEDIUM"
+                          label={t("pipelineStage")}
                           value={lead.stageId ?? pipelineStageId ?? ""}
-                          onChange={(e) => {
-                            if (e.target.value) {
-                              void moveToPipelineStage(lead.id, e.target.value);
-                            }
+                          onChange={(v) => {
+                            const next = String(v ?? "");
+                            if (next) void moveToPipelineStage(lead.id, next);
                           }}
-                        >
-                          {boardStages.map((s) => (
-                            <option key={s.id} value={s.id}>
-                              {s.name}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
+                          options={boardStages.map((s) => ({
+                            value: s.id,
+                            label: s.name,
+                          }))}
+                        />
+                      </div>
                     ) : null}
-                    <div className="text-[#7F8C8D]">{lead.contactRef}</div>
                     {lead.taxId && (
                       <div className="text-[11px] text-[#7F8C8D]">
                         VÖEN: {lead.taxId}
@@ -644,28 +700,31 @@ function LeadsPipelineContent() {
                     {lead.activitySector && (
                       <div className="text-[11px]">{lead.activitySector}</div>
                     )}
-                    {lead.owner && (
-                      <div className="text-[11px] text-[#7F8C8D]">
-                        {t("owner")}: {lead.owner.fullName}
-                      </div>
-                    )}
-                    {canAssign && (
-                      <label className="mt-1 block text-[11px]">
-                        {t("assign")}
-                        <select
-                          className="mt-0.5 block w-full rounded border px-1 py-0.5"
+                    <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px]">
+                      {lead.owner ? (
+                        <span className="text-[#7F8C8D]">
+                          {t("owner")}: <span className="text-[#34495E]">{lead.owner.fullName}</span>
+                        </span>
+                      ) : null}
+                      {amountLabel ? (
+                        <span className="font-medium text-[#27AE60]">{amountLabel}</span>
+                      ) : null}
+                    </div>
+                    {canAssign ? (
+                      <div className="mt-1">
+                        <CatalogField
+                          kind="ENTITY_REF"
+                          label={t("assign")}
                           value={lead.ownerId ?? ""}
-                          onChange={(e) => assignLead(lead.id, e.target.value)}
-                        >
-                          <option value="">{t("unassigned")}</option>
-                          {agents.map((agent) => (
-                            <option key={agent.id} value={agent.id}>
-                              {agent.fullName}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                    )}
+                          onChange={(v) => void assignLead(lead.id, String(v ?? ""))}
+                          options={agents.map((agent) => ({
+                            value: agent.id,
+                            label: agent.fullName,
+                          }))}
+                          emptyLabel={t("unassigned")}
+                        />
+                      </div>
+                    ) : null}
                     {lead.nextContactAt && (
                       <div className="text-[11px] text-[#E67E22]">
                         {t("next")}: {bakuDateTimeDisplay(lead.nextContactAt)}
@@ -673,18 +732,17 @@ function LeadsPipelineContent() {
                     )}
                     {lead.stage !== "WON" && lead.stage !== "LOST" && (
                       <>
-                        <label className="mt-1 block text-[11px]">
-                          {t("followUp")}
-                          <input
-                            type="datetime-local"
-                            className="mt-0.5 block w-full rounded border px-1 py-0.5"
-                            onChange={(e) => {
-                              if (e.target.value) {
-                                void scheduleFollowUp(lead.id, e.target.value);
-                              }
+                        <div className="mt-1">
+                          <DatePicker
+                            label={t("followUp")}
+                            value=""
+                            onChange={(iso) => {
+                              if (iso) void scheduleFollowUp(lead.id, iso);
                             }}
+                            placeholder={t("followUpDatePlaceholder")}
+                            fluid
                           />
-                        </label>
+                        </div>
                         <div className="mt-1 flex flex-wrap gap-1">
                           {[1, 3, 5].map((d) => (
                             <button
@@ -709,7 +767,8 @@ function LeadsPipelineContent() {
                       </>
                     )}
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             </div>
           ))}

@@ -9,6 +9,14 @@ const isPublic = jest.fn();
 const resolveMode = jest.fn();
 const resolvePolicy = jest.fn();
 
+jest.mock("@/lib/prisma", () => ({
+  prisma: {
+    fnbSetting: {
+      findFirst: jest.fn().mockResolvedValue(null),
+    },
+  },
+}));
+
 jest.mock("@/lib/request-organization", () => ({
   requestOrganizationId: () => "fnb-org",
 }));
@@ -57,7 +65,6 @@ describe("resolveHotelOrganizationId", () => {
 describe("resolvePmsBaseUrl", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    process.env.FB_POS_PMS_STUB = "";
     resolveMode.mockResolvedValue({ parentOrgId: null });
     resolvePolicy.mockResolvedValue({ hubOrganizationId: null });
     isDocker.mockReturnValue(true);

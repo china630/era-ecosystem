@@ -91,7 +91,37 @@
     "name": "Ad",
     "cancel": "Ləğv et",
     "check": "Yoxla",
-    "notFound": "Tapılmadı"
+    "notFound": "Tapılmadı",
+    "search": "Axtar",
+    "status": "Status",
+    "failed": "Alınmadı",
+    "loadError": "Yüklənmədi",
+    "saveFailed": "Saxlama alınmadı",
+    "filterReset": "Sıfırla",
+    "required": "Tələb olunur",
+    "busy": "…",
+    "dash": "—",
+    "close": "Bağla"
+  },
+  "adminUsers": {
+    "title": "İstifadəçilər",
+    "subtitle": "Yerli personal və botlar — login, rol, status",
+    "createUser": "İstifadəçi yarat",
+    "editUser": "Redaktə et",
+    "login": "Login",
+    "fullName": "Ad Soyad",
+    "role": "Rol",
+    "password": "Şifrə",
+    "passwordOptional": "Yeni şifrə (istəyə bağlı)",
+    "allRoles": "Bütün rollar",
+    "allStatuses": "Bütün statuslar",
+    "statusActive": "Aktiv",
+    "statusDisabled": "Deaktiv",
+    "empty": "Hələ istifadəçi yoxdur — agent və ya bot login yaradın.",
+    "userCreated": "İstifadəçi {login} yaradıldı",
+    "userUpdated": "İstifadəçi {login} yeniləndi",
+    "workforceLocked": "Ad və şifrə workforce provision-dan gəlir.",
+    "emptyCta": "İstifadəçi yarat"
   },
   "nav": {
     "home": "Əsas",
@@ -108,7 +138,8 @@
     "unsorted": "Sıralanmamış",
     "parties": "Şirkətlər",
     "customFields": "Sahələr",
-    "pipelines": "Hunilər"
+    "pipelines": "Hunilər",
+    "users": "İstifadəçilər"
   },
   "leads": {
     "title": "ERA CRM Field",
@@ -150,7 +181,22 @@
     "finLinked": "MDM ilə bağlandı",
     "pipelineBack": "Pipeline-a qayıt",
     "pipelineStage": "Mərhələ",
-    "stageChangeFailed": "Mərhələni dəyişmək alınmadı"
+    "stageChangeFailed": "Mərhələni dəyişmək alınmadı",
+    "pipelineEmptyTitle": "Pipelinedə lead yoxdur",
+    "pipelineEmptyHint": "İlk leadi yaradın və ya kanalları qoşun.",
+    "columnEmpty": "Bu mərhələdə lead yoxdur",
+    "loadFailed": "Leadlər yüklənmədi",
+    "createFailed": "Lead yaradılmadı",
+    "convertFailed": "Konvertasiya alınmadı",
+    "followUpFailed": "Follow-up alınmadı",
+    "assignFailed": "Təyinat alınmadı",
+    "stageFailed": "Mərhələ yenilənmədi",
+    "fin": "FIN",
+    "followUpDatePlaceholder": "gg.aa.iiii",
+    "mergeFailed": "Birləşdirmə alınmadı",
+    "mergePickLead": "Dublikat lead seçin",
+    "channel": "Kanal",
+    "mergeHint": "Bu lead qalır. Ziyarət, zəng və tapşırıqları köçürmək üçün dublikatı seçin — dublikat silinəcək."
   },
   "leadCard": {
     "subtitle": "Mərhələ: {stage}",
@@ -208,8 +254,8 @@
     "selectionItemAdded": "Element əlavə olundu",
     "selectionItemFailed": "Element əlavə olunmadı",
     "mergeTitle": "Dublikatı birləşdir",
-    "mergeHint": "Bu lid qalır. Dublikat lid id-sini daxil edin — vizitlər, zənglər, tapşırıqlar köçürülür, dublikat silinir.",
-    "mergeDupId": "Dublikat lid id",
+    "mergeHint": "Bu lead qalır. Ziyarət, zəng və tapşırıqları köçürmək üçün dublikatı seçin — dublikat silinəcək.",
+    "mergeDupId": "Dublikat lead",
     "mergeRun": "Bu lidə birləşdir",
     "mergeConfirm": "Dublikatı bu lidə birləşdirək? Dublikat silinəcək.",
     "mergeDone": "Lidlər birləşdirildi",
@@ -230,7 +276,9 @@
     "paymentLink": "Ödəniş linki",
     "paymentNone": "Link yoxdur",
     "paymentMarkPaid": "Ödənilib işarələ",
-    "paymentMarkedPaid": "Ödənilib işarələndi"
+    "paymentMarkedPaid": "Ödənilib işarələndi",
+    "mergeFailed": "Birləşdirmə alınmadı",
+    "mergePickLead": "Dublikat lead seçin"
   },
   "customFields": {
     "adminTitle": "Əlavə sahələr",
@@ -264,7 +312,16 @@
     "email": "Email",
     "companyId": "Şirkət id (istəyə bağlı)",
     "emptyCompanies": "Şirkət yoxdur",
-    "emptyContacts": "Kontakt yoxdur"
+    "emptyContacts": "Kontakt yoxdur",
+    "emptyTitle": "Hələ şirkət və kontakt yoxdur",
+    "emptyHint": "Şirkət və kontakt əlavə edin — onlar lead və vizitlərlə bağlanır.",
+    "companyLink": "Şirkət",
+    "companyOptional": "Şirkət yoxdur",
+    "loadFailed": "Tərəflər yüklənmədi",
+    "addCompany": "Şirkət əlavə et",
+    "addContact": "Kontakt əlavə et",
+    "companyCreated": "Şirkət yaradıldı",
+    "contactCreated": "Kontakt yaradıldı"
   },
   "import": {
     "title": "Prospect import",
@@ -296,19 +353,28 @@
     "selectLeadError": "Lead seçin",
     "logged": "Vizit qeydə alındı — hadisə göndərildi {title}",
     "recent": "Son vizitlər",
-    "empty": "Hələ vizit qeyd olunmayıb."
+    "empty": "Hələ vizit qeyd olunmayıb.",
+    "emptyTitle": "Sahə viziti qeydə alınmayıb",
+    "emptyHint": "Açıq lead üçün vizit qeyd edin.",
+    "loadFailed": "Vizitlər yüklənmədi",
+    "logFailed": "Vizit yazılmadı",
+    "allLeads": "Bütün leadlər",
+    "addressPlaceholder": "Bakı, Nizami küç. 12",
+    "latPlaceholder": "40.4093",
+    "lngPlaceholder": "49.8671",
+    "notesPlaceholder": "Sahə viziti qeydləri"
   },
   "inbox": {
     "title": "Kanal inbox",
-    "subtitle": "C2 — WA/IG metadata stub (canlı mesajlaşma yoxdur)",
+    "subtitle": "Kanal söhbətləri",
     "pipeline": "Pipeline",
-    "newThread": "Yeni thread stub",
+    "newThread": "Yeni thread",
     "channel": "Kanal",
     "contactRef": "Kontakt ref",
     "preview": "Önizləmə",
-    "addThread": "Thread stub əlavə et",
+    "addThread": "Thread əlavə et",
     "contactRequired": "Kontakt ref tələb olunur",
-    "threadCreated": "Thread stub yaradıldı (yalnız metadata)",
+    "threadCreated": "Thread yaradıldı",
     "threads": "Threadlər",
     "empty": "Hələ inbox thread yoxdur.",
     "linked": "bağlı",
@@ -322,13 +388,26 @@
     "send": "Göndər",
     "leadCard": "Lid",
     "status": "Status",
-    "selectConversation": "Söhbət seçin"
+    "selectConversation": "Söhbət seçin",
+    "emptyRailTitle": "Hələ söhbət yoxdur",
+    "emptyRailHint": "WhatsApp, Instagram və ya telefoniyanı İnteqrasiyalarda qoşun.",
+    "connectIntegrations": "İnteqrasiyalara keç",
+    "loading": "Inbox yüklənir…",
+    "loadFailed": "Söhbətlər yüklənmədi",
+    "loadMessagesFailed": "Mesajlar yüklənmədi",
+    "sendFailed": "Göndərmə alınmadı",
+    "linkFilter": "Lead bağlantısı",
+    "linkedOnly": "Bağlı",
+    "unlinkedOnly": "Bağlı deyil"
   },
   "adminSettings": {
     "title": "CRM parametrləri",
     "subtitle": "UI playbook + MDM VÖEN lookup",
     "leads": "Leads",
     "customFieldsLink": "Sahələr",
+    "usersLink": "İstifadəçilər",
+    "accessLink": "Giriş hüquqları",
+    "integrationsLink": "İnteqrasiyalar",
     "teamName": "Komanda adı",
     "voenLookup": "VÖEN lookup",
     "lookup": "Axtar",
@@ -344,18 +423,30 @@
     "createPromotion": "Promo kod yarat",
     "promotionPercent": "Promo faiz",
     "bookingOffsetDays": "Booking gecikməsi (gün)",
-    "convertSaved": "Konversiya parametrləri saxlanıldı"
+    "convertSaved": "Konversiya parametrləri saxlanıldı",
+    "teamLocalDefault": "Sahə komandası",
+    "teamLocalHint": "Komanda adı yalnız yerli UI etiketi (API-yə yazılmır)."
   },
   "unsorted": {
     "title": "Sıralanmamış lidlər",
     "subtitle": "Qəbul et, bağla və ya rədd et",
     "pipeline": "Pipeline",
     "empty": "Sıralanmamış lid yoxdur",
+    "emptyTitle": "Sıralanmamış növbə boşdur",
+    "emptyHint": "Kanal draftları qəbul edilənə qədər burada görünür.",
+    "ctaIntegrations": "Kanalları qoş",
+    "ctaInbox": "Inbox aç",
     "accept": "Qəbul et",
     "reject": "Rədd et",
     "link": "Lidə bağla",
     "linkTarget": "Hədəf lid id",
-    "linkTargetPlaceholder": "Birləşdiriləcək lid id"
+    "linkTargetPlaceholder": "Birləşdiriləcək lid id",
+    "loadFailed": "Sıralanmamış yüklənmədi",
+    "channel": "Kanal",
+    "lead": "Lead",
+    "accepted": "Pipeline-a qəbul edildi",
+    "rejected": "Rədd edildi",
+    "linked": "Leadə bağlandı"
   },
   "auth": {
     "loginFailed": "Giriş uğursuz oldu",
@@ -391,13 +482,21 @@
     "col_admin": "Admin",
     "entity_lead": "Lid",
     "entity_inbox": "Gələnlər",
+    "entity_conversation": "Söhbətlər",
+    "entity_call": "Zənglər",
+    "entity_task": "Tapşırıqlar",
     "entity_visit": "Vizit",
     "entity_lookup": "Siyahılar",
     "entity_users": "İstifadəçilər",
+    "entity_reports": "Hesabatlar",
     "entity_pipeline": "Borucuq",
+    "entity_integrations": "İnteqrasiyalar",
     "entity_access": "Giriş",
+    "entity_staff_users": "Personal",
     "title": "Rollar və giriş",
     "subtitle": "Rol paketləri və onların verdiyi ekranlar və əməliyyatlar",
+    "manageUsers": "İstifadəçiləri idarə et",
+    "manageUsersHint": "Agent və botları İstifadəçilər ekranında yaradın, sonra burada rol təyin edin.",
     "loading": "Yüklənir…",
     "loadFailed": "Rolları yükləmək mümkün olmadı",
     "saveFailed": "Yadda saxlamaq mümkün olmadı",
@@ -433,6 +532,7 @@
       "screen_inbox": "Gələnlər qutusu",
       "screen_visits": "Vizitlər",
       "screen_admin_access": "Giriş hüquqları ekranı",
+      "screen_admin_users": "İstifadəçilər ekranı",
       "api_leads_read": "Lidlərə bax",
       "api_leads_write": "Lid yarat və redaktə et",
       "api_leads_stage": "Mərhələni dəyiş",
@@ -449,7 +549,9 @@
       "admin_import": "Lid idxalı",
       "admin_pipeline": "Qıf qaydaları və ayarlar",
       "admin_access_manage": "Rolları və girişi idarə et"
-    }
+    },
+    "readOnlyHint": "Yalnız baxış — redaktə üçün Access manage lazımdır.",
+    "deleteConfirm": "{code} rolunu silmək? Geri qaytarılmır."
   },
   "adminLinks": {
     "title": "İnteqrasiya əlaqələri",
@@ -534,12 +636,23 @@
     "periodStart": "Dövr başlanğıcı (YYYY-MM-DD)",
     "periodEnd": "Dövr sonu (YYYY-MM-DD)",
     "target": "Hədəf WON sayı",
-    "goalsEmpty": "Məqsəd yoxdur"
+    "goalsEmpty": "Məqsəd yoxdur",
+    "chartNoData": "Hələ huni datası yoxdur — leadlər hərəkət etdikdə sütunlar dolacaq.",
+    "loadFailed": "Hesabatlar yüklənmədi",
+    "goalCreated": "Hədəf yaradıldı",
+    "datePlaceholder": "gg.aa.iiii"
   },
   "callsRealtime": {
     "incoming": "Gələn zəng",
     "unknown": "Naməlum nömrə",
     "openLead": "Lidi aç",
     "dismiss": "Bağla"
+  },
+  "notifications": {
+    "bellAria": "Bildirişlər",
+    "title": "Bildirişlər",
+    "empty": "Bildiriş yoxdur",
+    "markAll": "Hamısını oxunmuş et",
+    "close": "Bağla"
   }
 }

@@ -8,7 +8,8 @@ cd /app
 if [ "${SKIP_PRISMA_MIGRATE:-0}" != "1" ] && [ -f prisma/schema.prisma ]; then
   if command -v psql >/dev/null 2>&1 && [ -f ./scripts/docker-migrate-deploy.mjs ]; then
     if ! node ./scripts/docker-migrate-deploy.mjs; then
-      echo "[entrypoint] WARN: docker-migrate-deploy failed" >&2
+      echo "[entrypoint] docker-migrate-deploy failed — aborting container start" >&2
+      exit 1
     fi
   fi
   if [ "$RUN_SEED" = "true" ]; then

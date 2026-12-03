@@ -141,6 +141,6 @@ These are open per PRD but deliberately excluded from the milestone count above 
 ## Verification
 
 - Delivery count: `node scripts/delivery-readiness.mjs` → Finance **10 / 0 / 100%** (milestones only).
-- i18n gate: `npm run i18n:audit` in `era-finance-core` (RU/AZ required).
+- i18n gates: `npm run i18n:audit` (RU/AZ `t()` keys) + `npm run i18n:parity` (RU ≡ AZ ≡ EN leaves). Rebuild: `npm run i18n:rebuild`. Generated `packages/i18n/src/generated/{az,ru,en}-translation.ts`; web loads AZ static, RU/EN lazy. DB overrides ru/az only (skip fetch when UI is `en`).
 - Coverage rows: [docs/COVERAGE_MATRIX.md](../../docs/COVERAGE_MATRIX.md) — FIN-01…FIN-04, FC-FX-*, FC-DH-*, FIN-HR-*, FIN-CP-MDM-01.
 - Pre-release: [docs/deploy/PRE-RELEASE-CHECKLIST.md](../docs/deploy/PRE-RELEASE-CHECKLIST.md).

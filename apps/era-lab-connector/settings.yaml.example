@@ -1,0 +1,19 @@
+version: 1
+language: az
+timezone: Asia/Baku
+autostart: false
+startMinimized: false
+era:
+  enabled: false
+  apiUrl: ""
+idRule:
+  digits: 6
+  acceptPrefix: true
+paths:
+  dataDir: ""
+  logDir: ""
+  exportDir: ""
+service:
+  # bcrypt:$2a$... only — never store plaintext. Empty = no PIN.
+  servicePin: ""
+listPageSize: 25

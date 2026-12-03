@@ -145,7 +145,11 @@ export function CalcPageView({
               <Link href="/pricing" className="text-sm font-medium text-[#34495E] no-underline">
                 {pricingLabel}
               </Link>
-              <Link href="/calc" className={`${SECONDARY_BUTTON_CLASS} text-xs text-[#2980B9] no-underline`} aria-current="page">
+              <Link
+                href={`/${locale}/calculator?mode=build`}
+                className={`${SECONDARY_BUTTON_CLASS} text-xs text-[#2980B9] no-underline`}
+                aria-current="page"
+              >
                 {copy.nav}
               </Link>
               <a href={appUrl("/login")} className="text-sm font-medium text-[#34495E] no-underline">
@@ -169,7 +173,7 @@ export function CalcPageView({
         ) : (
           <>
             <div className="mt-6 flex flex-wrap items-center gap-2">
-              <span className="text-[12px] font-semibold uppercase tracking-wide text-[#7F8C8D]">{copy.presets}</span>
+              <span className="text-[12px] font-semibold uppercase tracking-wide text-[#5A6A75]">{copy.presets}</span>
               {PRESETS.map((id) => (
                 <button
                   key={id}
@@ -183,7 +187,7 @@ export function CalcPageView({
               ))}
               <button
                 type="button"
-                className="rounded-full px-3 py-1.5 text-[13px] font-semibold text-[#7F8C8D] underline"
+                className="rounded-full px-3 py-1.5 text-[13px] font-semibold text-[#5A6A75] underline"
                 onClick={() => patch(emptyCalcState())}
               >
                 {copy.reset}
@@ -192,27 +196,17 @@ export function CalcPageView({
 
             <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
               <div id="calc-form" className="space-y-4">
-                <CoreSection
+                <CalcExpertSections
                   copy={copy}
                   ui={ui}
                   catalog={catalog}
                   snapshot={snapshot}
                   state={state}
                   covered={covered}
-                  onChange={patch}
-                />
-                <SatellitesSection
-                  copy={copy}
-                  ui={ui}
-                  catalog={catalog}
-                  snapshot={snapshot}
-                  state={state}
                   active={active}
-                  covered={covered}
                   onChange={patch}
+                  usageInDetails
                 />
-                <AddonsSection copy={copy} ui={ui} catalog={catalog} snapshot={snapshot} state={state} onChange={patch} />
-                <UsageSection copy={copy} state={state} onChange={patch} />
               </div>
               <QuoteCard
                 copy={copy}
@@ -259,7 +253,67 @@ export function CalcPageView({
   return <LandingPageShell>{body}</LandingPageShell>;
 }
 
-function CoreSection({
+export function CalcExpertSections({
+  copy,
+  ui,
+  catalog,
+  snapshot,
+  state,
+  covered,
+  active,
+  onChange,
+  usageInDetails = false,
+}: {
+  copy: CalcCopy;
+  ui: PricingStorefrontUiCopy;
+  catalog: QuoteCatalog;
+  snapshot: PublicPricingResponse;
+  state: CalcState;
+  covered: Set<string>;
+  active: Set<string>;
+  onChange: (next: CalcState) => void;
+  usageInDetails?: boolean;
+}) {
+  return (
+    <>
+      <CoreSection
+        copy={copy}
+        ui={ui}
+        catalog={catalog}
+        snapshot={snapshot}
+        state={state}
+        covered={covered}
+        onChange={onChange}
+      />
+      <SatellitesSection
+        copy={copy}
+        ui={ui}
+        catalog={catalog}
+        snapshot={snapshot}
+        state={state}
+        active={active}
+        covered={covered}
+        onChange={onChange}
+      />
+      <AddonsSection copy={copy} ui={ui} catalog={catalog} snapshot={snapshot} state={state} onChange={onChange} />
+      {usageInDetails ? (
+        <details className="rounded-2xl border border-[#D5DADF] bg-white p-4 shadow-sm md:p-5">
+          <summary className="cursor-pointer text-lg font-bold tracking-tight text-[#34495E]">
+            {copy.usageTitle}
+          </summary>
+          <p className="mt-1 text-[13px] leading-relaxed text-[#5A6A75]">{copy.usageIntro}</p>
+          <div className="mt-4">
+            <UsageSection copy={copy} state={state} onChange={onChange} bare />
+          </div>
+        </details>
+      ) : (
+        <UsageSection copy={copy} state={state} onChange={onChange} />
+      )}
+    </>
+  );
+}
+
+export function CoreSection({
   copy,
   ui,
   catalog,
@@ -362,7 +416,7 @@ function CoreSection({
   );
 }
 
-function SatellitesSection({
+export function SatellitesSection({
   copy,
   ui,
   catalog,
@@ -481,7 +535,7 @@ function SatellitesSection({
   );
 }
 
-function AddonsSection({
+export function AddonsSection({
   copy,
   ui,
   catalog,
@@ -534,7 +588,7 @@ function AddonsSection({
       ) : null}
       <div className="mt-3 rounded-2xl border border-[#D5DADF] p-3">
         <p className="m-0 text-[13px] font-semibold text-[#34495E]">{copy.workforce}</p>
-        <p className="mt-1 text-[12px] text-[#7F8C8D]">{copy.workforceHint}</p>
+        <p className="mt-1 text-[12px] text-[#5A6A75]">{copy.workforceHint}</p>
         <RadioRow
           label={copy.workforce}
           none={copy.none}
@@ -584,18 +638,19 @@ function AddonsSection({
   );
 }
 
-function UsageSection({
+export function UsageSection({
   copy,
   state,
   onChange,
+  bare = false,
 }: {
   copy: CalcCopy;
   state: CalcState;
   onChange: (next: CalcState) => void;
+  bare?: boolean;
 }) {
   const set = (partial: Partial<CalcState>) => onChange({ ...state, ...partial });
-  return (
-    <Section id="calc-usage" title={copy.usageTitle} intro={copy.usageIntro}>
+  const grid = (
       <div className="grid gap-4 sm:grid-cols-2">
         <Qty label={copy.erpLogins} hint={copy.erpHint} value={state.erpLogins} min={0} max={500} onChange={(erpLogins) => set({ erpLogins })} />
         <Qty label={copy.legalEntities} value={state.legalEntities} min={1} max={100} onChange={(legalEntities) => set({ legalEntities })} />
@@ -614,6 +669,11 @@ function UsageSection({
         <Qty label={copy.tradeBuyers} value={state.tradeCreditBuyers} min={0} max={100000} onChange={(tradeCreditBuyers) => set({ tradeCreditBuyers })} />
         <Qty label={copy.tradeEnrich} value={state.tradeCreditEnrich} min={0} max={100000} onChange={(tradeCreditEnrich) => set({ tradeCreditEnrich })} />
       </div>
+  );
+  if (bare) return grid;
+  return (
+    <Section id="calc-usage" title={copy.usageTitle} intro={copy.usageIntro}>
+      {grid}
     </Section>
   );
 }
@@ -673,14 +733,14 @@ function QuoteCard({
             if (rows.length === 0) return null;
             return (
               <div key={group}>
-                <p className="m-0 text-[11px] font-semibold uppercase tracking-wide text-[#7F8C8D]">{groupLabel[group]}</p>
+                <p className="m-0 text-[11px] font-semibold uppercase tracking-wide text-[#5A6A75]">{groupLabel[group]}</p>
                 <ul className="m-0 mt-1 list-none space-y-1 p-0">
                   {rows.map((line) => (
                     <li key={line.id} className="flex items-start justify-between gap-3 text-[13px]">
                       <span className="text-[#34495E]">
                         {lineLabel(line, copy, ui)}
                         {line.kind === "bundle" && line.listAzn != null && line.listAzn > line.amountAzn ? (
-                          <span className="mt-0.5 block text-[11px] text-[#7F8C8D] line-through">
+                          <span className="mt-0.5 block text-[11px] text-[#5A6A75] line-through">
                             {fmtAzn(line.listAzn)} {copy.listPrice}
                           </span>
                         ) : null}
@@ -719,8 +779,8 @@ function QuoteCard({
           ))}
         </ul>
       ) : null}
-      <p className="mt-3 text-[12px] leading-snug text-[#7F8C8D]">{copy.trialNote}</p>
-      <p className="mt-1 text-[12px] leading-snug text-[#7F8C8D]">{copy.bakuNote}</p>
+      <p className="mt-3 text-[12px] leading-snug text-[#5A6A75]">{copy.trialNote}</p>
+      <p className="mt-1 text-[12px] leading-snug text-[#5A6A75]">{copy.bakuNote}</p>
       <div className="mt-4 flex flex-col gap-2">
         <a href={appUrl("/register-org")} className={`${PRIMARY_BUTTON_CLASS} h-11 text-sm no-underline`}>
           {copy.register}
@@ -762,7 +822,7 @@ function lineLabel(line: QuoteLine, copy: CalcCopy, ui: PricingStorefrontUiCopy)
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <p className="m-0 mt-1 flex items-baseline justify-between gap-3 text-[13px] text-[#7F8C8D]">
+    <p className="m-0 mt-1 flex items-baseline justify-between gap-3 text-[13px] text-[#5A6A75]">
       <span>{label}</span>
       <span className="tabular-nums text-[#34495E]">{value}</span>
     </p>
@@ -773,7 +833,7 @@ function Section({ id, title, intro, children }: { id: string; title: string; in
   return (
     <section id={id} className="rounded-2xl border border-[#D5DADF] bg-white p-4 shadow-sm md:p-5">
       <h2 className="m-0 text-lg font-bold tracking-tight text-[#34495E]">{title}</h2>
-      <p className="mt-1 text-[13px] leading-relaxed text-[#7F8C8D]">{intro}</p>
+      <p className="mt-1 text-[13px] leading-relaxed text-[#5A6A75]">{intro}</p>
       <div className="mt-4">{children}</div>
     </section>
   );
@@ -808,7 +868,7 @@ function Choice({
         <span className="text-[13px] font-semibold text-[#34495E]">{title}</span>
         {price ? <span className="shrink-0 text-[12px] font-semibold tabular-nums text-[#2980B9]">{price}</span> : null}
       </span>
-      {note ? <span className="mt-1 block text-[12px] leading-snug text-[#7F8C8D]">{note}</span> : null}
+      {note ? <span className="mt-1 block text-[12px] leading-snug text-[#5A6A75]">{note}</span> : null}
     </button>
   );
 }
@@ -831,7 +891,7 @@ function Qty({
   return (
     <div className="block">
       <span className="text-[13px] font-semibold text-[#34495E]">{label}</span>
-      {hint ? <span className="mt-0.5 block text-[12px] leading-snug text-[#7F8C8D]">{hint}</span> : null}
+      {hint ? <span className="mt-0.5 block text-[12px] leading-snug text-[#5A6A75]">{hint}</span> : null}
       <span className="mt-2 inline-flex items-center rounded-xl border border-[#D5DADF] bg-white">
         <button type="button" className="h-10 w-10 text-lg text-[#34495E]" aria-label={`${label} −`} onClick={() => onChange(Math.max(min, value - 1))}>
           −

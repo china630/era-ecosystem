@@ -86,6 +86,9 @@ type DiagnosticService = {
   sortOrder: number;
   active: boolean;
   packageOnly?: boolean;
+  stabilityHours?: number | null;
+  autoPublish?: boolean | null;
+  fulfillRequiredCodesJson?: string | null;
   _count?: { analytes?: number };
 };
 
@@ -141,6 +144,8 @@ type DiagnosticAnalyte = {
   section?: string | null;
   valueType?: string;
   sortOrder: number;
+  stabilityHours?: number | null;
+  autoPublish?: boolean | null;
   valueOptions?: Array<{
     code: string;
     labelEn: string;
@@ -187,6 +192,49 @@ type FavoritesPayload = {
 
 function unwrap<T>(payload: unknown): T {
   return ((payload as { data?: T })?.data ?? payload) as T;
+}
+
+function autoPublishFormValue(v: boolean | null | undefined): string {
+  if (v === true) return "true";
+  if (v === false) return "false";
+  return "";
+}
+
+function fulfillCodesFromJson(json: string | null | undefined): string {
+  if (!json?.trim()) return "";
+  try {
+    const parsed = JSON.parse(json) as unknown;
+    if (Array.isArray(parsed)) return parsed.map((c) => String(c)).join(", ");
+  } catch {
+    /* ignore */
+  }
+  return json;
+}
+
+function fulfillCodesToPayload(text: string): string[] | null {
+  const raw = text.trim();
+  if (!raw) return null;
+  if (raw.startsWith("[")) {
+    try {
+      const parsed = JSON.parse(raw) as unknown;
+      if (Array.isArray(parsed)) {
+        const codes = parsed.map((c) => String(c).trim()).filter(Boolean);
+        return codes.length ? codes : null;
+      }
+    } catch {
+      return null;
+    }
+  }
+  const codes = raw.split(/[,;\s]+/).map((c) => c.trim()).filter(Boolean);
+  return codes.length ? codes : null;
+}
+
+function parseStabilityHours(raw: string): number | null {
+  const t = raw.trim();
+  if (!t) return null;
+  const n = Number(t);
+  if (!Number.isFinite(n)) return null;
+  return Math.min(720, Math.max(0, Math.floor(n)));
 }
 
 export default function DiagnosticCatalogAdminPage() {
@@ -575,6 +623,9 @@ export default function DiagnosticCatalogAdminPage() {
       sortOrder: String(row.sortOrder),
       active: String(row.active),
       packageOnly: row.packageOnly ? "true" : "false",
+      stabilityHours: row.stabilityHours != null ? String(row.stabilityHours) : "",
+      autoPublish: autoPublishFormValue(row.autoPublish),
+      fulfillRequiredCodes: fulfillCodesFromJson(row.fulfillRequiredCodesJson),
     });
     setModalOpen(true);
   }
@@ -605,6 +656,8 @@ export default function DiagnosticCatalogAdminPage() {
         ? JSON.stringify(row.valueOptions, null, 2)
         : "",
       sortOrder: String(row.sortOrder),
+      stabilityHours: row.stabilityHours != null ? String(row.stabilityHours) : "",
+      autoPublish: autoPublishFormValue(row.autoPublish),
     });
   }
 
@@ -739,6 +792,14 @@ export default function DiagnosticCatalogAdminPage() {
         sortOrder: form.sortOrder ? Number(form.sortOrder) : undefined,
         active: form.active === "false" ? false : true,
         packageOnly: form.packageOnly === "true",
+        ...(form.kind === "lab_panel"
+          ? {
+              stabilityHours: parseStabilityHours(form.stabilityHours ?? ""),
+              autoPublish:
+                form.autoPublish === "true" ? true : form.autoPublish === "false" ? false : null,
+              fulfillRequiredCodes: fulfillCodesToPayload(form.fulfillRequiredCodes ?? ""),
+            }
+          : {}),
       };
       const url = editingId
         ? `/api/admin/diagnostic-catalog/services/${editingId}`
@@ -823,6 +884,9 @@ export default function DiagnosticCatalogAdminPage() {
         section: form.section?.trim() || null,
         valueType: form.valueType === "QUALITATIVE" ? "QUALITATIVE" : "NUMERIC",
         sortOrder: form.sortOrder ? Number(form.sortOrder) : undefined,
+        stabilityHours: parseStabilityHours(form.stabilityHours ?? ""),
+        autoPublish:
+          form.autoPublish === "true" ? true : form.autoPublish === "false" ? false : null,
         ...(valueOptions ? { valueOptions } : {}),
       };
       const url = editingId
@@ -1705,18 +1769,48 @@ export default function DiagnosticCatalogAdminPage() {
                 }
               />
               {form.kind === "lab_panel" ? (
-                <label className="flex items-start gap-2 text-[13px]">
-                  <input
-                    type="checkbox"
-                    className="mt-0.5"
-                    checked={form.autoPaidOnOpen === "1"}
-                    onChange={(e) => setForm((prev) => ({ ...prev, autoPaidOnOpen: e.target.checked ? "1" : ""  }))}
+                <>
+                  <label className="flex items-start gap-2 text-[13px]">
+                    <input
+                      type="checkbox"
+                      className="mt-0.5"
+                      checked={form.autoPaidOnOpen === "1"}
+                      onChange={(e) => setForm((prev) => ({ ...prev, autoPaidOnOpen: e.target.checked ? "1" : ""  }))}
+                    />
+                    <span>
+                      <span className="font-medium">{t("autoPaidOnOpen")}</span>
+                      <span className="mt-0.5 block text-[12px] text-slate-500">{t("autoPaidOnOpenHint")}</span>
+                    </span>
+                  </label>
+                  <Field
+                    label={t("stabilityHours")}
+                    hint={t("stabilityHoursHint")}
+                    preset="count"
+                    type="number"
+                    min={0}
+                    max={720}
+                    value={form.stabilityHours ?? ""}
+                    onChange={(e) => setForm((prev) => ({ ...prev, stabilityHours: e.target.value }))}
                   />
-                  <span>
-                    <span className="font-medium">{t("autoPaidOnOpen")}</span>
-                    <span className="mt-0.5 block text-[12px] text-slate-500">{t("autoPaidOnOpenHint")}</span>
-                  </span>
-                </label>
+                  <FieldSelect
+                    label={t("autoPublish")}
+                    hint={t("autoPublishHint")}
+                    preset="select"
+                    value={form.autoPublish ?? ""}
+                    onChange={(e) => setForm((prev) => ({ ...prev, autoPublish: e.target.value }))}
+                  >
+                    <option value="">{t("autoPublishInherit")}</option>
+                    <option value="true">{t("autoPublishOn")}</option>
+                    <option value="false">{t("autoPublishOff")}</option>
+                  </FieldSelect>
+                  <Field
+                    label={t("fulfillRequiredCodes")}
+                    hint={t("fulfillRequiredCodesHint")}
+                    preset="longText"
+                    value={form.fulfillRequiredCodes ?? ""}
+                    onChange={(e) => setForm((prev) => ({ ...prev, fulfillRequiredCodes: e.target.value }))}
+                  />
+                </>
               ) : null}
               <CatalogField
                 kind="CLOSED_SMALL"
@@ -2139,6 +2233,27 @@ export default function DiagnosticCatalogAdminPage() {
                 value={form.zonesJson ?? ""}
                 onChange={(e) => setForm((prev) => ({ ...prev, zonesJson: e.target.value  }))}
               />
+              <Field
+                label={t("stabilityHours")}
+                hint={t("stabilityHoursHint")}
+                preset="count"
+                type="number"
+                min={0}
+                max={720}
+                value={form.stabilityHours ?? ""}
+                onChange={(e) => setForm((prev) => ({ ...prev, stabilityHours: e.target.value }))}
+              />
+              <FieldSelect
+                label={t("autoPublish")}
+                hint={t("autoPublishHint")}
+                preset="select"
+                value={form.autoPublish ?? ""}
+                onChange={(e) => setForm((prev) => ({ ...prev, autoPublish: e.target.value }))}
+              >
+                <option value="">{t("autoPublishInherit")}</option>
+                <option value="true">{t("autoPublishOn")}</option>
+                <option value="false">{t("autoPublishOff")}</option>
+              </FieldSelect>
               <Field
                 label={t("sortOrder")}
                 preset="count"

@@ -2,43 +2,56 @@
 
 ## Status
 
-Accepted — 2026-07-14
+Accepted — 2026-07-14 · Amended — 2026-12-02 (tenant thresholds; guest-eq opt-in)
 
 Related: [clinic-procedure-day-ops.md](./clinic-procedure-day-ops.md) · [sanatorium-vnext.md](./sanatorium-vnext.md)
 
 ## Context
 
-Hotel can sell more medical package stays than clinic procedure inventory can absorb (e.g. 100 in-house guests vs ~95 patient-equivalents of cabinet/device slots). Ops need **early warning** (remaining ~10–15%) and a **hard stop** when inventory is exhausted — without paper coordination.
+Hotel can sell more medical package stays than clinic procedure inventory can absorb. Ops need **early warning** (remaining ~10–15%) and a **hard stop** when inventory is exhausted — without paper coordination.
 
-Previously clinic exposed a crude weekly **guest-equivalent** heuristic (`ProcedureOrder` count / 8) with fixed bands 120–125; hotel pulled it only for hard booking block. No remaining-% by slot inventory, no soft warn UX in PMS.
+Clinic exposes weekly **slot inventory** (`remainingPct`) plus an optional **guest-equivalent** heuristic (`scheduledSlots / proceduresPerGuestWeek`). Hardcoding guest-eq ≥ 125 as critical falsely blocked Nafta medical booking while cabinets still had free slots.
 
 ## Decision
 
 ### Source of truth (window)
 
-Default evaluation window: **calendar week containing `refDate`** (Mon–Sun), same as today.
+Default evaluation window: **calendar week containing `refDate`** (Mon–Sun).
 
 | Metric | Definition |
 |--------|------------|
-| `totalSlots` | Sum of working slots × resource capacity across the window (same slot grid as resource day matrix; lunch/blocked hours excluded) |
+| `totalSlots` | Sum of working slots × resource capacity across the window (resource day matrix; lunch/blocked hours excluded) |
 | `occupiedSlots` | Distinct slot cells with a booking overlap |
 | `remainingPct` | `(totalSlots − occupiedSlots) / totalSlots × 100` |
-| Guest-equivalent | Retained as secondary signal (`scheduledSlots / 8`) |
+| Guest-equivalent | Secondary signal only (`scheduledSlots / capacityProcsPerGuestWeek`) |
 
-### Thresholds (env / defaults)
+### Thresholds (tenant settings; env may override %)
 
-| Level | Remaining inventory | Hotel behavior |
-|-------|---------------------|----------------|
-| `ok` | `remainingPct > warnPct` (default **15**) | Silent |
-| `warning` | `0 < remainingPct ≤ warnPct` | Soft banner on executive + medical booking UI; **booking allowed** |
-| `critical` | `remainingPct ≤ criticalPct` (default **0**) **or** guest-equiv ≥ 125 | Soft banner + **`bookingAllowed=false`** (create medical reservation blocked) |
+Stored on `Tenant` (SatAdmin `/admin/settings`). Defaults are **Nafta-safe**:
 
-Env: `CLINIC_CAPACITY_WARN_PCT=15`, `CLINIC_CAPACITY_CRITICAL_PCT=0`.
+| Field | Default | Role |
+|-------|---------|------|
+| `capacityWarnPct` | **15** | Soft warn when `remainingPct ≤` |
+| `capacityCriticalPct` | **0** | Critical + `bookingAllowed=false` when `remainingPct ≤` |
+| `capacityProcsPerGuestWeek` | **8** | Guest-eq divisor |
+| `capacityGuestEqMode` | **`off`** | `off` / `warn` / `block` |
+| `capacityGuestWarnEq` | null | Soft guest-eq band (unused when null or mode off) |
+| `capacityGuestCriticalEq` | null | Block guest-eq band (only when mode=`block`) |
+
+Env (deploy override of % only): `CLINIC_CAPACITY_WARN_PCT`, `CLINIC_CAPACITY_CRITICAL_PCT`.
+
+| Level | When | Hotel behavior |
+|-------|------|----------------|
+| `ok` | Above warn thresholds | Silent |
+| `warning` | Slot remaining ≤ warn **or** (mode≠off and guest-eq ≥ warnEq) | Soft banner; **booking allowed** |
+| `critical` | Slot remaining ≤ critical **or** (mode=`block` and guest-eq ≥ criticalEq) | Soft banner + **`bookingAllowed=false`** |
+
+Classic bands 120 / 125 remain **documentation / optional SatAdmin values**, not active defaults. Mode `warn` never escalates guest-eq to critical.
 
 ### Integration
 
-1. **Pull (authoritative for gate):** hotel keeps calling `GET /api/capacity/summary?date=` with bridge secret. Response adds `remainingPct`, `totalSlots`, `occupiedSlots`, `warnPct`, `criticalPct`, `from`/`to`, `message`.
-2. **Push (foresight):** clinic emits `SATELLITE_CLINIC_CAPACITY_CHANGED` when evaluated risk **changes** (debounced via tenant `lastCapacityRiskLevel`). Orchestrator accepts the event; hotel can subscribe later — **MVP consumes pull** on executive + booking assert.
+1. **Pull (authoritative for gate):** hotel `GET /api/capacity/summary?date=` with bridge secret. Response includes `remainingPct`, `totalSlots`, `occupiedSlots`, `warnPct`, `criticalPct`, `guestEqMode`, `riskDriver` (`slots`|`guestEq`|`both`|`none`), `bookingAllowed`, `from`/`to`, `message` (wording follows `riskDriver` — guest-eq critical must not claim “slots exhausted”).
+2. **Push (foresight):** clinic emits `SATELLITE_CLINIC_CAPACITY_CHANGED` when evaluated risk **changes** (debounced via tenant `lastCapacityRiskLevel`). Payload may include `guestEqMode` + `riskDriver`. MVP consumes **pull** on executive + booking assert.
 
 ### Non-goals
 
@@ -46,6 +59,7 @@ Per-room “95 beds” mapping; biometrics; blocking walk-in appointments on `/a
 
 ## Consequences
 
-- Medical package create fails only on `critical`.
+- Medical package create fails only on `critical` (slot empty **or** explicit guest-eq block mode).
 - Soft warn does not block check-in of guests already booked.
-- UAT: fill matrix → executive shows warning → exhaust → new medical booking rejected.
+- Nafta default `guestEqMode=off` → high guest-eq alone does **not** block hotel medical booking.
+- UAT: change SatAdmin thresholds → summary / hotel gate follows; mode off → high guest-eq stays bookable while slots remain.

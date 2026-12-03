@@ -1,0 +1,23 @@
+templateKey: orphee.mythic18.c2
+schemaVersion: 2
+status: unverified
+driver: mythic-c2
+displayName: "Orphee Mythic 18 (hematology / CBC)"
+sendMode: CAPTURE_ONLY
+enabled: false
+device: { vendor: Orphee, model: "Mythic 18", category: HEMATOLOGY }
+transport:
+  type: tcp-server
+  port: 8002
+  allowedRemoteIps: ["10.10.50.203"]
+pipeline:
+  framer: mythic-c2
+  parser: mythic-c2
+ack: mythic
+selectors:
+  patientId: "PID"
+  sampleRef: "SID"
+mapping: []
+notes: >
+  Capture listens on :8002 with mythic-c2 framer and ACK_RESULT;OK;.
+  CRC may be crc_unverified until a full END_RESULT frame is captured — TODO(verify).

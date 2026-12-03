@@ -13,6 +13,7 @@ import {
   TradeCreditProposedKind,
 } from "@erafinance/database";
 import { bakuCivilUtcDate, todayBakuYmd } from "@era/satellite-kit/time";
+import { AuditService } from "../audit/audit.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { runWithTenantContextAsync } from "../prisma/tenant-context";
 import { CronModuleGateService } from "../subscription/cron-module-gate.service";
@@ -61,6 +62,7 @@ export class TradeCreditPolicyService {
     private readonly prisma: PrismaService,
     private readonly subscription: SubscriptionAccessService,
     private readonly cronGate: CronModuleGateService,
+    private readonly audit: AuditService,
   ) {}
 
   async assertSku(organizationId: string): Promise<void> {
@@ -1129,19 +1131,18 @@ export class TradeCreditPolicyService {
     newLimit: number,
   ): Promise<void> {
     try {
-      await this.prisma.auditLog.create({
-        data: {
-          organizationId: facility.organizationId,
-          userId: null,
-          entityType: "trade_credit.facility",
-          entityId: facility.id,
-          action: "auto_raise",
-          oldValues: { creditLimit: oldLimit },
-          newValues: {
-            creditLimit: newLimit,
-            counterpartyId: facility.counterpartyId,
-          },
+      await this.audit.appendTenantAuditChainEntry({
+        organizationId: facility.organizationId,
+        userId: null,
+        entityType: "trade_credit.facility",
+        entityId: facility.id,
+        action: "auto_raise",
+        oldValues: { creditLimit: oldLimit },
+        newValues: {
+          creditLimit: newLimit,
+          counterpartyId: facility.counterpartyId,
         },
+        changes: { source: "writeAutoRaiseAudit" },
       });
     } catch {
       // Audit is best-effort for Phase 1

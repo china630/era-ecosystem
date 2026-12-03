@@ -85,6 +85,16 @@ const querySchema = z.object({
     .enum(["true", "false"])
     .optional()
     .transform((v) => v === "true"),
+  /** Comma-separated optional expansions; supported: `analytes` (diagnosticService.analytes[].code). */
+  include: z
+    .string()
+    .optional()
+    .transform((v) =>
+      (v ?? "")
+        .split(",")
+        .map((s) => s.trim().toLowerCase())
+        .filter(Boolean),
+    ),
 });
 
 @Controller()
@@ -119,6 +129,7 @@ export class LabOrdersController {
       sort: url.searchParams.get("sort") ?? undefined,
       sortDir: url.searchParams.get("sortDir") ?? undefined,
       includeCancelled: url.searchParams.get("includeCancelled") ?? undefined,
+      include: url.searchParams.get("include") ?? undefined,
     });
 
     const dataScope = await resolveClinicDataScope(
@@ -231,6 +242,7 @@ export class LabOrdersController {
         orderBy,
         skip: (query.page - 1) * query.pageSize,
         take: query.pageSize,
+        includeAnalytes: query.include.includes("analytes"),
       }),
     ]);
 

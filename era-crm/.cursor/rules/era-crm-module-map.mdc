@@ -66,6 +66,7 @@ alwaysApply: false
 | PWA (CRM-PWA-01) | `/manifest.webmanifest`, `/sw.js` | Field installable shell |
 
 | Access matrix (CRM-RBAC-01) | `app/api/admin/roles`, `admin/roles/[code]`, `admin/roles/[code]/permissions`, `api/internal/v1/workforce/roles`, `admin/users`, `auth/session/refresh-permissions`, `auth/logout`; page `/admin/access` | `Role` (`isSystem`, `cloneFromCode`, `permissionCatalogVersion`), `SatelliteAuditLog`; catalog `src/lib/auth/permissions.ts`; page map `page-route-permissions.ts`; API map `api-route-permissions.ts` |
+| Staff users (local + provision) | `GET/POST /api/admin/users`, `PATCH /api/admin/users/:id`, page `/admin/users`; `POST /api/integration/staff-provision` | Hotel/Clinic parity: create/edit local login (bots/agents); Orch workforce provision + deactivate; `User.cpEmploymentId` / `globalPersonId` / `positionTitle` |
 
 **RBAC Variant A (CRM-RBAC-01):** `getSatelliteSession()` also builds `permissions` from the role row and checks the stamped API path against `api-route-permissions.ts` (unlisted → 403). `/api/leads` and `/api/leads/[id]` assert `api:leads.read` / `api:leads.write` per method. Pages: middleware `authorizePage` + `page-route-permissions.ts`. A new staff route or page needs a catalog row in the same change. ADR `docs/adr/crm/crm-domain-permissions-and-rbac.md`. CRM ADR index: `docs/adr/crm/README.md`.
 

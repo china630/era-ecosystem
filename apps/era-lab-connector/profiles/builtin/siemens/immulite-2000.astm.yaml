@@ -1,0 +1,11 @@
+templateKey: siemens.immulite-2000.astm@1.0.0
+schemaVersion: 2
+status: unverified
+driver: astm-generic
+sources:
+  - "https://pdfcoffee.com/immulite-2000xpi-lismanual-h-pdf-pdf-free.html"
+device: { vendor: Siemens, model: "IMMULITE 2000", category: IMMUNO }
+transport: { type: serial, port: COM1, baud: 9600, dataBits: 8, parity: none, stopBits: 1 } # [уточнить]
+astm: { lowLevel: e1381, queryResponse: orders }
+selectors: { barcode: "O-3", testCode: "R-3.4", value: "R-4", units: "R-5", flags: "R-7", observedAt: "R-13" }
+sendMode: TECH_REVIEW

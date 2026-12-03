@@ -4,14 +4,11 @@ import type { Request, Response } from "express";
 import { z } from "zod";
 import { runPlatformCommerceHooks } from "@era/satellite-kit";
 import { requestOrganizationId } from "@/lib/request-organization";
-import { closeTicketOnPay, findOpenPosShiftDevices, findTicketForPay, takeLimitHolderCredit } from "@/lib/ticket-pay.service";
+import { findTicketForPay } from "@/lib/ticket-pay.service";
 import { findActiveFnbLimitHolder } from "@/lib/limit-holder.service";
-import { daySeqMap, releaseTableForTicket } from "@/lib/ticket-helpers";
+import { daySeqMap } from "@/lib/ticket-helpers";
 import { trySendPlatformNotification } from "@/lib/platform-notify";
-import { assertFbRevenueChannel, dispatchFbSaleCompleted } from "@/lib/fb-finance-events";
-import { SATELLITE_FB_SALE_COMPLETED } from "@era/contracts";
-import { dispatchStockConsumptionIfEnabled } from "@/lib/stock-consumption";
-import { payBlockedReason, resolveTicketSettlement, shouldFiscalizeAtPos } from "@/lib/billing-router";
+import { payBlockedReason, resolveTicketSettlement } from "@/lib/billing-router";
 import { sessionActorName } from "@/lib/session";
 import { denyUnlessPermission } from "@/lib/auth/require";
 import { sessionHasFnbPermission } from "@/lib/auth/permission-check";
@@ -125,79 +122,28 @@ export class TicketsIdPayController {
     return sendJson(httpRes, { error: payBlock }, 400);
   }
 
-  // Fail-closed before CLOSE: fire-and-forget dispatch after pay cannot roll back.
-  if (settlement === "LOCAL_CASHIER") {
-    await assertFbRevenueChannel(SATELLITE_FB_SALE_COMPLETED);
-  }
+  const { createPayment, closeTicket } = await import("@/lib/services/ticket-payments.service");
 
-  const { saleForSatelliteRouted, isFiscalPaymentMethod, isFiscalSkipped } =
-    await import("@era/satellite-kit");
+  await createPayment(id, {
+    method: body.method,
+    amount,
+    cashTendered,
+    kitBankDeviceId: body.bankTerminalId,
+    limitHolderId: body.limitHolderId,
+    createdBy: sessionActorName(session),
+  });
 
-  let fiscal: {
-    receiptId?: string | null;
-    qrPayload?: string | null;
-    driver?: string | null;
-    skipped?: boolean;
-    skipReason?: string;
-  } = { skipped: true };
-  if (isFiscalPaymentMethod(body.method) && shouldFiscalizeAtPos(settlement)) {
-    const activeLines = ticket.lines.filter(
-      (l: PayTicketLine) => l.kitchenStatus !== "VOID",
-    );
-    const openShift = await findOpenPosShiftDevices(ticket.outletId);
-    const outcome = await saleForSatelliteRouted({
-      documentRef: ticket.id,
-      organizationId: organizationId || undefined,
-      outletCode: ticket.outlet.code,
-      fiscalDeviceId: body.fiscalDeviceId ?? openShift?.fiscalDeviceId ?? undefined,
-      bankTerminalId: body.bankTerminalId ?? openShift?.bankTerminalId ?? undefined,
-      shiftFiscalDeviceId: openShift?.fiscalDeviceId ?? undefined,
-      shiftBankTerminalId: openShift?.bankTerminalId ?? undefined,
-      lines: activeLines.map((l: PayTicketLine) => ({
-        sku: l.menuItemId ?? undefined,
-        name: l.description || l.menuItemId || "Item",
-        qty: Number(l.qty),
-        unitPrice: Number(l.unitPriceAzn),
-      })),
-      tenders: [{ method: body.method, amount }],
-    });
-    fiscal = isFiscalSkipped(outcome)
-      ? {
-          skipped: true,
-          skipReason:
-            "reason" in outcome ? String(outcome.reason) : "skipped",
-        }
-      : {
-          receiptId: outcome.receiptId ?? null,
-          qrPayload: outcome.qrPayload ?? null,
-          driver: outcome.driver ?? null,
-        };
-  }
-
-  if (body.method === "LIMIT" && body.limitHolderId) {
-    const taken = await takeLimitHolderCredit({
-      limitHolderId: body.limitHolderId,
-      organizationId,
-      due,
-    });
-    if (taken.count !== 1) {
-      return sendJson(httpRes, { error: "Limit ceiling exceeded" }, 409);
-    }
-  }
-  await closeTicketOnPay(id, {
-    status: "CLOSED",
-    closedAt: new Date(),
-    paymentMethod: body.method,
-    tenderRoute: body.method,
-    cardTerminalLabel: body.method === "CARD" ? body.bankTerminalId ?? null : null,
-    limitHolderId: body.method === "LIMIT" ? body.limitHolderId ?? null : null,
-    limitBalanceAfter,
-    cashTenderedAzn: cashTendered,
-    changeAzn,
-    shiftId: openShift.id,
+  const closed = await closeTicket(id, {
     closedByName: sessionActorName(session),
   });
-  await releaseTableForTicket(id, ticket.tableId);
+
+  const fiscal = {
+    receiptId: closed.fiscalReceiptId,
+    qrPayload: closed.fiscalQr,
+    driver: closed.fiscalStatus === "DONE" ? "kit" : null,
+    skipped: closed.fiscalStatus !== "DONE",
+    skipReason: closed.fiscalStatus,
+  };
 
   let payUrl: string | undefined;
   if (organizationId) {
@@ -249,33 +195,18 @@ export class TicketsIdPayController {
     payUrl = hooks.payUrl;
   }
 
-  if (body.method !== "IKRAM") {
-    void dispatchStockConsumptionIfEnabled(id, body.method, amount).catch(() => {
-      // E8 optional; enabled via STOCK_CONSUMPTION_ENABLED
-    });
-  }
-
-  if (settlement === "LOCAL_CASHIER" && body.method !== "IKRAM") {
-    const receiptId = fiscal.receiptId?.trim() || `fb-ticket-${id}`;
-    const lineCount = ticket.lines.filter((l: PayTicketLine) => l.kitchenStatus !== "VOID").length;
-    void dispatchFbSaleCompleted({
-      ticketId: id,
-      outletId: ticket.outletId,
-      outletCode: ticket.outlet.code,
-      amountAzn: amount,
-      paymentMethod: body.method,
-      receiptId,
-      lineCount,
-    }).catch(() => {
-      // Revenue event best-effort; ticket already closed
-    });
-  }
-
+  const { getFnbSetting } = await import("@/lib/fnb-settings");
+  const notifyRecipient = (
+    await getFnbSetting("notify.recipient", {
+      org: organizationId,
+      outlet: ticket.outletId,
+    })
+  ).trim();
   await trySendPlatformNotification({
     templateKey: "fb.ticket.paid",
     channel: "EMAIL",
     messageClass: "TRANSACTIONAL",
-    recipient: process.env.FB_NOTIFY_RECIPIENT?.trim() || ticket.id,
+    recipient: notifyRecipient || ticket.id,
     sourceEntityType: "fb_ticket",
     sourceEntityId: ticket.id,
     body: `Ticket paid ${amount.toFixed(2)} AZN (${body.method})${payUrl ? ` — ${payUrl}` : ""}`,

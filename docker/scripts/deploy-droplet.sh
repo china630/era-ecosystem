@@ -131,12 +131,12 @@ clear_orphan_name_conflicts() {
 dump_critical_logs() {
   local c
   echo "==> dump critical container logs (tail 150)"
-  for c in era-finance-core era-orchestrator era-data-hub era-finance-web; do
+  for c in era-finance-core era-orchestrator era-data-hub era-finance-web era-crm; do
     echo "---- docker logs $c ----"
-    docker logs --tail 150 "$c" 2>&1 || echo "(no logs for $c)"
+    docker logs --tail 200 "$c" 2>&1 || echo "(no logs for $c)"
   done
-  echo "---- docker ps -a (critical) ----"
-  docker ps -a --filter name=era-finance --filter name=era-orchestrator --filter name=era-data-hub --format 'table {{.Names}}\t{{.Status}}\t{{.Image}}' 2>&1 || true
+  echo "---- docker ps -a (critical + crm) ----"
+  docker ps -a --filter name=era-finance --filter name=era-orchestrator --filter name=era-data-hub --filter name=era-crm --format 'table {{.Names}}\t{{.Status}}\t{{.Image}}' 2>&1 || true
 }
 
 if [ -z "$services" ]; then

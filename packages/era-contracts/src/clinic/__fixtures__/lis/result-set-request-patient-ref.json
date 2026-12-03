@@ -1,0 +1,23 @@
+{
+  "idempotencyKey": "patient-ref-match-key-001",
+  "deviceId": "device-uuid-1",
+  "kind": "patient",
+  "patientRefCode": "P-002683",
+  "receivedAt": "2026-12-02T10:00:00.000Z",
+  "match": {
+    "labOrderId": "lab-order-uuid-1",
+    "method": "PATIENT_REF"
+  },
+  "lines": [
+    {
+      "deviceCode": "WBC",
+      "analyteCode": "WBC",
+      "value": "6.5",
+      "unit": "10^9/L",
+      "flag": "NORMAL",
+      "deviceFlags": []
+    }
+  ],
+  "rules": [],
+  "approval": null
+}

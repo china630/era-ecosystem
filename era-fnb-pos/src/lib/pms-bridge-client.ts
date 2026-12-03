@@ -71,7 +71,7 @@ export async function resolveHotelOrganizationId(
 export async function resolvePmsBaseUrl(
   organizationId?: string,
 ): Promise<string | null> {
-  if (process.env.FB_POS_PMS_STUB === "1") return null;
+  if (await isPmsStubMode(organizationId)) return null;
   const hotelOrg = (
     organizationId?.trim() || (await resolveHotelOrganizationId())
   ).trim();
@@ -125,15 +125,16 @@ async function pmsBaseUrl(organizationId?: string): Promise<string | null> {
   return resolvePmsBaseUrl(organizationId);
 }
 
-export function isPmsStubMode(): boolean {
-  return process.env.FB_POS_PMS_STUB === "1";
+export async function isPmsStubMode(organizationId?: string): Promise<boolean> {
+  const { isPmsStubForOrg } = await import("@/lib/fnb-settings");
+  return isPmsStubForOrg(organizationId);
 }
 
 export async function postRoomCharge(
   payload: RoomChargePayload,
   idempotencyKey?: string,
 ): Promise<{ ok: boolean; status: number; body: unknown }> {
-  if (isPmsStubMode()) {
+  if (await isPmsStubMode()) {
     return {
       ok: true,
       status: 201,
@@ -194,7 +195,7 @@ export async function fetchGuestEntitlements(input: {
   roomNumber?: string;
   reservationId?: string;
 }): Promise<GuestEntitlements | null> {
-  if (isPmsStubMode()) {
+  if (await isPmsStubMode()) {
     return { found: true, breakfastIncluded: true, mealPlanCode: "BB", allInclusive: false };
   }
   const hotelOrg = await resolveHotelOrganizationId();
@@ -218,7 +219,7 @@ export async function fetchBuffetGuestNightPax(args: {
   toYmd: string;
   organizationId?: string;
 }): Promise<{ days: BuffetGuestNightDay[] } | null> {
-  if (isPmsStubMode()) {
+  if (await isPmsStubMode()) {
     return {
       days: [
         { date: args.fromYmd, pax: 40 },
@@ -248,7 +249,7 @@ export async function fetchBuffetGuestNightPax(args: {
 }
 
 export async function listInHouseGuests(query?: string): Promise<InHouseGuest[]> {
-  if (isPmsStubMode()) {
+  if (await isPmsStubMode()) {
     if (!query) return [];
     return [
       {
@@ -278,7 +279,7 @@ export async function reportPosShiftStatus(payload: {
   shiftId?: string;
   closedAt?: string;
 }): Promise<void> {
-  if (isPmsStubMode()) return;
+  if (await isPmsStubMode()) return;
   const hotelOrg = await resolveHotelOrganizationId();
   const base = await pmsBaseUrl(hotelOrg);
   if (!base) throw new Error("Hotel PMS peer URL is not configured");
@@ -302,7 +303,7 @@ export type ActiveBanquetEvent = {
 };
 
 export async function listActiveBanquets(): Promise<ActiveBanquetEvent[]> {
-  if (isPmsStubMode()) {
+  if (await isPmsStubMode()) {
     const today = todayBakuYmd();
     return [
       {

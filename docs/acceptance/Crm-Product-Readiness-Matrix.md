@@ -46,6 +46,14 @@
 
 **Closeout checklist (2026-11-25 Acceptance Standard — product depth P0-3/5/6 + P1-5):** COVERAGE TASK/PIPE/RPT/INBOX actors updated (home tasks, `/admin/pipelines`, dwell+first-response, captcha+RL) — API/SCREEN not SHIPPED; IM AC-CRM-TASK/PIPECFG/RPT/INBOX 🟡 (no Scaffold ✅ without field UAT); PRM Gate ✅ · BE ✅ · UI 🟡 · Demo 🟡 · Pilot `[ ]`/`[ ]` · Sell/`mvp` unchanged; Sprint `S-INT-WAVE` [~]; `crm.yaml` untouched; `check:acceptance` + `:strict` PASS; engineering DELIVERY **31/34=91%** → READINESS_MATRIX (not sell; % unchanged).
 
+**Closeout checklist (2026-11-30 Acceptance Standard — people + full ops UI):** COVERAGE CRM-USERS-01 + PIPE/INBOX/UNSORT/ENT/RPT notes; IM AC-CRM-USERS 🟡 out of BE rollup (no Scaffold ✅); PRM Gate ✅ · BE ✅ · UI 🟡 · Demo 🟡 · Pilot `[ ]`/`[ ]` · Sell/`mvp` unchanged; Sprint `S-USERS-UI` [~]; `crm.yaml` untouched; UI-BOARD CRM-USERS-01 SCREEN; `check:acceptance` + `:strict` PASS; engineering DELIVERY [~] users only → READINESS N/A (not sell; % unchanged).
+
+**Closeout checklist (2026-11-30 Acceptance Standard — second-pass + checklist re-run):** COVERAGE CRM-USERS-01 notes (DISABLED login refuse, GET view grants); IM proof `staff-provision.spec.ts`; PRM Gate ✅ · BE ✅ · UI 🟡 · Demo 🟡 · Pilot `[ ]`/`[ ]` · Sell/`mvp` unchanged; Sprint `S-USERS-UI` [~]; `crm.yaml` untouched; UI-BOARD SCREEN; `check:acceptance` + `:strict` PASS; DELIVERY [~] → READINESS N/A.
+
+**Closeout checklist (2026-11-30 Acceptance Standard — UI deepen W0–W6):** Class-A visits/unsorted/parties; pipeline CatalogField+filters+DatePicker; inbox `?c=`+filters; access useCan+delete confirm; settings max-w/team honesty; reports DatePicker; lead merge ENTITY_REF+ModalShell. PRM Gate ✅ · BE ✅ · UI 🟡 · Demo 🟡 · Pilot `[ ]`/`[ ]` · Sell/`mvp` unchanged; Sprint `S-UI-DEEPEN` [~]; UI-BOARD **SCREEN** (not SHOW); `crm.yaml` untouched; `check:acceptance` + `:strict` PASS; engineering DELIVERY **31/34=91%** unchanged → READINESS N/A (not sell).
+
+**Closeout checklist (2026-11-30 Acceptance Standard — UI deepen second-pass Fix):** Lead-card + pipeline toasts (`showApiError`/`showSuccess`); access `canManage` mutate guards; settings team hint placement; `common.failed` az/ru; drop dead `leadDetail` i18n. PRM Gate ✅ · BE ✅ · UI 🟡 · Demo 🟡 · Pilot `[ ]`/`[ ]` · Sell/`mvp` unchanged; Sprint `S-UI-DEEPEN` [~]; UI-BOARD **SCREEN** (not SHOW); `crm.yaml` untouched; `check:acceptance` + `:strict` PASS; DELIVERY **31/34=91%** unchanged → READINESS N/A (not sell).
+
 ---
 
 ## Line summary (SSOT readiness)
@@ -77,6 +85,7 @@
 | Convert settings | `/admin/settings` side-effect flags | 🟡 SCREEN (P1-8; not SHOW) |
 | Selections / warranty | `/leads/[id]` ModalShell forms + empty states | 🟡 SCREEN (CRM-SEL-01 / CRM-WAR-01; not SHOW) |
 | Access matrix | `/admin/access` | 🟡 SCREEN (CRM-RBAC-01; not SHOW) |
+| Staff users | `/admin/users` + staff-provision | 🟡 SCREEN (CRM-USERS-01; not SHOW) |
 
 Create-lead and admin import now follow the modal CRUD playbook; sell/show stays 🟡 until live sign-off.
 

@@ -17,6 +17,7 @@ import {
 import { procedureFitsGuestSex } from "@/domain/procedure/procedure-sex-gate";
 import { releaseProcedureOccupancy } from "@/domain/procedure/procedure-allocation.service";
 import {
+  bathSeriesRestYmds,
   clampWeeklyNaftalanCap,
   illegalHardSeriesBathYmds,
   nextLegalSeriesDay,
@@ -856,6 +857,8 @@ export async function seatDaySeriesOrders(
 
   const today = todayBakuYmd();
   const startFloor = notBeforeYmdFromStart(opts?.startAt, today);
+  // Floor = start / next working day only. Pause already zeros the hard-series
+  // streak inside planBathSeries — do not invent a second skip of "today".
   const notBeforeYmd = nextWorkingYmd(snapshot.days, startFloor) ?? startFloor;
   const seatingIds = new Set(handled.map((order) => order.id));
   const seatingCodes = new Set(byCode.keys());
@@ -898,14 +901,25 @@ export async function seatDaySeriesOrders(
     };
   });
   /**
+   * Default Saxla never plants on checkout morning — soft bucket is ask-only.
+   * Mark checkout civil day non-working for the planner (Sunday already closed).
+   */
+  const checkoutYmd = snapshot.stayEndsOn ? bakuDateKey(snapshot.stayEndsOn) : null;
+  const daysForPlan =
+    checkoutYmd == null
+      ? snapshot.days
+      : snapshot.days.map((day) =>
+          day.ymd === checkoutYmd ? { ...day, working: false } : day,
+        );
+  /**
    * continue + same-SKU kept: new qty only after the last kept bath (no hole-fill).
    * qty includes kept so mode rest/streak continues from the seated block.
    */
   const plannedRaw =
-    snapshot.days.length === 0
+    daysForPlan.length === 0
       ? []
       : planBathSeries({
-          days: snapshot.days,
+          days: daysForPlan,
           series: seriesInputs,
           kept,
           layout,
@@ -916,6 +930,7 @@ export async function seatDaySeriesOrders(
   /** New pins only — locked kept stay on their orders. Drop mode-illegal days. */
   const planned = plannedRaw.filter((cell) => {
     if (cell.locked || cell.ymd < notBeforeYmd) return false;
+    if (checkoutYmd && cell.ymd === checkoutYmd) return false;
     if (saxlaDayTaken(snapshot.orders, seatingIds, cell.procedureCode, cell.ymd)) return false;
     const meta = memberByCode.get(cell.procedureCode);
     if (!meta || meta.fillsRestDays) return true;
@@ -927,7 +942,7 @@ export async function seatDaySeriesOrders(
     const illegal = new Set(
       illegalHardSeriesBathYmds({
         bathYmds: [...existing, cell.ymd],
-        days: snapshot.days,
+        days: daysForPlan,
         mode,
         modes: snapshot.modes,
         policy,
@@ -936,6 +951,43 @@ export async function seatDaySeriesOrders(
     );
     return !illegal.has(cell.ymd);
   });
+  /** Mode rest days for hard series — stamp on physioFields (calendar path already does). */
+  const restByCode = new Map<string, string[]>();
+  for (const [procedureCode, group] of byCode) {
+    const meta = memberByCode.get(procedureCode);
+    if (!meta || meta.fillsRestDays) {
+      restByCode.set(procedureCode, []);
+      continue;
+    }
+    const mode =
+      seriesInputs.find((row) => row.procedureCode === procedureCode)?.mode ?? defaultMode;
+    const bathYmds = new Set<string>([
+      ...kept
+        .filter((cell) => cell.procedureCode === procedureCode && cell.locked && !cell.manualRest)
+        .map((cell) => cell.ymd),
+      ...planned.filter((cell) => cell.procedureCode === procedureCode).map((cell) => cell.ymd),
+    ]);
+    for (const order of group) {
+      for (const ymd of restYmdsFromFields(order.physioFields)) bathYmds.delete(ymd);
+    }
+    const sorted = [...bathYmds].sort();
+    const anchor = sorted[0];
+    if (!anchor) {
+      restByCode.set(procedureCode, []);
+      continue;
+    }
+    restByCode.set(
+      procedureCode,
+      bathSeriesRestYmds({
+        days: daysForPlan,
+        anchorYmd: anchor,
+        mode,
+        modes: snapshot.modes,
+        policy,
+        countYmds: bathYmds,
+      }),
+    );
+  }
   const queues = new Map<string, typeof handled>();
   for (const [procedureCode, group] of byCode) {
     queues.set(procedureCode, [...group]);
@@ -959,6 +1011,7 @@ export async function seatDaySeriesOrders(
     if (!queue || !order?.procedureTypeId) continue;
     if (!(await procedureFitsGuestSex(cell.procedureCode, guestSex))) {
       missed.push({
+        orderId: order.id,
         ymd: cell.ymd,
         procedureCode: cell.procedureCode,
         procedureName: order.procedureName,
@@ -978,6 +1031,7 @@ export async function seatDaySeriesOrders(
       order.physioFields && typeof order.physioFields === "object" && !Array.isArray(order.physioFields)
         ? (order.physioFields as Record<string, unknown>)
         : {};
+    const rests = restByCode.get(cell.procedureCode) ?? [];
     await prisma.procedureOrder.update({
       where: { id: order.id },
       data: {
@@ -987,6 +1041,7 @@ export async function seatDaySeriesOrders(
         physioFields: {
           ...prevFields,
           dayBlock: mode,
+          restYmds: rests,
         },
       },
     });
@@ -1000,6 +1055,42 @@ export async function seatDaySeriesOrders(
       procedureCode: cell.procedureCode,
     });
     firstNew = false;
+  }
+  /** Keep restYmds on same-SKU live rows that were not replanted this pass. */
+  const episodeId = handled[0]?.clinicalEpisodeId;
+  if (episodeId) {
+    for (const [procedureCode, rests] of restByCode) {
+      if (rests.length < 1) continue;
+      const mode =
+        seriesInputs.find((row) => row.procedureCode === procedureCode)?.mode ?? defaultMode;
+      const siblings = await prisma.procedureOrder.findMany({
+        where: {
+          clinicalEpisodeId: episodeId,
+          procedureCode,
+          status: { in: ["SCHEDULED", "PROPOSED", "CHECKED_IN", "COMPLETED"] },
+          id: { notIn: Object.keys(pins) },
+        },
+        select: { id: true, physioFields: true },
+      });
+      for (const sibling of siblings) {
+        const prev =
+          sibling.physioFields &&
+          typeof sibling.physioFields === "object" &&
+          !Array.isArray(sibling.physioFields)
+            ? (sibling.physioFields as Record<string, unknown>)
+            : {};
+        await prisma.procedureOrder.update({
+          where: { id: sibling.id },
+          data: {
+            physioFields: {
+              ...prev,
+              dayBlock: mode,
+              restYmds: rests,
+            },
+          },
+        });
+      }
+    }
   }
   const seated = await seatPinnedOrders(pins, {
     startAt: opts?.startAt,
@@ -1029,7 +1120,10 @@ export async function seatDaySeriesOrders(
     : notBeforeYmd;
   for (const group of queues.values()) {
     for (const order of group) {
+      // orderId required so package-assign keepDespiteMiss can hold PROPOSED
+      // for the checkout-morning ask (without it Saxla deletes the leftover).
       missed.push({
+        orderId: order.id,
         ymd: leftoverYmd,
         procedureCode: order.procedureCode,
         procedureName: order.procedureName,

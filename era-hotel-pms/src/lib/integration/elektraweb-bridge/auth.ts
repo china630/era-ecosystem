@@ -62,9 +62,19 @@ function bearer(request: { headers: { get(name: string): string | null } }): str
   return auth.slice(7).trim() || null;
 }
 
+/** Stable 503 when the pool kill switch is off — callers must not retry as a transient 500. */
+export class ElektrawebBridgeDisabledError extends Error {
+  readonly status = 503;
+  readonly code = "ELEKTRAWEB_BRIDGE_DISABLED";
+  constructor() {
+    super("Elektraweb bridge is disabled (ELEKTRAWEB_BRIDGE_ENABLED≠1)");
+    this.name = "ElektrawebBridgeDisabledError";
+  }
+}
+
 export async function authenticateBridgeRequest(request: { headers: { get(name: string): string | null } }): Promise<BridgeAuthContext> {
   if (!isElektrawebBridgeEnabled()) {
-    throw new Error("Elektraweb bridge is disabled (ELEKTRAWEB_BRIDGE_ENABLED≠1)");
+    throw new ElektrawebBridgeDisabledError();
   }
 
   const token = bearer(request);

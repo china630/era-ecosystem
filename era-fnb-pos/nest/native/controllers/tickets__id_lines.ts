@@ -16,6 +16,18 @@ const lineSchema = z.object({
   unitPriceAzn: z.number().nonnegative(),
   menuItemPlu: z.string().optional(),
   notes: z.string().optional(),
+  seatNo: z.number().int().positive().optional().nullable(),
+  courseNumber: z.number().int().positive().optional().nullable(),
+  modifiers: z
+    .array(
+      z.object({
+        modifierId: z.string().min(1).optional(),
+        name: z.string().min(1),
+        priceDeltaAzn: z.number(),
+        qty: z.number().int().positive().optional(),
+      }),
+    )
+    .optional(),
 });
 
 const createSchema = z.union([lineSchema, z.array(lineSchema)]);

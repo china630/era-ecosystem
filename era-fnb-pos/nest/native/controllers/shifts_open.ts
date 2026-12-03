@@ -133,17 +133,22 @@ export class ShiftsOpenController {
     const bankTerminalId =
       body.bankTerminalId ?? defaults.bankTerminalId ?? undefined;
 
-    // Live mode: empty catalog or unresolved KKM cannot open a till
-    const live = process.env.ERA_FISCAL_LIVE === "true";
-    if (live) {
-      const { assertLiveFiscalReady } = await import("@era/satellite-kit");
-      assertLiveFiscalReady({ organizationId, outletCode: outlet.code });
-      if (!fiscalDeviceId) {
-        return sendJson(httpRes, 
-          {
-            error: "Select a fiscal cash register (KKM) before opening the shift",
-            code: "DEVICE_SELECTION_REQUIRED",
-          }, 400);
+    {
+      const { assertLiveFiscalReady, isEraFiscalLive, resolveOperatingMode } =
+        await import("@era/satellite-kit");
+      const { fiscalizeOnParent } = await import("@/lib/fiscal-route");
+      const mode = await resolveOperatingMode(organizationId);
+      const parentFiscalRoute = fiscalizeOnParent(mode);
+      // Live rubik lives in the fiscal kit (not F&B .env). Via-hotel / PARENT: no local KKM.
+      if (!parentFiscalRoute && isEraFiscalLive()) {
+        assertLiveFiscalReady({ organizationId, outletCode: outlet.code });
+        if (!fiscalDeviceId) {
+          return sendJson(httpRes,
+            {
+              error: "Select a fiscal cash register (KKM) before opening the shift",
+              code: "DEVICE_SELECTION_REQUIRED",
+            }, 400);
+        }
       }
     }
 

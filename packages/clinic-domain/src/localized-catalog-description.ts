@@ -35,7 +35,12 @@ export function localizedCatalogDescription(
   const legacy = row.description?.trim() || "";
 
   if (loc === "az") {
-    return az || legacy || ru || en || row.code?.trim() || "";
+    // Prefer Latin commercial name over Cyrillic legacy/RU when AZ is empty
+    // (e.g. snapshot «Дарсонваль» while EN/legacy ASCII exists).
+    if (az) return az;
+    if (legacy && isAsciiLatin(legacy)) return legacy;
+    if (en && isAsciiLatin(en)) return en;
+    return legacy || ru || en || row.code?.trim() || "";
   }
   if (loc === "ru") {
     return ru || legacy || az || en || row.code?.trim() || "";

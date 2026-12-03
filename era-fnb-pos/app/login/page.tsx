@@ -45,6 +45,12 @@ function LoginForm() {
         return;
       }
       if (org) persistLoginOrgNo(org);
+      // G29 soft labor clock for password login (no PIN).
+      void fetch("/api/labor/clock-session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ eventType: "CLOCK_IN" }),
+      }).catch(() => undefined);
       assignNoStoreRedirect("/select-outlet");
     } finally {
       setBusy(false);

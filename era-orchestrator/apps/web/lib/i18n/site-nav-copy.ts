@@ -30,6 +30,9 @@ export type SiteNavLabels = {
   minCardHint: string;
   calcForIndustry: string;
   help: string;
+  comingSoon: string;
+  statusLive: string;
+  megamenuPickBusiness: string;
 };
 
 const az: SiteNavLabels = {
@@ -61,6 +64,9 @@ const az: SiteNavLabels = {
   minCardHint: "Ətraflı təsvir tezliklə əlavə olunacaq. Aşağıda modulların siyahısı var.",
   calcForIndustry: "Bu sənaye üçün hesabla",
   help: "Kömək",
+  comingSoon: "tezliklə",
+  statusLive: "işləyir",
+  megamenuPickBusiness: "Biznesimə uyğun seç",
 };
 
 const ru: SiteNavLabels = {
@@ -92,6 +98,9 @@ const ru: SiteNavLabels = {
   minCardHint: "Подробное описание появится позже. Ниже — список модулей.",
   calcForIndustry: "Рассчитать для этой отрасли",
   help: "Помощь",
+  comingSoon: "скоро",
+  statusLive: "работает",
+  megamenuPickBusiness: "Подобрать под мой бизнес",
 };
 
 const en: SiteNavLabels = {
@@ -123,6 +132,9 @@ const en: SiteNavLabels = {
   minCardHint: "A longer description will be added later. Modules are listed below.",
   calcForIndustry: "Calculate for this industry",
   help: "Help",
+  comingSoon: "soon",
+  statusLive: "live",
+  megamenuPickBusiness: "Match my business",
 };
 
 export function getSiteNavCopy(locale: Locale): SiteNavLabels {

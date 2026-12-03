@@ -80,6 +80,8 @@ export class BankBalancesSyncWorker implements OnModuleInit, OnModuleDestroy {
           { organizationId, skipTenantFilter: false },
           async () => {
             const balances = await this.gateway.getBalances(organizationId);
+            // Single SYNC row per tick (getBalances already writes one aggregated
+            // integration.failure when any provider failed — no per-provider races).
             await this.audit.logOrganizationSystemEvent({
               organizationId,
               entityType: "banking.sync_balances",
@@ -88,9 +90,13 @@ export class BankBalancesSyncWorker implements OnModuleInit, OnModuleDestroy {
               payload: {
                 providers: balances.providers.map((item) => item.provider),
                 accountsCount: balances.balances.length,
+                failedProviders: balances.providers
+                  .filter((item) => item.error)
+                  .map((item) => item.provider),
                 details: balances.providers.map((item) => ({
                   provider: item.provider,
                   accountsCount: item.balances.length,
+                  error: item.error,
                 })),
               },
             });

@@ -1,26 +1,37 @@
 import type { Locale } from "@era/i18n-common";
 
 export type ProductPageCopy = {
+  featuresTitle: string;
+  audienceTitle: string;
   baseAccessTitle: string;
   modulesTitle: string;
   pricingTitle: string;
   pricingToday: string;
   pricingAfterTrial: string;
   integrationsTitle: string;
-  mapNeighborsTitle: string;
   faqTitle: string;
   ctaTrial: string;
   ctaCalc: string;
-  ctaCalcMode: string;
+  ctaDemo: string;
+  finalCtaHeadline: string;
   gateLineFoundation: string;
   gateLineProduct: string;
   gateLineProductRooms: string;
   gateLineModuleCore: string;
   modelFixed: string;
   modelPremium: string;
+  modelPilot: string;
   perMonth: string;
+  perMonthShort: string;
+  perEmployeeMonth: string;
+  perUnitMonth: string;
+  takeRate: string;
+  payPerUse: string;
+  oneOff: string;
+  included: string;
+  accessPricePrefix: string;
+  priceCompositionFootnote: string;
   exampleTitle: string;
-  exampleRooms: string;
   statusLive: string;
   statusPartial: string;
   statusPlanned: string;
@@ -28,32 +39,43 @@ export type ProductPageCopy = {
   expand: string;
   collapse: string;
   minCardHint: string;
-  benefitsFallback: [string, string, string];
-  hotelPmsCoreModuleName: string;
+  capacityOverage: string;
+  yearlyDiscount: string;
 };
 
 const RU: ProductPageCopy = {
-  baseAccessTitle: "Что входит в базу и сколько она стоит",
+  featuresTitle: "Что делает",
+  audienceTitle: "Для кого",
+  baseAccessTitle: "Из чего складывается цена",
   modulesTitle: "Модули",
-  pricingTitle: "Как считается цена",
+  pricingTitle: "Пример расчёта",
   pricingToday: "Сегодня",
   pricingAfterTrial: "После триала",
   integrationsTitle: "Интеграции с продуктами ERA",
-  mapNeighborsTitle: "Соседи на схеме",
   faqTitle: "Частые вопросы",
   ctaTrial: "3 месяца бесплатно",
-  ctaCalc: "Рассчитать этот продукт",
-  ctaCalcMode: "Режим «Собрать самому»",
+  ctaCalc: "Рассчитать для себя",
+  ctaDemo: "Демо",
+  finalCtaHeadline: "Начните с триала или запросите демо",
   gateLineFoundation: "Учёт ERA Core",
-  gateLineProduct: "Базовый доступ {name}",
+  gateLineProduct: "Доступ — {name}",
   gateLineProductRooms:
-    "Включено {included} {unit}; каждый следующий — {price} AZN/мес",
+    "{included} {unit} включено, далее {price} AZN/мес за {unitOne}",
   gateLineModuleCore: "Модуль «Ядро PMS» (стойка, касса стойки, ночной аудит)",
   modelFixed: "фиксированная плата",
-  modelPremium: "расширенный модуль",
+  modelPremium: "Расширенный",
+  modelPilot: "Пилот",
   perMonth: "AZN/мес",
-  exampleTitle: "Пример расчёта",
-  exampleRooms: "Городской отель, 20 номеров, пакет City + учёт",
+  perMonthShort: "AZN/мес",
+  perEmployeeMonth: "{price} AZN за сотрудника/мес",
+  perUnitMonth: "{price} AZN/мес за {unit}",
+  takeRate: "{rate}% от оборота",
+  payPerUse: "по факту",
+  oneOff: "{price} AZN разово",
+  included: "без доплаты",
+  accessPricePrefix: "Доступ",
+  priceCompositionFootnote: "Сегодня 0 AZN, 3 месяца бесплатно. Годовая оплата −{pct}%.",
+  exampleTitle: "Пример",
   statusLive: "работает",
   statusPartial: "частично",
   statusPlanned: "в разработке",
@@ -61,36 +83,43 @@ const RU: ProductPageCopy = {
   expand: "Развернуть",
   collapse: "Свернуть",
   minCardHint: "Описание скоро появится в каталоге.",
-  benefitsFallback: [
-    "Операции и учёт в одной экосистеме",
-    "Модули по мере роста — без смены платформы",
-    "Триал 3 месяца на базовый состав",
-  ],
-  hotelPmsCoreModuleName: "Ядро PMS",
+  capacityOverage: "Сверх лимита ({unit})",
+  yearlyDiscount: "Годовая скидка",
 };
 
 const AZ: ProductPageCopy = {
-  baseAccessTitle: "Bazaya nə daxildir və qiyməti",
+  featuresTitle: "Nə edir",
+  audienceTitle: "Kim üçündür",
+  baseAccessTitle: "Qiymət nədən ibarətdir",
   modulesTitle: "Modullar",
-  pricingTitle: "Qiymət necə hesablanır",
+  pricingTitle: "Hesablama nümunəsi",
   pricingToday: "Bu gün",
   pricingAfterTrial: "Sınaqdan sonra",
   integrationsTitle: "ERA məhsulları ilə inteqrasiya",
-  mapNeighborsTitle: "Sxemdə qonşular",
   faqTitle: "Tez-tez verilən suallar",
   ctaTrial: "3 ay pulsuz",
-  ctaCalc: "Bu məhsulu hesabla",
-  ctaCalcMode: "«Özüm yığ» rejimi",
+  ctaCalc: "Özün üçün hesabla",
+  ctaDemo: "Demo",
+  finalCtaHeadline: "Sınaqla başlayın və ya demo tələb edin",
   gateLineFoundation: "ERA Core uçot",
-  gateLineProduct: "{name} baza girişi",
+  gateLineProduct: "Giriş — {name}",
   gateLineProductRooms:
-    "{included} {unit} daxildir; hər əlavə — {price} AZN/ay",
+    "{included} {unit} daxildir, əlavə hər biri — {price} AZN/ay ({unitOne})",
   gateLineModuleCore: "«PMS nüvəsi» modulu (resepsiya, kassa, gecə auditi)",
   modelFixed: "sabit ödəniş",
-  modelPremium: "genişləndirilmiş modul",
+  modelPremium: "Genişləndirilmiş",
+  modelPilot: "Pilot",
   perMonth: "AZN/ay",
-  exampleTitle: "Hesablama nümunəsi",
-  exampleRooms: "Şəhər oteli, 20 otaq, City paketi + uçot",
+  perMonthShort: "AZN/ay",
+  perEmployeeMonth: "hər işçi {price} AZN/ay",
+  perUnitMonth: "{price} AZN/ay — {unit}",
+  takeRate: "dövriyyənin {rate}%-i",
+  payPerUse: "istifadəyə görə",
+  oneOff: "{price} AZN birdəfəlik",
+  included: "əlavə ödənişsiz",
+  accessPricePrefix: "Giriş",
+  priceCompositionFootnote: "Bu gün 0 AZN, 3 ay pulsuz. İllik ödəniş −{pct}%.",
+  exampleTitle: "Nümunə",
   statusLive: "işləyir",
   statusPartial: "qismən",
   statusPlanned: "hazırlanır",
@@ -98,36 +127,43 @@ const AZ: ProductPageCopy = {
   expand: "Aç",
   collapse: "Bağla",
   minCardHint: "Təsvir tezliklə kataloqda.",
-  benefitsFallback: [
-    "Əməliyyatlar və uçot bir ekosistemdə",
-    "Böyüdükcə modullar",
-    "3 aylıq sınaq",
-  ],
-  hotelPmsCoreModuleName: "PMS nüvəsi",
+  capacityOverage: "Limitdən artıq ({unit})",
+  yearlyDiscount: "İllik endirim",
 };
 
 const EN: ProductPageCopy = {
-  baseAccessTitle: "What base access includes and costs",
+  featuresTitle: "What it does",
+  audienceTitle: "Who it's for",
+  baseAccessTitle: "How price is composed",
   modulesTitle: "Modules",
-  pricingTitle: "How price is calculated",
+  pricingTitle: "Example quote",
   pricingToday: "Today",
   pricingAfterTrial: "After trial",
   integrationsTitle: "Integrations with ERA products",
-  mapNeighborsTitle: "Neighbors on the map",
   faqTitle: "FAQ",
   ctaTrial: "3 months free",
-  ctaCalc: "Calculate this product",
-  ctaCalcMode: "Build it yourself mode",
+  ctaCalc: "Calculate for yourself",
+  ctaDemo: "Demo",
+  finalCtaHeadline: "Start with a trial or request a demo",
   gateLineFoundation: "ERA Core accounting",
-  gateLineProduct: "Base access — {name}",
+  gateLineProduct: "Access — {name}",
   gateLineProductRooms:
-    "{included} {unit} included; each extra — {price} AZN/mo",
+    "{included} {unit} included, then {price} AZN/mo per {unitOne}",
   gateLineModuleCore: "PMS Core module (front desk, front cash, night audit)",
   modelFixed: "fixed monthly fee",
-  modelPremium: "premium add-on",
+  modelPremium: "Premium",
+  modelPilot: "Pilot",
   perMonth: "AZN/mo",
+  perMonthShort: "AZN/mo",
+  perEmployeeMonth: "{price} AZN per employee/mo",
+  perUnitMonth: "{price} AZN/mo per {unit}",
+  takeRate: "{rate}% of turnover",
+  payPerUse: "pay per use",
+  oneOff: "{price} AZN one-off",
+  included: "no extra charge",
+  accessPricePrefix: "Access",
+  priceCompositionFootnote: "Today 0 AZN, 3 months free. Annual billing −{pct}%.",
   exampleTitle: "Example",
-  exampleRooms: "City hotel, 20 rooms, City package + accounting",
   statusLive: "live",
   statusPartial: "partial",
   statusPlanned: "planned",
@@ -135,12 +171,8 @@ const EN: ProductPageCopy = {
   expand: "Expand",
   collapse: "Collapse",
   minCardHint: "Description coming to the catalog soon.",
-  benefitsFallback: [
-    "Ops and accounting in one ecosystem",
-    "Add modules as you grow",
-    "3-month trial on base composition",
-  ],
-  hotelPmsCoreModuleName: "PMS Core",
+  capacityOverage: "Over limit ({unit})",
+  yearlyDiscount: "Annual discount",
 };
 
 export function getProductPageCopy(locale: Locale): ProductPageCopy {

@@ -1,0 +1,19 @@
+{
+  "specimenId": "lsp_syn_fixture_001",
+  "barcode": "0000123455",
+  "containerType": "SERUM",
+  "containerLabel": "Serum",
+  "collectedAt": "2026-12-02T04:10:00.000Z",
+  "labOrderId": "lbo_syn_fixture_001",
+  "orderStatus": "COLLECTED",
+  "tests": [
+    {
+      "analyteCode": "GLUCOSE",
+      "serviceCode": "BIO-GLU",
+      "deviceCodes": { "dev_mindray": "GLU" }
+    }
+  ],
+  "patient": { "ref": "pr_syn_001", "sex": "F", "birthYear": 1984 },
+  "updatedAt": "2026-12-02T04:10:02.000Z",
+  "deleted": false
+}

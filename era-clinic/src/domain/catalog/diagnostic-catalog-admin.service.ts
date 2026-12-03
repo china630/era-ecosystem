@@ -134,17 +134,28 @@ export type ServiceInput = {
   sortOrder?: number;
   active?: boolean;
   packageOnly?: boolean;
+  stabilityHours?: number | null;
+  autoPublish?: boolean | null;
+  fulfillRequiredCodes?: string[] | null;
 };
 
-type ServicePersistData<T> = Omit<T, "fields" | "includes"> & {
+type ServicePersistData<T> = Omit<T, "fields" | "includes" | "fulfillRequiredCodes"> & {
   fieldsJson?: string | null;
   includesJson?: string | null;
+  fulfillRequiredCodesJson?: string | null;
 };
 
 function toServicePersistData<T extends Partial<ServiceInput>>(
   data: T,
 ): ServicePersistData<T> {
-  const { fields, includes, financeSku, hotelRevenueCode: _ignoredRevenue, ...rest } = data;
+  const {
+    fields,
+    includes,
+    fulfillRequiredCodes,
+    financeSku,
+    hotelRevenueCode: _ignoredRevenue,
+    ...rest
+  } = data;
   return {
     ...rest,
     ...(financeSku !== undefined ? { financeSku: financeSku?.trim() || null } : {}),
@@ -153,6 +164,14 @@ function toServicePersistData<T extends Partial<ServiceInput>>(
       : {}),
     ...(includes !== undefined
       ? { includesJson: includes && includes.length > 0 ? JSON.stringify(includes) : null }
+      : {}),
+    ...(fulfillRequiredCodes !== undefined
+      ? {
+          fulfillRequiredCodesJson:
+            fulfillRequiredCodes && fulfillRequiredCodes.length > 0
+              ? JSON.stringify(fulfillRequiredCodes)
+              : null,
+        }
       : {}),
   } as ServicePersistData<T>;
 }
@@ -254,6 +273,8 @@ export type AnalyteInput = {
   valueType?: "NUMERIC" | "QUALITATIVE";
   sortOrder?: number;
   valueOptions?: AnalyteValueOptionInput[];
+  stabilityHours?: number | null;
+  autoPublish?: boolean | null;
 };
 
 export async function createAnalyte(

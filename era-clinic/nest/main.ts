@@ -28,7 +28,15 @@ async function main() {
     }, ["/api/auth/session/refresh-permissions"]),
   );
   const http = app.getHttpAdapter().getInstance();
-  http.use(express.json({ limit: "8mb" }));
+  // Preserve exact bytes for LIS connector HMAC (X-Era-Signature over rawBody).
+  http.use(
+    express.json({
+      limit: "20mb",
+      verify: (req, _res, buf) => {
+        (req as express.Request & { rawBody?: Buffer }).rawBody = Buffer.from(buf);
+      },
+    }),
+  );
   http.use(express.urlencoded({ extended: true, limit: "2mb" }));
   try {
     const bound = await onSatelliteBoot({ prisma, satelliteKey: "industry_clinic" });

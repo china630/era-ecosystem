@@ -51,6 +51,7 @@ jest.mock("@/domain/sanatorium/lane-gates", () => ({
 
 jest.mock("@/domain/sanatorium/episode-care-team.service", () => ({
   countEpisodeCareDoctors: jest.fn().mockResolvedValue(1),
+  resolveEpisodePrescriberId: jest.fn().mockResolvedValue("prac-doc-1"),
 }));
 
 jest.mock("@/domain/procedure/procedure-sex-gate", () => ({

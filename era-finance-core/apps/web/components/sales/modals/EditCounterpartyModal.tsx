@@ -558,7 +558,7 @@ export function EditCounterpartyModal({
                   <thead className="bg-[#F4F5F7] text-[#7F8C8D]">
                     <tr>
                       <th className="px-2 py-1.5 font-medium">{t("counterparties.agencyLedgerSnapshotsAsOf")}</th>
-                      <th className="px-2 py-1.5 font-medium">Code</th>
+                      <th className="px-2 py-1.5 font-medium">{t("common.code")}</th>
                       <th className="px-2 py-1.5 text-right font-medium">
                         {t("counterparties.agencyLedgerSnapshotsBalance")}
                       </th>

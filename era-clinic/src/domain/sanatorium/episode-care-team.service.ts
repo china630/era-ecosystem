@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { episodeWriteDenied, EPISODE_CLOSED } from "@/domain/sanatorium/episode-gates";
 import { recordEpisodeAudit } from "@/domain/sanatorium/episode-audit.service";
+import { resolveExtraPrescriber } from "@/lib/extra-prescriber";
 
 export type CareDoctorRow = {
   id: string;
@@ -45,6 +46,33 @@ export async function listEpisodeCareDoctors(
 
 export async function countEpisodeCareDoctors(episodeId: string): Promise<number> {
   return prisma.episodeCareDoctor.count({ where: { episodeId } });
+}
+
+/**
+ * Prescribing doctor for package/extra orders: acting DOCTOR if present,
+ * else earliest episode care doctor. Used at create/confirm so reports
+ * are not left with prescribed_by = null while care team exists.
+ */
+export async function resolveEpisodePrescriberId(
+  episodeId: string,
+  actorUserId?: string | null,
+): Promise<string | null> {
+  const actor = actorUserId
+    ? await prisma.practitioner.findFirst({
+        where: { userId: actorUserId, active: true },
+        select: { id: true, staffKind: true },
+      })
+    : null;
+  const care = await prisma.episodeCareDoctor.findMany({
+    where: { episodeId },
+    orderBy: { assignedAt: "asc" },
+    select: { practitionerId: true },
+  });
+  return resolveExtraPrescriber({
+    actorPractitionerId: actor?.id ?? null,
+    actorIsDoctor: actor?.staffKind === "DOCTOR",
+    careDoctorIdsInAssignedOrder: care.map((row) => row.practitionerId),
+  });
 }
 
 export async function addEpisodeCareDoctor(input: {

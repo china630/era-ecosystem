@@ -162,30 +162,43 @@ export class BankingGatewayService {
           return { provider: key, balances, error: null as string | null };
         } catch (e) {
           this.onProviderFailure(key, e);
-          const safeRawResponse = this.safeRawResponse(e);
-          await this.audit.logOrganizationSystemEvent({
-            organizationId,
-            entityType: "integration.failure",
-            entityId: key,
-            action: "READ_BALANCES",
-            payload: {
-              provider: key,
-              message: e instanceof Error ? e.message : String(e),
-              rawResponse: safeRawResponse,
-            },
-          });
+          // Do not append per-provider audit here: Promise.all would race the hash chain.
+          // Callers (bank sync worker) write one aggregated audit row after getBalances.
           return {
             provider: key,
-            balances: [],
+            balances: [] as Awaited<ReturnType<typeof adapter.getBalances>>,
             error: e instanceof Error ? e.message : "provider error",
+            rawResponse: this.safeRawResponse(e),
           };
         }
       }),
     );
 
+    const failures = byProvider.filter((p) => p.error);
+    if (failures.length > 0) {
+      await this.audit.logOrganizationSystemEvent({
+        organizationId,
+        entityType: "integration.failure",
+        entityId: organizationId,
+        action: "READ_BALANCES",
+        payload: {
+          providers: failures.map((p) => p.provider),
+          errors: failures.map((p) => ({
+            provider: p.provider,
+            message: p.error,
+            rawResponse: "rawResponse" in p ? p.rawResponse : null,
+          })),
+        },
+      });
+    }
+
     return {
       organizationId,
-      providers: byProvider,
+      providers: byProvider.map(({ provider, balances, error }) => ({
+        provider,
+        balances,
+        error,
+      })),
       balances: byProvider.flatMap((p) =>
         p.balances.map((b) => ({ ...b, provider: p.provider })),
       ),

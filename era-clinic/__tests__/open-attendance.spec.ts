@@ -12,6 +12,10 @@ import {
   compareOpenUnseatedFirst,
   isOpenUnseatedOrder,
 } from "@/domain/procedure/open-attendance-order";
+import {
+  resolveDutyCandidates,
+  staffWhenUnposted,
+} from "@/domain/staff/staff-kind";
 import { parseBakuDateTime } from "@/lib/baku-day";
 
 describe("open attendance helpers (CLI-62)", () => {
@@ -262,5 +266,38 @@ describe("open attendance helpers (CLI-62)", () => {
     const other = parseBakuDateTime("2026-10-27", "12:00");
     expect(orderIsTodayBaku(noon, noon)).toBe(true);
     expect(orderIsTodayBaku(other, noon)).toBe(false);
+  });
+
+  it("OPEN pin staff resolve uses approved post then skilled when unposted", () => {
+    const skilled = [
+      { id: "n1", fullName: "Mehebbet", code: "NR-01" },
+      { id: "n2", fullName: "Maya", code: "NR-02" },
+    ];
+    const posted = resolveDutyCandidates({
+      rosterStatus: "APPROVED",
+      postedPractitionerId: "n1",
+      posted: skilled[0]!,
+      postedAbsent: false,
+      skilled,
+    });
+    expect(posted.map((p) => p.id)).toEqual(["n1"]);
+    const unposted = staffWhenUnposted({
+      dutyFiltered: resolveDutyCandidates({
+        rosterStatus: "APPROVED",
+        postedPractitionerId: null,
+        postedStaff: [],
+        postedAbsent: false,
+        skilled,
+      }),
+      postedCount: 0,
+      skilled,
+    });
+    expect(unposted.map((p) => p.id)).toEqual(["n1", "n2"]);
+    const emptyApproved = staffWhenUnposted({
+      dutyFiltered: [],
+      postedCount: 1,
+      skilled,
+    });
+    expect(emptyApproved).toEqual([]);
   });
 });

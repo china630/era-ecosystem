@@ -1,7 +1,9 @@
 import Link from "next/link";
+import type { Locale } from "@era/i18n-common";
 import { LANDING_CARD_HOVER_CLASS } from "../../lib/landing-motion";
 import type { LandingMarketingCopy } from "../../lib/i18n/landing-marketing-copy";
 import { PRIMARY_BUTTON_CLASS } from "@era/satellite-kit/ui";
+import { calcWizardHref } from "../../lib/site/calc-wizard-href";
 import { appUrl } from "../../lib/site/site-origins";
 
 const BOTTOM_CTA_SECONDARY_CLASS =
@@ -10,9 +12,11 @@ const BOTTOM_CTA_SECONDARY_CLASS =
 export function LandingBottomCta({
   copy,
   calcLabel,
+  locale = "az",
 }: {
   copy: LandingMarketingCopy["bottomCta"];
   calcLabel?: string;
+  locale?: Locale;
 }) {
   return (
     <section className="px-4 pb-12 pt-4 md:pb-16" aria-labelledby="landing-bottom-cta-headline">
@@ -40,7 +44,7 @@ export function LandingBottomCta({
                 {copy.secondary}
               </a>
               {calcLabel ? (
-                <Link href="/calc" className={BOTTOM_CTA_SECONDARY_CLASS}>
+                <Link href={calcWizardHref(locale, { mode: "pick" })} className={BOTTOM_CTA_SECONDARY_CLASS}>
                   {calcLabel}
                 </Link>
               ) : null}

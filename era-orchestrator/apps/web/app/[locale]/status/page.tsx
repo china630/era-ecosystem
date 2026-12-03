@@ -5,7 +5,9 @@ import { LocaleLegalArticle } from "../../../components/site/locale-legal-articl
 import { SitePublicShell } from "../../../components/site/site-public-shell";
 import { getStatusCopy } from "../../../lib/i18n/site-legal-pages-copy";
 import { fetchSiteCatalog } from "../../../lib/site/fetch-site-catalog";
-import { buildSiteMetadata, pageTitle } from "../../../lib/site/site-metadata";
+import { buildStaticPageMetadata } from "../../../lib/site/build-static-page-metadata";
+
+export const revalidate = 120;
 
 export function generateStaticParams() {
   return [{ locale: "az" }, { locale: "ru" }, { locale: "en" }];
@@ -20,10 +22,8 @@ export async function generateMetadata({
   if (!isLocale(raw)) return {};
   const locale = raw as Locale;
   const copy = getStatusCopy(locale);
-  return buildSiteMetadata({
-    locale,
-    path: "/status",
-    title: pageTitle(copy.title),
+  return buildStaticPageMetadata(locale, "status", "/status", {
+    title: copy.title,
     description: copy.intro,
   });
 }

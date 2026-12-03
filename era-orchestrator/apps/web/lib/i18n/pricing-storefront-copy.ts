@@ -289,7 +289,7 @@ const uiRu: PricingStorefrontUiCopy = {
   platformAddonsHint:
     "Кросс-вертикальные сервисы оркестратора. Workforce — 2 / 4 / 6 AZN за человека (Essential / Professional / Premium).",
   platformAddonsXor:
-    "XOR: Data HUB Bronze / Silver / Gold · Loyalty XOR Retail promotions · Delivery XOR F&B delivery hub.",
+    "Выберите один тариф Data HUB (Bronze / Silver / Gold). Лояльность не сочетается с промо Retail; платформенная доставка — не с хабом доставки F&B.",
   industryCopy: {
     industry_hotel_pms: {
       title: "Hotel PMS",
@@ -306,13 +306,13 @@ const uiRu: PricingStorefrontUiCopy = {
     },
     industry_fnb_pos: {
       title: "F&B POS",
-      intro: "Кухня KDS, PIN официанта, рецепты. XOR: platform_delivery vs fnb_delivery_hub.",
+      intro: "Кухня KDS, PIN официанта, рецепты. Платформенная доставка и хаб доставки F&B — на выбор одно.",
       gateLabel: "F&B Базовый доступ (1 касса)",
       capacityUnit: "касса",
     },
     industry_retail: {
       title: "Retail POS",
-      intro: "Промо и omni. XOR: platform_loyalty vs retail_promotions.",
+      intro: "Промо и omni. Платформенная лояльность и промо Retail — на выбор одно.",
       gateLabel: "Retail Базовый доступ (1 касса)",
       capacityUnit: "касса",
     },
@@ -385,8 +385,8 @@ const uiRu: PricingStorefrontUiCopy = {
     platform_portal: "Client Portal",
     platform_domain: "White-label domain (one login host)",
     platform_domain_org: "White-label domain org pack (all satellite logins)",
-    platform_loyalty: "Loyalty (XOR retail promo)",
-    platform_delivery: "Delivery (XOR F&B hub)",
+    platform_loyalty: "Loyalty (не с промо Retail)",
+    platform_delivery: "Delivery (не с хабом F&B)",
   },
   industryRegisterCta: "Регистрация",
   industryAfterSignup: "отдельные модули — в Биллинг → Модули после входа.",
@@ -601,7 +601,7 @@ const uiAz: PricingStorefrontUiCopy = {
   platformAddonsHint:
     "Orkestratorun kəsişən servisləri. Workforce — nəfər başına 2 / 4 / 6 AZN (Essential / Professional / Premium).",
   platformAddonsXor:
-    "XOR: Data HUB Bronze / Silver / Gold · Loyalty XOR Retail promotions · Delivery XOR F&B delivery hub.",
+    "Data HUB üçün bir tarif seçin (Bronze / Silver / Gold). Loyalty Retail promo ilə, platform çatdırılma isə F&B hub ilə birlikdə olmur.",
   industryCopy: {
     industry_hotel_pms: {
       title: "Hotel PMS",
@@ -618,13 +618,13 @@ const uiAz: PricingStorefrontUiCopy = {
     },
     industry_fnb_pos: {
       title: "F&B POS",
-      intro: "Mətbəx KDS, ofisiant PIN, reseptlər. XOR: platform_delivery vs fnb_delivery_hub.",
+      intro: "Mətbəx KDS, ofisiant PIN, reseptlər. Platform çatdırılma və F&B delivery hub — birini seçin.",
       gateLabel: "F&B Base access (1 kassa)",
       capacityUnit: "kassa",
     },
     industry_retail: {
       title: "Retail POS",
-      intro: "Promo və omni. XOR: platform_loyalty vs retail_promotions.",
+      intro: "Promo və omni. Platform loyalty və Retail promo — birini seçin.",
       gateLabel: "Retail Base access (1 kassa)",
       capacityUnit: "kassa",
     },
@@ -697,8 +697,8 @@ const uiAz: PricingStorefrontUiCopy = {
     platform_portal: "Client Portal",
     platform_domain: "White-label domain (one login host)",
     platform_domain_org: "White-label domain org pack (all satellite logins)",
-    platform_loyalty: "Loyalty (XOR retail promo)",
-    platform_delivery: "Delivery (XOR F&B hub)",
+    platform_loyalty: "Loyalty (Retail promo ile birlikde yox)",
+    platform_delivery: "Delivery (F&B hub ile birlikde yox)",
   },
   industryRegisterCta: "Qeydiyyat",
   industryAfterSignup: "ayrıca modullar girişdən sonra Billing → Modullar bölməsindədir.",

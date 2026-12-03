@@ -66,13 +66,13 @@ export default function DataHubNasTemplatesPage() {
         <SuperAdminDataTable>
           <thead>
             <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
-              <th className={DATA_TABLE_TH_LEFT_CLASS}>Kind</th>
-              <th className={DATA_TABLE_TH_LEFT_CLASS}>Code</th>
-              <th className={DATA_TABLE_TH_LEFT_CLASS}>Type</th>
+              <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("common.kind")}</th>
+              <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("common.code")}</th>
+              <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("common.type")}</th>
               <th className={DATA_TABLE_TH_LEFT_CLASS}>AZ</th>
               <th className={DATA_TABLE_TH_LEFT_CLASS}>RU</th>
-              <th className={DATA_TABLE_TH_RIGHT_CLASS}>Usage</th>
-              <th className={DATA_TABLE_TH_LEFT_CLASS}>Deprecated</th>
+              <th className={DATA_TABLE_TH_RIGHT_CLASS}>{t("common.usage")}</th>
+              <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("common.deprecated")}</th>
             </tr>
           </thead>
           <tbody>
@@ -84,7 +84,9 @@ export default function DataHubNasTemplatesPage() {
                 <td className={DATA_TABLE_TD_CLASS}>{r.nameAz}</td>
                 <td className={DATA_TABLE_TD_CLASS}>{r.nameRu}</td>
                 <td className={`${DATA_TABLE_TD_CLASS} text-right`}>{r.usageTotal ?? 0}</td>
-                <td className={DATA_TABLE_TD_CLASS}>{r.isDeprecated ? "yes" : "no"}</td>
+                <td className={DATA_TABLE_TD_CLASS}>
+                  {r.isDeprecated ? t("common.yes") : t("common.no")}
+                </td>
               </tr>
             ))}
           </tbody>

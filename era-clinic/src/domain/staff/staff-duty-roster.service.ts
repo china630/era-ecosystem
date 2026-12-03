@@ -3,7 +3,9 @@ import { prisma } from "@/lib/prisma";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { bakuYmd } from "@/domain/appointment/practitioner-schedule.service";
 import { bakuDayBounds } from "@era/satellite-kit/time";
+import { recordClinicAudit } from "@/lib/satellite-audit";
 import {
+  emptyRosterReassignSummary,
   isAbsentOnYmd,
   isYearMonth,
   planRosterStaffReassignment,
@@ -14,6 +16,7 @@ import {
   yearMonthOfYmd,
   yearMonthYmdBounds,
   type DutyCandidate,
+  type RosterReassignSummary,
 } from "@/domain/staff/staff-kind";
 
 const BAKU_OFFSET = "+04:00";
@@ -130,6 +133,7 @@ async function seedLinesFromPrevious(
   type PrevDutyLine = {
     procedureTypeId: string;
     practitionerId: string | null;
+    homeResourceId?: string | null;
     stable: boolean;
     note: string | null;
   };
@@ -149,6 +153,7 @@ async function seedLinesFromPrevious(
     rosterId: string;
     procedureTypeId: string;
     practitionerId: string | null;
+    homeResourceId: string | null;
     stable: boolean;
     sortOrder: number;
     note: string | null;
@@ -164,6 +169,7 @@ async function seedLinesFromPrevious(
         rosterId,
         procedureTypeId: pt.id,
         practitionerId: null,
+        homeResourceId: null,
         stable: blank?.stable ?? false,
         sortOrder: sortOrder++,
         note: blank?.note ?? null,
@@ -175,6 +181,7 @@ async function seedLinesFromPrevious(
         rosterId,
         procedureTypeId: pt.id,
         practitionerId: copied.practitionerId,
+        homeResourceId: copied.homeResourceId ?? null,
         stable: copied.stable,
         sortOrder: sortOrder++,
         note: copied.note,
@@ -264,10 +271,22 @@ async function loadRosterView(
     include: {
       lines: {
         include: {
-          procedureType: { select: { id: true, code: true, name: true } },
+          procedureType: {
+            select: {
+              id: true,
+              code: true,
+              name: true,
+              resourceCode: true,
+              requirements: {
+                where: { role: "LOCATION" },
+                select: { resourceCode: true, role: true },
+              },
+            },
+          },
           practitioner: {
             select: { id: true, code: true, fullName: true, staffKind: true },
           },
+          homeResource: { select: { id: true, code: true, name: true } },
         },
         orderBy: { sortOrder: "asc" },
       },
@@ -275,26 +294,60 @@ async function loadRosterView(
   });
   const staff = await listStaff(staffKind);
   const staffIds = staff.map((s) => s.id);
+  const organizationId = requestOrganizationId();
   const [absences, dayOffs] = await Promise.all([
     listAbsencesOverlappingMonth(yearMonth, staffIds),
     listDayOffsInMonth(yearMonth, staffIds),
   ]);
 
-  const lines = roster.lines.map((line: {
-    id: string;
-    procedureTypeId: string;
-    procedureType: { code: string; name: string };
-    practitionerId: string | null;
-    practitioner: { fullName: string } | null;
-    stable: boolean;
-    note: string | null;
-  }) => ({
+  const cabinCodes = new Set<string>();
+  for (const line of roster.lines) {
+    for (const req of line.procedureType.requirements) {
+      const code = req.resourceCode?.trim();
+      if (code) cabinCodes.add(code);
+    }
+    const fallback = line.procedureType.resourceCode?.trim();
+    if (fallback) cabinCodes.add(fallback);
+  }
+  const cabinRows =
+    cabinCodes.size > 0
+      ? await prisma.resource.findMany({
+          where: { organizationId, code: { in: [...cabinCodes] } },
+          select: { id: true, code: true, name: true },
+          orderBy: { code: "asc" },
+        })
+      : [];
+  const cabinByCode = new Map(cabinRows.map((row) => [row.code, row]));
+  const cabinsByProcedureTypeId: Record<
+    string,
+    Array<{ id: string; code: string; name: string }>
+  > = {};
+  for (const line of roster.lines) {
+    if (cabinsByProcedureTypeId[line.procedureTypeId]) continue;
+    const codes = new Set<string>();
+    for (const req of line.procedureType.requirements) {
+      const code = req.resourceCode?.trim();
+      if (code) codes.add(code);
+    }
+    if (codes.size === 0 && line.procedureType.resourceCode?.trim()) {
+      codes.add(line.procedureType.resourceCode.trim());
+    }
+    cabinsByProcedureTypeId[line.procedureTypeId] = [...codes]
+      .sort()
+      .map((code) => cabinByCode.get(code))
+      .filter((row): row is { id: string; code: string; name: string } => Boolean(row));
+  }
+
+  const lines = roster.lines.map((line) => ({
     id: line.id,
     procedureTypeId: line.procedureTypeId,
     procedureCode: line.procedureType.code,
     procedureName: line.procedureType.name,
     practitionerId: line.practitionerId,
     practitionerName: line.practitioner?.fullName ?? null,
+    homeResourceId: line.homeResourceId,
+    homeResourceCode: line.homeResource?.code ?? null,
+    homeResourceName: line.homeResource?.name ?? null,
     stable: line.stable,
     note: line.note,
     warnings: line.practitionerId
@@ -314,6 +367,7 @@ async function loadRosterView(
       note: roster.note,
     },
     lines: await withCatalogProcedureNames(lines, locale),
+    cabinsByProcedureTypeId,
     staff: staff.map((s) => ({
       id: s.id,
       code: s.code,
@@ -341,6 +395,7 @@ async function loadRosterView(
 export type DutyLineWrite = {
   procedureTypeId: string;
   practitionerId?: string | null;
+  homeResourceId?: string | null;
   stable?: boolean;
   note?: string | null;
 };
@@ -351,6 +406,8 @@ export async function saveDutyRoster(input: {
   locale?: string;
   lines: DutyLineWrite[];
   note?: string | null;
+  /** When reseating an already-APPROVED month (Saxla), stamp roster_reseat audits. */
+  actorUserId?: string | null;
 }) {
   const yearMonth = assertYearMonth(input.yearMonth);
   const staffKind = input.staffKind ?? "NURSE";
@@ -370,6 +427,27 @@ export async function saveDutyRoster(input: {
     byProcedure.set(line.procedureTypeId, group);
   }
 
+  const cabinPoolByType = view.cabinsByProcedureTypeId ?? {};
+  const normalizeHome = (value: string | null | undefined) => {
+    const trimmed = value?.trim();
+    return trimmed ? trimmed : null;
+  };
+  for (const [procedureTypeId, group] of byProcedure) {
+    const poolIds = new Set((cabinPoolByType[procedureTypeId] ?? []).map((row) => row.id));
+    const homes = new Set<string>();
+    for (const line of group) {
+      const home = normalizeHome(line.homeResourceId);
+      if (!home) continue;
+      if (!poolIds.has(home)) {
+        throw new StaffDutyError("Home cabin must be a LOCATION for this procedure");
+      }
+      if (homes.has(home)) {
+        throw new StaffDutyError("Two people cannot share the same home cabin on one procedure");
+      }
+      homes.add(home);
+    }
+  }
+
   await prisma.$transaction(async (tx) => {
     for (const [procedureTypeId, group] of byProcedure) {
       const people = [
@@ -379,6 +457,11 @@ export async function saveDutyRoster(input: {
             .filter((id): id is string => Boolean(id)),
         ),
       ];
+      const homeByPerson = new Map<string, string | null>();
+      for (const line of group) {
+        if (!line.practitionerId) continue;
+        homeByPerson.set(line.practitionerId, normalizeHome(line.homeResourceId));
+      }
       const stable = group.some((line) => line.stable);
       const note = group.find((line) => line.note)?.note ?? null;
       await tx.staffDutyLine.deleteMany({
@@ -390,6 +473,7 @@ export async function saveDutyRoster(input: {
             rosterId: view.roster.id,
             procedureTypeId,
             practitionerId: null,
+            homeResourceId: null,
             stable,
             note,
           },
@@ -400,6 +484,7 @@ export async function saveDutyRoster(input: {
             rosterId: view.roster.id,
             procedureTypeId,
             practitionerId,
+            homeResourceId: homeByPerson.get(practitionerId) ?? null,
             stable,
             note,
           })),
@@ -414,38 +499,52 @@ export async function saveDutyRoster(input: {
     }
   });
 
+  let reassignSummary = emptyRosterReassignSummary();
   if (view.roster.status === "APPROVED") {
-    await reassignFutureStaffToApprovedRoster(yearMonth, staffKind);
+    reassignSummary = await reassignFutureStaffToApprovedRoster(yearMonth, staffKind, {
+      approvedByUserId: input.actorUserId ?? null,
+    });
   }
-  return loadRosterView(view.roster.id, yearMonth, staffKind, input.locale);
+  const loaded = await loadRosterView(view.roster.id, yearMonth, staffKind, input.locale);
+  return { ...loaded, reassignSummary };
 }
 
 /** Nurse chart only: move not-yet-started STAFF allocations onto the approved post. */
 export async function reassignFutureStaffToApprovedRoster(
   yearMonth: string,
   staffKind: PractitionerStaffKind,
-) {
-  if (staffKind !== "NURSE") return 0;
+  opts?: { approvedByUserId?: string | null },
+): Promise<RosterReassignSummary> {
+  const empty = emptyRosterReassignSummary();
+  if (staffKind !== "NURSE") return empty;
   const organizationId = requestOrganizationId();
   const roster = await prisma.staffDutyRoster.findUnique({
     where: {
       organizationId_yearMonth_staffKind: { organizationId, yearMonth, staffKind },
     },
     include: {
-      lines: { select: { procedureTypeId: true, practitionerId: true } },
+      lines: {
+        select: {
+          procedureTypeId: true,
+          practitionerId: true,
+          homeResourceId: true,
+          sortOrder: true,
+        },
+        orderBy: { sortOrder: "asc" },
+      },
       dayOverrides: {
         select: { procedureTypeId: true, dutyDate: true, practitionerId: true },
       },
     },
   });
-  if (!roster || roster.status !== "APPROVED") return 0;
+  if (!roster || roster.status !== "APPROVED") return empty;
 
   const { fromYmd, toYmd } = yearMonthYmdBounds(yearMonth);
   const monthStart = bakuMidnight(fromYmd);
   const monthEnd = bakuDayBounds(toYmd).end;
   const now = new Date();
   const from = now > monthStart ? now : monthStart;
-  if (from >= monthEnd) return 0;
+  if (from >= monthEnd) return empty;
 
   const movable = await prisma.procedureAllocation.findMany({
     where: {
@@ -459,8 +558,11 @@ export async function reassignFutureStaffToApprovedRoster(
       practitionerId: true,
       startsAt: true,
       endsAt: true,
+      procedureOrderId: true,
       procedureOrder: {
         select: {
+          id: true,
+          resourceId: true,
           procedureTypeId: true,
           procedureType: {
             select: {
@@ -475,116 +577,366 @@ export async function reassignFutureStaffToApprovedRoster(
       },
     },
   });
-  if (movable.length === 0) return 0;
 
-  const movableIds = movable.map((row) => row.id);
-  const occupations = await prisma.procedureAllocation.findMany({
-    where: {
-      organizationId,
-      role: "STAFF",
-      practitionerId: { not: null },
-      id: { notIn: movableIds },
-      startsAt: { lt: monthEnd },
-      endsAt: { gt: from },
-      procedureOrder: { status: { notIn: ["CANCELLED", "NO_SHOW", "PROPOSED", "UNPAID_MISSED"] } },
-    },
-    select: {
-      practitionerId: true,
-      startsAt: true,
-      endsAt: true,
-      procedureOrder: {
+  const summary: RosterReassignSummary = emptyRosterReassignSummary();
+
+  if (movable.length > 0) {
+    const movableIds = movable.map((row) => row.id);
+    const orderIds = [...new Set(movable.map((row) => row.procedureOrderId))];
+    const [occupations, cabinAllocs, locationAllocs] = await Promise.all([
+      prisma.procedureAllocation.findMany({
+        where: {
+          organizationId,
+          role: "STAFF",
+          practitionerId: { not: null },
+          id: { notIn: movableIds },
+          startsAt: { lt: monthEnd },
+          endsAt: { gt: from },
+          procedureOrder: {
+            // PENDING_PAY / CHECKED_IN / IN_PROGRESS stay as HARD blockers (not reseated).
+            status: { notIn: ["CANCELLED", "NO_SHOW", "PROPOSED", "UNPAID_MISSED"] },
+          },
+        },
         select: {
-          procedureType: {
+          practitionerId: true,
+          startsAt: true,
+          endsAt: true,
+          procedureOrder: {
             select: {
-              requirements: {
-                where: { role: "STAFF" },
-                select: { staffMode: true },
-                take: 1,
+              status: true,
+              procedureType: {
+                select: {
+                  requirements: {
+                    where: { role: "STAFF" },
+                    select: { staffMode: true },
+                    take: 1,
+                  },
+                },
               },
             },
           },
         },
-      },
-    },
-  });
-
-  const practitionerIds = [
-    ...new Set(
-      [
-        ...roster.lines.map((line) => line.practitionerId),
-        ...roster.dayOverrides.map((row) => row.practitionerId),
-      ].filter((id): id is string => Boolean(id)),
-    ),
-  ];
-  const [absences, dayOffs] = await Promise.all([
-    listAbsencesOverlappingMonth(yearMonth, practitionerIds),
-    listDayOffsInMonth(yearMonth, practitionerIds),
-  ]);
-  const dayOffKey = new Set(
-    dayOffs.map((row) => `${row.practitionerId}|${bakuYmd(row.date)}`),
-  );
-
-  const updates = planRosterStaffReassignment({
-    slots: movable.flatMap((row) => {
-      const procedureTypeId = row.procedureOrder.procedureTypeId;
-      if (!procedureTypeId) return [];
-      return [
-        {
-          allocationId: row.id,
-          procedureTypeId,
-          startsAt: row.startsAt,
-          endsAt: row.endsAt,
-          staffMode:
-            row.procedureOrder.procedureType?.requirements[0]?.staffMode ?? "HARD",
-          ymd: bakuYmd(row.startsAt),
-        },
-      ];
-    }),
-    occupations: occupations.flatMap((row) => {
-      if (!row.practitionerId) return [];
-      return [
-        {
-          practitionerId: row.practitionerId,
-          startsAt: row.startsAt,
-          endsAt: row.endsAt,
-          staffMode:
-            row.procedureOrder.procedureType?.requirements[0]?.staffMode ?? "HARD",
-        },
-      ];
-    }),
-    posts: roster.lines.map((line) => ({
-      procedureTypeId: line.procedureTypeId,
-      practitionerId: line.practitionerId,
-    })),
-    overrides: roster.dayOverrides.map((row) => ({
-      procedureTypeId: row.procedureTypeId,
-      ymd: bakuYmd(row.dutyDate),
-      practitionerId: row.practitionerId,
-    })),
-    absent: (practitionerId, ymd) =>
-      dayOffKey.has(`${practitionerId}|${ymd}`) ||
-      absences.some(
-        (row) =>
-          row.practitionerId === practitionerId &&
-          ymd >= bakuYmd(row.startsOn) &&
-          ymd <= bakuYmd(row.endsOn),
-      ),
-  });
-
-  const currentById = new Map(movable.map((row) => [row.id, row.practitionerId]));
-  const changed = updates.filter(
-    (row) => (currentById.get(row.allocationId) ?? null) !== row.practitionerId,
-  );
-  if (changed.length === 0) return 0;
-  await prisma.$transaction(
-    changed.map((row) =>
-      prisma.procedureAllocation.update({
-        where: { id: row.allocationId },
-        data: { practitionerId: row.practitionerId },
       }),
-    ),
+      prisma.procedureAllocation.findMany({
+        where: {
+          organizationId,
+          role: "LOCATION",
+          resourceId: { not: null },
+          startsAt: { lt: monthEnd },
+          endsAt: { gt: from },
+          procedureOrder: {
+            status: { notIn: ["CANCELLED", "NO_SHOW", "PROPOSED", "UNPAID_MISSED"] },
+          },
+        },
+        select: {
+          id: true,
+          resourceId: true,
+          procedureOrderId: true,
+          startsAt: true,
+          endsAt: true,
+        },
+      }),
+      prisma.procedureAllocation.findMany({
+        where: {
+          procedureOrderId: { in: orderIds },
+          role: "LOCATION",
+        },
+        select: { id: true, procedureOrderId: true, resourceId: true },
+      }),
+    ]);
+
+    const locationByOrder = new Map(
+      locationAllocs.map((row) => [row.procedureOrderId, row] as const),
+    );
+
+    const practitionerIds = [
+      ...new Set(
+        [
+          ...roster.lines.map((line) => line.practitionerId),
+          ...roster.dayOverrides.map((row) => row.practitionerId),
+        ].filter((id): id is string => Boolean(id)),
+      ),
+    ];
+    const [absences, dayOffs] = await Promise.all([
+      listAbsencesOverlappingMonth(yearMonth, practitionerIds),
+      listDayOffsInMonth(yearMonth, practitionerIds),
+    ]);
+    const dayOffKey = new Set(
+      dayOffs.map((row) => `${row.practitionerId}|${bakuYmd(row.date)}`),
+    );
+
+    const updates = planRosterStaffReassignment({
+      slots: movable.flatMap((row) => {
+        const procedureTypeId = row.procedureOrder.procedureTypeId;
+        if (!procedureTypeId) return [];
+        const loc = locationByOrder.get(row.procedureOrderId);
+        return [
+          {
+            allocationId: row.id,
+            procedureTypeId,
+            startsAt: row.startsAt,
+            endsAt: row.endsAt,
+            staffMode:
+              row.procedureOrder.procedureType?.requirements[0]?.staffMode ?? "HARD",
+            ymd: bakuYmd(row.startsAt),
+            orderId: row.procedureOrderId,
+            currentResourceId: loc?.resourceId ?? row.procedureOrder.resourceId ?? null,
+            currentPractitionerId: row.practitionerId ?? null,
+          },
+        ];
+      }),
+      occupations: occupations.flatMap((row) => {
+        if (!row.practitionerId) return [];
+        return [
+          {
+            practitionerId: row.practitionerId,
+            startsAt: row.startsAt,
+            endsAt: row.endsAt,
+            staffMode:
+              row.procedureOrder.procedureType?.requirements[0]?.staffMode ?? "HARD",
+          },
+        ];
+      }),
+      posts: roster.lines.map((line) => ({
+        procedureTypeId: line.procedureTypeId,
+        practitionerId: line.practitionerId,
+        homeResourceId: line.homeResourceId,
+        sortOrder: line.sortOrder,
+      })),
+      overrides: roster.dayOverrides.map((row) => ({
+        procedureTypeId: row.procedureTypeId,
+        ymd: bakuYmd(row.dutyDate),
+        practitionerId: row.practitionerId,
+      })),
+      absent: (practitionerId, ymd) =>
+        dayOffKey.has(`${practitionerId}|${ymd}`) ||
+        absences.some(
+          (row) =>
+            row.practitionerId === practitionerId &&
+            ymd >= bakuYmd(row.startsOn) &&
+            ymd <= bakuYmd(row.endsOn),
+        ),
+      cabinOccupations: cabinAllocs.flatMap((row) => {
+        if (!row.resourceId) return [];
+        return [
+          {
+            resourceId: row.resourceId,
+            startsAt: row.startsAt,
+            endsAt: row.endsAt,
+            orderId: row.procedureOrderId,
+          },
+        ];
+      }),
+    });
+
+    const movableById = new Map(movable.map((row) => [row.id, row]));
+    for (const row of updates) {
+      const cur = movableById.get(row.allocationId);
+      if (!cur) continue;
+      if (row.miss) {
+        summary.staffMisses += 1;
+        if (cur.practitionerId != null) summary.clearedToEmpty += 1;
+        if (summary.samples.length < 20 && row.missReason) {
+          summary.samples.push({
+            allocationId: row.allocationId,
+            orderId: cur.procedureOrderId,
+            ymd: bakuYmd(cur.startsAt),
+            procedureTypeId: cur.procedureOrder.procedureTypeId ?? "",
+            reason: row.missReason,
+          });
+        }
+      }
+      const staffChanged = (cur.practitionerId ?? null) !== row.practitionerId;
+      const cabinChanged =
+        Boolean(row.homeResourceId) &&
+        (cur.procedureOrder.resourceId ?? null) !== row.homeResourceId;
+      if (staffChanged) summary.reassignedStaff += 1;
+      if (cabinChanged) summary.reassignedCabin += 1;
+    }
+
+    const changed = updates.filter((row) => {
+      const cur = movableById.get(row.allocationId);
+      if (!cur) return false;
+      const staffChanged = (cur.practitionerId ?? null) !== row.practitionerId;
+      const cabinChanged =
+        Boolean(row.homeResourceId) &&
+        (cur.procedureOrder.resourceId ?? null) !== row.homeResourceId;
+      return staffChanged || cabinChanged;
+    });
+    if (changed.length > 0) {
+      await prisma.$transaction(async (tx) => {
+        for (const row of changed) {
+          await tx.procedureAllocation.update({
+            where: { id: row.allocationId },
+            data: { practitionerId: row.practitionerId },
+          });
+          if (!row.homeResourceId) continue;
+          const cur = movableById.get(row.allocationId);
+          if (!cur) continue;
+          const loc = locationByOrder.get(cur.procedureOrderId);
+          if (loc) {
+            await tx.procedureAllocation.update({
+              where: { id: loc.id },
+              data: { resourceId: row.homeResourceId },
+            });
+          }
+          await tx.procedureOrder.update({
+            where: { id: cur.procedureOrderId },
+            data: { resourceId: row.homeResourceId },
+          });
+          await tx.resourceBooking.updateMany({
+            where: { procedureOrderId: cur.procedureOrderId },
+            data: { resourceId: row.homeResourceId },
+          });
+        }
+      });
+    }
+
+    const actorId = opts?.approvedByUserId ?? null;
+    const auditRows = updates.filter((row) => {
+      const cur = movableById.get(row.allocationId);
+      if (!cur) return false;
+      if (row.miss) return true;
+      const staffChanged = (cur.practitionerId ?? null) !== row.practitionerId;
+      const cabinChanged =
+        Boolean(row.homeResourceId) &&
+        (cur.procedureOrder.resourceId ?? null) !== row.homeResourceId;
+      return staffChanged || cabinChanged;
+    });
+    for (const row of auditRows.slice(0, 200)) {
+      const cur = movableById.get(row.allocationId);
+      if (!cur) continue;
+      await recordClinicAudit(
+        { userId: actorId },
+        "ProcedureOrder",
+        cur.procedureOrderId,
+        "roster_reseat",
+        {
+          yearMonth,
+          allocationId: row.allocationId,
+          beforeStaffId: cur.practitionerId,
+          afterStaffId: row.practitionerId,
+          beforeResourceId: cur.procedureOrder.resourceId,
+          afterResourceId: row.homeResourceId ?? cur.procedureOrder.resourceId,
+          miss: row.miss,
+          missReason: row.missReason,
+        },
+      );
+    }
+  }
+
+  const openPinned = await assignStaffToOpenAttendanceWithoutAllocation({
+    organizationId,
+    from,
+    monthEnd,
+    yearMonth,
+    approvedByUserId: opts?.approvedByUserId ?? null,
+  });
+  summary.reassignedStaff += openPinned.created;
+  summary.staffMisses += openPinned.misses;
+  for (const sample of openPinned.samples) {
+    if (summary.samples.length >= 20) break;
+    summary.samples.push(sample);
+  }
+
+  return summary;
+}
+
+/** OPEN day-buckets with no STAFF get the approved nurse post (cabin stays null). */
+async function assignStaffToOpenAttendanceWithoutAllocation(input: {
+  organizationId: string;
+  from: Date;
+  monthEnd: Date;
+  yearMonth: string;
+  approvedByUserId?: string | null;
+}): Promise<{
+  created: number;
+  misses: number;
+  samples: RosterReassignSummary["samples"];
+}> {
+  const { resolveStaffForOpenAttendancePin } = await import(
+    "@/domain/procedure/open-attendance"
   );
-  return changed.length;
+  const { replaceProcedureAllocations } = await import(
+    "@/domain/procedure/procedure-allocation.service"
+  );
+
+  const orphans = await prisma.procedureOrder.findMany({
+    where: {
+      organizationId: input.organizationId,
+      schedulingMode: "OPEN",
+      status: { in: ["SCHEDULED", "PENDING_PAY"] },
+      procedureTypeId: { not: null },
+      scheduledAt: { gte: input.from, lt: input.monthEnd },
+      allocations: { none: { role: "STAFF" } },
+    },
+    select: {
+      id: true,
+      procedureTypeId: true,
+      scheduledAt: true,
+      endsAt: true,
+      preferredPractitionerId: true,
+    },
+    orderBy: { scheduledAt: "asc" },
+    take: 500,
+  });
+
+  let created = 0;
+  let misses = 0;
+  const samples: RosterReassignSummary["samples"] = [];
+
+  for (const order of orphans) {
+    const procedureTypeId = order.procedureTypeId;
+    if (!procedureTypeId) continue;
+    const startsAt = order.scheduledAt;
+    const endsAt =
+      order.endsAt && order.endsAt > startsAt
+        ? order.endsAt
+        : new Date(startsAt.getTime() + 30 * 60_000);
+    const staffId = await resolveStaffForOpenAttendancePin({
+      procedureTypeId,
+      startsAt,
+      endsAt,
+      preferredPractitionerId: order.preferredPractitionerId,
+      excludeOrderId: order.id,
+    });
+    if (!staffId) {
+      misses += 1;
+      if (samples.length < 20) {
+        samples.push({
+          allocationId: "",
+          orderId: order.id,
+          ymd: bakuYmd(startsAt),
+          procedureTypeId,
+          reason: "no_post",
+        });
+      }
+      continue;
+    }
+    await replaceProcedureAllocations(order.id, [
+      {
+        role: "STAFF",
+        practitionerId: staffId,
+        startsAt,
+        endsAt,
+      },
+    ]);
+    created += 1;
+    await recordClinicAudit(
+      { userId: input.approvedByUserId ?? null },
+      "ProcedureOrder",
+      order.id,
+      "roster_reseat",
+      {
+        yearMonth: input.yearMonth,
+        openAttendanceStaffCreate: true,
+        afterStaffId: staffId,
+        beforeStaffId: null,
+      },
+    );
+  }
+
+  return { created, misses, samples };
 }
 
 export async function approveDutyRoster(input: {
@@ -604,8 +956,11 @@ export async function approveDutyRoster(input: {
       approvedByUserId: input.approvedByUserId,
     },
   });
-  await reassignFutureStaffToApprovedRoster(yearMonth, staffKind);
-  return loadRosterView(view.roster.id, yearMonth, staffKind, input.locale);
+  const reassignSummary = await reassignFutureStaffToApprovedRoster(yearMonth, staffKind, {
+    approvedByUserId: input.approvedByUserId,
+  });
+  const loaded = await loadRosterView(view.roster.id, yearMonth, staffKind, input.locale);
+  return { ...loaded, reassignSummary };
 }
 
 export async function copyDutyRosterFromPrevious(input: {
@@ -632,16 +987,11 @@ export async function copyDutyRosterFromPrevious(input: {
   await prisma.$transaction(async (tx) => {
     await tx.staffDutyLine.deleteMany({ where: { rosterId: view.roster.id } });
     await tx.staffDutyLine.createMany({
-      data: prev.lines.map((l: {
-        procedureTypeId: string;
-        practitionerId: string | null;
-        stable: boolean;
-        sortOrder: number;
-        note: string | null;
-      }) => ({
+      data: prev.lines.map((l) => ({
         rosterId: view.roster.id,
         procedureTypeId: l.procedureTypeId,
         practitionerId: l.practitionerId,
+        homeResourceId: l.homeResourceId,
         stable: l.stable,
         sortOrder: l.sortOrder,
         note: l.note,

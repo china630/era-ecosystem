@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://era-365.online/schemas/lis-profile.v2.json",
+  "title": "ERA LIS profile v2",
+  "type": "object",
+  "required": ["templateKey", "driver", "status"],
+  "properties": {
+    "templateKey": { "type": "string", "minLength": 3 },
+    "displayName": { "type": "string" },
+    "driver": { "type": "string" },
+    "dialect": { "type": "string" },
+    "status": { "enum": ["draft", "unverified", "verified"] },
+    "extends": { "type": "string" },
+    "sendMode": { "type": "string" },
+    "transport": {
+      "type": "object",
+      "properties": {
+        "type": { "enum": ["tcp-server", "tcp-client", "serial", "file-watch"] }
+      }
+    },
+    "pipeline": { "type": "object" },
+    "selectors": {
+      "type": "object",
+      "properties": {
+        "patientId": { "type": "string" },
+        "sampleRef": { "type": "string" },
+        "barcode": { "type": "string" },
+        "deviceSampleId": { "type": "string" },
+        "testCode": { "type": "string" },
+        "testName": { "type": "string" },
+        "value": { "type": "string" },
+        "units": { "type": "string" },
+        "flags": { "type": "string" },
+        "refRange": { "type": "string" },
+        "resultTime": { "type": "string" },
+        "specimenType": { "type": "string" },
+        "position": { "type": "string" },
+        "extFlags": { "type": "string" },
+        "kind": { "type": "object" }
+      },
+      "additionalProperties": true
+    },
+    "mapping": { "type": "array" }
+  },
+  "additionalProperties": true
+}

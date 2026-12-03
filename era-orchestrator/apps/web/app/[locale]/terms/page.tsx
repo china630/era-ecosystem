@@ -5,7 +5,9 @@ import { isLocale, type Locale } from "@era/i18n-common";
 import { SitePublicShell } from "../../../components/site/site-public-shell";
 import { TermsPageClient } from "../../terms/terms-client";
 import { fetchSiteCatalog } from "../../../lib/site/fetch-site-catalog";
-import { buildSiteMetadata, pageTitle } from "../../../lib/site/site-metadata";
+import { buildStaticPageMetadata } from "../../../lib/site/build-static-page-metadata";
+
+export const revalidate = 120;
 
 export function generateStaticParams() {
   return [{ locale: "az" }, { locale: "ru" }, { locale: "en" }];
@@ -20,10 +22,8 @@ export async function generateMetadata({
   if (!isLocale(raw)) return {};
   const locale = raw as Locale;
   const t = await getTranslations({ locale, namespace: "terms" });
-  return buildSiteMetadata({
-    locale,
-    path: "/terms",
-    title: pageTitle(t("title")),
+  return buildStaticPageMetadata(locale, "terms", "/terms", {
+    title: t("title"),
     description: t("intro"),
   });
 }

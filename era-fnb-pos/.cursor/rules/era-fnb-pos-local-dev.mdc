@@ -19,9 +19,11 @@ Next.js: `app/` + `app/api/`. Prisma: `prisma/schema.prisma`. Domain doc: `doc/0
 | `npm run db:migrate` / `db:seed` | Schema + no-op seed |
 | `npm run db:seed:demo` | Lab waiter/outlet/menu (requires `ERA_SATELLITE_ORGANIZATION_ID`) |
 
-## Env
+## Env (deploy secrets only)
 
-`DATABASE_URL`, `ERA_SATELLITE_ORGANIZATION_ID`, `CONTROL_PLANE_URL`, `ORCHESTRATOR_URL`, `SATELLITE_EVENT_SERVICE_TOKEN`, `ERA_SSO_SHARED_SECRET`, `ERA_FISCAL_PROVIDER`, optional `STOCK_CONSUMPTION_ENABLED`.
+`DATABASE_URL`, `ERA_SATELLITE_ORGANIZATION_ID`, `CONTROL_PLANE_URL` / `ORCHESTRATOR_URL`, `SATELLITE_EVENT_SERVICE_TOKEN`, `ERA_SSO_SHARED_SECRET`, `AUTH_JWT_SECRET`, bridge secrets.
+
+Product toggles (`stock.consumptionEnabled`, `pms.stub`, `notify.recipient`, §2.5 payments) → **`FnbSetting`** / admin — not `.env`. Fiscal devices → orch kit catalog (not F&B `ERA_FISCAL_*` / `KKM_DRIVER`).
 
 ## i18n
 

@@ -5,12 +5,20 @@
 
 const DB_NAME = "era_fb_offline";
 const STORE = "actions";
-const DB_VERSION = 1;
+const DB_VERSION = 3;
+
+export type OfflineActionKind =
+  | "pay"
+  | "fire"
+  | "close"
+  | "defer"
+  | "payment";
 
 export type OfflineAction = {
   id: string;
-  kind: "pay" | "fire";
+  kind: OfflineActionKind;
   ticketId: string;
+  clientOpId?: string;
   payload: Record<string, unknown>;
   createdAt: string;
 };
@@ -24,6 +32,9 @@ function openDb(): Promise<IDBDatabase> {
       const db = req.result;
       if (!db.objectStoreNames.contains(STORE)) {
         db.createObjectStore(STORE, { keyPath: "id" });
+      }
+      if (!db.objectStoreNames.contains("catalog")) {
+        db.createObjectStore("catalog", { keyPath: "key" });
       }
     };
   });

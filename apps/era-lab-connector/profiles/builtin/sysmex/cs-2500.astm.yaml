@@ -1,0 +1,12 @@
+templateKey: sysmex.cs-2500.astm@1.0.0
+schemaVersion: 2
+status: unverified
+driver: astm-generic
+dialect: sysmex-astm
+sources:
+  - "https://www.scribd.com/document/492142332/CS-2500-ASTM-Host-Interface-Specifications-for-out-of-US-2-00-DXDCM-0900ac6d80e03f8e-1502296444396"
+device: { vendor: Sysmex, model: "CS-2500", category: COAG }
+transport: { type: tcp-server, port: 0, allowedRemoteIps: [] }
+astm: { lowLevel: auto, queryResponse: orders }
+selectors: { barcode: "O-3 | O-4.3", testCode: "R-3.5 | R-3.4", value: "R-4", units: "R-5", flags: "R-7", observedAt: "R-13" }
+sendMode: TECH_REVIEW

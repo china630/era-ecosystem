@@ -29,17 +29,37 @@ export default function OfflineReplayBridge() {
 
     const onOfflinePay = (ev: Event) => {
       const detail = (ev as CustomEvent).detail as
-        | { kind: "pay" | "fire"; ticketId: string; payload: Record<string, unknown> }
+        | {
+            kind: "pay" | "fire" | "close" | "defer" | "payment";
+            ticketId: string;
+            clientOpId?: string;
+            payload: Record<string, unknown>;
+          }
         | undefined;
       if (!detail) return;
-      void enqueueOfflineAction(detail);
+      const clientOpId =
+        detail.clientOpId ??
+        (typeof detail.payload.clientOpId === "string" ? detail.payload.clientOpId : undefined);
+      void enqueueOfflineAction({
+        kind: detail.kind,
+        ticketId: detail.ticketId,
+        clientOpId,
+        payload: {
+          ...detail.payload,
+          ...(clientOpId ? { clientOpId } : {}),
+        },
+      });
     };
 
-    window.addEventListener("online", () => void replay());
+    const onOnline = () => {
+      void replay();
+    };
+
+    window.addEventListener("online", onOnline);
     window.addEventListener("era-fnb-offline", onOfflinePay as EventListener);
     void replay();
     return () => {
-      window.removeEventListener("online", () => void replay());
+      window.removeEventListener("online", onOnline);
       window.removeEventListener("era-fnb-offline", onOfflinePay as EventListener);
     };
   }, []);

@@ -62,7 +62,13 @@ export function nextSearchStart(now: Date, dayStartHour: number, dayEndHour: num
   return parseBakuDateTime(ymd, `${String(next).padStart(2, "0")}:00`);
 }
 
-export type ScanStaff = { id: string; fullName: string; code: string };
+export type ScanStaff = {
+  id: string;
+  fullName: string;
+  code: string;
+  /** Duty-line home LOCATION; when set, only this cabin pairs with the person. */
+  homeResourceId?: string | null;
+};
 
 export type ScanResource = {
   id: string;
@@ -78,6 +84,8 @@ export type ScanAllocation = {
   endsAt: Date;
   procedureOrderId: string;
   resourceGapMinutes: number;
+  /** When set, SOFT type-load counts only same procedure type (matches roster reseat). */
+  procedureTypeId?: string | null;
 };
 
 export type ScanPatientSlot = {
@@ -311,6 +319,28 @@ function staffBusy(
   return count;
 }
 
+/**
+ * SOFT type-load (in-pass + seed): seats of this procedure type only.
+ * Matches planRosterStaffReassignment — Kişi/Qadın piles must not starve 4-chamber.
+ */
+function staffTypeLoad(
+  allocs: ScanAllocation[],
+  practitionerId: string,
+  procedureTypeId: string | null | undefined,
+  excludeOrderId: string,
+): number {
+  let count = 0;
+  for (const row of allocs) {
+    if (row.role !== "STAFF" || row.practitionerId !== practitionerId) continue;
+    if (row.procedureOrderId === excludeOrderId) continue;
+    if (procedureTypeId) {
+      if (!row.procedureTypeId || row.procedureTypeId !== procedureTypeId) continue;
+    }
+    count++;
+  }
+  return count;
+}
+
 function resourceUsed(
   allocs: ScanAllocation[],
   resourceId: string,
@@ -407,32 +437,87 @@ export function nextCabinGridTime(
   return earliest;
 }
 
-function pickStaff(
+function cabinFree(
+  allocs: ScanAllocation[],
+  resource: ScanResource,
+  startsAt: Date,
+  endsAt: Date,
+  orderId: string,
+  byResource?: Map<string, ScanAllocation[]>,
+): boolean {
+  return (
+    resourceUsed(
+      byResource?.get(resource.id) ?? allocs,
+      resource.id,
+      startsAt,
+      endsAt,
+      orderId,
+    ) < resource.capacity
+  );
+}
+
+/**
+ * Seat as a pair when the person has a home cabin; otherwise staff then first free cabin.
+ * HARD exclusivity and home-cabin occupancy are both checked (cross-SKU busy nurse).
+ * A cabin claimed as someone else's duty home is never offered to another person.
+ * Never returns a cabin without staff (home mode and FIFO alike) — miss the whole seat.
+ */
+function pickStaffAndResource(
   people: ScanStaff[],
+  cabinCandidates: ScanResource[],
   allocs: ScanAllocation[],
   startsAt: Date,
   endsAt: Date,
   orderId: string,
   mode: "HARD" | "SOFT",
   byStaff?: Map<string, ScanAllocation[]>,
-): ScanStaff | null {
+  byResource?: Map<string, ScanAllocation[]>,
+  /** LOCATION id → owner practitioner id (posted/preferred homes for this procedure×day). */
+  homeOwnerByCabin?: Map<string, string>,
+  procedureTypeId?: string | null,
+): { staff: ScanStaff; resource: ScanResource } | null {
   const rowsFor = (personId: string) => byStaff?.get(personId) ?? allocs;
-  if (people.length === 0) return null;
+  if (people.length === 0 || cabinCandidates.length === 0) return null;
+
+  const tryPerson = (person: ScanStaff): ScanResource | null => {
+    if (mode === "HARD" && staffBusy(rowsFor(person.id), person.id, startsAt, endsAt, orderId) > 0) {
+      return null;
+    }
+    const pool = person.homeResourceId
+      ? cabinCandidates.filter((row) => row.id === person.homeResourceId)
+      : cabinCandidates.filter((row) => {
+          const owner = homeOwnerByCabin?.get(row.id);
+          return !owner || owner === person.id;
+        });
+    if (pool.length === 0) return null;
+    return (
+      pool.find((row) => cabinFree(allocs, row, startsAt, endsAt, orderId, byResource)) ?? null
+    );
+  };
+
   if (mode === "SOFT") {
-    let best = people[0]!;
+    let best: { staff: ScanStaff; resource: ScanResource } | null = null;
     let bestBusy = Number.POSITIVE_INFINITY;
+    let bestType = Number.POSITIVE_INFINITY;
     for (const person of people) {
-      const busy = staffBusy(rowsFor(person.id), person.id, startsAt, endsAt, orderId);
-      if (busy < bestBusy) {
-        best = person;
+      const resource = tryPerson(person);
+      if (!resource) continue;
+      const rows = rowsFor(person.id);
+      const busy = staffBusy(rows, person.id, startsAt, endsAt, orderId);
+      const typeLoad = staffTypeLoad(rows, person.id, procedureTypeId, orderId);
+      // Type-load first (shared SOFT pools), then concurrent overlap.
+      if (typeLoad < bestType || (typeLoad === bestType && busy < bestBusy)) {
+        best = { staff: person, resource };
         bestBusy = busy;
-        if (busy === 0) break;
+        bestType = typeLoad;
       }
     }
     return best;
   }
+
   for (const person of people) {
-    if (staffBusy(rowsFor(person.id), person.id, startsAt, endsAt, orderId) === 0) return person;
+    const resource = tryPerson(person);
+    if (resource) return { staff: person, resource };
   }
   return null;
 }
@@ -599,22 +684,18 @@ export function evaluateCandidateSlot(
   });
   if (!rotation.ok) return fail("rule");
 
-  let pool = input.staffByTypeAndYmd.get(`${order.procedureTypeId}|${ymd}`) ?? [];
+  const dayStaff = input.staffByTypeAndYmd.get(`${order.procedureTypeId}|${ymd}`) ?? [];
+  /** Claimed homes for this procedure×day — exclusive to the owner. */
+  const homeOwnerByCabin = new Map<string, string>();
+  for (const person of dayStaff) {
+    if (person.homeResourceId) homeOwnerByCabin.set(person.homeResourceId, person.id);
+  }
+  let pool = dayStaff;
   if (order.preferredStaffId) {
     pool = pool.filter((person) => person.id === order.preferredStaffId);
     if (pool.length === 0) return fail("no_staff");
   }
   if (pool.length === 0) return fail("no_staff");
-  const staff = pickStaff(
-    pool,
-    input.allocations,
-    slotStart,
-    slotEnd,
-    order.id,
-    order.staffMode,
-    input.allocationsByStaff,
-  );
-  if (!staff) return fail("staff_busy", true);
 
   // OPEN day-bucket stamps stay in patientSlots for same-day / package caps, but
   // must not enter wall-clock overlap, sequence gap, or compatibility (ADR CLI-62).
@@ -658,19 +739,37 @@ export function evaluateCandidateSlot(
     : order.resources;
   if (order.resources.length === 0) return fail("no_cabin", true);
   if (input.requiredResourceId && candidates.length === 0) return fail("no_cabin", true);
-  const resource = candidates.find(
-    (row) =>
-      resourceUsed(
-        input.allocationsByResource?.get(row.id) ?? input.allocations,
-        row.id,
-        slotStart,
-        slotEnd,
-        order.id,
-      ) < row.capacity,
-  );
-  if (!resource) return fail("cabin_busy", true);
 
-  return { ok: true, resource, staff };
+  const paired = pickStaffAndResource(
+    pool,
+    candidates,
+    input.allocations,
+    slotStart,
+    slotEnd,
+    order.id,
+    order.staffMode,
+    input.allocationsByStaff,
+    input.allocationsByResource,
+    homeOwnerByCabin,
+    order.procedureTypeId,
+  );
+  if (!paired) {
+    const anyStaffFree = pool.some((person) => {
+      if (order.staffMode === "SOFT") return true;
+      return (
+        staffBusy(
+          input.allocationsByStaff?.get(person.id) ?? input.allocations,
+          person.id,
+          slotStart,
+          slotEnd,
+          order.id,
+        ) === 0
+      );
+    });
+    return fail(anyStaffFree ? "cabin_busy" : "staff_busy", true);
+  }
+
+  return { ok: true, resource: paired.resource, staff: paired.staff };
 }
 
 /** Day-full is decided before the staff pool is read — do not report that as no_staff. */
@@ -1212,6 +1311,7 @@ export function scanProcedureSlots(input: {
         endsAt: slotEnd,
         procedureOrderId: order.id,
         resourceGapMinutes: order.resourceGapMinutes,
+        procedureTypeId: order.procedureTypeId,
       };
       const staffRow: ScanAllocation = {
         role: "STAFF",
@@ -1221,6 +1321,7 @@ export function scanProcedureSlots(input: {
         endsAt: slotEnd,
         procedureOrderId: order.id,
         resourceGapMinutes: 0,
+        procedureTypeId: order.procedureTypeId,
       };
       input.allocations.push(cabinRow, staffRow);
       occupancy.add(cabinRow);

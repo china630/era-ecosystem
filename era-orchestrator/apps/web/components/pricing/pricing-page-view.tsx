@@ -94,7 +94,7 @@ export function PricingPageView({
                 {locale === "ru" ? "Продукты" : locale === "en" ? "Products" : "Məhsullar"}
               </Link>
               <Link
-                href="/calc"
+                href={siteLocalePath(locale, "/calculator")}
                 className="text-sm font-semibold text-[#2980B9] no-underline hover:text-[#216f9e]"
               >
                 {calcNavLabel(locale)}

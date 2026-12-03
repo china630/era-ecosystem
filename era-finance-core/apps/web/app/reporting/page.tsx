@@ -350,7 +350,7 @@ export default function ReportingPage() {
           </Fragment>
         }
         leading={
-          <div className="flex flex-wrap items-end gap-3" role="group" aria-label="period">
+          <div className="flex flex-wrap items-end gap-3" role="group" aria-label={t("common.from")}>
             <label className="flex flex-col gap-1 text-sm font-medium text-[#34495E]">
               <span>{t("reporting.from")}</span>
               <FinanceDatePicker value={from} onChange={(iso) => setFrom(iso)} respectPeriodLock={false} />
@@ -366,7 +366,7 @@ export default function ReportingPage() {
             <div
               className="inline-flex p-1 rounded-lg border border-[#D5DADF] bg-white gap-1"
               role="group"
-              aria-label="report type"
+              aria-label={t("reporting.title")}
             >
               <button
                 type="button"

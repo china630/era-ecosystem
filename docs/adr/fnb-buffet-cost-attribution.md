@@ -28,7 +28,7 @@ There is no single ISO “buffet-only” standard. Practice is USAH-style food c
 ### E8 on pay (glossary)
 
 Wireflow label **E8** = event `SATELLITE_FB_STOCK_CONSUMPTION_COMPLETED`.  
-**On pay** = emitted when a ticket is paid if `STOCK_CONSUMPTION_ENABLED=true` (standalone).  
+**On pay** = emitted when a ticket is paid if FnbSetting `stock.consumptionEnabled=true` (standalone).  
 For a **Nafta department**, Finance **skips** that event; recipe write-off is on the hotel **day document** after night audit.
 
 ## Decision
@@ -108,7 +108,7 @@ Documents **current** ERA behavior and future options:
 
 | Code | Behavior | Today in ERA |
 |------|----------|--------------|
-| `SALE_POST` | Recipe/SKU consumption on ticket **pay** (`SATELLITE_FB_STOCK_CONSUMPTION_COMPLETED`, env-gated) | Standalone when `STOCK_CONSUMPTION_ENABLED` |
+| `SALE_POST` | Recipe/SKU consumption on ticket **pay** (`SATELLITE_FB_STOCK_CONSUMPTION_COMPLETED`, FnbSetting-gated) | Standalone when `stock.consumptionEnabled` |
 | `DAY_DOCUMENT` | Sales accumulate; hotel **night audit** day document explodes recipes / writes off goods | **Nafta department** (E8 on pay skipped) |
 | `ISSUE_TO_KITCHEN` | Issue to kitchen doc; sales for revenue/theoretical | Not implemented as named mode |
 | `PERIOD_END` | Batch from sales at day/shift end | Partially overlaps day document |

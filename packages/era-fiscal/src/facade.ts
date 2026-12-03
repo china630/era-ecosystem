@@ -2,6 +2,7 @@ import { resolveDefaultDevices, listDevices } from "./defaults";
 import { getDeviceDirectory } from "./device-directory";
 import { getIdempotencyStore, idempotencyKey } from "./idempotency";
 import { resolveFiscalDriverByProvider } from "./drivers/registry";
+import { tendersNeedIntegratedBankAuth } from "./tender-auth";
 import type {
   FiscalContext,
   FiscalDeviceKind,
@@ -48,9 +49,7 @@ export async function saleForSatellite(
     return emptyCatalogOutcome(input.organizationId);
   }
 
-  const needsBank = input.tenders.some((t) =>
-    /card/i.test(t.method.trim()),
-  );
+  const needsBank = tendersNeedIntegratedBankAuth(input.tenders);
   const bankInOrg = directory
     .list(input.organizationId)
     .filter((d) => d.kind === "BANK_POS" && d.status === "active");

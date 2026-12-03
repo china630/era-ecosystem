@@ -1,0 +1,24 @@
+# status: unverified — field numbers [уточнить] per live capture
+templateKey: sysmex.xn-l.astm@1.0.0
+schemaVersion: 2
+status: unverified
+driver: astm-generic
+dialect: sysmex-astm
+sources:
+  - "https://pdfcoffee.com/xn-550-series-astm-host-interface-specifications-en-rev6-r315005-pdf-free.html"
+device: { vendor: Sysmex, model: "XN-550 / XN-350", category: HEMATOLOGY }
+transport: { type: tcp-server, port: 0, allowedRemoteIps: [] }
+astm: { lowLevel: auto, frameMax: 63993, checksum: verify, queryResponse: orders }
+selectors:
+  barcode: "O-4.3 | O-3" # [уточнить]
+  testCode: "R-3.5" # [уточнить]
+  value: "R-4"
+  units: "R-5"
+  flags: "R-7"
+  observedAt: "R-13"
+kind:
+  - { when: "O-12 == Q", kind: qc } # [уточнить]
+valueSpecials: { "----": ERROR, "++++": OUT_OF_RANGE }
+graphics: ignore
+mapping: []
+sendMode: TECH_REVIEW

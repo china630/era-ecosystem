@@ -6,6 +6,7 @@ import {
   EraListFilterBar,
   useDebouncedValue,
   Field,
+  FieldSelect,
   MODAL_FIELD_LABEL_CLASS,
   MODAL_INPUT_CLASS,
   PageHeader,
@@ -40,6 +41,24 @@ type PendingRow = {
 
 type GridRow = BasketGridRow<PendingRow>;
 
+type PayTenderRow = {
+  id: string;
+  method: 'CASH' | 'CARD';
+  amount: string;
+  bankTerminalId: string;
+};
+
+const BANK_REF_FIELDS_ENABLED = false;
+
+function newPayTenderRow(amount = ''): PayTenderRow {
+  return {
+    id: Math.random().toString(36).slice(2, 9),
+    method: 'CASH',
+    amount,
+    bankTerminalId: '',
+  };
+}
+
 export default function FrontCashPendingPage() {
   const { can } = useAuth();
   const t = useTranslations('frontCashPending');
@@ -52,11 +71,14 @@ export default function FrontCashPendingPage() {
   const [voidOpen, setVoidOpen] = useState(false);
   const [q, setQ] = useState('');
   const debouncedQ = useDebouncedValue(q, 300);
+  const [payTenders, setPayTenders] = useState<PayTenderRow[]>([]);
+  const [bankTerminals, setBankTerminals] = useState<Array<{ id: string; label: string }>>([]);
+  const [listStatus, setListStatus] = useState<'PENDING' | 'PAID'>('PENDING');
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/settlement/pending?status=PENDING');
+      const res = await fetch(`/api/settlement/pending?status=${listStatus}`);
       const data = await res.json();
       if (!res.ok) {
         showApiError(data, tc('loadError'));
@@ -68,16 +90,56 @@ export default function FrontCashPendingPage() {
     } finally {
       setLoading(false);
     }
-  }, [tc]);
+  }, [tc, listStatus]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
-  async function pay(method: 'CASH' | 'CARD') {
-    if (!receipt) return;
+  useEffect(() => {
+    if (!receipt) {
+      setPayTenders([]);
+      return;
+    }
+    setPayTenders([newPayTenderRow(Number(receipt.amount).toFixed(2))]);
+    void fetch('/api/fiscal/devices?kind=BANK_POS')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((body: { devices?: { id: string; label: string }[] } | null) => {
+        const devices = body?.devices ?? [];
+        setBankTerminals(devices.map((row) => ({ id: row.id, label: row.label })));
+      })
+      .catch(() => setBankTerminals([]));
+  }, [receipt]);
+
+  function tenderPayload() {
+    return payTenders
+      .map((row) => {
+        const amount = Number(row.amount);
+        if (!Number.isFinite(amount) || amount <= 0) return null;
+        return {
+          method: row.method,
+          amount,
+          ...(row.method === 'CARD' && row.bankTerminalId.trim()
+            ? { bankTerminalId: row.bankTerminalId.trim() }
+            : {}),
+        };
+      })
+      .filter(Boolean);
+  }
+
+  function tenderSumOk() {
+    if (!receipt) return false;
+    const lines = tenderPayload();
+    if (lines.length === 0) return false;
+    const sum = lines.reduce((s, row) => s + (row?.amount ?? 0), 0);
+    return Math.abs(sum - Number(receipt.amount)) <= 0.01;
+  }
+
+  async function submitPay() {
+    if (!receipt || !tenderSumOk()) return;
     setBusy(true);
     const basket = Boolean(receipt.basketRef) && receipt.basketCount > 1;
+    const lines = tenderPayload() as Array<{ method: 'CASH' | 'CARD'; amount: number; bankTerminalId?: string }>;
     try {
       const res = await fetch(
         basket
@@ -88,8 +150,8 @@ export default function FrontCashPendingPage() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(
             basket
-              ? { basketRef: receipt.basketRef, paymentMethod: method }
-              : { paymentMethod: method },
+              ? { basketRef: receipt.basketRef, tenders: lines }
+              : { tenders: lines },
           ),
         },
       );
@@ -112,6 +174,44 @@ export default function FrontCashPendingPage() {
       } else {
         showSuccess(t('paySuccess'));
       }
+      void load();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function closedAction(
+    pendingId: string,
+    action: 'CHANGE_TENDER' | 'REFUND_CASH' | 'TRANSFER_TO_ROOM',
+  ) {
+    const managerPin = window.prompt(t('managerPinPrompt') || 'PIN');
+    if (!managerPin || managerPin.trim().length < 4) return;
+    let roomNumberLabel: string | undefined;
+    if (action === 'TRANSFER_TO_ROOM') {
+      roomNumberLabel = window.prompt(t('roomPrompt') || 'Room')?.trim() || undefined;
+    }
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/settlement/pending/${pendingId}/closed-actions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action,
+          managerPin: managerPin.trim(),
+          ...(action === 'CHANGE_TENDER' ? { method: 'CASH' } : {}),
+          ...(roomNumberLabel ? { roomNumberLabel } : {}),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showApiError(data, t('closedActionFailed'));
+        return;
+      }
+      showSuccess(t('closedActionOk'));
+      if (typeof data?.todoVerify === 'string') {
+        showSuccess(t('closedCheckParityHint'));
+      }
+      setReceipt(null);
       void load();
     } finally {
       setBusy(false);
@@ -192,6 +292,22 @@ export default function FrontCashPendingPage() {
   return (
     <>
       <PageHeader title={t('title')} subtitle={t('subtitle')} />
+      <div className="mb-3 flex flex-wrap gap-2">
+        <button
+          type="button"
+          className={`${listStatus === 'PENDING' ? PRIMARY_BUTTON_CLASS : SECONDARY_BUTTON_CLASS} min-h-14`}
+          onClick={() => setListStatus('PENDING')}
+        >
+          {t('tabPending')}
+        </button>
+        <button
+          type="button"
+          className={`${listStatus === 'PAID' ? PRIMARY_BUTTON_CLASS : SECONDARY_BUTTON_CLASS} min-h-14`}
+          onClick={() => setListStatus('PAID')}
+        >
+          {t('tabPaid')}
+        </button>
+      </div>
       <EraListFilterBar resetLabel={tc('filterReset')} onReset={() => setQ('')}>
         <Field
           label={tc('search')}
@@ -237,7 +353,7 @@ export default function FrontCashPendingPage() {
             <button type="button" className={SECONDARY_BUTTON_CLASS} onClick={() => setReceipt(null)}>
               {tc('cancel')}
             </button>
-            {canVoid && receipt?.basketCount === 1 ? (
+            {listStatus === 'PENDING' && canVoid && receipt?.basketCount === 1 ? (
               <button
                 type="button"
                 className={SECONDARY_BUTTON_CLASS}
@@ -246,23 +362,41 @@ export default function FrontCashPendingPage() {
                 {t('void')}
               </button>
             ) : null}
-            {canPay ? (
+            {listStatus === 'PENDING' && canPay ? (
+              <button
+                type="button"
+                className={PRIMARY_BUTTON_CLASS}
+                disabled={busy || !tenderSumOk()}
+                onClick={() => void submitPay()}
+              >
+                {t('payConfirm')}
+              </button>
+            ) : null}
+            {listStatus === 'PAID' && canPay && receipt ? (
               <>
                 <button
                   type="button"
-                  className={PRIMARY_BUTTON_CLASS}
+                  className={SECONDARY_BUTTON_CLASS}
                   disabled={busy}
-                  onClick={() => void pay('CASH')}
+                  onClick={() => void closedAction(receipt.members[0]?.id ?? receipt.id, 'CHANGE_TENDER')}
                 >
-                  {t('payCash')}
+                  {t('changeTender')}
                 </button>
                 <button
                   type="button"
-                  className={PRIMARY_BUTTON_CLASS}
+                  className={SECONDARY_BUTTON_CLASS}
                   disabled={busy}
-                  onClick={() => void pay('CARD')}
+                  onClick={() => void closedAction(receipt.members[0]?.id ?? receipt.id, 'REFUND_CASH')}
                 >
-                  {t('payCard')}
+                  {t('refundCash')}
+                </button>
+                <button
+                  type="button"
+                  className={SECONDARY_BUTTON_CLASS}
+                  disabled={busy}
+                  onClick={() => void closedAction(receipt.members[0]?.id ?? receipt.id, 'TRANSFER_TO_ROOM')}
+                >
+                  {t('transferToRoom')}
                 </button>
               </>
             ) : null}
@@ -313,6 +447,93 @@ export default function FrontCashPendingPage() {
               </span>
             </div>
             <p className="text-xs text-[#7F8C8D]">{t('amountReadOnly')}</p>
+            {canPay ? (
+              <div className="space-y-3 border-t border-dashed border-[#D5DADF] pt-3">
+                <p className="text-xs text-[#7F8C8D]">{t('cardPayHint')}</p>
+                {payTenders.map((row) => (
+                  <div key={row.id} className="grid gap-2 rounded border border-[#EEF1F4] p-2 sm:grid-cols-2">
+                    <FieldSelect
+                      label={t('tenderMethod')}
+                      preset="select"
+                      value={row.method}
+                      onChange={(e) => {
+                        const method = e.target.value === 'CARD' ? 'CARD' : 'CASH';
+                        setPayTenders((prev) =>
+                          prev.map((item) => (item.id === row.id ? { ...item, method } : item)),
+                        );
+                      }}
+                    >
+                      <option value="CASH">{t('payCash')}</option>
+                      <option value="CARD">{t('payCard')}</option>
+                    </FieldSelect>
+                    <Field
+                      label={t('tenderAmount')}
+                      preset="amount"
+                      value={row.amount}
+                      onChange={(e) => {
+                        const amount = e.target.value;
+                        setPayTenders((prev) =>
+                          prev.map((item) => (item.id === row.id ? { ...item, amount } : item)),
+                        );
+                      }}
+                    />
+                    {row.method === 'CARD' && bankTerminals.length > 0 ? (
+                      <FieldSelect
+                        label={t('bankTerminal')}
+                        preset="selectWide"
+                        value={row.bankTerminalId}
+                        onChange={(e) => {
+                          const bankTerminalId = e.target.value;
+                          setPayTenders((prev) =>
+                            prev.map((item) => (item.id === row.id ? { ...item, bankTerminalId } : item)),
+                          );
+                        }}
+                      >
+                        <option value="">{t('bankTerminalPick')}</option>
+                        {bankTerminals.map((device) => (
+                          <option key={device.id} value={device.id}>
+                            {device.label}
+                          </option>
+                        ))}
+                      </FieldSelect>
+                    ) : null}
+                    {payTenders.length > 1 ? (
+                      <div className="flex items-end sm:col-span-2">
+                        <button
+                          type="button"
+                          className={SECONDARY_BUTTON_CLASS}
+                          onClick={() => setPayTenders((prev) => prev.filter((item) => item.id !== row.id))}
+                        >
+                          {t('removeTender')}
+                        </button>
+                      </div>
+                    ) : null}
+                  </div>
+                ))}
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    className={SECONDARY_BUTTON_CLASS}
+                    onClick={() => {
+                      const total = Number(receipt.amount);
+                      const used = payTenders.reduce((s, row) => s + (Number(row.amount) || 0), 0);
+                      const left = Math.max(0, Math.round((total - used) * 100) / 100);
+                      if (left > 0.009) {
+                        setPayTenders((prev) => [...prev, newPayTenderRow(left.toFixed(2))]);
+                      }
+                    }}
+                  >
+                    {t('addTender')}
+                  </button>
+                  {!tenderSumOk() ? (
+                    <span className="text-xs text-amber-700">{t('tenderSumMismatch')}</span>
+                  ) : null}
+                </div>
+                {BANK_REF_FIELDS_ENABLED ? (
+                  <p className="text-xs text-[#7F8C8D]">TODO: bankRefFieldsEnabled</p>
+                ) : null}
+              </div>
+            ) : null}
           </div>
         ) : null}
       </EraModal>

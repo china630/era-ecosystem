@@ -1,4 +1,4 @@
-import type { Prisma, LabResultSource } from "@prisma/client";
+import type { LabResultEntrySource, Prisma, LabResultSource } from "@prisma/client";
 import { type SatelliteTransactionClient } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
 import { requestOrganizationId } from "@/lib/request-organization";
@@ -229,19 +229,59 @@ async function createResultsForItems(
   }
 }
 
+type ResultWriteMeta = {
+  enteredByUserId?: string | null;
+  entrySource?: LabResultEntrySource;
+  lisDeviceId?: string;
+  lisResultSetId?: string;
+  /**
+   * When true, a line whose code is not an analyte of any catalog-backed order item is skipped
+   * instead of falling back to the first item (LIS staff channel: "not in the order").
+   */
+  strictAnalyteMatch?: boolean;
+};
+
+export type UpsertResultsOutcome = {
+  savedCodes: string[];
+  skippedCodes: string[];
+};
+
 /** Upserts LabResult rows (by labOrderItemId+code) so results entry stays editable up to publish. */
 async function upsertResultsForItems(
   tx: Tx,
   items: ResultTargetItem[],
   lines: ResultLineInput[],
-): Promise<void> {
-  if (items.length === 0) return;
+  meta?: ResultWriteMeta,
+): Promise<UpsertResultsOutcome> {
+  const savedCodes: string[] = [];
+  const skippedCodes: string[] = [];
+  if (items.length === 0) {
+    for (const line of lines) {
+      if (!skippedCodes.includes(line.code)) skippedCodes.push(line.code);
+    }
+    return { savedCodes, skippedCodes };
+  }
+  const organizationId = requestOrganizationId();
+  const hasCatalogAnalytes = items.some((it) => (it.diagnosticService?.analytes.length ?? 0) > 0);
   for (const line of lines) {
-    const target = pickItemForCode(items, line.code);
-    if (!target) continue;
+    let target = pickItemForCode(items, line.code);
+    if (
+      target &&
+      meta?.strictAnalyteMatch &&
+      hasCatalogAnalytes &&
+      !target.diagnosticService?.analytes.some((a) => a.code === line.code)
+    ) {
+      target = undefined;
+    }
+    if (!target) {
+      if (!skippedCodes.includes(line.code)) skippedCodes.push(line.code);
+      continue;
+    }
+    if (!savedCodes.includes(line.code)) savedCodes.push(line.code);
     await tx.labResult.upsert({
       where: { labOrderItemId_code: { labOrderItemId: target.id, code: line.code } },
       create: {
+        organizationId,
         labOrderItemId: target.id,
         code: line.code,
         value: line.value,
@@ -252,6 +292,11 @@ async function upsertResultsForItems(
         normTextRu: line.normTextRu,
         normTextAz: line.normTextAz,
         flag: line.flag ?? "NORMAL",
+        entrySource: meta?.entrySource ?? "MANUAL",
+        lisDeviceId: meta?.lisDeviceId ?? null,
+        lisResultSetId: meta?.lisResultSetId ?? null,
+        enteredByUserId: meta?.enteredByUserId ?? null,
+        enteredAt: meta?.enteredByUserId ? new Date() : undefined,
       },
       update: {
         value: line.value,
@@ -262,9 +307,16 @@ async function upsertResultsForItems(
         normTextRu: line.normTextRu,
         normTextAz: line.normTextAz,
         flag: line.flag ?? "NORMAL",
+        entrySource: meta?.entrySource ?? undefined,
+        lisDeviceId: meta?.lisDeviceId ?? undefined,
+        lisResultSetId: meta?.lisResultSetId ?? undefined,
+        ...(meta?.enteredByUserId
+          ? { enteredByUserId: meta.enteredByUserId, enteredAt: new Date() }
+          : {}),
       },
     });
   }
+  return { savedCodes, skippedCodes };
 }
 
 export type CreateLabOrderWithItemsParams = {
@@ -551,10 +603,38 @@ export async function createLabOrderWithItems(
     }
   }
 
-  return prisma.labOrder.findUniqueOrThrow({
+  const createdOrder = await prisma.labOrder.findUniqueOrThrow({
     where: { id: orderId },
     include: labOrderFullInclude,
   });
+
+  try {
+    const { fulfillOrderFromStorage } = await import(
+      "@/domain/lab/lab-order-fulfill-from-storage.service"
+    );
+    await fulfillOrderFromStorage(createdOrder.id, {
+      actorUserId: params.prescribedByPractitionerId ?? null,
+    });
+  } catch (err) {
+    console.warn("[lab-order] fulfillOrderFromStorage after create failed", err);
+  }
+
+  try {
+    const { enqueueDistribution } = await import("@/domain/lab/lab-distribution-enqueue.service");
+    await enqueueDistribution(requestOrganizationId(), {
+      patientRefId: params.patientRefId,
+      reason: "order_created",
+    });
+  } catch (err) {
+    console.warn("[lab-order] enqueueDistribution after create failed", err);
+  }
+
+  return (
+    (await prisma.labOrder.findUnique({
+      where: { id: orderId },
+      include: labOrderFullInclude,
+    })) ?? createdOrder
+  );
 }
 
 /**
@@ -564,11 +644,24 @@ export async function createLabOrderWithItems(
 export async function writeLabResultsForOrder(
   orderId: string,
   rawLines: ResultLineInput[],
-  options?: { preservePublication?: boolean },
+  options?: {
+    preservePublication?: boolean;
+    entrySource?: LabResultEntrySource;
+    lisDeviceId?: string;
+    lisResultSetId?: string;
+    filterItemIds?: string[];
+    enteredByUserId?: string | null;
+    /** Skip lines whose code is not an analyte of any catalog-backed order item. */
+    strictAnalyteMatch?: boolean;
+  },
 ): Promise<{
   order: Prisma.LabOrderGetPayload<{ include: typeof labOrderFullInclude }>;
   enrichedLines: ResultLineInput[];
   hasCritical: boolean;
+  /** Codes persisted onto an order item. */
+  savedCodes: string[];
+  /** Codes with no matching order position (not persisted). */
+  skippedCodes: string[];
 } | null> {
   const order = await prisma.labOrder.findUnique({
     where: { id: orderId },
@@ -599,6 +692,7 @@ export async function writeLabResultsForOrder(
     mergeLinesWithCatalog(rawLines, servicesByCode, sex),
   );
 
+  let outcome: UpsertResultsOutcome = { savedCodes: [], skippedCodes: [] };
   await prisma.$transaction(async (tx) => {
     let items: ResultTargetItem[] = order.items.map((it: { id: string; diagnosticService: { analytes: { code: string }[] } | null }) => ({
       id: it.id,
@@ -606,6 +700,11 @@ export async function writeLabResultsForOrder(
         ? { analytes: it.diagnosticService.analytes }
         : null,
     }));
+
+    if (options?.filterItemIds?.length) {
+      const allowed = new Set(options.filterItemIds);
+      items = items.filter((it) => allowed.has(it.id));
+    }
 
     if (items.length === 0) {
       const fallbackCode = order.testCode.split(",")[0]?.trim() ?? order.testCode;
@@ -615,7 +714,13 @@ export async function writeLabResultsForOrder(
       items = [{ id: created.id, diagnosticService: null }];
     }
 
-    await upsertResultsForItems(tx, items, enrichedLines);
+    outcome = await upsertResultsForItems(tx, items, enrichedLines, {
+      entrySource: options?.entrySource,
+      lisDeviceId: options?.lisDeviceId,
+      lisResultSetId: options?.lisResultSetId,
+      enteredByUserId: options?.enteredByUserId,
+      strictAnalyteMatch: options?.strictAnalyteMatch,
+    });
 
     await tx.labOrder.update({
       where: { id: order.id },
@@ -637,7 +742,47 @@ export async function writeLabResultsForOrder(
     order: updated,
     enrichedLines,
     hasCritical: hasCriticalFlag(enrichedLines),
+    savedCodes: outcome.savedCodes,
+    skippedCodes: outcome.skippedCodes,
   };
+}
+
+/** Audit action used as the durable idempotency marker for staff-channel LIS result posts. */
+export const LIS_RESULTS_WRITTEN_ACTION = "lis_results_written";
+
+/**
+ * Returns the recorded outcome when a results post with the same idempotency key was already
+ * applied to this order (replay = no-op), else null.
+ */
+export async function findLabResultsIdempotencyRecord(
+  orderId: string,
+  idempotencyKey: string,
+): Promise<{ savedCodes: string[]; skippedCodes: string[] } | null> {
+  const hit = await prisma.satelliteAuditLog.findFirst({
+    where: {
+      entityType: "LabOrder",
+      entityId: orderId,
+      action: LIS_RESULTS_WRITTEN_ACTION,
+      changesJson: { contains: JSON.stringify(idempotencyKey) },
+    },
+    select: { changesJson: true },
+    orderBy: { createdAt: "desc" },
+  });
+  if (!hit) return null;
+  try {
+    const parsed = JSON.parse(hit.changesJson) as {
+      idempotencyKey?: string;
+      savedCodes?: string[];
+      skippedCodes?: string[];
+    };
+    if (parsed.idempotencyKey !== idempotencyKey) return null;
+    return {
+      savedCodes: Array.isArray(parsed.savedCodes) ? parsed.savedCodes : [],
+      skippedCodes: Array.isArray(parsed.skippedCodes) ? parsed.skippedCodes : [],
+    };
+  } catch {
+    return null;
+  }
 }
 
 export type ImportedLabResultLine = RawResultLine;
@@ -735,12 +880,35 @@ export async function countLabOrders(where?: Prisma.LabOrderWhereInput): Promise
   return prisma.labOrder.count({ where });
 }
 
+/** List include + analyte codes per diagnostic service (opt-in via `?include=analytes`). */
+const labOrderListIncludeWithAnalytes = {
+  ...labOrderListInclude,
+  items: {
+    include: {
+      diagnosticService: {
+        include: { modality: true, analytes: { select: { code: true }, orderBy: { sortOrder: "asc" } } },
+      },
+      results: true,
+    },
+  },
+} satisfies Prisma.LabOrderInclude;
+
 export async function findLabOrdersPage(input: {
   where?: Prisma.LabOrderWhereInput;
   orderBy: Prisma.LabOrderOrderByWithRelationInput | Prisma.LabOrderOrderByWithRelationInput[];
   skip: number;
   take: number;
+  includeAnalytes?: boolean;
 }) {
+  if (input.includeAnalytes) {
+    return prisma.labOrder.findMany({
+      where: input.where,
+      include: labOrderListIncludeWithAnalytes,
+      orderBy: input.orderBy,
+      skip: input.skip,
+      take: input.take,
+    });
+  }
   return prisma.labOrder.findMany({
     where: input.where,
     include: labOrderListInclude,
@@ -847,6 +1015,142 @@ export async function markLabOrderPublished(id: string, telehealthUrl: string | 
     },
     include: { patientRef: true, visit: true },
   });
+}
+
+export type PublishLabOrderOptions = {
+  homeDelivery?: boolean;
+  customHostname?: string;
+  actorUserId?: string | null;
+  autoSource?: "system" | "connector";
+  reasonsChecked?: string[];
+  /** Skip control-plane portal/notify side effects (auto-ingest / tests). */
+  skipPortalSideEffects?: boolean;
+};
+
+export async function publishLabOrder(orderId: string, options?: PublishLabOrderOptions) {
+  const order = await findLabOrderWithPatientVisit(orderId);
+  if (!order) {
+    throw new Error("Lab order not found");
+  }
+  const { labAwaitingPaymentDenied } = await import("@/domain/lab/lab-order-pay-gate");
+  const unpaid = labAwaitingPaymentDenied(order);
+  if (unpaid) {
+    const err = new Error(unpaid.message) as Error & { code?: string; status?: number };
+    err.code = unpaid.code;
+    err.status = unpaid.status;
+    throw err;
+  }
+  const { labPublishDenied } = await import("@/lib/lab-order-status-gates");
+  const publishBlock = labPublishDenied(order.status, Boolean(order.resultJson));
+  if (publishBlock) {
+    throw new Error(publishBlock);
+  }
+
+  const organizationId = requestOrganizationId();
+  const phone = order.patientRef.phone?.trim();
+  let portalUrl: string | undefined;
+
+  if (!options?.skipPortalSideEffects && organizationId && phone) {
+    const {
+      createPortalLink,
+      createShipment,
+      createPromotion,
+      createCustomDomain,
+    } = await import("@/integration/control-plane-platform.client");
+    const { trySendPlatformNotification } = await import("@/lib/platform-notify");
+    try {
+      const link = (await createPortalLink(
+        {
+          subjectType: "lab_order",
+          subjectId: order.id,
+          recipientPhone: phone,
+          expiresInHours: 72,
+        },
+        { organizationId },
+      )) as { url?: string; portalUrl?: string };
+      portalUrl = link.url ?? link.portalUrl;
+    } catch {
+      portalUrl = undefined;
+    }
+    if (options?.homeDelivery !== false) {
+      try {
+        await createShipment(
+          {
+            sourceEntityType: "lab_order",
+            sourceEntityId: order.id,
+            externalRef: phone,
+            recipientPhone: phone,
+          },
+          { organizationId },
+        );
+      } catch {
+        /* optional */
+      }
+    }
+    try {
+      await createPromotion(
+        {
+          code: `CLI-LAB-${order.id.slice(0, 8)}`,
+          name: "Clinic lab promotion",
+          discountType: "PERCENT",
+          discountValue: 5,
+          metadata: { labOrderId: order.id },
+        },
+        { organizationId },
+      );
+    } catch {
+      /* optional */
+    }
+    if (options?.customHostname?.trim()) {
+      try {
+        await createCustomDomain(
+          {
+            hostname: options.customHostname.trim(),
+            metadata: { labOrderId: order.id },
+          },
+          { organizationId },
+        );
+      } catch {
+        /* optional */
+      }
+    }
+    await trySendPlatformNotification(
+      {
+        templateKey: "clinic.lab.results.ready",
+        channel: "WHATSAPP",
+        messageClass: "TRANSACTIONAL",
+        recipient: phone,
+        sourceEntityType: "lab_order",
+        sourceEntityId: order.id,
+        body: portalUrl
+          ? `Lab results ready: ${portalUrl}`
+          : "Lab results are ready in the patient portal.",
+        payload: { portalUrl },
+      },
+      { organizationId },
+    );
+    if (phone.includes("@")) {
+      await trySendPlatformNotification(
+        {
+          templateKey: "clinic.lab.results.ready",
+          channel: "EMAIL",
+          messageClass: "TRANSACTIONAL",
+          recipient: phone,
+          sourceEntityType: "lab_order",
+          sourceEntityId: order.id,
+          subject: "Lab results ready",
+          body: portalUrl
+            ? `Your lab results are ready: ${portalUrl}`
+            : "Your lab results are ready in the patient portal.",
+          payload: { portalUrl },
+        },
+        { organizationId },
+      );
+    }
+  }
+
+  const published = await markLabOrderPublished(orderId, portalUrl ?? null);
+  return { ...published, portalUrl };
 }
 
 export async function findLisFileProfileById(profileId: string) {

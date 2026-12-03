@@ -1,0 +1,21 @@
+templateKey: roche.cobas-e411.astm@1.0.0
+schemaVersion: 2
+status: unverified
+driver: astm-generic
+dialect: roche-astm
+sources:
+  - "https://www.bikalims.org/downloads/instrument-interface-specifications/cobas-e411-host-interface-manual-us-2016.pdf"
+device: { vendor: Roche, model: "cobas e 411", category: IMMUNO }
+transport: { type: serial, port: COM1, baud: 9600, dataBits: 8, parity: none, stopBits: 1, handshake: none }
+astm: { lowLevel: e1381, frameMax: 247, checksum: verify, queryResponse: orders }
+selectors:
+  barcode: "O-3"
+  devicePosition: "O-4" # [уточнить]
+  testCode: "R-3.4" # [уточнить]
+  value: "R-4"
+  units: "R-5"
+  flags: "R-7"
+  observedAt: "R-13"
+kind:
+  - { when: "O-12 == Q", kind: qc }
+sendMode: TECH_REVIEW

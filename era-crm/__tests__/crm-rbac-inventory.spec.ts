@@ -16,12 +16,24 @@ import { matchRoutePattern, matchesAnyRoute } from "@/lib/auth/route-match";
 
 const ROOT = path.join(__dirname, "..");
 const APP = path.join(ROOT, "app");
+const NEST = path.join(ROOT, "nest");
 
 function walk(dir: string, fileName: string, out: string[] = []): string[] {
+  if (!fs.existsSync(dir)) return out;
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) walk(full, fileName, out);
     else if (entry.name === fileName) out.push(full);
+  }
+  return out;
+}
+
+function walkTs(dir: string, out: string[] = []): string[] {
+  if (!fs.existsSync(dir)) return out;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) walkTs(full, out);
+    else if (entry.name.endsWith(".ts")) out.push(full);
   }
   return out;
 }
@@ -35,12 +47,38 @@ function samplePath(file: string, base: string): string {
   return `/${segs.join("/")}`;
 }
 
+/** Express `/api/leads/:id/assign` → `/api/leads/x1/assign` for catalog matching. */
+function expressToSample(route: string): string {
+  return route
+    .split("?")[0]!
+    .split("/")
+    .map((seg) => (seg.startsWith(":") ? "x1" : seg))
+    .join("/");
+}
+
+function collectNestApiPaths(): string[] {
+  const files = [
+    ...walkTs(path.join(NEST, "generated")),
+    path.join(NEST, "integrations-routes.ts"),
+    path.join(NEST, "kit-routes.ts"),
+  ].filter((f) => fs.existsSync(f) && !f.endsWith(`${path.sep}register.ts`));
+
+  const paths = new Set<string>();
+  const verbRe = /\bhttp\.(?:get|post|put|patch|delete)\(\s*["']([^"']+)["']/g;
+  const mountRe = /\bmount\(\s*\w+\s*,\s*["'](?:get|post|put|patch|delete)["']\s*,\s*["']([^"']+)["']/g;
+  for (const file of files) {
+    const src = fs.readFileSync(file, "utf8");
+    for (const m of src.matchAll(verbRe)) paths.add(expressToSample(m[1]!));
+    for (const m of src.matchAll(mountRe)) paths.add(expressToSample(m[1]!));
+  }
+  return [...paths].sort();
+}
+
 const pageFiles = walk(APP, "page.tsx").filter(
   (f) => !path.relative(APP, f).split(path.sep).includes("api"),
 );
-const routeFiles = walk(path.join(APP, "api"), "route.ts");
 const pagePaths = pageFiles.map((f) => samplePath(f, APP));
-const apiPaths = routeFiles.map((f) => `/api${samplePath(f, path.join(APP, "api")).replace(/^\/$/, "")}`);
+const apiPaths = collectNestApiPaths();
 
 describe("page inventory", () => {
   it.each(pagePaths)("%s is public, session-only, or mapped to a grant", (p) => {
@@ -63,7 +101,11 @@ describe("page inventory", () => {
   });
 });
 
-describe("API inventory", () => {
+describe("API inventory (Nest)", () => {
+  it("collected Nest staff API paths", () => {
+    expect(apiPaths.length).toBeGreaterThan(20);
+  });
+
   it.each(apiPaths)("%s is public, a declared handler exception, session-only, or mapped to a grant", (p) => {
     expect(
       matchesAnyRoute(PUBLIC_API_ROUTES, p) ||
@@ -72,7 +114,7 @@ describe("API inventory", () => {
     ).toBe(true);
   });
 
-  it("every API rule and handler exception matches a real route", () => {
+  it("every API rule and handler exception matches a real Nest route", () => {
     for (const pattern of [...API_ROUTE_RULES.map(([p]) => p), ...HANDLER_GATE_EXCEPTIONS]) {
       expect({ pattern, hit: apiPaths.some((p) => matchRoutePattern(pattern, p)) }).toEqual({
         pattern,
@@ -81,16 +123,26 @@ describe("API inventory", () => {
     }
   });
 
-  it("every staff route handler goes through getSatelliteSession (or an import helper) unless it is a declared exception", () => {
-    const missing = routeFiles
-      .map((file, i) => ({ file, p: apiPaths[i]! }))
-      .filter(({ p }) => !matchesAnyRoute(PUBLIC_API_ROUTES, p))
-      .filter(({ p }) => !matchesAnyRoute(HANDLER_GATE_EXCEPTIONS, p))
-      .filter(({ file }) => {
+  it("generated Nest staff handlers enter via enterCrmStaff or getSatelliteSession unless public/exception", () => {
+    const generated = walkTs(path.join(NEST, "generated")).filter(
+      (f) => !f.endsWith(`${path.sep}register.ts`) && !f.endsWith(`${path.sep}health.ts`),
+    );
+    const missing = generated
+      .map((file) => {
         const src = fs.readFileSync(file, "utf8");
-        return !/getSatelliteSession\(|assert\w*ImportAccess\(/.test(src);
+        const routes = [...src.matchAll(/\bhttp\.(?:get|post|put|patch|delete)\(\s*["']([^"']+)["']/g)].map(
+          (m) => m[1]!,
+        );
+        const staff = routes.filter(
+          (r) =>
+            !matchesAnyRoute(PUBLIC_API_ROUTES, expressToSample(r)) &&
+            !matchesAnyRoute(HANDLER_GATE_EXCEPTIONS, expressToSample(r)),
+        );
+        if (staff.length === 0) return null;
+        if (/enterCrmStaff\(|getSatelliteSession\(/.test(src)) return null;
+        return path.relative(ROOT, file).replace(/\\/g, "/");
       })
-      .map(({ p }) => p);
+      .filter(Boolean);
     expect(missing).toEqual([]);
   });
 

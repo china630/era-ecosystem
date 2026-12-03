@@ -78,7 +78,7 @@ export function LandingLegacyCompare({ copy }: { copy: LandingLegacyCompareCopy 
           >
             {copy.title}
           </h2>
-          <p className="mt-2 m-0 text-[13px] leading-snug text-[#7F8C8D]">{copy.subtitle}</p>
+          <p className="mt-2 m-0 text-[13px] leading-snug text-[#5A6A75]">{copy.subtitle}</p>
         </div>
 
         <div className="dark mt-6 border-y border-slate-800/50 py-5 md:py-6">

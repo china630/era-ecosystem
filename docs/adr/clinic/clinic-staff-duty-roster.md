@@ -5,7 +5,11 @@
 Accepted — 2026-08-17  
 **Amended — 2026-09-03** (dual table views; head-doctor day substitution; no silent auto-fallback)  
 **Amended — 2026-10-07** (several people per procedure; staff kinds BATH and MASSAGE on the procedure chart)  
-**CLI-38b SHIPPED — 2026-09-03** (`StaffDutyDayOverride`; dual Procedures|Nurses UI; planner order override → posted → no silent pool)
+**CLI-38b SHIPPED — 2026-09-03** (`StaffDutyDayOverride`; dual Procedures|Nurses UI; planner order override → posted → no silent pool)  
+**Amended — 2026-11-30** (optional **home cabin** on `StaffDutyLine`: person×procedure → LOCATION; Saxla seats the pair; Approve reseats future SCHEDULED staff **and** cabin when home is set)  
+**Amended — 2026-12-01** (Approve in-pass cabin+staff simulation; miss report; no silent orphan cabin; roster dual-post / mixed-home warnings; PENDING_PAY blocks HARD; check-in warns when STAFF empty)  
+**Amended — 2026-12-03** (Approve/Saxla also **creates** STAFF on orphan OPEN day-buckets that have no STAFF allocation; cabin stays null)  
+**Amended — 2026-12-03** (SOFT reseat/seat: least procedure-type load then overlap — not first posted; shared bath pool e.g. 4-chamber)
 
 Related: [clinic-multi-resource-scheduling.md](./clinic-multi-resource-scheduling.md) · [clinic-practitioner-shifts.md](./clinic-practitioner-shifts.md) · [clinic-procedure-day-ops.md](./clinic-procedure-day-ops.md) · capability **CLI-38** / **CLI-38b** in [`docs/COVERAGE_MATRIX.md`](../COVERAGE_MATRIX.md)
 
@@ -55,22 +59,25 @@ Bath attendants and massage therapists are their own kinds. The procedure duty c
 | Axis of truth | Rows = **procedure types** (SVC-*); a procedure may list **several** people |
 | Uniqueness | `@@unique([rosterId, procedureTypeId, practitionerId])` — one row per person per procedure per month |
 | One person, many procedures | Allowed |
-| Several people, one procedure | Allowed. One SKU can have several cabins, so the month can post several people. HARD still stops one person covering two overlapping slots; the planner takes the next posted person. |
+| Several people, one procedure | Allowed. One SKU can have several cabins, so the month can post several people. HARD still stops one person covering two overlapping slots; the planner takes the next free posted person. **SOFT** keeps concurrency but Approve/Saxla/`planRosterStaffReassignment` pick **least type-load then least overlap** (not first `sortOrder`) so bath/massage names stay even when cabins are already balanced. |
+| Home cabin (optional) | `StaffDutyLine.homeResourceId` — LOCATION from that procedure’s requirement pool. Empty = legacy independent cabin FIFO. When set, Saxla and Approve seat only the **pair** (this person + this cabin). That cabin is **exclusive** to the bound person — no other post may sit there; the bound person never seats on a foreign cabin. Preferred masseur inject must carry the same home. Two people on one procedure must not share the same home cabin. |
+| Pair integrity (P1–P4) | Home set → move STAFF and LOCATION together. HARD keeps one person off overlapping wall-clock slots across procedure SKUs. A future `SCHEDULED` slot must not stay as occupied cabin + empty STAFF when posts exist — that is a **miss** (clear STAFF to null, **do not** move cabin; surface counts on Approve/Save). |
+| Dual post (P6) | One person on several devices remains allowed (paper Nafta form). Roster UI warns when one person owns ≥2 procedure lines; Apply still HARD-skips and reports misses instead of inventing a silent fallback. |
 
-`stable` copies the line into the next month’s draft. Opening a new month seeds from the previous month.
+`stable` copies the line (including home cabin) into the next month’s draft. Opening a new month seeds from the previous month.
 
 **Not** a join table of arbitrary (nurse × procedure) pairs for co-responsibility. That would be true M:N and is explicitly rejected for the monthly process.
 
 ### 3. Screen — dual table views (CLI-38b UI)
 
-Screen: `/sanatorium/nurse-roster` (permission `screen:sanatorium.nurse_roster` — DOCTOR + SatAdmin; head-doctor ops, not a catalog). Link from `/admin/master-data`.
+Screen: `/sanatorium/nurse-roster` (permission `screen:sanatorium.nurse_roster` — DOCTOR + SatAdmin; head-doctor ops, not a catalog). Side nav under **Sanatorium** (not Facility master-data).
 
 **One source of truth** (`StaffDutyLine`); **two layouts**, both real tables (no card-only boards):
 
 | View | Rows | Assignment control |
 |------|------|--------------------|
-| **By procedure** (shipped baseline) | Procedure type | Select one nurse (or unassigned) |
-| **By nurse** | Each nurse/lab tech in the roster staff pool | Multi-select / chips of procedure types this person owns this month |
+| **By procedure** (shipped baseline) | Procedure type | Assign people; optional home cabin per assignee chip |
+| **By nurse** | Each nurse/lab tech in the roster staff pool | Chips of procedure types (+ optional home cabin) this person owns this month |
 
 Toggle on the toolbar: `Procedures | Nurses` (i18n). Editing either view writes the same lines (assigning procedures to a nurse clears/reassigns those procedure rows’ `practitionerId`).
 
@@ -123,7 +130,21 @@ For STAFF allocation on a procedure slot on civil day `D`:
 3. Else if posted is absent (or unassigned) and **no** override → **do not** auto-pick another skilled nurse. Surface as unallocated / warning / block per scheduling mode — head doctor must create an override (or change the monthly post).
 4. Draft / missing roster: skilled pool for placement **without** claiming a named duty post — never as substitution for an absent posted nurse on an **APPROVED** roster.
 
-Approving the **nurse** month (or saving an already approved nurse month) reassigns **STAFF** on `SCHEDULED` orders whose start is still in the future and inside that month. The lab roster does not move those rows. Cabin and time stay. A day override wins over the monthly post. An absent posted nurse is not assigned. When the procedure is `HARD` and that nurse already occupies an overlapping slot, the later slot is left without a nurse. `CHECKED_IN`, `COMPLETED`, and past slots stay as they were.
+Approving the **nurse** month (or saving an already approved nurse month) reassigns **STAFF** on `SCHEDULED` orders whose start is still in the future and inside that month. It also **creates** STAFF on OPEN `SCHEDULED` / `PENDING_PAY` day-buckets in that month that have **no** STAFF allocation yet (cabin stays null; same resolve order as open-attendance pin). The lab roster does not move those rows. **Time stays** (no auto shift of the clock). When the chosen post has a **home cabin**, Approve also moves the LOCATION allocation / `ProcedureOrder.resourceId` / booking onto that cabin if it is free in the same interval; if the home cabin is busy, the planner tries the **next posted person’s own home pair** — never the same person on a foreign cabin, and never another person kept on a claimed home. Current staff who are still posted are preferred so Approve relocates their cabin home rather than stealing the seat for the cabin owner. Without a home cabin, cabin stays as today unless that cabin is someone else’s exclusive home (then miss / other candidate). A day override wins over the monthly post (home cabin from the monthly line for that substitute when the override has none — UI shows the inherited cabin read-only). An absent posted nurse is not assigned.
+
+**In-pass simulation:** within one Approve/Save pass the planner maintains mutable staff-busy and cabin-busy sets (including planned moves onto / off home cabins). A later slot in the same pass must not double-book a cabin that an earlier slot just claimed, and may take a cabin that an earlier slot is leaving.
+
+**Home-pair first:** Approve runs two passes — (1) seat only slots whose current cabin already matches a posted home for that person×procedure, (2) fill the rest with full candidate walk (may move cabin). Within a pass, candidates whose home matches the current cabin are tried first. Overlapping dual-post home pairs for the same person still leave the later slot as a miss (HARD).
+
+**Miss policy:** when every posted candidate is absent or HARD-busy (including blocked by non-movable occupations such as `PENDING_PAY` / `CHECKED_IN` / `IN_PROGRESS` staff), the slot’s STAFF is set to `null`, the cabin is **not** moved, and the API returns a reassign summary (`reassignedStaff`, `reassignedCabin`, `staffMisses`, `clearedToEmpty`, sample reasons). The roster toast shows those counts. Matrix check-in warns when STAFF is empty (soft warn — reception may still proceed after confirm).
+
+**Layer B audit:** each changed or missed future slot writes `SatelliteAuditLog` (`entityType=ProcedureOrder`, `action=roster_reseat`) with before/after staff+cabin and `missReason` (Approve and Saxla-on-approved both stamp the acting user). Platform SuperAdmin reads the trail via `GET /api/procedures/:id/trace` (History on matrix card, guest Plan, nurse info modal).
+
+**Course procedure feed (SA):** `GET /api/sanatorium/episodes/:id/procedure-journal` merges episode `package_assign` / `package_apply` audits, per-order `roster_reseat`, and lifecycle stamps from `ProcedureOrder` fields into one chronological feed (not a Plan clone). Entry: Course history modal → tab **Procedures** (platform SuperAdmin only). Row with `procedureOrderId` drills into the per-order Trace panel. Ops and Clinic Admin do not see the tab.
+
+`CHECKED_IN`, `COMPLETED`, and past slots stay as they were. Saxla in home-cabin mode seats only a full pair (never LOCATION without STAFF).
+
+UI: on `/sanatorium/nurse-roster`, each assignee chip (Procedures and Nurses views) may pick a cabin from that procedure’s LOCATION pool. Soft warnings: one person on ≥2 procedure lines; mixed home (some assignees have home, others empty) on the same procedure.
 
 Skills: UI warns if override (or post) lacks `PractitionerSkill` for the procedure; override allowed with warning (same as monthly post).
 

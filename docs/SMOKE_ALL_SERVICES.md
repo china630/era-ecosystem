@@ -301,7 +301,7 @@ curl http://localhost:3200/api/tables
 node era-hotel-pms/scripts/test-pos-bridge.mjs
 ```
 
-Room charge from fb-pos uses `HOTEL_PMS_URL`; stub with `FB_POS_PMS_STUB=1` for offline dev.
+Room charge from fb-pos uses peer hotel URL / settings; stub with FnbSetting `pms.stub=true` for offline dev.
 
 ## CI checklist (S8 / PP7)
 

@@ -16,6 +16,7 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 const viewSchema = z.enum([
   "fulfillment",
+  "doctor-fulfillment",
   "doctor-lines",
   "doctor-bonus",
   "by-procedure",

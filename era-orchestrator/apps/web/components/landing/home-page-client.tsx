@@ -27,5 +27,5 @@ export function HomePageClient({ initialLocale }: { initialLocale: Locale }) {
     router.replace(`/${initialLocale}`);
   }, [ready, token, user?.organizationId, user?.isSuperAdmin, initialLocale, router]);
 
-  return <p className="text-sm text-[#7F8C8D]">{t("loading")}</p>;
+  return <p className="text-sm text-[#5A6A75]">{t("loading")}</p>;
 }

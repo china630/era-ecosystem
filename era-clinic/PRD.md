@@ -98,7 +98,7 @@ Architecture: [ADR clinic-product-lines-and-presets.md](../docs/adr/clinic/clini
 | M0 | Platform shell, SSO | **DONE** | — |
 | M1 | Patient registry (ref, не полная EMR) | **SHIPPED** (registry UI) | Counterparty / patient ref sync; episode-scoped card archive = CLI-55 PLANNED |
 | M2 | Practitioners, rooms, schedule | **SHIPPED** (master-data admin; `staffKind` DOCTOR/NURSE/LAB/BATH/MASSAGE) | — |
-| M3d | Monthly nurse/lab duty roster | **SHIPPED** (CLI-38 + CLI-38b) | Head-doctor matrix `/sanatorium/nurse-roster`; doctors, nurses, bath attendants, and massage therapists on the procedure chart; several people per procedure; dual tables; clinic-local absences; day overrides by head doctor only; planner: override → posted list, skip HARD-busy → no silent pool — ADR |
+| M3d | Monthly nurse/lab duty roster | **SHIPPED** (CLI-38 + CLI-38b) | Head-doctor matrix `/sanatorium/nurse-roster`; doctors, nurses, bath attendants, and massage therapists on the procedure chart; several people per procedure; optional home cabin on the chip; dual tables; clinic-local absences; day overrides by head doctor only; planner: override → posted list, skip HARD-busy / busy home cabin → no silent pool; Approve/Save reseats STAFF + home cabin (home-pair-first + in-pass simulation; miss summary; Layer B `roster_reseat`); platform SA per-order Trace (`GET /api/procedures/:id/trace`) on matrix / guest Plan / nurse info; SA course procedure feed (`GET …/episodes/:id/procedure-journal`) on Course history → Procedures tab with Trace drill-down — ADR |
 | M3 | Appointment & check-in | **DONE** | — |
 | M3b | Sanatorium nurse day-ops | **SHIPPED** | Check-in → `CHECKED_IN`; auto-complete at `endsAt`; `NO_SHOW` burns quota; event at complete |
 | M3e | Procedure TTK (consumable BOM) | **API** | Finance inventory on COMPLETED; ADR clinic-procedure-consumable-ttk; SatAdmin BOM; UAT open |
@@ -243,6 +243,10 @@ Trilingual print routes (lab/USM/checkup/procedures), tenant branding, qualitati
 ### 2026-07-22 — CLI-35 sidebar cleanup
 
 Setup group split into **Catalogs** and **Rules & data**; `/admin/wards` moved under the Inpatient module (admin-only, URL unchanged); `/executive` merged into Home `/` as the first block for owners (`canViewExecutive`) and the standalone route deleted; `/admin/catalog-favorites` merged into a **Favorites** tab on `/admin/diagnostic-catalog` and the standalone route deleted; catalog labels disambiguated (Service prices vs Diagnostic catalog).
+
+### 2026-11-30 — SatAdmin setup nav IA
+
+Setup further split into **Catalogs** · **Facility & staff** (four `/admin/master-data` tab links) · **Rules** (procedure rules + working hours) · **Templates** (note templates + LIS) · **Platform** (cutover import moved here). ADR [clinic-admin-nav-ia.md](../docs/adr/clinic/clinic-admin-nav-ia.md).
 
 ### 2026-07-22 — CLI-36 practitioner shift rotation
 

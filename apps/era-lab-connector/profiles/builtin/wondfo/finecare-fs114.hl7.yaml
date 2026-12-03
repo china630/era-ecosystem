@@ -1,0 +1,27 @@
+templateKey: wondfo.finecare-fs114.hl7
+schemaVersion: 2
+status: unverified
+driver: hl7-generic
+displayName: "Wondfo Finecare FS-114 (immunoassay, bare HL7 2.4)"
+sendMode: TECH_REVIEW
+enabled: false
+device: { vendor: Wondfo, model: FS-114, category: IMMUNOASSAY }
+transport:
+  type: tcp-server
+  port: 8001
+  allowedRemoteIps: ["10.10.50.202"]
+pipeline:
+  framer: bare-hl7
+  parser: hl7v2
+selectors:
+  patientId: "OBR-3"
+  sampleRef: "OBR-1"
+  testCode: "OBX-3"
+  testName: "OBX-4"
+  value: "OBX-5"
+  units: "OBX-6"
+  refRange: "OBX-7"
+  resultTime: "OBX-14"
+  # OBX-8 is Name^code on this device, not a flag — TODO(verify)
+  # OBX-13 extra value — TODO(verify)
+mapping: []

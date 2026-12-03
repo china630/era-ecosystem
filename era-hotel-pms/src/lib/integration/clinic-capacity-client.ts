@@ -10,6 +10,8 @@ export type ClinicCapacitySummary = {
   occupiedSlots?: number;
   warnPct?: number;
   criticalPct?: number;
+  guestEqMode?: 'off' | 'warn' | 'block' | string;
+  riskDriver?: 'slots' | 'guestEq' | 'both' | 'none' | string;
   from?: string;
   to?: string;
   message?: string;
@@ -50,7 +52,9 @@ export async function assertSanatoriumBookingAllowed(
   if (cap && !cap.bookingAllowed) {
     const detail =
       cap.message ??
-      `Clinic capacity critical (~${cap.guestEquivalent} guest-equiv/week; ${cap.remainingPct ?? '?'}% slots left)`;
+      (cap.riskDriver === 'guestEq'
+        ? `Clinic capacity critical (~${cap.guestEquivalent} guest-equiv/week; slots ${cap.remainingPct ?? '?'}% remaining)`
+        : `Clinic capacity critical (${cap.remainingPct ?? '?'}% slots left)`);
     throw new Error(detail);
   }
 }

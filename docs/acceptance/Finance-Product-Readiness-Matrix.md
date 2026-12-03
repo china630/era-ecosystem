@@ -10,6 +10,12 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
+**Closeout (2026-12-01 audit-chain HARD_BLOCK ops):** Advisory-lock append + bank aggregated failure; SuperAdmin security-blocks diagnose/reseal/lift; FIN-AUD-02 API. Gate / BE ✅ / UI 🟡 / Demo ❌ / Pilot [ ] / Edition `mvp` / Sell **unchanged**. `finance.yaml` untouched. Needs finance-api(+web) image for UI path. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-01 Finance i18n runtime+packaging):** AZ static / RU·EN lazy; generated triple; parity gate. Prior same-day: AZ copy + hardcode→`t()` + EN leaves. Gate / BE ✅ / UI 🟡 / Demo ❌ / Pilot [ ] / Edition `mvp` / Sell **unchanged**. `finance.yaml` untouched. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-01 hotel payment callback cron tenant ALS):** Gate / BE ✅ / UI 🟡 / Demo ❌ / Pilot [ ] / Edition `mvp` / Sell unchanged. HOT-CL-07 / AC-FIN-ARAP HEADLESS deepen only — **do not** lift Demo/Pilot/sell. `finance.yaml` untouched. Needs finance-api image. `era-readiness-matrix` N/A.
+
 **Closeout (2026-11-29 first-org SSO):** Finance `provisionFromControlPlane` always claims/provisions JWT `organizationId` (no oldest-org attach). Lab path for new SHARED orgs; Gate / BE ✅ / UI 🟡 / Demo ❌ / Pilot [ ] / Edition `mvp` / Sell **unchanged**. `finance.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-11-26 Sync DTO on dev):** `placementFreeze` is allowed in the finance DTO on `dev` `f51cf7c`. The droplet still returns 400 until that image is deployed. AC-FIN-CFG stays Scaffold ✅. Gate / BE ✅ / UI 🟡 / Demo ❌ / Pilot [ ] / Edition `mvp` / Sell unchanged. Rollup unchanged. `finance.yaml` untouched. `era-readiness-matrix` N/A.
@@ -35,6 +41,8 @@
 ---
 
 ## UI (short)
+
+**Closeout (2026-12-01 Finance i18n):** Sidebar/contracts/admin tables/health/payroll/buyer SSO use `t()`; AZ dictionary cleaned; EN full leaves; runtime AZ-first lazy RU/EN. Still UI 🟡 rollup — **not** SHOW. No Demo/Pilot/Sell flip.
 
 **Closeout (2026-11-20 commercial budget second-pass):** CP `mgmt_budget_pro` toggle; Sidebar Purchases → `/gov-budget`; page i18n en/az/ru; `hardGate` validator. Still SCREEN / not SHOW. AC-FIN-BUDGET-COMM 🟡. Gate / BE ✅ / UI 🟡 / Demo ❌ / Pilot / Sell unchanged. Edition `mvp` untouched.
 

@@ -80,11 +80,9 @@ export class ReportsPackDownloadController {
 
     const zipBuf = await zip.generateAsync({ type: 'nodebuffer' });
 
-    return new Response(new Uint8Array(zipBuf), {
-      headers: {
-        'Content-Type': 'application/zip',
-        'Content-Disposition': `attachment; filename="${reportFileName('nightly_pack', lang.locale, businessDate, 'zip')}"`,
-      },
+    return sendBytes(httpRes, zipBuf, {
+      'Content-Type': 'application/zip',
+      'Content-Disposition': `attachment; filename="${reportFileName('nightly_pack', lang.locale, businessDate, 'zip')}"`,
     });
   
       });

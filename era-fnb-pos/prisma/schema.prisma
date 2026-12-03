@@ -63,6 +63,74 @@ enum BuffetCoversSource {
   MIXED
 }
 
+enum TicketLineOp {
+  NONE
+  VOID
+  IKRAM
+  ZAY
+}
+
+enum TicketPaymentMethod {
+  CASH
+  CARD
+  TRANSFER
+  ROOM
+  LIMIT
+  IKRAM
+  CARI
+}
+
+enum TicketPaymentStatus {
+  APPROVED
+  CANCELLED
+  REVERSED
+  REFUNDED
+}
+
+enum TicketPaymentEntryMode {
+  NONE
+  EXTERNAL
+  INTEGRATED
+}
+
+enum TicketFiscalStatus {
+  NONE
+  PENDING
+  DONE
+  FAILED
+  NOT_REQUIRED
+  NOT_CONFIGURED
+  SKIPPED_PARENT
+  DELEGATED_HOTEL
+}
+
+enum TicketCheckType {
+  SOLD
+  GIFT
+  UNPAID
+}
+
+enum PosTableShape {
+  RECT
+  ROUND
+}
+
+enum PrinterKind {
+  BROWSER
+  AGENT
+}
+
+enum PrintJobStatus {
+  QUEUED
+  PRINTED
+  FAILED
+}
+
+enum ShiftDayCloseStatus {
+  DRAFT
+  SIGNED
+}
+
 model Outlet {
   id                 String   @id @default(cuid())
   organizationId String @map("organization_id")
@@ -108,6 +176,16 @@ model Outlet {
   publicSlug         String?  @unique @map("public_slug")
   /** PINs on this point stop working until a manager pairs the tablet again. Set on Z. */
   terminalRevokedAt  DateTime? @map("terminal_revoked_at")
+  serviceChargePct   Decimal   @default(0) @map("service_charge_pct") @db.Decimal(5, 2)
+  requireCovers      Boolean   @default(true) @map("require_covers")
+  /// `floor` | `stay` — navigate after fire-course (Stage 1 TZ).
+  afterFireGoTo      String    @default("floor") @map("after_fire_go_to")
+  showDishPhotos     Boolean   @default(true) @map("show_dish_photos")
+  autoLockSec        Int       @default(0) @map("auto_lock_sec")
+  modifierGroups     ModifierGroup[]
+  lineOpReasons      LineOpReason[]
+  printers           Printer[]
+  fnbSettings        FnbSetting[]
 
   @@map("outlets")
   @@unique([organizationId, code])
@@ -154,6 +232,12 @@ model PosTable {
   seats           Int         @default(4)
   zone            String?
   status          TableStatus @default(FREE)
+  posX            Int         @default(0) @map("pos_x")
+  posY            Int         @default(0) @map("pos_y")
+  width           Int         @default(96) @map("width")
+  height          Int         @default(96) @map("height")
+  shape           PosTableShape @default(RECT) @map("shape")
+  rotation        Int         @default(0) @map("rotation")
   currentTicketId String?     @unique @map("current_ticket_id")
   createdAt       DateTime    @default(now()) @map("created_at")
   updatedAt       DateTime    @updatedAt @map("updated_at")
@@ -215,7 +299,12 @@ model MenuItem {
   /// Revenue article. Department: hotel RevenueCode.code. Outlet code is only the default for a new dish.
   revenueCode String?        @map("revenue_code")
   imageUrl   String?         @map("image_url")
+  station    String          @default("MAIN")
+  isFavorite Boolean         @default(false) @map("is_favorite")
+  favoriteRank Int?          @map("favorite_rank")
   category   MenuCategory    @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  modifierGroups MenuItemModifierGroup[]
+  portions   MenuItemPortion[]
   lines      TicketLine[]
   dailyEntries DailyMenuEntry[]
   buffetLines  BuffetPlanLine[]
@@ -508,6 +597,23 @@ model Ticket {
   roomChargeReservationId String?      @map("room_charge_reservation_id")
   settlementPendingId     String?      @map("settlement_pending_id")
   hubFiscalReceiptId      String?      @map("hub_fiscal_receipt_id")
+  serviceAzn              Decimal      @default(0) @map("service_azn") @db.Decimal(12, 2)
+  servicePct              Decimal      @default(0) @map("service_pct") @db.Decimal(5, 2)
+  tipAzn                  Decimal      @default(0) @map("tip_azn") @db.Decimal(12, 2)
+  discountAzn             Decimal      @default(0) @map("discount_azn") @db.Decimal(12, 2)
+  discountReasonId        String?      @map("discount_reason_id")
+  crmCustomerId           String?      @map("crm_customer_id")
+  offlineNo               String?      @map("offline_no")
+  deviceId                String?      @map("device_id")
+  mergedIntoTicketId      String?      @map("merged_into_ticket_id")
+  fiscalRoute             String?      @map("fiscal_route")
+  fiscalStatus            TicketFiscalStatus @default(NONE) @map("fiscal_status")
+  fiscalReceiptId         String?      @map("fiscal_receipt_id")
+  fiscalReceiptNo         String?      @map("fiscal_receipt_no")
+  fiscalQr                String?      @map("fiscal_qr")
+  fiscalError             String?      @map("fiscal_error")
+  checkType               TicketCheckType @default(SOLD) @map("check_type")
+  fiscalReceiptScanUrl    String?      @map("fiscal_receipt_scan_url")
   subtotalAzn             Decimal      @default(0) @map("subtotal_azn") @db.Decimal(12, 2)
   discountPercent         Decimal      @default(0) @map("discount_percent") @db.Decimal(5, 2)
   totalAzn                Decimal      @default(0) @map("total_azn") @db.Decimal(12, 2)
@@ -529,9 +635,16 @@ model Ticket {
   outlet                  Outlet       @relation(fields: [outletId], references: [id], onDelete: Cascade)
   table                   PosTable?    @relation("TableTickets", fields: [tableId], references: [id])
   shift                   PosShift?    @relation(fields: [shiftId], references: [id], onDelete: SetNull)
+  mergedIntoTicket        Ticket?      @relation("TicketMerge", fields: [mergedIntoTicketId], references: [id], onDelete: SetNull)
+  mergedFromTickets       Ticket[]     @relation("TicketMerge")
   lines                   TicketLine[]
+  payments                TicketPayment[]
+  printJobs               PrintJob[]
+  movedLines              TicketLine[] @relation("MovedTicketLines")
 
   @@index([outletId, status])
+  @@index([fiscalStatus])
+  @@index([mergedIntoTicketId])
   @@index([beoId])
   @@index([shiftId])
   @@unique([organizationId, externalRef])
@@ -551,10 +664,23 @@ model TicketLine {
   courseNumber   Int                     @default(1) @map("course_number")
   scheduledFireAt DateTime?              @map("scheduled_fire_at")
   notes          String?
+  seatNo         Int?                    @map("seat_no")
+  lineOp         TicketLineOp            @default(NONE) @map("line_op")
+  lineOpReasonId String?                 @map("line_op_reason_id")
+  lineOpBy       String?                 @map("line_op_by")
+  lineOpAt       DateTime?               @map("line_op_at")
+  priceOverrideBy String?                @map("price_override_by")
+  movedFromTicketId String?              @map("moved_from_ticket_id")
+  clientOpId     String?                 @map("client_op_id")
   ticket         Ticket                  @relation(fields: [ticketId], references: [id], onDelete: Cascade)
   menuItem       MenuItem?               @relation(fields: [menuItemId], references: [id])
+  lineOpReason   LineOpReason?           @relation(fields: [lineOpReasonId], references: [id], onDelete: SetNull)
+  movedFromTicket Ticket?                @relation("MovedTicketLines", fields: [movedFromTicketId], references: [id], onDelete: SetNull)
+  modifiers      TicketLineModifier[]
 
   @@index([ticketId])
+  @@index([lineOpReasonId])
+  @@index([movedFromTicketId])
   @@index([organizationId])
   @@map("ticket_lines")
 }
@@ -578,6 +704,8 @@ model PosShift {
   outlet      Outlet           @relation(fields: [outletId], references: [id], onDelete: Cascade)
   drops       PosCashDrop[]
   tickets     Ticket[]
+  cardSettlements ShiftCardSettlement[]
+  dayCloses   ShiftDayClose[]
 
   @@index([outletId, status])
   @@map("pos_shifts")
@@ -800,4 +928,266 @@ model FnbDutyScheduleCell {
   @@unique([weekId, workDate, globalPersonId])
   @@index([organizationId, weekId])
   @@map("fnb_duty_schedule_cells")
+}
+
+model ModifierGroup {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  outletId       String?  @map("outlet_id")
+  name           String
+  minSelect      Int      @default(0) @map("min_select")
+  maxSelect      Int      @default(1) @map("max_select")
+  required       Boolean  @default(false)
+  sortOrder      Int      @default(0) @map("sort_order")
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+  outlet         Outlet?  @relation(fields: [outletId], references: [id], onDelete: Cascade)
+  modifiers      Modifier[]
+  menuItems      MenuItemModifierGroup[]
+
+  @@index([organizationId])
+  @@index([outletId])
+  @@map("modifier_groups")
+}
+
+model Modifier {
+  id             String        @id @default(cuid())
+  organizationId String        @map("organization_id")
+  groupId        String        @map("group_id")
+  name           String
+  priceDeltaAzn  Decimal       @default(0) @map("price_delta_azn") @db.Decimal(12, 2)
+  sortOrder      Int           @default(0) @map("sort_order")
+  active         Boolean       @default(true)
+  group          ModifierGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  lineModifiers  TicketLineModifier[]
+
+  @@index([groupId, sortOrder])
+  @@index([organizationId])
+  @@map("modifiers")
+}
+
+model MenuItemModifierGroup {
+  id             String        @id @default(cuid())
+  organizationId String        @map("organization_id")
+  menuItemId     String        @map("menu_item_id")
+  groupId        String        @map("group_id")
+  sortOrder      Int           @default(0) @map("sort_order")
+  menuItem       MenuItem      @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  group          ModifierGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@unique([menuItemId, groupId])
+  @@index([organizationId])
+  @@map("menu_item_modifier_groups")
+}
+
+/// Portions are not modeled as a required modifier group: they replace base price and
+/// recipe factor for stock (mutually exclusive per dish), and map to a dedicated Porsiyon UX
+/// step separate from optional add-on groups (Ek Özellikler).
+model MenuItemPortion {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  menuItemId     String   @map("menu_item_id")
+  name           String
+  priceAzn       Decimal  @map("price_azn") @db.Decimal(12, 2)
+  recipeFactor   Decimal  @default(1) @map("recipe_factor") @db.Decimal(8, 4)
+  sortOrder      Int      @default(0) @map("sort_order")
+  active         Boolean  @default(true)
+  menuItem       MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+
+  @@index([menuItemId, sortOrder])
+  @@index([organizationId])
+  @@map("menu_item_portions")
+}
+
+model TicketLineModifier {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  lineId         String   @map("line_id")
+  modifierId     String?  @map("modifier_id")
+  name           String
+  priceDeltaAzn  Decimal  @map("price_delta_azn") @db.Decimal(12, 2)
+  qty            Int      @default(1)
+  line           TicketLine @relation(fields: [lineId], references: [id], onDelete: Cascade)
+  modifier       Modifier?  @relation(fields: [modifierId], references: [id], onDelete: SetNull)
+
+  @@index([lineId])
+  @@index([organizationId])
+  @@map("ticket_line_modifiers")
+}
+
+model LineOpReason {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  outletId       String?  @map("outlet_id")
+  code           String
+  kind           String
+  labelAz        String   @map("label_az")
+  labelRu        String   @map("label_ru")
+  labelEn        String   @map("label_en")
+  requiresManager Boolean @default(false) @map("requires_manager")
+  active         Boolean  @default(true)
+  sortOrder      Int      @default(0) @map("sort_order")
+  outlet         Outlet?  @relation(fields: [outletId], references: [id], onDelete: Cascade)
+  ticketLines    TicketLine[]
+
+  /// Uniqueness (org, outlet?, code) via partial indexes in migration when outlet is null.
+  @@index([organizationId, code])
+  @@index([organizationId, outletId])
+  @@map("line_op_reasons")
+}
+
+model TicketPayment {
+  id                String                 @id @default(cuid())
+  organizationId    String                 @map("organization_id")
+  ticketId          String                 @map("ticket_id")
+  method            TicketPaymentMethod
+  amount            Decimal                @db.Decimal(12, 2)
+  currency          String                 @default("AZN")
+  fxRate            Decimal                @default(1) @map("fx_rate") @db.Decimal(12, 6)
+  amountAzn         Decimal                @map("amount_azn") @db.Decimal(12, 2)
+  tipAzn            Decimal                @default(0) @map("tip_azn") @db.Decimal(12, 2)
+  status            TicketPaymentStatus    @default(APPROVED)
+  entryMode         TicketPaymentEntryMode @default(NONE) @map("entry_mode")
+  kitBankDeviceId   String?                @map("kit_bank_device_id")
+  terminalLabel     String?                @map("terminal_label")
+  tid               String?
+  mid               String?
+  rrn               String?
+  authCode          String?                @map("auth_code")
+  roomReservationId String?                @map("room_reservation_id")
+  limitHolderId     String?                @map("limit_holder_id")
+  signatureUrl      String?                @map("signature_url")
+  fiscalReceiptId   String?                @map("fiscal_receipt_id")
+  linkedPaymentId   String?                @map("linked_payment_id")
+  receiptScanUrl    String?                @map("receipt_scan_url")
+  createdBy         String?                @map("created_by")
+  clientOpId        String?                @map("client_op_id")
+  createdAt         DateTime               @default(now()) @map("created_at")
+  ticket            Ticket                 @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  linkedPayment     TicketPayment?         @relation("PaymentLink", fields: [linkedPaymentId], references: [id], onDelete: SetNull)
+  linkedPayments    TicketPayment[]        @relation("PaymentLink")
+
+  @@index([ticketId])
+  @@index([organizationId, createdAt])
+  @@index([linkedPaymentId])
+  @@map("ticket_payments")
+}
+
+model Printer {
+  id             String      @id @default(cuid())
+  organizationId String      @map("organization_id")
+  outletId       String      @map("outlet_id")
+  name           String
+  kind           PrinterKind @default(BROWSER)
+  address        String?
+  stations       String[]    @default([])
+  paperWidth     Int         @default(80) @map("paper_width")
+  active         Boolean     @default(true)
+  createdAt      DateTime    @default(now()) @map("created_at")
+  updatedAt      DateTime    @updatedAt @map("updated_at")
+  outlet         Outlet      @relation(fields: [outletId], references: [id], onDelete: Cascade)
+  jobs           PrintJob[]
+
+  @@index([outletId])
+  @@index([organizationId])
+  @@map("printers")
+}
+
+model PrintJob {
+  id             String         @id @default(cuid())
+  organizationId String         @map("organization_id")
+  ticketId       String?        @map("ticket_id")
+  type           String
+  payload        Json
+  printerId      String?        @map("printer_id")
+  status         PrintJobStatus @default(QUEUED)
+  attempts       Int            @default(0)
+  clientOpId     String?        @map("client_op_id")
+  lastError      String?        @map("last_error")
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+  ticket         Ticket?        @relation(fields: [ticketId], references: [id], onDelete: SetNull)
+  printer        Printer?       @relation(fields: [printerId], references: [id], onDelete: SetNull)
+
+  @@index([printerId, status])
+  @@index([organizationId, createdAt])
+  @@map("print_jobs")
+}
+
+model ShiftCardSettlement {
+  id               String   @id @default(cuid())
+  organizationId   String   @map("organization_id")
+  shiftId          String   @map("shift_id")
+  kitBankDeviceId  String?  @map("kit_bank_device_id")
+  terminalLabel    String?  @map("terminal_label")
+  ourTotalAzn      Decimal  @map("our_total_azn") @db.Decimal(12, 2)
+  terminalTotalAzn Decimal  @map("terminal_total_azn") @db.Decimal(12, 2)
+  count            Int      @default(0)
+  varianceAzn      Decimal  @default(0) @map("variance_azn") @db.Decimal(12, 2)
+  slipPhotoUrl     String?  @map("slip_photo_url")
+  enteredBy        String?  @map("entered_by")
+  at               DateTime @default(now())
+  shift            PosShift @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+
+  @@index([shiftId])
+  @@index([organizationId])
+  @@map("shift_card_settlements")
+}
+
+model ShiftDayClose {
+  id                    String              @id @default(cuid())
+  organizationId        String              @map("organization_id")
+  shiftId               String              @map("shift_id")
+  businessDate          DateTime            @map("business_date") @db.Date
+  cashierName           String              @map("cashier_name")
+  cashAzn               Decimal             @default(0) @map("cash_azn") @db.Decimal(12, 2)
+  ikramAzn              Decimal             @default(0) @map("ikram_azn") @db.Decimal(12, 2)
+  cariAzn               Decimal             @default(0) @map("cari_azn") @db.Decimal(12, 2)
+  cardAzn               Decimal             @default(0) @map("card_azn") @db.Decimal(12, 2)
+  roomAzn               Decimal             @default(0) @map("room_azn") @db.Decimal(12, 2)
+  refundAzn             Decimal             @default(0) @map("refund_azn") @db.Decimal(12, 2)
+  shiftOpenWitness      String?             @map("shift_open_witness")
+  countWitness          String?             @map("count_witness")
+  chiefCashierName      String?             @map("chief_cashier_name")
+  accountantName        String?             @map("accountant_name")
+  status                ShiftDayCloseStatus @default(DRAFT)
+  signedAt              DateTime?           @map("signed_at")
+  signedBy              String?             @map("signed_by")
+  createdAt             DateTime            @default(now()) @map("created_at")
+  updatedAt             DateTime            @updatedAt @map("updated_at")
+  shift                 PosShift            @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+
+  @@unique([shiftId, businessDate])
+  @@index([organizationId, businessDate])
+  @@map("shift_day_closes")
+}
+
+/// Org-scoped settings; outletId null = org default. Uniqueness enforced by partial indexes in migration.
+model FnbSetting {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  outletId       String?  @map("outlet_id")
+  key            String
+  valueJson      Json     @map("value_json")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+  updatedBy      String?  @map("updated_by")
+  outlet         Outlet?  @relation(fields: [outletId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, key])
+  @@index([organizationId, outletId])
+  @@map("fnb_settings")
+}
+
+model FnbClientOp {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  clientOpId     String   @map("client_op_id")
+  endpoint       String
+  responseJson   Json     @map("response_json")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, clientOpId])
+  @@index([organizationId, createdAt])
+  @@map("fnb_client_ops")
 }

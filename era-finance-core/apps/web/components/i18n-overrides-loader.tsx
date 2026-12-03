@@ -4,7 +4,10 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { applyTranslationOverrides } from "../lib/i18n/apply-db-overrides";
 
-/** Подмешивает строки из БД поверх `resources.ts` после монтирования. */
+/**
+ * Post-mount only — does not block first paint.
+ * Skips network when UI language is `en` (bundle-only; see applyTranslationOverrides).
+ */
 export function I18nOverridesLoader() {
   const { i18n } = useTranslation();
 

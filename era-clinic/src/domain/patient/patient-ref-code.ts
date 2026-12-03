@@ -29,6 +29,31 @@ export function isClinicPatientRefCode(refCode: string): boolean {
   return /^P-\d{6,}$/i.test(refCode.trim());
 }
 
+/** Normalize UI/connector input (`000123`, `P-000123`, `p-123`) to clinic `P-######`. */
+export function normalizePatientRefLookup(raw: string): string {
+  const t = raw.trim();
+  if (isClinicPatientRefCode(t)) return t.toUpperCase();
+  const digits = t.replace(/\D/g, "");
+  if (digits.length >= 1 && digits.length <= 6) {
+    return formatPatientRefCode(Number(digits));
+  }
+  return t;
+}
+
+/**
+ * Printable specimen label ID: clinic native `P-######` → six digits with leading zeros.
+ * Legacy / guest codes → null (label prints with a warning).
+ */
+export function patientRefCodeToLabelCode(refCode: string | null | undefined): string | null {
+  const c = (refCode ?? "").trim();
+  if (!c) return null;
+  const m = c.match(/^P-(\d{1,6})$/i);
+  if (m) return m[1]!.padStart(6, "0");
+  const digits = c.replace(/\D/g, "");
+  if (digits.length === 6) return digits;
+  return null;
+}
+
 /** Map legacy display codes back to cutover externalRef when possible. */
 export function legacyRefCodeToExternalRef(refCode: string): string | null {
   const c = refCode.trim();

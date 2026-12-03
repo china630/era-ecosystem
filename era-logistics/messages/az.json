@@ -165,8 +165,15 @@
     "forbidden": "Bu səhifəyə girişiniz yoxdur"
   },
   "nav": {
+    "home": "Ana səhifə",
+    "trips": "Səfərlər",
+    "fleet": "Avtopark",
+    "customs": "Gömrük",
+    "fuelReport": "Yanacaq hesabatı",
+    "settings": "Parametrlər",
     "access": "Giriş hüquqları",
-    "links": "Əlaqələr"
+    "links": "Əlaqələr",
+    "logout": "Çıxış"
   },
   "settingsAccess": {
     "entityColumn": "Mahiyyət",

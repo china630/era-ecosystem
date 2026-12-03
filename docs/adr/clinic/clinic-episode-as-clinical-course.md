@@ -14,7 +14,7 @@ Related: [nafta-episode-per-pax.md](./nafta-episode-per-pax.md) · [clinic-patie
 
 ## Context
 
-`ClinicalEpisode` is already the sanatorium **course** (one stay / one walk-in registration): hotel check-in opens it; hotel checkout sets `CLOSED` and cancels leftover `SCHEDULED` / `CHECKED_IN` procedures (`hotel_checkout`). One reservation can have two OPEN episodes (one per pax) — [nafta-episode-per-pax.md](./nafta-episode-per-pax.md).
+`ClinicalEpisode` is already the sanatorium **course** (one stay / one walk-in registration): hotel check-in opens it; hotel checkout sets `CLOSED` and closes leftover plan rows (`hotel_checkout` / guest departed): past+today unattended `SCHEDULED` → `NO_SHOW` (matrix bar kept); future `SCHEDULED` and unpaid drafts → `CANCELLED` — [clinic-procedure-day-ops.md](./clinic-procedure-day-ops.md). One reservation can have two OPEN episodes (one per pax) — [nafta-episode-per-pax.md](./nafta-episode-per-pax.md).
 
 That is not enough to **read last year’s course** when the guest returns:
 
@@ -101,7 +101,7 @@ Labs are not blocked by an empty anamnesis, an empty complaint list, an empty di
 
 ### D5 — Close rules
 
-**IN_HOUSE (hotel):** `SATELLITE_HOTEL_GUEST_CHECKED_OUT` closes every OPEN episode for that **reservation** when the **RoomStay** checks out (last in-house guest / room checkout) and cancels leftover `SCHEDULED` / `CHECKED_IN` procedures (`hotel_checkout`). Early **stay** checkout is a hotel fact; clinic follows.
+**IN_HOUSE (hotel):** `SATELLITE_HOTEL_GUEST_CHECKED_OUT` closes every OPEN episode for that **reservation** when the **RoomStay** checks out (last in-house guest / room checkout). Leftover plan via `closeEpisodes` (`hotel_checkout`): past+today FIXED unattended `SCHEDULED` → `NO_SHOW` (matrix bar kept); OPEN day-buckets and future `SCHEDULED` / drafts → `CANCELLED` — [clinic-procedure-day-ops.md](./clinic-procedure-day-ops.md). Early **stay** checkout is a hotel fact; clinic follows.
 
 **Companion / Depart guest** (stay remains `IN_HOUSE`): do **not** use stay-level `GUEST_CHECKED_OUT`. Close only that pax’s episode — [hotel-reservation-card-and-party-ops.md](./hotel-reservation-card-and-party-ops.md) D4/D6. Move guest retargets stay/room on the same episode.
 

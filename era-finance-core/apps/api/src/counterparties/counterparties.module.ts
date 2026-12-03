@@ -1,4 +1,5 @@
-import { Module } from "@nestjs/common";
+import { Module, forwardRef } from "@nestjs/common";
+import { AuditModule } from "../audit/audit.module";
 import { DataHubModule } from "../data-hub/data-hub.module";
 import { GlobalCompanyDirectoryModule } from "../global-directory/global-company-directory.module";
 import { OrchestratorModule } from "../orchestrator/orchestrator.module";
@@ -9,7 +10,14 @@ import { InternalCounterpartiesController } from "./internal-counterparties.cont
 import { CounterpartiesService } from "./counterparties.service";
 
 @Module({
-  imports: [PrismaModule, GlobalCompanyDirectoryModule, TaxModule, OrchestratorModule, DataHubModule],
+  imports: [
+    PrismaModule,
+    GlobalCompanyDirectoryModule,
+    TaxModule,
+    OrchestratorModule,
+    DataHubModule,
+    forwardRef(() => AuditModule),
+  ],
   controllers: [CounterpartiesController, InternalCounterpartiesController],
   providers: [CounterpartiesService],
   exports: [CounterpartiesService],

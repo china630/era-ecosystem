@@ -32,7 +32,10 @@ export default function HelpPage() {
         </div>
       ) : null}
       <p className="mb-4">
-        <Link href="/calc" className="text-sm font-semibold text-[#2980B9] no-underline">
+        <Link
+          href={`/${locale}/calculator`}
+          className="text-sm font-semibold text-[#2980B9] no-underline"
+        >
           {t("calcLink")}
         </Link>
       </p>

@@ -1,0 +1,18 @@
+{
+  "id": "cap_c259642b2dc09083",
+  "listener": "mindray-hl7",
+  "device": "mindray",
+  "transport": "tcp-server",
+  "remoteIp": "10.10.50.201",
+  "size": 344,
+  "protocol": "raw",
+  "receivedAt": "2026-12-02T06:49:34.9997394Z",
+  "notes": {
+    "sampleId": "",
+    "patientId": "",
+    "testName": "",
+    "screenValue": "",
+    "comment": ""
+  },
+  "complete": false
+}

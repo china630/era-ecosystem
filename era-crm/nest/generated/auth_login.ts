@@ -38,7 +38,10 @@ export function register(http: { get: Function; post: Function; put: Function; p
     await ensureSystemRoles(prisma, organizationId);
 
     const user = await findUserWithRoleById(found.id);
-    if (!user) return sendJson(httpRes, { error: "Invalid credentials" }, 401);
+    // Hotel parity: refuse DISABLED (and any non-ACTIVE) after role refresh.
+    if (!user || user.status !== "ACTIVE") {
+      return sendJson(httpRes, { error: "Invalid credentials" }, 401);
+    }
     const isOwner = user.role.code === OWNER_ROLE_CODE;
     const permissions = grantsForUser({
       login: user.login,

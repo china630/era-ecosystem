@@ -17,7 +17,9 @@ import {
 } from "lucide-react";
 import { LANDING_CARD_HOVER_CLASS } from "../../lib/landing-motion";
 import type { LandingHubCopy } from "../../lib/i18n/landing-marketing-copy";
+import type { Locale } from "@era/i18n-common";
 import type { PublicSatelliteSlug } from "../../lib/satellites/public-satellite-catalog";
+import { calcWizardHref } from "../../lib/site/calc-wizard-href";
 
 const ICONS: Record<string, LucideIcon> = {
   finance: BookOpen,
@@ -49,12 +51,14 @@ export function LandingHubGrid({
   addonsHref = "/pricing#addons",
   pricingHref = "/pricing",
   calcLabel,
+  locale = "az",
 }: {
   hub: LandingHubCopy;
   satellites: HubCard[];
   addonsHref?: string;
   pricingHref?: string;
   calcLabel?: string;
+  locale?: Locale;
 }) {
   const core = satellites.find((s) => s.slug === "finance");
   const dataHub = satellites.find((s) => s.slug === "data-hub");
@@ -80,7 +84,7 @@ export function LandingHubGrid({
         <h2 id="landing-hub-title" className="mt-12 m-0 text-lg font-bold tracking-tight text-[#34495E] md:text-xl">
           {hub.satellitesTitle}
         </h2>
-        <p className="mt-2 max-w-3xl text-[14px] leading-relaxed text-[#7F8C8D]">{hub.satellitesIntro}</p>
+        <p className="mt-2 max-w-3xl text-[14px] leading-relaxed text-[#5A6A75]">{hub.satellitesIntro}</p>
 
         <ul className="mt-5 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
           {industry.map((card) => {
@@ -98,7 +102,7 @@ export function LandingHubGrid({
                   {card.priceLabel ? (
                     <p className="mt-1 m-0 text-[12px] font-semibold tabular-nums text-[#2980B9]">{card.priceLabel}</p>
                   ) : null}
-                  <p className="mt-2 m-0 flex-1 text-[13px] leading-snug text-[#7F8C8D]">{card.body}</p>
+                  <p className="mt-2 m-0 flex-1 text-[13px] leading-snug text-[#5A6A75]">{card.body}</p>
                 </Link>
               </li>
             );
@@ -108,7 +112,7 @@ export function LandingHubGrid({
         <div className="mt-8 flex flex-col items-start justify-between gap-4 rounded-2xl border border-[#D5DADF] bg-white p-5 shadow-sm md:flex-row md:items-center">
           <div>
             <h3 className="m-0 text-[15px] font-semibold text-[#34495E]">{hub.addonsTitle}</h3>
-            <p className="mt-1 m-0 max-w-2xl text-[13px] leading-relaxed text-[#7F8C8D]">{hub.addonsBody}</p>
+            <p className="mt-1 m-0 max-w-2xl text-[13px] leading-relaxed text-[#5A6A75]">{hub.addonsBody}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Link href={addonsHref} className="rounded-xl border border-[#D5DADF] bg-white px-4 py-2 text-sm font-semibold text-[#34495E] no-underline hover:bg-[#EBEDF0]">
@@ -118,7 +122,7 @@ export function LandingHubGrid({
               {hub.catalogCta}
             </Link>
             {calcLabel ? (
-              <Link href="/calc" className="rounded-xl border border-[#2980B9] bg-white px-4 py-2 text-sm font-semibold text-[#2980B9] no-underline hover:bg-[#2980B9]/5">
+              <Link href={calcWizardHref(locale, { mode: "pick" })} className="rounded-xl border border-[#2980B9] bg-white px-4 py-2 text-sm font-semibold text-[#2980B9] no-underline hover:bg-[#2980B9]/5">
                 {calcLabel}
               </Link>
             ) : null}
@@ -157,7 +161,7 @@ function FeatureCard({
       {priceLabel ? (
         <p className="mt-1 m-0 text-[13px] font-semibold tabular-nums text-[#2980B9]">{priceLabel}</p>
       ) : null}
-      <p className="mt-2 m-0 flex-1 text-[14px] leading-relaxed text-[#7F8C8D]">{body}</p>
+      <p className="mt-2 m-0 flex-1 text-[14px] leading-relaxed text-[#5A6A75]">{body}</p>
       <span className="mt-4 text-[13px] font-semibold text-[#2980B9]">{cta}</span>
     </Link>
   );

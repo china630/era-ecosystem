@@ -140,6 +140,12 @@ describe("clinic default permissions", () => {
     expect(routePermission("/reports/insurance")).toBe(
       CLINIC_PERMISSION.SCREEN_REPORTS_PROCEDURES,
     );
+    expect(routePermission("/reports/diagnoses-by-doctor")).toBe(
+      CLINIC_PERMISSION.SCREEN_REPORTS_DIAGNOSES,
+    );
+    expect(routePermission("/reports/procedures-by-doctor")).toBe(
+      CLINIC_PERMISSION.SCREEN_REPORTS_PROCEDURES,
+    );
     expect(routePermission("/print/prescription/x")).toBe(
       CLINIC_PERMISSION.SCREEN_DOCTOR,
     );

@@ -14,6 +14,7 @@ import {
 import { assertMayPostManualJournal } from "../auth/policies/invoice-finance.policy";
 import { AccountingService } from "../accounting/accounting.service";
 import { PostingAccountResolver } from "../accounting/posting/posting-account-resolver.service";
+import { AuditService } from "../audit/audit.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { parseIsoDateOnly } from "../reporting/reporting-period.util";
 import type { AcceptNetworkDocumentDto } from "./dto/accept-network-document.dto";
@@ -30,6 +31,7 @@ export class NetworkDocumentPostingService {
     private readonly prisma: PrismaService,
     private readonly accounting: AccountingService,
     private readonly posting: PostingAccountResolver,
+    private readonly audit: AuditService,
   ) {}
 
   private async mirrorCounterpartyId(
@@ -158,8 +160,8 @@ export class NetworkDocumentPostingService {
         },
       });
 
-      await tx.auditLog.create({
-        data: {
+      await this.audit.appendTenantAuditChainEntry(
+        {
           organizationId: recipientOrgId,
           userId: audit?.userId ?? null,
           entityType: "NetworkDocument",
@@ -171,8 +173,10 @@ export class NetworkDocumentPostingService {
             claimsVat,
             amount: totalGross.toString(),
           },
+          changes: { source: "NetworkDocumentPostingService.accept" },
         },
-      });
+        tx,
+      );
 
       return { document: updated, transactionId };
     });
@@ -200,15 +204,14 @@ export class NetworkDocumentPostingService {
       },
     });
 
-    await this.prisma.auditLog.create({
-      data: {
-        organizationId: recipientOrgId,
-        userId: audit?.userId ?? null,
-        entityType: "NetworkDocument",
-        entityId: doc.id,
-        action: "NETWORK_DOCUMENT_REJECT",
-        newValues: { reason: reason.trim() },
-      },
+    await this.audit.appendTenantAuditChainEntry({
+      organizationId: recipientOrgId,
+      userId: audit?.userId ?? null,
+      entityType: "NetworkDocument",
+      entityId: doc.id,
+      action: "NETWORK_DOCUMENT_REJECT",
+      newValues: { reason: reason.trim() },
+      changes: { source: "NetworkDocumentPostingService.reject" },
     });
 
     return updated;

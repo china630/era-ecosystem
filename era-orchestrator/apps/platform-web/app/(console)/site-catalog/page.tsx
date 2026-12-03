@@ -32,6 +32,8 @@ type SatRow = {
     tagline: LocaleMap;
     body: LocaleMap;
     imageUrl: string | null;
+    contentStatus?: string;
+    contentSources?: unknown;
   } | null;
 };
 
@@ -49,6 +51,9 @@ type ModRow = {
     groupNames: LocaleMap;
     names: LocaleMap;
     descriptions: LocaleMap;
+    contentStatus?: string;
+    priceModel?: string;
+    contentSources?: unknown;
   } | null;
 };
 
@@ -79,6 +84,8 @@ type IndustryRow = {
   sortOrder: number;
   names: LocaleMap;
   descriptions: LocaleMap;
+  contentStatus?: string;
+  contentSources?: unknown;
   items: IndustryItem[];
 };
 
@@ -171,6 +178,7 @@ export default function SiteCatalogAdminPage() {
   const [bodyRu, setBodyRu] = useState("");
   const [bodyEn, setBodyEn] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+  const [contentStatus, setContentStatus] = useState("draft");
 
   // Module form
   const [modVis, setModVis] = useState("VISIBLE");
@@ -187,6 +195,7 @@ export default function SiteCatalogAdminPage() {
   const [modGroupNameAz, setModGroupNameAz] = useState("");
   const [modGroupNameRu, setModGroupNameRu] = useState("");
   const [modGroupNameEn, setModGroupNameEn] = useState("");
+  const [modContentStatus, setModContentStatus] = useState("draft");
 
   // Preset form
   const [presetVis, setPresetVis] = useState("VISIBLE");
@@ -209,6 +218,7 @@ export default function SiteCatalogAdminPage() {
   const [indDescs, setIndDescs] = useState<LocaleMap>({});
   const [indVis, setIndVis] = useState("VISIBLE");
   const [indSort, setIndSort] = useState("0");
+  const [indContentStatus, setIndContentStatus] = useState("draft");
   const [indItems, setIndItems] = useState<IndustryItem[]>([]);
   const [newIndSlug, setNewIndSlug] = useState("");
 
@@ -380,6 +390,7 @@ export default function SiteCatalogAdminPage() {
     setBodyRu(bd.ru ?? "");
     setBodyEn(bd.en ?? "");
     setImageUrl(row.profile?.imageUrl ?? "");
+    setContentStatus(row.profile?.contentStatus === "approved" ? "approved" : "draft");
   }
 
   function selectMod(row: ModRow) {
@@ -401,6 +412,9 @@ export default function SiteCatalogAdminPage() {
     setModDescAz(d.az ?? "");
     setModDescRu(d.ru ?? "");
     setModDescEn(d.en ?? "");
+    setModContentStatus(
+      row.profile?.contentStatus === "approved" ? "approved" : "draft",
+    );
   }
 
   function selectPreset(row: PresetRow) {
@@ -431,6 +445,7 @@ export default function SiteCatalogAdminPage() {
     setIndDescs(asMap(row.descriptions));
     setIndVis(row.visibility);
     setIndSort(String(row.sortOrder));
+    setIndContentStatus(row.contentStatus === "approved" ? "approved" : "draft");
     setIndItems(
       row.items.map((it) => ({
         satelliteKey: it.satelliteKey,
@@ -465,6 +480,7 @@ export default function SiteCatalogAdminPage() {
             tagline: { az: tagAz, ru: tagRu, en: tagEn },
             body: { az: bodyAz, ru: bodyRu, en: bodyEn },
             imageUrl: imageUrl.trim() || null,
+            contentStatus,
           }),
         },
       );
@@ -503,6 +519,7 @@ export default function SiteCatalogAdminPage() {
               ru: modGroupNameRu.trim() || undefined,
               en: modGroupNameEn.trim() || undefined,
             },
+            contentStatus: modContentStatus,
           }),
         },
       );
@@ -624,6 +641,7 @@ export default function SiteCatalogAdminPage() {
             sortOrder: Number(indSort) || 0,
             names: indNames,
             descriptions: indDescs,
+            contentStatus: indContentStatus,
             items: indItems.map((it, idx) => ({
               ...it,
               sortOrder: it.sortOrder || idx + 1,
@@ -798,6 +816,17 @@ export default function SiteCatalogAdminPage() {
                   </select>
                 </label>
                 <label className="block text-xs font-medium text-[#7F8C8D]">
+                  {t("contentStatus")}
+                  <select
+                    className={`${MODAL_INPUT_CLASS} mt-1`}
+                    value={contentStatus}
+                    onChange={(e) => setContentStatus(e.target.value)}
+                  >
+                    <option value="draft">{t("contentStatusDraft")}</option>
+                    <option value="approved">{t("contentStatusApproved")}</option>
+                  </select>
+                </label>
+                <label className="block text-xs font-medium text-[#7F8C8D]">
                   {t("sortOrder")}
                   <input
                     className={`${MODAL_INPUT_CLASS} mt-1`}
@@ -923,6 +952,17 @@ export default function SiteCatalogAdminPage() {
                   <option value="VISIBLE">VISIBLE</option>
                   <option value="HIDDEN">HIDDEN</option>
                   <option value="DRAFT">DRAFT</option>
+                </select>
+              </label>
+              <label className="block text-xs font-medium text-[#7F8C8D]">
+                {t("contentStatus")}
+                <select
+                  className={`${MODAL_INPUT_CLASS} mt-1`}
+                  value={modContentStatus}
+                  onChange={(e) => setModContentStatus(e.target.value)}
+                >
+                  <option value="draft">{t("contentStatusDraft")}</option>
+                  <option value="approved">{t("contentStatusApproved")}</option>
                 </select>
               </label>
               <label className="block text-xs font-medium text-[#7F8C8D]">
@@ -1099,6 +1139,17 @@ export default function SiteCatalogAdminPage() {
                   <option value="VISIBLE">VISIBLE</option>
                   <option value="HIDDEN">HIDDEN</option>
                   <option value="DRAFT">DRAFT</option>
+                </select>
+              </label>
+              <label className="block text-xs font-medium text-[#7F8C8D]">
+                {t("contentStatus")}
+                <select
+                  className={`${MODAL_INPUT_CLASS} mt-1`}
+                  value={indContentStatus}
+                  onChange={(e) => setIndContentStatus(e.target.value)}
+                >
+                  <option value="draft">{t("contentStatusDraft")}</option>
+                  <option value="approved">{t("contentStatusApproved")}</option>
                 </select>
               </label>
               <div className="space-y-2">

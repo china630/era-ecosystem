@@ -1,0 +1,20 @@
+templateKey: abbott.architect.astm@1.0.0
+schemaVersion: 2
+status: unverified
+driver: astm-generic
+dialect: abbott-astm
+sources:
+  - "https://yoctobe.com/wp-content/uploads/2025/08/architect1.pdf"
+device: { vendor: Abbott, model: "ARCHITECT", category: IMMUNO }
+transport: { type: serial, port: COM1, baud: 9600, dataBits: 8, parity: none, stopBits: 1 } # [уточнить]
+astm: { lowLevel: e1381, queryResponse: orders }
+selectors:
+  barcode: "O-3"
+  testCode: "R-3.4" # [уточнить]
+  testName: "R-3.5"
+  value: "R-4"
+  units: "R-5"
+  flags: "R-7"
+  observedAt: "R-13"
+finalOnly: { field: "R-3.7", equals: "F" } # [уточнить]
+sendMode: TECH_REVIEW

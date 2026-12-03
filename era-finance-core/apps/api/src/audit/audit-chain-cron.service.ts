@@ -6,6 +6,7 @@ import { MailService } from "../mail/mail.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { runWithTenantContextAsync } from "../prisma/tenant-context";
 import { AuditService } from "./audit.service";
+import { AuditChainDiagnosticsService } from "./audit-chain-diagnostics.service";
 
 @Injectable()
 export class AuditChainCronService {
@@ -13,6 +14,7 @@ export class AuditChainCronService {
 
   constructor(
     private readonly audit: AuditService,
+    private readonly diagnostics: AuditChainDiagnosticsService,
     private readonly config: ConfigService,
     private readonly prisma: PrismaService,
     private readonly mail: MailService,
@@ -36,6 +38,8 @@ export class AuditChainCronService {
               return;
             }
             try {
+              const diagnosis = await this.diagnostics.diagnoseOrganization(org.id);
+              await this.diagnostics.persistHardBlockIncident(org.id, diagnosis);
               await this.prisma.organizationSecurityState.upsert({
                 where: { organizationId: org.id },
                 create: {
@@ -44,6 +48,9 @@ export class AuditChainCronService {
                 },
                 update: { mode: SecurityMode.HARD_BLOCK_PLATFORM },
               });
+              this.logger.error(
+                `HARD_BLOCK_PLATFORM org=${org.id} classification=${diagnosis.classification} compromised=${diagnosis.compromisedCount}`,
+              );
             } catch (e) {
               this.logger.warn(
                 `Could not set HARD_BLOCK_PLATFORM for ${org.id}: ${e instanceof Error ? e.message : String(e)}`,

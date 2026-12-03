@@ -7,7 +7,13 @@ jest.mock("next/server", () => ({
   },
 }));
 
-jest.mock("@/lib/prisma", () => ({ prisma: {} }));
+jest.mock("@/lib/prisma", () => ({
+  prisma: {
+    fnbSetting: {
+      findFirst: jest.fn(async () => null),
+    },
+  },
+}));
 
 jest.mock("@era/satellite-kit", () => {
   class IndustryModuleInactiveError extends Error {
@@ -30,19 +36,11 @@ jest.mock("@era/satellite-kit", () => {
 import { IndustryModuleInactiveError, requireSatelliteModule } from "@era/satellite-kit";
 
 describe("F&B INV negative paths (AC-FNB-INV)", () => {
-  const prevStock = process.env.STOCK_CONSUMPTION_ENABLED;
-
   beforeEach(() => {
     jest.clearAllMocks();
-    delete process.env.STOCK_CONSUMPTION_ENABLED;
     (requireSatelliteModule as jest.Mock).mockImplementation(async (moduleKey: string) => {
       throw new IndustryModuleInactiveError(moduleKey);
     });
-  });
-
-  afterAll(() => {
-    if (prevStock === undefined) delete process.env.STOCK_CONSUMPTION_ENABLED;
-    else process.env.STOCK_CONSUMPTION_ENABLED = prevStock;
   });
 
   describe("module gate", () => {
@@ -64,11 +62,14 @@ describe("F&B INV negative paths (AC-FNB-INV)", () => {
   });
 
   describe("domain deny", () => {
-    it("stock consumption stays off unless STOCK_CONSUMPTION_ENABLED=true", async () => {
-      const { isStockConsumptionEnabled } = await import("@/lib/stock-consumption");
-      expect(isStockConsumptionEnabled()).toBe(false);
-      process.env.STOCK_CONSUMPTION_ENABLED = "true";
-      expect(isStockConsumptionEnabled()).toBe(true);
+    it("stock consumption uses FnbSetting stock.consumptionEnabled (not env)", async () => {
+      const { prisma } = await import("@/lib/prisma");
+      const findFirst = prisma.fnbSetting.findFirst as jest.Mock;
+      findFirst.mockResolvedValue(null);
+      const { isStockConsumptionEnabledForOrg } = await import("@/lib/stock-consumption");
+      await expect(isStockConsumptionEnabledForOrg("org-1")).resolves.toBe(false);
+      findFirst.mockResolvedValue({ valueJson: true });
+      await expect(isStockConsumptionEnabledForOrg("org-1")).resolves.toBe(true);
     });
 
     it("excludes VOID lines from recipe depletion payload", async () => {

@@ -33,6 +33,26 @@ try {
   dbUrl = dbUrl.replace(/\?.*$/, '');
 }
 
+// keep in sync: era-clinic/src/lib/migrate-policy.ts
+function shouldStampOnly({ doneSize, tables, baselineStampEnv }) {
+  return doneSize === 0 && tables > 0 && baselineStampEnv === '1';
+}
+
+function stampOnlyBlockedMessage() {
+  return (
+    '[migrate] _prisma_migrations is empty but public tables already exist — refusing to stamp. ' +
+    'Apply SQL manually or set MIGRATE_BASELINE_STAMP=1 only when the schema already matches all pending migrations.'
+  );
+}
+
+function needsTransaction(sql) {
+  const normalized = sql.replace(/--[^\n]*/g, '');
+  const alterType = /ALTER\s+TYPE\b/i.test(normalized);
+  const addValue = /ADD\s+VALUE\b/i.test(normalized);
+  if (alterType && addValue) return false;
+  return true;
+}
+
 function psql(args, input) {
   const r = spawnSync('psql', [dbUrl, '-v', 'ON_ERROR_STOP=1', ...args], {
     encoding: 'utf8',
@@ -46,10 +66,8 @@ function psql(args, input) {
   return r.stdout ?? '';
 }
 
-function ensureMigrationsTable() {
-  psql(
-    [],
-    `
+function ensureMigrationsTableSql() {
+  return `
 CREATE TABLE IF NOT EXISTS "_prisma_migrations" (
   "id" VARCHAR(36) PRIMARY KEY,
   "checksum" VARCHAR(64) NOT NULL,
@@ -60,8 +78,7 @@ CREATE TABLE IF NOT EXISTS "_prisma_migrations" (
   "started_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
   "applied_steps_count" INTEGER NOT NULL DEFAULT 0
 );
-`,
-  );
+`;
 }
 
 function appliedNames() {
@@ -99,57 +116,99 @@ function listMigrationDirs() {
     .sort();
 }
 
-function stamp(name, sql) {
+function stampInsertSql(name, sql) {
   const sum = checksum(sql);
   const id = randomUUID();
-  psql(
-    [],
-    `INSERT INTO "_prisma_migrations" (id, checksum, finished_at, migration_name, logs, applied_steps_count)
-     VALUES ('${id}', '${sum}', NOW(), '${name.replace(/'/g, "''")}', NULL, 1)
-     ON CONFLICT (id) DO NOTHING;`,
-  );
+  const safeName = name.replace(/'/g, "''");
+  return `INSERT INTO "_prisma_migrations" (id, checksum, finished_at, migration_name, logs, applied_steps_count)
+     VALUES ('${id}', '${sum}', NOW(), '${safeName}', NULL, 1)
+     ON CONFLICT (id) DO NOTHING;`;
 }
 
-function stampMissing(dirs, done) {
-  let n = 0;
+function sqlChunksForMigration(name, sql) {
+  if (needsTransaction(sql)) {
+    return ['BEGIN;', sql, 'COMMIT;'];
+  }
+  return [`\\echo '[migrate] non-txn ALTER TYPE ${name}'`, sql];
+}
+
+function pendingNames(dirs, done) {
+  return dirs.filter((name) => {
+    if (done.has(name)) return false;
+    return existsSync(path.join(migrationsDir, name, 'migration.sql'));
+  });
+}
+
+function runLockedSql(parts) {
+  const script = [
+    `SELECT pg_advisory_lock(${LOCK_KEY});`,
+    ensureMigrationsTableSql(),
+    ...parts,
+    `SELECT pg_advisory_unlock(${LOCK_KEY});`,
+  ].join('\n');
+  psql([], script);
+}
+
+function stampMissingLocked(dirs, done) {
+  const chunks = [];
   for (const name of dirs) {
     if (done.has(name)) continue;
     const sqlPath = path.join(migrationsDir, name, 'migration.sql');
     if (!existsSync(sqlPath)) continue;
-    stamp(name, readFileSync(sqlPath, 'utf8'));
-    n += 1;
+    const sql = readFileSync(sqlPath, 'utf8');
+    chunks.push(stampInsertSql(name, sql));
   }
-  return n;
+  if (chunks.length) runLockedSql(chunks);
+  return chunks.length;
 }
 
-function applyBaselineAndStamp(dirs) {
+function applyBaselineAndStampLocked(dirs) {
   if (!existsSync(baselinePath)) {
     throw new Error(
       '[migrate] empty database but prisma/baseline.sql is missing — rebuild the satellite image (Dockerfile.satellite generates it)',
     );
   }
   console.log('[migrate] empty database — applying prisma/baseline.sql (current schema)');
-  psql(['-f', baselinePath]);
-  const stamped = stampMissing(dirs, new Set());
-  console.log(`[migrate] baselined and stamped ${stamped} migration(s)`);
-}
-
-function applyPending(dirs, done) {
-  let count = 0;
+  const chunks = [`\\i ${baselinePath.replace(/\\/g, '/')}`];
   for (const name of dirs) {
-    if (done.has(name)) continue;
     const sqlPath = path.join(migrationsDir, name, 'migration.sql');
     if (!existsSync(sqlPath)) continue;
-    const sql = readFileSync(sqlPath, 'utf8');
-    console.log(`[migrate] applying ${name}…`);
-    psql(['-f', sqlPath]);
-    stamp(name, sql);
-    count += 1;
+    chunks.push(stampInsertSql(name, readFileSync(sqlPath, 'utf8')));
   }
-  if (count === 0) {
+  runLockedSql(chunks);
+  return dirs.filter((n) => existsSync(path.join(migrationsDir, n, 'migration.sql'))).length;
+}
+
+function applyPendingLocked(dirs, done) {
+  const pending = pendingNames(dirs, done);
+  const pendingLabel = pending.length ? pending.join(',') : '(none)';
+  let applied = 0;
+  let failedName = null;
+
+  if (pending.length === 0) {
+    console.log(`[migrate] applied 0 / pending: ${pendingLabel}`);
     console.log('[migrate] database is up to date');
-  } else {
-    console.log(`[migrate] applied ${count} migration(s)`);
+    return;
+  }
+
+  try {
+    const chunks = [];
+    for (const name of pending) {
+      failedName = name;
+      const sqlPath = path.join(migrationsDir, name, 'migration.sql');
+      const sql = readFileSync(sqlPath, 'utf8');
+      console.log(`[migrate] applying ${name}…`);
+      chunks.push(...sqlChunksForMigration(name, sql));
+      chunks.push(stampInsertSql(name, sql));
+      applied += 1;
+    }
+    runLockedSql(chunks);
+    console.log(`[migrate] applied ${applied} / pending: ${pendingLabel}`);
+  } catch (e) {
+    const err = e instanceof Error ? e.message : String(e);
+    console.error(`[migrate] failed ${failedName ?? 'unknown'}: ${err}`);
+    console.error(`[migrate] applied ${applied} / pending: ${pendingLabel}`);
+    throw e;
   }
 }
 
@@ -158,34 +217,37 @@ function migrate() {
     console.log('[migrate] no prisma/migrations directory');
     return;
   }
-  psql([], `SELECT pg_advisory_lock(${LOCK_KEY});`);
-  try {
-    ensureMigrationsTable();
-    const done = appliedNames();
-    const dirs = listMigrationDirs();
-    const tables = publicRelationCount();
+  const done = appliedNames();
+  const dirs = listMigrationDirs();
+  const tables = publicRelationCount();
+  const baselineStampEnv = process.env.MIGRATE_BASELINE_STAMP;
 
-    if (done.size === 0 && tables === 0) {
-      if (existsSync(baselinePath)) {
-        applyBaselineAndStamp(dirs);
-        return;
-      }
-      applyPending(dirs, done);
+  if (done.size === 0 && tables === 0) {
+    if (existsSync(baselinePath)) {
+      const stamped = applyBaselineAndStampLocked(dirs);
+      console.log(`[migrate] baselined and stamped ${stamped} migration(s)`);
       return;
     }
-    if (done.size === 0 && tables > 0) {
-      const n = stampMissing(dirs, done);
+    applyPendingLocked(dirs, done);
+    return;
+  }
+
+  if (done.size === 0 && tables > 0) {
+    if (
+      shouldStampOnly({
+        doneSize: done.size,
+        tables,
+        baselineStampEnv,
+      })
+    ) {
+      const n = stampMissingLocked(dirs, done);
       console.log(`[migrate] existing schema without history — stamped ${n} migration(s)`);
       return;
     }
-    applyPending(dirs, done);
-  } finally {
-    try {
-      psql([], `SELECT pg_advisory_unlock(${LOCK_KEY});`);
-    } catch {
-      // unlock best-effort
-    }
+    throw new Error(stampOnlyBlockedMessage());
   }
+
+  applyPendingLocked(dirs, done);
 }
 
 try {
@@ -194,3 +256,5 @@ try {
   console.error('[migrate] failed:', e.message || e);
   process.exit(1);
 }
+
+export { shouldStampOnly, needsTransaction, stampOnlyBlockedMessage };

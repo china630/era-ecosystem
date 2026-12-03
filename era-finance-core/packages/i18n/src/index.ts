@@ -4,6 +4,11 @@ import { resources } from "./resources";
 export { resources } from "./resources";
 export { extensionResources } from "./extension";
 export {
+  loadLocaleTranslation,
+  type LocaleTranslationTree,
+  type UiLocale,
+} from "./load-locale";
+export {
   getLandingMarketingCopy,
   getLandingPageCopy,
   landingMarketingCopyByLocale,

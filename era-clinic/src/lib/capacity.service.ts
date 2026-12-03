@@ -8,13 +8,32 @@ import {
 
 import { assertCapacityBookingAllowed as assertCap } from "@/lib/capacity-booking-gates";
 import { bakuDateKey, bakuDayBounds } from "@/lib/baku-day";
+import {
+  DEFAULT_CRITICAL_PCT,
+  DEFAULT_PROCS_PER_GUEST_WEEK,
+  DEFAULT_WARN_PCT,
+  LEGACY_GUEST_CRITICAL_EQ,
+  LEGACY_GUEST_WARN_EQ,
+  clampGuestEq,
+  clampPct,
+  clampProcsPerGuest,
+  parseGuestEqMode,
+  resolveCapacityRisk,
+  type CapacityGuestEqMode,
+  type CapacityRiskDriver,
+  type CapacityRiskLevel,
+  type CapacityThresholds,
+} from "@/lib/capacity-thresholds";
 
 export const DEFAULT_DAILY_PROCEDURE_SLOTS = 1000;
-export const PROCEDURES_PER_GUEST_WEEK = 8;
-export const RISK_GUEST_WEEK_MIN = 120;
-export const RISK_GUEST_WEEK_MAX = 125;
+/** @deprecated use tenant capacityProcsPerGuestWeek / DEFAULT_PROCS_PER_GUEST_WEEK */
+export const PROCEDURES_PER_GUEST_WEEK = DEFAULT_PROCS_PER_GUEST_WEEK;
+/** @deprecated classic band — not an active default; use tenant settings */
+export const RISK_GUEST_WEEK_MIN = LEGACY_GUEST_WARN_EQ;
+/** @deprecated classic band — not an active default; use tenant settings */
+export const RISK_GUEST_WEEK_MAX = LEGACY_GUEST_CRITICAL_EQ;
 
-export type CapacityRiskLevel = "ok" | "warning" | "critical";
+export type { CapacityRiskLevel, CapacityGuestEqMode, CapacityRiskDriver };
 
 /** Deny medical-package booking when capacity risk is critical. */
 export function assertCapacityBookingAllowed(summary: {
@@ -40,8 +59,10 @@ export type CapacitySummary = {
   warnPct: number;
   criticalPct: number;
   riskLevel: CapacityRiskLevel;
-  riskBandMin: number;
-  riskBandMax: number;
+  riskBandMin: number | null;
+  riskBandMax: number | null;
+  guestEqMode: CapacityGuestEqMode;
+  riskDriver: CapacityRiskDriver;
   bookingAllowed: boolean;
   message: string;
 };
@@ -81,7 +102,36 @@ function envPct(name: string, fallback: number): number {
   const raw = process.env[name];
   if (raw == null || raw === "") return fallback;
   const n = Number(raw);
-  return Number.isFinite(n) ? n : fallback;
+  return Number.isFinite(n) ? clampPct(n, fallback) : fallback;
+}
+
+function thresholdsFromTenant(tenant: {
+  capacityWarnPct?: number | null;
+  capacityCriticalPct?: number | null;
+  capacityProcsPerGuestWeek?: number | null;
+  capacityGuestWarnEq?: number | null;
+  capacityGuestCriticalEq?: number | null;
+  capacityGuestEqMode?: string | null;
+}): CapacityThresholds {
+  const warnFromTenant = clampPct(
+    Number(tenant.capacityWarnPct ?? DEFAULT_WARN_PCT),
+    DEFAULT_WARN_PCT,
+  );
+  const critFromTenant = clampPct(
+    Number(tenant.capacityCriticalPct ?? DEFAULT_CRITICAL_PCT),
+    DEFAULT_CRITICAL_PCT,
+  );
+  return {
+    // Deploy env still may override tenant (ops knobs on staging/prod).
+    warnPct: envPct("CLINIC_CAPACITY_WARN_PCT", warnFromTenant),
+    criticalPct: envPct("CLINIC_CAPACITY_CRITICAL_PCT", critFromTenant),
+    procsPerGuestWeek: clampProcsPerGuest(
+      Number(tenant.capacityProcsPerGuestWeek ?? DEFAULT_PROCS_PER_GUEST_WEEK),
+    ),
+    guestWarnEq: clampGuestEq(tenant.capacityGuestWarnEq),
+    guestCriticalEq: clampGuestEq(tenant.capacityGuestCriticalEq),
+    guestEqMode: parseGuestEqMode(tenant.capacityGuestEqMode),
+  };
 }
 
 /** Inventory remaining % over resource×slot grid for [from, to). */
@@ -112,11 +162,26 @@ export async function computeSlotInventory(from: Date, to: Date) {
 }
 
 function buildMessage(summary: Omit<CapacitySummary, "message">): string {
+  const slotPart = `${summary.remainingPct}% slots left (${summary.remainingSlots}/${summary.totalSlots})`;
+  const guestPart =
+    summary.riskBandMax != null
+      ? `~${summary.guestEquivalent} guest-eq (mode=${summary.guestEqMode}, band≥${summary.riskBandMax})`
+      : `~${summary.guestEquivalent} guest-eq (mode=${summary.guestEqMode})`;
+
   if (summary.riskLevel === "critical") {
-    return `Clinic capacity exhausted for ${summary.from}…${summary.to}: ${summary.remainingPct}% slots left (${summary.remainingSlots}/${summary.totalSlots}). Medical package bookings blocked.`;
+    if (summary.riskDriver === "guestEq") {
+      return `Clinic guest-equivalent critical for ${summary.from}…${summary.to}: ${guestPart}. Medical package bookings blocked. Slots remaining ${summary.remainingPct}%.`;
+    }
+    if (summary.riskDriver === "both") {
+      return `Clinic capacity exhausted for ${summary.from}…${summary.to}: ${slotPart}; also ${guestPart}. Medical package bookings blocked.`;
+    }
+    return `Clinic capacity exhausted for ${summary.from}…${summary.to}: ${slotPart}. Medical package bookings blocked.`;
   }
   if (summary.riskLevel === "warning") {
-    return `Clinic capacity low for ${summary.from}…${summary.to}: ${summary.remainingPct}% slots left (warn ≤${summary.warnPct}%). Prefer delaying new medical packages.`;
+    if (summary.riskDriver === "guestEq") {
+      return `Clinic load high for ${summary.from}…${summary.to}: ${guestPart}. Slots remaining ${summary.remainingPct}%. Prefer delaying new medical packages.`;
+    }
+    return `Clinic capacity low for ${summary.from}…${summary.to}: ${slotPart} (warn ≤${summary.warnPct}%). Prefer delaying new medical packages.`;
   }
   return `Clinic capacity OK for ${summary.from}…${summary.to}: ${summary.remainingPct}% slots remaining.`;
 }
@@ -124,11 +189,12 @@ function buildMessage(summary: Omit<CapacitySummary, "message">): string {
 export async function getCapacitySummary(
   refDate = new Date(),
 ): Promise<CapacitySummary> {
+  const tenant = await requireRequestTenant();
+  const thresholds = thresholdsFromTenant(tenant);
+
   const dailyCapacitySlots = Number(
     process.env.CLINIC_DAILY_PROCEDURE_SLOTS ?? DEFAULT_DAILY_PROCEDURE_SLOTS,
   );
-  const warnPct = envPct("CLINIC_CAPACITY_WARN_PCT", 15);
-  const criticalPct = envPct("CLINIC_CAPACITY_CRITICAL_PCT", 0);
 
   const weekStart = startOfWeek(refDate);
   const weekStartYmd = bakuDateKey(weekStart);
@@ -148,20 +214,11 @@ export async function getCapacitySummary(
   });
 
   const inventory = await computeSlotInventory(weekStart, weekEnd);
-  const guestEquivalent = scheduledSlots / PROCEDURES_PER_GUEST_WEEK;
-
-  let riskLevel: CapacityRiskLevel = "ok";
-  if (
-    inventory.remainingPct <= criticalPct ||
-    guestEquivalent >= RISK_GUEST_WEEK_MAX
-  ) {
-    riskLevel = "critical";
-  } else if (
-    inventory.remainingPct <= warnPct ||
-    guestEquivalent >= RISK_GUEST_WEEK_MIN
-  ) {
-    riskLevel = "warning";
-  }
+  const resolved = resolveCapacityRisk({
+    remainingPct: inventory.remainingPct,
+    scheduledSlots,
+    thresholds,
+  });
 
   const base = {
     weekStart: weekStartYmd,
@@ -170,18 +227,20 @@ export async function getCapacitySummary(
     to: weekEndYmd,
     scheduledSlots,
     dailyCapacitySlots,
-    proceduresPerGuestWeek: PROCEDURES_PER_GUEST_WEEK,
-    guestEquivalent: Math.round(guestEquivalent * 10) / 10,
+    proceduresPerGuestWeek: thresholds.procsPerGuestWeek,
+    guestEquivalent: resolved.guestEquivalent,
     totalSlots: inventory.totalSlots,
     occupiedSlots: inventory.occupiedSlots,
     remainingSlots: inventory.remainingSlots,
     remainingPct: inventory.remainingPct,
-    warnPct,
-    criticalPct,
-    riskLevel,
-    riskBandMin: RISK_GUEST_WEEK_MIN,
-    riskBandMax: RISK_GUEST_WEEK_MAX,
-    bookingAllowed: riskLevel !== "critical",
+    warnPct: thresholds.warnPct,
+    criticalPct: thresholds.criticalPct,
+    riskLevel: resolved.riskLevel,
+    riskBandMin: resolved.riskBandMin,
+    riskBandMax: resolved.riskBandMax,
+    guestEqMode: thresholds.guestEqMode,
+    riskDriver: resolved.riskDriver,
+    bookingAllowed: resolved.bookingAllowed,
   };
 
   return { ...base, message: buildMessage(base) };
@@ -216,6 +275,8 @@ export async function evaluateAndPublishCapacity(refDate = new Date()) {
       occupiedSlots: summary.occupiedSlots,
       bookingAllowed: summary.bookingAllowed,
       guestEquivalent: summary.guestEquivalent,
+      guestEqMode: summary.guestEqMode,
+      riskDriver: summary.riskDriver,
       message: summary.message,
     },
   });

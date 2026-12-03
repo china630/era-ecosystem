@@ -36,7 +36,8 @@
     "importOrders": "Import orders",
     "settings": "Settings",
     "access": "Access",
-    "links": "Links"
+    "links": "Links",
+    "logout": "Logout"
   },
   "login": {
     "title": "Sign in",

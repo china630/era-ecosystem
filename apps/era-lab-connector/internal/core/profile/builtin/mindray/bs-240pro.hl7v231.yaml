@@ -1,0 +1,38 @@
+templateKey: mindray.bs-240pro.hl7v231
+schemaVersion: 2
+status: verified
+driver: hl7-generic
+dialect: mindray-hl7
+displayName: "Mindray BS-240Pro (biochemistry)"
+sendMode: AUTO_SEND
+device: { vendor: Mindray, model: BS-240Pro, category: CHEMISTRY }
+transport:
+  type: tcp-server
+  port: 7118
+  allowedRemoteIps: []
+pipeline:
+  framer: mllp
+  parser: hl7v2
+hostQuery:
+  enabled: false
+  barcodeField: "QRD-8"
+selectors:
+  patientId: "PID-2"
+  barcode: "OBR-2"
+  deviceSampleId: "OBR-3"
+  sampleRef: "OBR-3"
+  kind:
+    field: "MSH-16"
+    map: { "0": patient, "1": calibration, "2": qc }
+  testCode: ""
+  testName: "OBX-4"
+  value: "OBX-5"
+  units: "OBX-6"
+  flags: "OBX-8"
+  refRange: "OBX-7"
+  resultTime: "OBX-14"
+  specimenType: "OBR-15"
+  position: "OBR-10"
+  # OBX-18 EXT flags — TODO(verify)
+  extFlags: "OBX-18"
+mapping: []

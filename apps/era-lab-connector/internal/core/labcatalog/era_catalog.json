@@ -1,0 +1,1919 @@
+{
+  "version": 1,
+  "syncedAt": "2026-12-03T20:14:27.908Z",
+  "aliases": {
+    "PCT": "PLT-PCT",
+    "PLT-PCT": "PLT-PCT",
+    "TT3": "T3",
+    "T3": "T3",
+    "TT4": "T4",
+    "T4": "T4",
+    "HbsAg": "HBsAg",
+    "HBsAg": "HBsAg"
+  },
+  "panels": [
+    {
+      "code": "LAB-BIOCHEM-PREMIUM",
+      "title": {
+        "az": "Qanın biokimyəvi analizi (PREMIUM)",
+        "ru": "Биохимический анализ крови (PREMIUM)",
+        "en": "Blood biochemistry panel (PREMIUM)"
+      },
+      "tests": [
+        "TT4",
+        "GLU",
+        "ALT",
+        "AST",
+        "CREA",
+        "CHOL",
+        "TRIG",
+        "BUN-CREA",
+        "HBA1C",
+        "CRP",
+        "TSH",
+        "TT3",
+        "PSA",
+        "VITD",
+        "DDIMER",
+        "IGE-TOT",
+        "ASO",
+        "ATPO",
+        "LDL",
+        "HDL"
+      ]
+    },
+    {
+      "code": "LAB-BIOCHEM-INFECT",
+      "title": {
+        "az": "Biokimya (infeksiyalar)",
+        "ru": "Биохимия (инфекции)",
+        "en": "Biochemistry (infections)"
+      },
+      "tests": [
+        "HbsAg",
+        "Anti-HCV",
+        "RPR"
+      ]
+    },
+    {
+      "code": "LAB-URINE",
+      "title": {
+        "en": "Urinalysis",
+        "ru": "Общий анализ мочи",
+        "az": "Sidiyin ümumi analizi"
+      },
+      "tests": [
+        "U-VOL",
+        "U-COLOR",
+        "U-CLARITY",
+        "U-SG",
+        "U-PH",
+        "U-PRO",
+        "U-GLU",
+        "U-KET",
+        "U-NIT",
+        "U-BIL",
+        "U-URO",
+        "U-WBC",
+        "U-RBC-FRESH",
+        "U-RBC-DYSM",
+        "U-EPI-SQ",
+        "U-MUCUS",
+        "U-YEAST",
+        "U-BACT",
+        "U-SALT"
+      ]
+    },
+    {
+      "code": "LAB-CBC",
+      "title": {
+        "en": "Complete blood count",
+        "ru": "Общий анализ крови",
+        "az": "Qanın ümumi analizi"
+      },
+      "tests": [
+        "WBC",
+        "LYMPH%",
+        "MXD%",
+        "NEUT%",
+        "LYMPH#",
+        "MXD#",
+        "NEUT#",
+        "RBC",
+        "HGB",
+        "HCT",
+        "MCV",
+        "MCH",
+        "MCHC",
+        "RDW-CV",
+        "RDW-SD",
+        "PLT",
+        "MPV",
+        "PCT",
+        "PDW",
+        "P-LCR",
+        "ESR"
+      ]
+    }
+  ],
+  "analytes": {
+    "TT4": {
+      "code": "TT4",
+      "catalogCode": "T4",
+      "label": {
+        "az": "Ümumi T4",
+        "ru": "Т4 общий",
+        "en": "Total T4"
+      },
+      "unit": "nmol/L",
+      "refMin": "66",
+      "refMax": "181",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "66-181 nmol/L",
+        "ru": "66-181 nmol/L",
+        "en": "66-181 nmol/L"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "GLU": {
+      "code": "GLU",
+      "label": {
+        "az": "Qlükoza",
+        "ru": "Глюкоза",
+        "en": "Glucose"
+      },
+      "unit": "mmol/L",
+      "refMin": "3.9",
+      "refMax": "6.1",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "3.8-6.4 mmol/l",
+        "ru": "3.8-6.4 mmol/l",
+        "en": "3.8-6.4 mmol/l"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "ALT": {
+      "code": "ALT",
+      "label": {
+        "az": "ALT",
+        "ru": "АЛТ",
+        "en": "ALT"
+      },
+      "unit": "U/L",
+      "refMin": "0",
+      "refMax": "41",
+      "boundKind": "UPPER_ONLY",
+      "normText": {
+        "az": "≤40 U/l",
+        "ru": "≤40 U/l",
+        "en": "≤40 U/l"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "AST": {
+      "code": "AST",
+      "label": {
+        "az": "AST",
+        "ru": "АСТ",
+        "en": "AST"
+      },
+      "unit": "U/L",
+      "refMin": "0",
+      "refMax": "40",
+      "boundKind": "UPPER_ONLY",
+      "normText": {
+        "az": "≤40 U/l",
+        "ru": "≤40 U/l",
+        "en": "≤40 U/l"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "CREA": {
+      "code": "CREA",
+      "label": {
+        "az": "Kreatinin",
+        "ru": "Креатинин",
+        "en": "Creatinine"
+      },
+      "unit": "µmol/L",
+      "refMin": "44",
+      "refMax": "104",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "53-97 µmol/l (qadın); 80-115 µmol/l (kişi)",
+        "ru": "53-97 µmol/l (жен); 80-115 µmol/l (муж)",
+        "en": "53-97 µmol/l (female); 80-115 µmol/l (male)"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "CHOL": {
+      "code": "CHOL",
+      "label": {
+        "az": "Xolesterol",
+        "ru": "Холестерин",
+        "en": "Cholesterol"
+      },
+      "unit": "mmol/L",
+      "refMin": "0",
+      "refMax": "5.2",
+      "boundKind": "UPPER_ONLY",
+      "normText": {
+        "az": "200mg/dl",
+        "ru": "200mg/dl",
+        "en": "200mg/dl"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "TRIG": {
+      "code": "TRIG",
+      "label": {
+        "az": "Triqliseridlər",
+        "ru": "Триглицериды",
+        "en": "Triglycerides"
+      },
+      "unit": "mmol/L",
+      "refMin": "",
+      "refMax": "200",
+      "boundKind": "UPPER_ONLY",
+      "normText": {
+        "az": "≤200 mg/dl",
+        "ru": "≤200 mg/dl",
+        "en": "≤200 mg/dl"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "BUN-CREA": {
+      "code": "BUN-CREA",
+      "label": {
+        "az": "Sidik cövhəri/kreatinin",
+        "ru": "Мочевина/креатинин",
+        "en": "BUN/creatinine"
+      },
+      "unit": "",
+      "refMin": "",
+      "refMax": "",
+      "boundKind": "INTERVAL",
+      "normText": null,
+      "zones": null,
+      "catalogMissing": false
+    },
+    "HBA1C": {
+      "code": "HBA1C",
+      "label": {
+        "az": "HbA1c",
+        "ru": "HbA1c",
+        "en": "HbA1c"
+      },
+      "unit": "%",
+      "refMin": "4.0",
+      "refMax": "5.7",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "4.0-6.5%",
+        "ru": "4.0-6.5%",
+        "en": "4.0-6.5%"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "CRP": {
+      "code": "CRP",
+      "label": {
+        "az": "CRP",
+        "ru": "СРБ",
+        "en": "CRP"
+      },
+      "unit": "mg/L",
+      "refMin": "0",
+      "refMax": "5",
+      "boundKind": "UPPER_ONLY",
+      "normText": {
+        "az": "10.000 mg/l",
+        "ru": "10.000 mg/l",
+        "en": "10.000 mg/l"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "TSH": {
+      "code": "TSH",
+      "label": {
+        "az": "TSH",
+        "ru": "ТТГ",
+        "en": "TSH"
+      },
+      "unit": "mIU/L",
+      "refMin": "0.4",
+      "refMax": "4.0",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "0.3-4.2 mIU/L",
+        "ru": "0.3-4.2 mIU/L",
+        "en": "0.3-4.2 mIU/L"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "TT3": {
+      "code": "TT3",
+      "catalogCode": "T3",
+      "label": {
+        "az": "Ümumi T3",
+        "ru": "Т3 общий",
+        "en": "Total T3"
+      },
+      "unit": "nmol/L",
+      "refMin": "1.23",
+      "refMax": "3.07",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "1.23-3.07 nmol/L",
+        "ru": "1.23-3.07 nmol/L",
+        "en": "1.23-3.07 nmol/L"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "PSA": {
+      "code": "PSA",
+      "label": {
+        "az": "PSA",
+        "ru": "ПСА",
+        "en": "PSA"
+      },
+      "unit": "ng/mL",
+      "refMin": "0",
+      "refMax": "4",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "0-4 ng/mL",
+        "ru": "0-4 ng/mL",
+        "en": "0-4 ng/mL"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "VITD": {
+      "code": "VITD",
+      "label": {
+        "az": "Vitamin D (25-OH)",
+        "ru": "Витамин D (25-OH)",
+        "en": "25-OH Vitamin D"
+      },
+      "unit": "ng/mL",
+      "refMin": "30",
+      "refMax": "70",
+      "boundKind": "ZONES",
+      "normText": {
+        "az": "ciddi defisit < 10 ng/mL; defisit 10-30 ng/mL; optima 30-70 ng/mL; toksikasiya ehtimalı > 70 ng/mL",
+        "ru": "тяжёлый дефицит < 10 ng/mL; дефицит 10-30 ng/mL; оптимум 30-70 ng/mL; риск токсикации > 70 ng/mL",
+        "en": "severe deficit < 10 ng/mL; deficit 10-30 ng/mL; optimal 30-70 ng/mL; toxicity risk > 70 ng/mL"
+      },
+      "zones": [
+        {
+          "code": "severe",
+          "max": "10",
+          "inRange": false,
+          "labelEn": "severe deficit < 10 ng/mL",
+          "labelRu": "тяжёлый дефицит < 10 ng/mL",
+          "labelAz": "ciddi defisit < 10 ng/mL"
+        },
+        {
+          "code": "deficit",
+          "min": "10",
+          "max": "30",
+          "inRange": false,
+          "labelEn": "deficit 10-30 ng/mL",
+          "labelRu": "дефицит 10-30 ng/mL",
+          "labelAz": "defisit 10-30 ng/mL"
+        },
+        {
+          "code": "ok",
+          "min": "30",
+          "max": "70",
+          "inRange": true,
+          "labelEn": "optimal 30-70 ng/mL",
+          "labelRu": "оптимум 30-70 ng/mL",
+          "labelAz": "optima 30-70 ng/mL"
+        },
+        {
+          "code": "toxic",
+          "min": "70",
+          "inRange": false,
+          "labelEn": "toxicity risk > 70 ng/mL",
+          "labelRu": "риск токсикации > 70 ng/mL",
+          "labelAz": "toksikasiya ehtimalı > 70 ng/mL"
+        }
+      ],
+      "catalogMissing": false
+    },
+    "DDIMER": {
+      "code": "DDIMER",
+      "label": {
+        "az": "D-dimer",
+        "ru": "D-димер",
+        "en": "D-dimer"
+      },
+      "unit": "ng/mL",
+      "refMin": "",
+      "refMax": "",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "",
+        "ru": "",
+        "en": ""
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "IGE-TOT": {
+      "code": "IGE-TOT",
+      "label": {
+        "az": "Ümumi IgE",
+        "ru": "Общий IgE",
+        "en": "Total IgE"
+      },
+      "unit": "IU/mL",
+      "refMin": "",
+      "refMax": "100",
+      "boundKind": "UPPER_ONLY",
+      "normText": {
+        "az": "100 İU/mL",
+        "ru": "100 IU/mL",
+        "en": "100 IU/mL"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "ASO": {
+      "code": "ASO",
+      "label": {
+        "az": "ASO",
+        "ru": "АСЛО",
+        "en": "ASO"
+      },
+      "unit": "IU/mL",
+      "refMin": "",
+      "refMax": "200",
+      "boundKind": "UPPER_ONLY",
+      "normText": {
+        "az": "200 U/ml",
+        "ru": "200 U/ml",
+        "en": "200 U/ml"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "ATPO": {
+      "code": "ATPO",
+      "label": {
+        "az": "Anti-TPO",
+        "ru": "АТ-ТПО",
+        "en": "Anti-TPO"
+      },
+      "unit": "IU/mL",
+      "refMin": "",
+      "refMax": "",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "",
+        "ru": "",
+        "en": ""
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "LDL": {
+      "code": "LDL",
+      "label": {
+        "az": "LDL",
+        "ru": "ЛПНП",
+        "en": "LDL"
+      },
+      "unit": "mmol/L",
+      "refMin": "",
+      "refMax": "",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "",
+        "ru": "",
+        "en": ""
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "HDL": {
+      "code": "HDL",
+      "label": {
+        "az": "HDL",
+        "ru": "ЛПВП",
+        "en": "HDL"
+      },
+      "unit": "mmol/L",
+      "refMin": "",
+      "refMax": "",
+      "boundKind": "INTERVAL",
+      "normText": null,
+      "zones": null,
+      "catalogMissing": false
+    },
+    "HbsAg": {
+      "code": "HbsAg",
+      "catalogCode": "HBsAg",
+      "label": {
+        "az": "HBsAg",
+        "ru": "HBsAg",
+        "en": "HBsAg"
+      },
+      "unit": "",
+      "refMin": "",
+      "refMax": "",
+      "boundKind": "QUALITATIVE",
+      "normText": {
+        "az": "Neqativ",
+        "ru": "Отрицательный",
+        "en": "Negative"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "Anti-HCV": {
+      "code": "Anti-HCV",
+      "label": {
+        "az": "Anti-HCV",
+        "ru": "Anti-HCV",
+        "en": "Anti-HCV"
+      },
+      "unit": "",
+      "refMin": "",
+      "refMax": "",
+      "boundKind": "QUALITATIVE",
+      "normText": {
+        "az": "Neqativ",
+        "ru": "Отрицательный",
+        "en": "Negative"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "RPR": {
+      "code": "RPR",
+      "label": {
+        "az": "Sifilis (RPR)",
+        "ru": "Сифилис (RPR/VDRL)",
+        "en": "Syphilis (RPR/VDRL)"
+      },
+      "unit": "",
+      "refMin": "",
+      "refMax": "",
+      "boundKind": "QUALITATIVE",
+      "normText": {
+        "az": "Neqativ",
+        "ru": "Отрицательный",
+        "en": "Negative"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "U-VOL": {
+      "code": "U-VOL",
+      "label": {
+        "az": "Miqdar",
+        "ru": "Объём",
+        "en": "Volume"
+      },
+      "unit": "ml",
+      "refMin": "",
+      "refMax": "",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "",
+        "ru": "",
+        "en": ""
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "U-COLOR": {
+      "code": "U-COLOR",
+      "label": {
+        "az": "Rəng",
+        "ru": "Цвет",
+        "en": "Color"
+      },
+      "unit": "",
+      "refMin": "",
+      "refMax": "",
+      "boundKind": "QUALITATIVE",
+      "normText": {
+        "az": "Açıq sarı",
+        "ru": "Светло-жёлтый",
+        "en": "Light yellow"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "U-CLARITY": {
+      "code": "U-CLARITY",
+      "label": {
+        "az": "Şəffaflıq",
+        "ru": "Прозрачность",
+        "en": "Clarity"
+      },
+      "unit": "",
+      "refMin": "",
+      "refMax": "",
+      "boundKind": "QUALITATIVE",
+      "normText": {
+        "az": "Şəffaf",
+        "ru": "Прозрачная",
+        "en": "Clear"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "U-SG": {
+      "code": "U-SG",
+      "label": {
+        "az": "Xüsusi çəki",
+        "ru": "Удельный вес",
+        "en": "Specific gravity"
+      },
+      "unit": "",
+      "refMin": "1010",
+      "refMax": "1030",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "1010-1030",
+        "ru": "1010-1030",
+        "en": "1010-1030"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "U-PH": {
+      "code": "U-PH",
+      "label": {
+        "az": "pH",
+        "ru": "pH",
+        "en": "pH"
+      },
+      "unit": "",
+      "refMin": "6.0",
+      "refMax": "7.4",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "6.0-7.4",
+        "ru": "6.0-7.4",
+        "en": "6.0-7.4"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "U-PRO": {
+      "code": "U-PRO",
+      "label": {
+        "az": "Zülal",
+        "ru": "Белок",
+        "en": "Protein"
+      },
+      "unit": "g/l",
+      "refMin": "0.0",
+      "refMax": "0.33",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "0.0-0.33 g/l",
+        "ru": "0.0-0.33 g/l",
+        "en": "0.0-0.33 g/l"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "U-GLU": {
+      "code": "U-GLU",
+      "label": {
+        "az": "Qlükoza",
+        "ru": "Глюкоза",
+        "en": "Glucose"
+      },
+      "unit": "mg/dl",
+      "refMin": "",
+      "refMax": "0.0",
+      "boundKind": "UPPER_ONLY",
+      "normText": {
+        "az": "0.0 mg/dl",
+        "ru": "0.0 mg/dl",
+        "en": "0.0 mg/dl"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "U-KET": {
+      "code": "U-KET",
+      "label": {
+        "az": "Ketonlar",
+        "ru": "Кетоны",
+        "en": "Ketones"
+      },
+      "unit": "",
+      "refMin": "",
+      "refMax": "",
+      "boundKind": "QUALITATIVE",
+      "normText": {
+        "az": "Yoxdur",
+        "ru": "Нет",
+        "en": "None"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "U-NIT": {
+      "code": "U-NIT",
+      "label": {
+        "az": "Nitrit",
+        "ru": "Нитриты",
+        "en": "Nitrite"
+      },
+      "unit": "",
+      "refMin": "",
+      "refMax": "",
+      "boundKind": "QUALITATIVE",
+      "normText": {
+        "az": "Yoxdur",
+        "ru": "Нет",
+        "en": "None"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "U-BIL": {
+      "code": "U-BIL",
+      "label": {
+        "az": "Bilirubin",
+        "ru": "Билирубин",
+        "en": "Bilirubin"
+      },
+      "unit": "",
+      "refMin": "",
+      "refMax": "",
+      "boundKind": "QUALITATIVE",
+      "normText": {
+        "az": "Yoxdur",
+        "ru": "Нет",
+        "en": "None"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "U-URO": {
+      "code": "U-URO",
+      "label": {
+        "az": "Urobilinogen",
+        "ru": "Уробилиноген",
+        "en": "Urobilinogen"
+      },
+      "unit": "",
+      "refMin": "",
+      "refMax": "",
+      "boundKind": "QUALITATIVE",
+      "normText": {
+        "az": "Yoxdur",
+        "ru": "Нет",
+        "en": "None"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "U-WBC": {
+      "code": "U-WBC",
+      "label": {
+        "az": "Leykositlər (mikro)",
+        "ru": "Лейкоциты (микроскопия)",
+        "en": "WBC microscopy"
+      },
+      "unit": "/HPF",
+      "refMin": "0",
+      "refMax": "5",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "0-5 g/s",
+        "ru": "0-5 в п/зр",
+        "en": "0-5 /HPF"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "U-RBC-FRESH": {
+      "code": "U-RBC-FRESH",
+      "label": {
+        "az": "Eritrositlər dəyişməmiş",
+        "ru": "Эритроциты неизменённые",
+        "en": "Unchanged RBC"
+      },
+      "unit": "n/s",
+      "refMin": "0",
+      "refMax": "5",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "0-5 g/s",
+        "ru": "0-5 в п/зр",
+        "en": "0-5 /HPF"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "U-RBC-DYSM": {
+      "code": "U-RBC-DYSM",
+      "label": {
+        "az": "Eritrositlər dəyişmiş",
+        "ru": "Эритроциты изменённые",
+        "en": "Dysmorphic RBC"
+      },
+      "unit": "g/s",
+      "refMin": "",
+      "refMax": "0",
+      "boundKind": "UPPER_ONLY",
+      "normText": {
+        "az": "0 g/s",
+        "ru": "0 в п/зр",
+        "en": "0 /HPF"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "U-EPI-SQ": {
+      "code": "U-EPI-SQ",
+      "label": {
+        "az": "Yastı epitel",
+        "ru": "Плоский эпителий",
+        "en": "Squamous epithelium"
+      },
+      "unit": "/HPF",
+      "refMin": "0",
+      "refMax": "5",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "0-5 g/s",
+        "ru": "0-5 в п/зр",
+        "en": "0-5 /HPF"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "U-MUCUS": {
+      "code": "U-MUCUS",
+      "label": {
+        "az": "Selik",
+        "ru": "Слизь",
+        "en": "Mucus"
+      },
+      "unit": "",
+      "refMin": "",
+      "refMax": "",
+      "boundKind": "QUALITATIVE",
+      "normText": {
+        "az": "Yoxdur",
+        "ru": "Нет",
+        "en": "None"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "U-YEAST": {
+      "code": "U-YEAST",
+      "label": {
+        "az": "Göbələk",
+        "ru": "Дрожжи",
+        "en": "Yeast"
+      },
+      "unit": "",
+      "refMin": "",
+      "refMax": "",
+      "boundKind": "QUALITATIVE",
+      "normText": {
+        "az": "Yoxdur",
+        "ru": "Нет",
+        "en": "None"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "U-BACT": {
+      "code": "U-BACT",
+      "label": {
+        "az": "Bakteriyalar",
+        "ru": "Бактерии",
+        "en": "Bacteria"
+      },
+      "unit": "",
+      "refMin": "",
+      "refMax": "",
+      "boundKind": "QUALITATIVE",
+      "normText": {
+        "az": "Yoxdur",
+        "ru": "Нет",
+        "en": "None"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "U-SALT": {
+      "code": "U-SALT",
+      "label": {
+        "az": "Duzlar",
+        "ru": "Соли",
+        "en": "Salts / crystals"
+      },
+      "unit": "",
+      "refMin": "",
+      "refMax": "",
+      "boundKind": "QUALITATIVE",
+      "normText": {
+        "az": "Yoxdur",
+        "ru": "Нет",
+        "en": "None"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "WBC": {
+      "code": "WBC",
+      "label": {
+        "az": "Leykositlər",
+        "ru": "Лейкоциты",
+        "en": "WBC"
+      },
+      "unit": "10^9/L",
+      "refMin": "4.0",
+      "refMax": "9.0",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "4.0-10.0 x 10^9/l",
+        "ru": "4.0-10.0 x 10^9/l",
+        "en": "4.0-10.0 x 10^9/l"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "LYMPH%": {
+      "code": "LYMPH%",
+      "label": {
+        "az": "Limfositlər %",
+        "ru": "Лимфоциты %",
+        "en": "Lymphocytes %"
+      },
+      "unit": "%",
+      "refMin": "25",
+      "refMax": "50",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "25-50 %",
+        "ru": "25-50 %",
+        "en": "25-50 %"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "MXD%": {
+      "code": "MXD%",
+      "label": {
+        "az": "MXD %",
+        "ru": "Смесь %",
+        "en": "MXD %"
+      },
+      "unit": "%",
+      "refMin": "2",
+      "refMax": "10",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "2-10 %",
+        "ru": "2-10 %",
+        "en": "2-10 %"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "NEUT%": {
+      "code": "NEUT%",
+      "label": {
+        "az": "Neytrofillər %",
+        "ru": "Нейтрофилы %",
+        "en": "Neutrophils %"
+      },
+      "unit": "%",
+      "refMin": "50",
+      "refMax": "80",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "50-80 %",
+        "ru": "50-80 %",
+        "en": "50-80 %"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "LYMPH#": {
+      "code": "LYMPH#",
+      "label": {
+        "az": "Limfosit abs",
+        "ru": "Лимфоциты абс.",
+        "en": "Lymphocytes abs"
+      },
+      "unit": "10^9/L",
+      "refMin": "0.9",
+      "refMax": "5.0",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "0.9-5.0 #",
+        "ru": "0.9-5.0 #",
+        "en": "0.9-5.0 #"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "MXD#": {
+      "code": "MXD#",
+      "label": {
+        "az": "MXD #",
+        "ru": "Смесь абс.",
+        "en": "MXD abs"
+      },
+      "unit": "10^9/L",
+      "refMin": "0.1",
+      "refMax": "1.5",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "0.1-1.5 #",
+        "ru": "0.1-1.5 #",
+        "en": "0.1-1.5 #"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "NEUT#": {
+      "code": "NEUT#",
+      "label": {
+        "az": "Neytrofil abs",
+        "ru": "Нейтрофилы абс.",
+        "en": "Neutrophils abs"
+      },
+      "unit": "10^9/L",
+      "refMin": "1.2",
+      "refMax": "8.0",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "1.2-8.0 #",
+        "ru": "1.2-8.0 #",
+        "en": "1.2-8.0 #"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "RBC": {
+      "code": "RBC",
+      "label": {
+        "az": "Eritrositlər",
+        "ru": "Эритроциты",
+        "en": "RBC"
+      },
+      "unit": "10^12/L",
+      "refMin": "3.8",
+      "refMax": "5.5",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "3.5-5.5 x 10^12/l",
+        "ru": "3.5-5.5 x 10^12/l",
+        "en": "3.5-5.5 x 10^12/l"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "HGB": {
+      "code": "HGB",
+      "label": {
+        "az": "Hemoglobin",
+        "ru": "Гемоглобин",
+        "en": "Hemoglobin"
+      },
+      "unit": "g/L",
+      "refMin": "120",
+      "refMax": "160",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "11.5-16.5 g/dl",
+        "ru": "11.5-16.5 g/dl",
+        "en": "11.5-16.5 g/dl"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "HCT": {
+      "code": "HCT",
+      "label": {
+        "az": "Hematokrit",
+        "ru": "Гематокрит",
+        "en": "Hematocrit"
+      },
+      "unit": "%",
+      "refMin": "36",
+      "refMax": "48",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "35-55 %",
+        "ru": "35-55 %",
+        "en": "35-55 %"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "MCV": {
+      "code": "MCV",
+      "label": {
+        "az": "MCV",
+        "ru": "MCV",
+        "en": "MCV"
+      },
+      "unit": "fL",
+      "refMin": "80",
+      "refMax": "96",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "75-100 fl",
+        "ru": "75-100 fl",
+        "en": "75-100 fl"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "MCH": {
+      "code": "MCH",
+      "label": {
+        "az": "MCH",
+        "ru": "MCH",
+        "en": "MCH"
+      },
+      "unit": "pg",
+      "refMin": "27",
+      "refMax": "33",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "25-35 pg",
+        "ru": "25-35 pg",
+        "en": "25-35 pg"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "MCHC": {
+      "code": "MCHC",
+      "label": {
+        "az": "MCHC",
+        "ru": "MCHC",
+        "en": "MCHC"
+      },
+      "unit": "g/L",
+      "refMin": "320",
+      "refMax": "360",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "31-38 g/dl",
+        "ru": "31-38 g/dl",
+        "en": "31-38 g/dl"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "RDW-CV": {
+      "code": "RDW-CV",
+      "label": {
+        "az": "RDW-CV",
+        "ru": "RDW-CV",
+        "en": "RDW-CV"
+      },
+      "unit": "%",
+      "refMin": "11",
+      "refMax": "16",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "11-16 %",
+        "ru": "11-16 %",
+        "en": "11-16 %"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "RDW-SD": {
+      "code": "RDW-SD",
+      "label": {
+        "az": "RDW-SD",
+        "ru": "RDW-SD",
+        "en": "RDW-SD"
+      },
+      "unit": "fL",
+      "refMin": "40",
+      "refMax": "55",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "40-55 fl",
+        "ru": "40-55 fl",
+        "en": "40-55 fl"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "PLT": {
+      "code": "PLT",
+      "label": {
+        "az": "Trombositlər",
+        "ru": "Тромбоциты",
+        "en": "Platelets"
+      },
+      "unit": "10^9/L",
+      "refMin": "150",
+      "refMax": "400",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "130-400 x 10^9/l",
+        "ru": "130-400 x 10^9/l",
+        "en": "130-400 x 10^9/l"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "MPV": {
+      "code": "MPV",
+      "label": {
+        "az": "MPV",
+        "ru": "MPV",
+        "en": "MPV"
+      },
+      "unit": "fL",
+      "refMin": "6.5",
+      "refMax": "11.5",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "6.5-11.5 fl",
+        "ru": "6.5-11.5 fl",
+        "en": "6.5-11.5 fl"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "PCT": {
+      "code": "PCT",
+      "catalogCode": "PLT-PCT",
+      "label": {
+        "az": "Trombositokrit",
+        "ru": "Тромбокрит",
+        "en": "Plateletcrit"
+      },
+      "unit": "%",
+      "refMin": "0.1",
+      "refMax": "0.5",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "0.1-9.99 %",
+        "ru": "0.1-9.99 %",
+        "en": "0.1-9.99 %"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "PDW": {
+      "code": "PDW",
+      "label": {
+        "az": "PDW",
+        "ru": "PDW",
+        "en": "PDW"
+      },
+      "unit": "fL",
+      "refMin": "0.1",
+      "refMax": "99.9",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "0.1-99.9 %",
+        "ru": "0.1-99.9 %",
+        "en": "0.1-99.9 %"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "P-LCR": {
+      "code": "P-LCR",
+      "label": {
+        "az": "P-LCR",
+        "ru": "P-LCR",
+        "en": "P-LCR"
+      },
+      "unit": "%",
+      "refMin": "0.1",
+      "refMax": "99.9",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "0.1-99.9 %",
+        "ru": "0.1-99.9 %",
+        "en": "0.1-99.9 %"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "ESR": {
+      "code": "ESR",
+      "label": {
+        "az": "ECŞ",
+        "ru": "СОЭ",
+        "en": "ESR"
+      },
+      "unit": "mm/h",
+      "refMin": "0",
+      "refMax": "20",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "0-20 mm/san",
+        "ru": "0-20 mm/час",
+        "en": "0-20 mm/h"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "GLU-F": {
+      "code": "GLU-F",
+      "label": {
+        "az": "Acqarına qlükoza",
+        "ru": "Глюкоза натощак",
+        "en": "Fasting glucose"
+      },
+      "unit": "mmol/L",
+      "refMin": "3.9",
+      "refMax": "6.1",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "3.8-6.4 mmol/l",
+        "ru": "3.8-6.4 mmol/l",
+        "en": "3.8-6.4 mmol/l"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "LAB-ALAT": {
+      "code": "LAB-ALAT",
+      "label": {
+        "az": "ALAT (GPT) qan zərdabında",
+        "ru": "ALAT (GPT) qan zərdabında",
+        "en": "ALAT (GPT) qan zərdabında"
+      },
+      "unit": "U/l",
+      "refMin": "",
+      "refMax": "40",
+      "boundKind": "UPPER_ONLY",
+      "normText": {
+        "az": "≤40 U/l",
+        "ru": "≤40 U/l",
+        "en": "≤40 U/l"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "LAB-ASAT": {
+      "code": "LAB-ASAT",
+      "label": {
+        "az": "ASAT (GOT) qan zərdabında",
+        "ru": "ASAT (GOT) qan zərdabında",
+        "en": "ASAT (GOT) qan zərdabında"
+      },
+      "unit": "U/l",
+      "refMin": "",
+      "refMax": "40",
+      "boundKind": "UPPER_ONLY",
+      "normText": {
+        "az": "≤40 U/l",
+        "ru": "≤40 U/l",
+        "en": "≤40 U/l"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "LAB-CREATININE": {
+      "code": "LAB-CREATININE",
+      "label": {
+        "az": "Kreatinin",
+        "ru": "Kreatinin",
+        "en": "Kreatinin"
+      },
+      "unit": "µmol/l",
+      "refMin": "",
+      "refMax": "",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "53-97 µmol/l (qadın); 80-115 µmol/l (kişi)",
+        "ru": "53-97 µmol/l (жен); 80-115 µmol/l (муж)",
+        "en": "53-97 µmol/l (female); 80-115 µmol/l (male)"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "LAB-CHOL": {
+      "code": "LAB-CHOL",
+      "label": {
+        "az": "Cholesterol",
+        "ru": "Cholesterol",
+        "en": "Cholesterol"
+      },
+      "unit": "mg/dl",
+      "refMin": "",
+      "refMax": "200",
+      "boundKind": "UPPER_ONLY",
+      "normText": {
+        "az": "200mg/dl",
+        "ru": "200mg/dl",
+        "en": "200mg/dl"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "LAB-TRIG": {
+      "code": "LAB-TRIG",
+      "label": {
+        "az": "Triqliseridlər",
+        "ru": "Triqliseridlər",
+        "en": "Triqliseridlər"
+      },
+      "unit": "mg/dl",
+      "refMin": "",
+      "refMax": "200",
+      "boundKind": "UPPER_ONLY",
+      "normText": {
+        "az": "≤200 mg/dl",
+        "ru": "≤200 mg/dl",
+        "en": "≤200 mg/dl"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "UREA": {
+      "code": "UREA",
+      "label": {
+        "az": "Karbamid",
+        "ru": "Мочевина",
+        "en": "Urea"
+      },
+      "unit": "mmol/L",
+      "refMin": "2.5",
+      "refMax": "8.3",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "",
+        "ru": "",
+        "en": ""
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "LAB-UREA": {
+      "code": "LAB-UREA",
+      "label": {
+        "az": "Sidik cövhəri",
+        "ru": "Sidik cövhəri",
+        "en": "Sidik cövhəri"
+      },
+      "unit": "",
+      "refMin": "",
+      "refMax": "",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "",
+        "ru": "",
+        "en": ""
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "LAB-CRP": {
+      "code": "LAB-CRP",
+      "label": {
+        "az": "CRP",
+        "ru": "CRP",
+        "en": "CRP"
+      },
+      "unit": "mg/l",
+      "refMin": "",
+      "refMax": "10",
+      "boundKind": "UPPER_ONLY",
+      "normText": {
+        "az": "10.000 mg/l",
+        "ru": "10.000 mg/l",
+        "en": "10.000 mg/l"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "LAB-TSH": {
+      "code": "LAB-TSH",
+      "label": {
+        "az": "TSH",
+        "ru": "TSH",
+        "en": "TSH"
+      },
+      "unit": "mIU/L",
+      "refMin": "0.3",
+      "refMax": "4.2",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "0.3-4.2 mIU/L",
+        "ru": "0.3-4.2 mIU/L",
+        "en": "0.3-4.2 mIU/L"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "T3": {
+      "code": "T3",
+      "label": {
+        "az": "T3",
+        "ru": "T3",
+        "en": "T3"
+      },
+      "unit": "nmol/L",
+      "refMin": "1.23",
+      "refMax": "3.07",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "1.23-3.07 nmol/L",
+        "ru": "1.23-3.07 nmol/L",
+        "en": "1.23-3.07 nmol/L"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "FT3": {
+      "code": "FT3",
+      "label": {
+        "az": "Sərbəst T3",
+        "ru": "Т3 свободный",
+        "en": "Free T3"
+      },
+      "unit": "pmol/L",
+      "refMin": "1.23",
+      "refMax": "3.07",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "1.23-3.07 nmol/L",
+        "ru": "1.23-3.07 nmol/L",
+        "en": "1.23-3.07 nmol/L"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "LAB-T3": {
+      "code": "LAB-T3",
+      "label": {
+        "az": "T3",
+        "ru": "T3",
+        "en": "T3"
+      },
+      "unit": "nmol/L",
+      "refMin": "1.23",
+      "refMax": "3.07",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "1.23-3.07 nmol/L",
+        "ru": "1.23-3.07 nmol/L",
+        "en": "1.23-3.07 nmol/L"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "T4": {
+      "code": "T4",
+      "label": {
+        "az": "T4",
+        "ru": "T4",
+        "en": "T4"
+      },
+      "unit": "nmol/L",
+      "refMin": "66",
+      "refMax": "181",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "66-181 nmol/L",
+        "ru": "66-181 nmol/L",
+        "en": "66-181 nmol/L"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "FT4": {
+      "code": "FT4",
+      "label": {
+        "az": "Sərbəst T4",
+        "ru": "Т4 свободный",
+        "en": "Free T4"
+      },
+      "unit": "pmol/L",
+      "refMin": "66",
+      "refMax": "181",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "66-181 nmol/L",
+        "ru": "66-181 nmol/L",
+        "en": "66-181 nmol/L"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "LAB-T4": {
+      "code": "LAB-T4",
+      "label": {
+        "az": "T4",
+        "ru": "T4",
+        "en": "T4"
+      },
+      "unit": "nmol/L",
+      "refMin": "66",
+      "refMax": "181",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "66-181 nmol/L",
+        "ru": "66-181 nmol/L",
+        "en": "66-181 nmol/L"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "LAB-PSA": {
+      "code": "LAB-PSA",
+      "label": {
+        "az": "PSA total",
+        "ru": "PSA total",
+        "en": "PSA total"
+      },
+      "unit": "ng/mL",
+      "refMin": "0",
+      "refMax": "4",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "0-4 ng/mL",
+        "ru": "0-4 ng/mL",
+        "en": "0-4 ng/mL"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "LAB-VITAMIN-D": {
+      "code": "LAB-VITAMIN-D",
+      "label": {
+        "az": "Vitamin D",
+        "ru": "Vitamin D",
+        "en": "Vitamin D"
+      },
+      "unit": "ng/mL",
+      "refMin": "30",
+      "refMax": "70",
+      "boundKind": "ZONES",
+      "normText": {
+        "az": "ciddi defisit < 10 ng/mL; defisit 10-30 ng/mL; optima 30-70 ng/mL; toksikasiya ehtimalı > 70 ng/mL",
+        "ru": "тяжёлый дефицит < 10 ng/mL; дефицит 10-30 ng/mL; оптимум 30-70 ng/mL; риск токсикации > 70 ng/mL",
+        "en": "severe deficit < 10 ng/mL; deficit 10-30 ng/mL; optimal 30-70 ng/mL; toxicity risk > 70 ng/mL"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "LAB-D-DIMER": {
+      "code": "LAB-D-DIMER",
+      "label": {
+        "az": "D-dimer",
+        "ru": "D-dimer",
+        "en": "D-dimer"
+      },
+      "unit": "",
+      "refMin": "",
+      "refMax": "",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "",
+        "ru": "",
+        "en": ""
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "LAB-IGE": {
+      "code": "LAB-IGE",
+      "label": {
+        "az": "İmmunoglobin E (Total İgE)",
+        "ru": "İmmunoglobin E (Total İgE)",
+        "en": "İmmunoglobin E (Total İgE)"
+      },
+      "unit": "İU/mL",
+      "refMin": "",
+      "refMax": "100",
+      "boundKind": "UPPER_ONLY",
+      "normText": {
+        "az": "100 İU/mL",
+        "ru": "100 IU/mL",
+        "en": "100 IU/mL"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "LAB-ASO": {
+      "code": "LAB-ASO",
+      "label": {
+        "az": "ASO",
+        "ru": "ASO",
+        "en": "ASO"
+      },
+      "unit": "U/ml",
+      "refMin": "",
+      "refMax": "200",
+      "boundKind": "UPPER_ONLY",
+      "normText": {
+        "az": "200 U/ml",
+        "ru": "200 U/ml",
+        "en": "200 U/ml"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "LAB-ANTI-TPO": {
+      "code": "LAB-ANTI-TPO",
+      "label": {
+        "az": "Anti-TPO",
+        "ru": "Anti-TPO",
+        "en": "Anti-TPO"
+      },
+      "unit": "",
+      "refMin": "",
+      "refMax": "",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "",
+        "ru": "",
+        "en": ""
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "LAB-LDL": {
+      "code": "LAB-LDL",
+      "label": {
+        "az": "LDL Cholesterol",
+        "ru": "LDL Cholesterol",
+        "en": "LDL Cholesterol"
+      },
+      "unit": "",
+      "refMin": "",
+      "refMax": "",
+      "boundKind": "INTERVAL",
+      "normText": {
+        "az": "",
+        "ru": "",
+        "en": ""
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "HBsAg": {
+      "code": "HBsAg",
+      "label": {
+        "az": "HBsAg",
+        "ru": "HBsAg",
+        "en": "HBsAg"
+      },
+      "unit": "",
+      "refMin": "",
+      "refMax": "",
+      "boundKind": "QUALITATIVE",
+      "normText": {
+        "az": "Neqativ",
+        "ru": "Отрицательный",
+        "en": "Negative"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "LAB-HBSAG": {
+      "code": "LAB-HBSAG",
+      "label": {
+        "az": "Hepatit B (HbsAg) qan zərdabında",
+        "ru": "Hepatit B (HbsAg) qan zərdabında",
+        "en": "Hepatit B (HbsAg) qan zərdabında"
+      },
+      "unit": "",
+      "refMin": "",
+      "refMax": "",
+      "boundKind": "QUALITATIVE",
+      "normText": {
+        "az": "Neqativ",
+        "ru": "Отрицательный",
+        "en": "Negative"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "HCV": {
+      "code": "HCV",
+      "label": {
+        "az": "Hepatit C (HCV) qan zərdabında",
+        "ru": "Hepatit C (HCV) qan zərdabında",
+        "en": "Hepatit C (HCV) qan zərdabında"
+      },
+      "unit": "",
+      "refMin": "",
+      "refMax": "",
+      "boundKind": "QUALITATIVE",
+      "normText": {
+        "az": "Neqativ",
+        "ru": "Отрицательный",
+        "en": "Negative"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "LAB-HCV": {
+      "code": "LAB-HCV",
+      "label": {
+        "az": "Hepatit C (HCV) qan zərdabında",
+        "ru": "Hepatit C (HCV) qan zərdabında",
+        "en": "Hepatit C (HCV) qan zərdabında"
+      },
+      "unit": "",
+      "refMin": "",
+      "refMax": "",
+      "boundKind": "QUALITATIVE",
+      "normText": {
+        "az": "Neqativ",
+        "ru": "Отрицательный",
+        "en": "Negative"
+      },
+      "zones": null,
+      "catalogMissing": false
+    },
+    "LAB-SYPHILIS": {
+      "code": "LAB-SYPHILIS",
+      "label": {
+        "az": "Syphilis qan zərdabında",
+        "ru": "Syphilis qan zərdabında",
+        "en": "Syphilis qan zərdabında"
+      },
+      "unit": "",
+      "refMin": "",
+      "refMax": "",
+      "boundKind": "QUALITATIVE",
+      "normText": {
+        "az": "Neqativ",
+        "ru": "Отрицательный",
+        "en": "Negative"
+      },
+      "zones": null,
+      "catalogMissing": false
+    }
+  },
+  "catalogMissing": [],
+  "vitaminDZones": [
+    {
+      "code": "severe",
+      "max": "10",
+      "inRange": false,
+      "labelEn": "severe deficit < 10 ng/mL",
+      "labelRu": "тяжёлый дефицит < 10 ng/mL",
+      "labelAz": "ciddi defisit < 10 ng/mL"
+    },
+    {
+      "code": "deficit",
+      "min": "10",
+      "max": "30",
+      "inRange": false,
+      "labelEn": "deficit 10-30 ng/mL",
+      "labelRu": "дефицит 10-30 ng/mL",
+      "labelAz": "defisit 10-30 ng/mL"
+    },
+    {
+      "code": "ok",
+      "min": "30",
+      "max": "70",
+      "inRange": true,
+      "labelEn": "optimal 30-70 ng/mL",
+      "labelRu": "оптимум 30-70 ng/mL",
+      "labelAz": "optima 30-70 ng/mL"
+    },
+    {
+      "code": "toxic",
+      "min": "70",
+      "inRange": false,
+      "labelEn": "toxicity risk > 70 ng/mL",
+      "labelRu": "риск токсикации > 70 ng/mL",
+      "labelAz": "toksikasiya ehtimalı > 70 ng/mL"
+    }
+  ],
+  "notes": "Generated by scripts/sync-era-catalog.mjs from ERA Clinic seed JSON (read-only)."
+}

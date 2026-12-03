@@ -63,7 +63,7 @@ export default function DataHubTaxSchemesPage() {
         <SuperAdminDataTable>
           <thead>
             <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
-              <th className={DATA_TABLE_TH_LEFT_CLASS}>Code</th>
+              <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("common.code")}</th>
               <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("reporting.simplifiedWatchFrom")}</th>
               <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("reporting.simplifiedWatchTo")}</th>
               <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("reporting.simplifiedWatchDefaultRate")}</th>
