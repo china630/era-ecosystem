@@ -8,7 +8,8 @@ export function useListPaginationLabels(): ListPaginationFooterLabels {
   const t = useTranslations("common");
   return {
     rowsPerPage: t("rowsPerPage"),
-    pageOf: t("pageOf"),
+    // raw: the footer replaces {page}/{pages}/{total} itself. ICU parsing turns that into the key.
+    pageOf: t.raw("pageOf"),
     prev: t("prev"),
     next: t("next"),
   };

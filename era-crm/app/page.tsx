@@ -12,7 +12,7 @@ export default async function HomePage() {
   const th = await getTranslations("homeTasks");
 
   return (
-    <div className="space-y-4 p-4">
+    <div className="space-y-4">
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
       <p className="text-[13px] text-[#7F8C8D]">{th("intro")}</p>
       <HomeTasksPanel />

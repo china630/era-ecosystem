@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import {
   FORM_FIELD_GROUP_CLASS,
   FORM_STACK_CLASS,
@@ -8,12 +9,14 @@ import {
   ModalFooter,
   ModalShell,
   MODAL_INPUT_CLASS,
+  PageHeader,
   PRIMARY_BUTTON_CLASS,
 } from "@era/satellite-kit/ui";
 
 const formId = "stock-check-form";
 
 export default function StockCheckPage() {
+  const t = useTranslations("nav");
   const [sku, setSku] = useState("");
   const [actualQty, setActualQty] = useState("");
   const [result, setResult] = useState<Record<string, unknown> | null>(null);
@@ -46,13 +49,15 @@ export default function StockCheckPage() {
   }
 
   return (
-    <main className="mx-auto max-w-lg p-4">
-      <div className="mb-4 flex items-center justify-between">
-        <h1 className="text-xl font-semibold">Stock check (M14)</h1>
-        <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={() => setModalOpen(true)}>
-          Check stock
-        </button>
-      </div>
+    <div>
+      <PageHeader
+        title={t("stockCheck")}
+        actions={
+          <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={() => setModalOpen(true)}>
+            Check stock
+          </button>
+        }
+      />
       {error && <p className="mt-4 text-red-600">{error}</p>}
       {result && (
         <pre className="mt-4 overflow-auto rounded bg-gray-100 p-3 text-sm">
@@ -95,6 +100,6 @@ export default function StockCheckPage() {
           </div>
         </form>
       </ModalShell>
-    </main>
+    </div>
   );
 }

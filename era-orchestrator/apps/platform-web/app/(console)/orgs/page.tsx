@@ -252,7 +252,7 @@ export default function SuperAdminOrgsPage() {
           }}
           labels={{
             rowsPerPage: tCommon("paginationRowsPerPage"),
-            pageOf: tCommon("paginationPageOf"),
+            pageOf: tCommon.raw("paginationPageOf"),
             prev: tCommon("paginationPrev"),
             next: tCommon("paginationNext"),
           }}

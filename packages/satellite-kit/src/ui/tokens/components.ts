@@ -19,7 +19,7 @@ import { DESIGN as SEMANTIC_DESIGN } from "./semantic";
 export const DESIGN = SEMANTIC_DESIGN;
 
 export const APP_SHELL_CLASS =
-  "min-h-screen bg-[#EBEDF0] text-[#34495E] antialiased font-[Segoe_UI,system-ui,sans-serif]";
+  "min-h-screen bg-[#EBEDF0] text-[#34495E] antialiased font-['Segoe_UI',system-ui,sans-serif]";
 
 export const PRIMARY_BUTTON_CLASS =
   "inline-flex h-8 min-h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg px-4 text-[13px] font-semibold text-white bg-[#2980B9] shadow-sm transition hover:bg-[#2471A3] focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[#2980B9] disabled:opacity-50 disabled:pointer-events-none";

@@ -26,7 +26,7 @@ export function PageHeader({
         .filter(Boolean)
         .join(" ")}
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+      <div className="flex min-h-8 flex-wrap items-start justify-between gap-x-3 gap-y-1.5">
         <div className="min-w-0">
           <h1 className="m-0 text-left text-xl font-semibold leading-tight text-[#34495E]">
             {title}
