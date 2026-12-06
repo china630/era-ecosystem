@@ -6,6 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not claim GA — fiscal/HL7 STUB; pilot open  
+2026-12-06: clinic platform-super-admin checks use the orchestrator SSO session (SEC-AUTH-04). Rollup, Gate, Pilot, and `clinic.yaml` unchanged.  
 2026-12-06: CLI-23 resolve throttle enforced (`ThrottlerGuard`). Rollup, Gate, Pilot, and `clinic.yaml` unchanged.
 
 **CLI-23 LIS v0.4.5 second-pass (2026-12-06):** Path picker/dirty + About/Audit/Port/event-log + toolbar (`UAT-APP-V0.4.5.md`). Does not change the rollup. Live Mindray LYMPH# proof still open. Gate/Pilot/edition/`clinic.yaml` untouched. Needs clinic image + agent rebuild together. `era-readiness-matrix` N/A.

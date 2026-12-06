@@ -4,6 +4,8 @@
 **Not readiness:** for sell/show/UI use [`Clinic-Product-Readiness-Matrix.md`](./Clinic-Product-Readiness-Matrix.md)  
 **Coverage facts:** [`COVERAGE_MATRIX.md`](../COVERAGE_MATRIX.md)
 
+**Closeout (2026-12-06 satellite PSA session claim):** No new Scaffold ✅. Clinic SA doors (`schedule-recalc`, `schedule-reseat`, procedure trace) use `sessionIsPlatformSuperAdmin` (orchestrator SSO session). A local allow-listed login is not SA. Staff provision of that login is `RESERVED_IDENTITY` (`staff-provision.spec.ts`). AC-CLI-OPS / AC-CLI-MD / AC-CLI-SAN stay as they were. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-06 CLI-23 resolve throttle enforced):** No new Scaffold ✅. `GET /v1/connector/resolve` now runs `ThrottlerGuard` (30/min per IP+orgCode → 429; other orgCode and other IP stay independent). Negative path covered by `connector-resolve.controller.spec.ts`. AC-CLI-LAB stays ✅ ops-only; CLI-23 stays **API**/SCREEN/External residual. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-06 CLI-23 LIS v0.4.5 second-pass):** No new Scaffold ✅. Agent deepen: `PickDirectory` + settings dirty/URL; About/Audit group/Port table/event-log caption; toolbar Tarix/Bu gün; `frames_dir_test` RawCode fix. AC-CLI-LAB stays ✅ ops-only; CLI-23 stays **API**/SCREEN/External residual (`UAT-APP-V0.4.5.md` field open). Live Mindray LYMPH#/MXD#/NEUT# value proof still open. Gate/Pilot/`clinic.yaml` untouched. Needs clinic image + agent rebuild together (verify-exe 0.4.5 OK). `era-readiness-matrix` N/A.
