@@ -1,4 +1,6 @@
 import { Module } from "@nestjs/common";
+import { APP_FILTER } from "@nestjs/core";
+import { HotelExceptionFilter } from "./filters/hotel-exception.filter";
 import { KitApiController } from "../kit-api.controller";
 import { AdminAllotmentBlocksController } from "./controllers/admin_allotment-blocks";
 import { AdminAllotmentBlocksIdController } from "./controllers/admin_allotment-blocks__id";
@@ -799,5 +801,6 @@ import { StayMobilityRoutesController } from "./controllers/stay_mobility_routes
     GuestAppRoutesController,
     StayMobilityRoutesController,
   ],
+  providers: [{ provide: APP_FILTER, useClass: HotelExceptionFilter }],
 })
 export class HotelNativeModule {}

@@ -112,7 +112,9 @@ export function scanControllerFile(filePath) {
     method: row.method,
     path: row.path,
     file: rel,
-    auth: classify(localFunctionText(source, row.chunk), row.path),
+    auth: source.includes("@UseGuards(HotelStaffGuard)")
+      ? "staff"
+      : classify(localFunctionText(source, row.chunk), row.path),
   }));
 }
 
