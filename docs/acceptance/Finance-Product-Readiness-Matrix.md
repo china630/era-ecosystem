@@ -10,6 +10,8 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
+**Closeout (2026-12-06 finance SSO client IP):** Gate ✅ / BE ✅ / UI 🟡 / Demo ❌ / Pilot [ ] / Edition `mvp` / Sell **unchanged**. No new screen. Rollup stays 🟡 (UI and Demo are worse than BE). `finance.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-01 audit-chain HARD_BLOCK ops):** Advisory-lock append + bank aggregated failure; SuperAdmin security-blocks diagnose/reseal/lift; FIN-AUD-02 API. Gate / BE ✅ / UI 🟡 / Demo ❌ / Pilot [ ] / Edition `mvp` / Sell **unchanged**. `finance.yaml` untouched. Needs finance-api(+web) image for UI path. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-01 Finance i18n runtime+packaging):** AZ static / RU·EN lazy; generated triple; parity gate. Prior same-day: AZ copy + hardcode→`t()` + EN leaves. Gate / BE ✅ / UI 🟡 / Demo ❌ / Pilot [ ] / Edition `mvp` / Sell **unchanged**. `finance.yaml` untouched. `era-readiness-matrix` N/A.

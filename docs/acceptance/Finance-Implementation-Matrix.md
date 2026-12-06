@@ -7,6 +7,8 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
+**Closeout (2026-12-06 finance SSO client IP):** `loginWithPassword` sends `x-era-client-ip` only with the service token. Negative: `control-plane.client.login-ip.spec.ts` (header absent when the token is unset). No Finance AC row — not a new Scaffold ✅. Does **not** reopen AC-FIN-CFG. Gate/Pilot/`finance.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-01 Finance i18n runtime+packaging):** AZ-first lazy RU/EN; generated az/ru/en; `i18n:parity` in build. Prior same-day: leaf parity + AZ leftovers + hardcode→`t()`. Does **not** reopen any Finance Scaffold ✅ / 🟡. Gate/Pilot/`finance.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-11-29 first-org SSO):** `provisionFromControlPlane` always uses/provisions `claims.organizationId` (unit: `provision-from-control-plane.spec.ts`). No oldest-org fallback. Does **not** reopen any Finance Scaffold ✅. Gate/Pilot/`finance.yaml` untouched. `era-readiness-matrix` N/A.

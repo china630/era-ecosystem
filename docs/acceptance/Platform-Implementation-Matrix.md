@@ -4,6 +4,8 @@
 **Not readiness:** for sell/show/UI use [`Platform-Product-Readiness-Matrix.md`](./Platform-Product-Readiness-Matrix.md)  
 **Coverage facts:** [`COVERAGE_MATRIX.md`](../COVERAGE_MATRIX.md)
 
+**Closeout (2026-12-06 trusted client IP + limiter v2):** AC-CP-AUTH stays Scaffold ✅. Deepen only: `TRUST_PROXY_HOPS` (n-th `X-Forwarded-For` from the right), kit limiter v2, known-IP skip of the global email bucket, `x-era-client-ip` only with the internal service token. Negatives: `auth-rate-limit.spec.ts` (spoofed leftmost ignored; header ignored without token; known IP not locked by the email counter). Satellite staff-login 429 is kit, not a new platform AC. **No new Scaffold ✅.** Pilot [ ] unchanged. Gate/edition/`platform.yaml` untouched. `era-readiness-matrix` N/A (no DELIVERY % / consumer API level).
+
 **Closeout (2026-12-06 folklore SSO filter):** AC-CP-CFG stays Scaffold ✅. `isComposeFolkloreSecret` treats `CHANGE_ME` with `_` or `-` in any case as folklore, so those values stay out of Sync and desired-state. A non-placeholder SSO and event token still copy through. Negative: `cp-cfg-negative.spec.ts` (omit + include). **No new Scaffold ✅.** Pilot [ ] unchanged. Gate/edition/`platform.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-11-30 Platform org shell UI unify + second-pass):** SuperAdmin `platform-web` org tabs shared chrome (`OrgTabFrame` / section / list-row); sat-label parity channels↔connections; payments ModalShell `Field`. AC-CP-PAY-METHODS / AC-CP-ACCESS / AC-CP-CHANNELS residuals **unchanged** 🟡 (UI polish only; no new negatives → not Scaffold ✅). Gate/edition/`platform.yaml` untouched. `era-readiness-matrix` N/A.
@@ -39,7 +41,7 @@
 
 | AC ID | Intent (PRD) | Scaffold | Pilot-ready | Proof | Notes / COVERAGE |
 |-------|--------------|----------|-------------|-------|------------------|
-| AC-CP-AUTH | Auth / SSO / hybrid RBAC | ✅ | [ ] | `cp-auth-negative.spec.ts`; UAT-SMOKE-RBAC § Deny | Negative: missing/invalid Bearer 401; spoofed SSO signature 401. Launch URL (CP-LAUNCH-01) still API / no UAT SHIPPED. **2026-11-29:** Finance handoff org = CP JWT UUID (finance-side deepen; orch mint unchanged) — does not reopen Scaffold |
+| AC-CP-AUTH | Auth / SSO / hybrid RBAC | ✅ | [ ] | `cp-auth-negative.spec.ts`; `auth-rate-limit.spec.ts`; UAT-SMOKE-RBAC § Deny | Negative: missing/invalid Bearer 401; spoofed SSO signature 401; spoofed leftmost `X-Forwarded-For` is not the client; `x-era-client-ip` ignored without the service token; a known login address is not blocked by the global email counter. Launch URL (CP-LAUNCH-01) still API / no UAT SHIPPED. **2026-12-06** limiter v2 deepen — does not reopen Scaffold. **2026-11-29:** Finance handoff org = CP JWT UUID (finance-side deepen; orch mint unchanged) — does not reopen Scaffold |
 | AC-CP-RBAC | Org-scoped Variant A permission matrix (CP doors) | 🟡 | [ ] | `cp-rbac-wave4.spec.ts`; UAT-SMOKE-RBAC §4; ADR cp-domain-permissions | **Out of BE rollup** (like HOT/CLI-RBAC). SCREEN until field UAT. Do not flip AC-CP-AUTH. |
 | AC-CP-BILL | Billing / entitlements / subscription | ✅ | [ ] | `cp-bill-negative.spec.ts`; `billing-toggle-tier.spec.ts`; `billing-satellite-notify.spec.ts`; `pricing-catalog-canon.spec.ts`; `entitlements.service.spec.ts`; `admin-billing.coverage.spec.ts`; kit `satellite-billing-gate.test.ts`; `module-grace.service.spec.ts`; CP-BILLING | Negative: SUBSCRIPTION_MISSING 403; foreign invoice 403; non-owner billing 403; HARD_BLOCK write 402 (orch matrix + kit satellite gate, CP-BILL-BLOCK-01); coverage date in the past 400 (CP-BILL-COVER-01). Catalog XOR 2026-09. TIER_3 does not block à-la-carte. Module-change → best-effort `syncForOrg` ([ADR](../adr/billing-module-change-satellite-sync.md)). **2026-11-03:** lifetime 7d SKU grace + late-month confirm + structured invoice dims (CP-GRACE-01 / CP-BILL-LINES-01) — deepen only; does **not** reopen Scaffold; UAT open |
 | AC-CP-MDM | MDM natural person identity | ✅ | [ ] | `cp-mdm-negative.spec.ts`; ORCH-MDM-* | Negative: missing/wrong internal service token → 401. **2026-11-10** phone polish + dedup queue are **AC-CP-MDM-DEDUP** and do not reopen this ✅ |
@@ -107,6 +109,7 @@ Do not call this table «product readiness».
 | Suite | AC |
 |-------|----|
 | `era-orchestrator/apps/api/src/auth/cp-auth-negative.spec.ts` | AC-CP-AUTH |
+| `era-orchestrator/apps/api/src/auth/auth-rate-limit.spec.ts` | AC-CP-AUTH (trusted hop; service-token IP header; known-IP bypass) |
 | `era-orchestrator/apps/api/src/billing/cp-bill-negative.spec.ts` | AC-CP-BILL |
 | `era-orchestrator/apps/api/src/billing/module-grace.service.spec.ts` | AC-CP-BILL (CP-GRACE-01 deepen; late-month / trial skip) |
 | `era-orchestrator/apps/api/src/channels/cp-channels-negative.spec.ts` | AC-CP-CHANNELS (acceptor-only; missing row; OWN self REVENUE; PARENT no self; ACCEPTOR survives; finance suspend drops PLATFORM revenue; OPS_HANDOFF wholesale→retail) |
