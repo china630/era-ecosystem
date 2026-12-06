@@ -1,0 +1,2400 @@
+{
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/admin/allotment-blocks"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/allotment-blocks"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/allotment-blocks/:id"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/admin/allotment-blocks/:id"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/allotment-blocks/:id/pickup"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/audit"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/auto-bar"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/auto-bar"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/child-matrix"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/child-matrix"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/admin/child-matrix/:id"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/admin/child-matrix/:id"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/companies"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/companies"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/contract-pricing"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/contract-pricing"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/admin/contract-pricing/:id"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/admin/contract-pricing/:id"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/contracts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/contracts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/contracts/:id"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/admin/contracts/:id"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/admin/contracts/:id/allotments"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/contracts/:id/allotments"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/contracts/:id/allotments"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/guest-dedup/dismiss"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/guest-dedup/merge"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/guest-dedup/summary"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/links"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/admin/links"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/maintenance"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/maintenance"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/ops-wipe"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/ops-wipe"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/price-seasons"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/admin/price-seasons/:id"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/pricing-components"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/pricing-components/:code/versions"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/pricing-components/:code/versions"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/pricing-policy"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/admin/pricing-policy"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/promotion-codes"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/promotion-codes"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/rate-plans/:id/sell-versions"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/rate-plans/:id/sell-versions"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/report-pack"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/admin/report-pack"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/reports/email-cron"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/roles"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/roles"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/admin/roles/:code"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/admin/roles/:code"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/roles/:code/permissions"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/admin/roles/:code/permissions"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/sanatorium-packages"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/admin/sanatorium-packages/:id"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/sanatorium-packages/sync"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/travel-agencies"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/travel-agencies"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/travel-agencies/:id/portal-invite"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/user-logins"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/users"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/users"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/admin/users/:id"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/yield-rules"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/yield-rules"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/admin/yield-rules/:id"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/admin/yield-rules/:id"
+    },
+    {
+      "method": "GET",
+      "path": "/api/agencies"
+    },
+    {
+      "method": "GET",
+      "path": "/api/agencies/:id/city-ledger-snapshot"
+    },
+    {
+      "method": "POST",
+      "path": "/api/agencies/:id/city-ledger-snapshot"
+    },
+    {
+      "method": "GET",
+      "path": "/api/agencies/:id/ledger"
+    },
+    {
+      "method": "GET",
+      "path": "/api/agencies/:id/settlement"
+    },
+    {
+      "method": "POST",
+      "path": "/api/agencies/:id/settlement"
+    },
+    {
+      "method": "GET",
+      "path": "/api/agency/ledger"
+    },
+    {
+      "method": "GET",
+      "path": "/api/agency/reservations"
+    },
+    {
+      "method": "POST",
+      "path": "/api/agency/reservations"
+    },
+    {
+      "method": "POST",
+      "path": "/api/agency/reservations/:id/attachments"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/agency-sso/exchange"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/login"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/session/refresh-permissions"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/sso/exchange"
+    },
+    {
+      "method": "GET",
+      "path": "/api/banquets"
+    },
+    {
+      "method": "POST",
+      "path": "/api/banquets"
+    },
+    {
+      "method": "GET",
+      "path": "/api/banquets/:id"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/banquets/:id"
+    },
+    {
+      "method": "GET",
+      "path": "/api/banquets/:id/day-sheet"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/banquets/:id/lines"
+    },
+    {
+      "method": "GET",
+      "path": "/api/banquets/:id/lines"
+    },
+    {
+      "method": "POST",
+      "path": "/api/banquets/:id/lines"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/banquets/:id/resources"
+    },
+    {
+      "method": "POST",
+      "path": "/api/banquets/:id/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/api/banquets/:id/settlement"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/banquets/:id/staff"
+    },
+    {
+      "method": "GET",
+      "path": "/api/banquets/:id/staff"
+    },
+    {
+      "method": "POST",
+      "path": "/api/banquets/:id/staff"
+    },
+    {
+      "method": "GET",
+      "path": "/api/banquets/calendar"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/quote"
+    },
+    {
+      "method": "GET",
+      "path": "/api/business-date"
+    },
+    {
+      "method": "GET",
+      "path": "/api/cash/shifts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/cash/shifts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/channel/availability"
+    },
+    {
+      "method": "GET",
+      "path": "/api/channel/binding"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/channel/binding"
+    },
+    {
+      "method": "GET",
+      "path": "/api/channel/errors"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/channel/errors"
+    },
+    {
+      "method": "POST",
+      "path": "/api/channel/errors"
+    },
+    {
+      "method": "GET",
+      "path": "/api/channel/health"
+    },
+    {
+      "method": "GET",
+      "path": "/api/channel/mappings"
+    },
+    {
+      "method": "POST",
+      "path": "/api/channel/mappings"
+    },
+    {
+      "method": "POST",
+      "path": "/api/channel/ota-cancel"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/channel/stop-sell"
+    },
+    {
+      "method": "GET",
+      "path": "/api/channel/stop-sell"
+    },
+    {
+      "method": "POST",
+      "path": "/api/channel/stop-sell"
+    },
+    {
+      "method": "POST",
+      "path": "/api/channel/sync/pull"
+    },
+    {
+      "method": "POST",
+      "path": "/api/channel/sync/push"
+    },
+    {
+      "method": "GET",
+      "path": "/api/clinic-program-codes"
+    },
+    {
+      "method": "GET",
+      "path": "/api/clinic/capacity"
+    },
+    {
+      "method": "GET",
+      "path": "/api/companies"
+    },
+    {
+      "method": "GET",
+      "path": "/api/companies/:id/city-ledger-snapshot"
+    },
+    {
+      "method": "POST",
+      "path": "/api/companies/:id/city-ledger-snapshot"
+    },
+    {
+      "method": "GET",
+      "path": "/api/companies/:id/ledger"
+    },
+    {
+      "method": "GET",
+      "path": "/api/companies/:id/settlement"
+    },
+    {
+      "method": "POST",
+      "path": "/api/companies/:id/settlement"
+    },
+    {
+      "method": "GET",
+      "path": "/api/concierge"
+    },
+    {
+      "method": "POST",
+      "path": "/api/concierge"
+    },
+    {
+      "method": "GET",
+      "path": "/api/counterparties/voen-preview"
+    },
+    {
+      "method": "POST",
+      "path": "/api/cron/allotment-block-cutoff"
+    },
+    {
+      "method": "POST",
+      "path": "/api/cron/auto-bar"
+    },
+    {
+      "method": "POST",
+      "path": "/api/cron/channel-ari-drain"
+    },
+    {
+      "method": "GET",
+      "path": "/api/dispatch"
+    },
+    {
+      "method": "POST",
+      "path": "/api/dispatch"
+    },
+    {
+      "method": "POST",
+      "path": "/api/distribution/agency-commission/batches"
+    },
+    {
+      "method": "POST",
+      "path": "/api/distribution/agency-commission/batches/:id/pay"
+    },
+    {
+      "method": "POST",
+      "path": "/api/distribution/agency-commission/batches/:id/submit"
+    },
+    {
+      "method": "GET",
+      "path": "/api/distribution/agency-commission/forecast"
+    },
+    {
+      "method": "GET",
+      "path": "/api/distribution/agency-commission/lines"
+    },
+    {
+      "method": "POST",
+      "path": "/api/distribution/agency-commission/lines"
+    },
+    {
+      "method": "POST",
+      "path": "/api/distribution/agency-commission/lines/:id/dispute"
+    },
+    {
+      "method": "POST",
+      "path": "/api/distribution/agency-commission/lines/:id/hold"
+    },
+    {
+      "method": "POST",
+      "path": "/api/distribution/agency-commission/rebuild"
+    },
+    {
+      "method": "GET",
+      "path": "/api/distribution/agency-commission/summary"
+    },
+    {
+      "method": "GET",
+      "path": "/api/duty-schedules/:dept/axes"
+    },
+    {
+      "method": "POST",
+      "path": "/api/duty-schedules/:dept/axes"
+    },
+    {
+      "method": "GET",
+      "path": "/api/duty-schedules/:dept/binding"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/duty-schedules/:dept/binding"
+    },
+    {
+      "method": "GET",
+      "path": "/api/duty-schedules/:dept/personnel"
+    },
+    {
+      "method": "GET",
+      "path": "/api/duty-schedules/:dept/week"
+    },
+    {
+      "method": "POST",
+      "path": "/api/duty-schedules/:dept/week"
+    },
+    {
+      "method": "GET",
+      "path": "/api/duty-schedules/catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/executive/dashboard"
+    },
+    {
+      "method": "GET",
+      "path": "/api/executive/forecast"
+    },
+    {
+      "method": "GET",
+      "path": "/api/executive/unit-economics"
+    },
+    {
+      "method": "GET",
+      "path": "/api/fiscal/devices"
+    },
+    {
+      "method": "GET",
+      "path": "/api/fleet/vehicles"
+    },
+    {
+      "method": "POST",
+      "path": "/api/fleet/vehicles"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/fleet/vehicles/:id"
+    },
+    {
+      "method": "GET",
+      "path": "/api/fo/agency-inbox"
+    },
+    {
+      "method": "POST",
+      "path": "/api/fo/agency-inbox"
+    },
+    {
+      "method": "POST",
+      "path": "/api/fo/quick-profile"
+    },
+    {
+      "method": "GET",
+      "path": "/api/fo/room-type-availability"
+    },
+    {
+      "method": "GET",
+      "path": "/api/fo/sellable"
+    },
+    {
+      "method": "GET",
+      "path": "/api/fo/sellable-packages"
+    },
+    {
+      "method": "GET",
+      "path": "/api/fo/share-rooming-queue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/fo/share-rooming-suggestions"
+    },
+    {
+      "method": "GET",
+      "path": "/api/fo/status-dashboard"
+    },
+    {
+      "method": "GET",
+      "path": "/api/folios"
+    },
+    {
+      "method": "POST",
+      "path": "/api/folios"
+    },
+    {
+      "method": "POST",
+      "path": "/api/folios/:id/close"
+    },
+    {
+      "method": "POST",
+      "path": "/api/folios/:id/issue-invoice"
+    },
+    {
+      "method": "POST",
+      "path": "/api/folios/:id/retry-cl-invoice"
+    },
+    {
+      "method": "POST",
+      "path": "/api/folios/category-refund"
+    },
+    {
+      "method": "POST",
+      "path": "/api/folios/charges/:chargeId/adjust"
+    },
+    {
+      "method": "POST",
+      "path": "/api/folios/charges/:chargeId/pay"
+    },
+    {
+      "method": "POST",
+      "path": "/api/folios/charges/:chargeId/transfer"
+    },
+    {
+      "method": "POST",
+      "path": "/api/folios/charges/:chargeId/void"
+    },
+    {
+      "method": "POST",
+      "path": "/api/folios/deposits/transfer"
+    },
+    {
+      "method": "GET",
+      "path": "/api/folios/pay-targets"
+    },
+    {
+      "method": "POST",
+      "path": "/api/folios/payments/:id/refund"
+    },
+    {
+      "method": "POST",
+      "path": "/api/folios/payments/:id/transfer"
+    },
+    {
+      "method": "POST",
+      "path": "/api/folios/payments/:id/void"
+    },
+    {
+      "method": "GET",
+      "path": "/api/folios/settle"
+    },
+    {
+      "method": "POST",
+      "path": "/api/folios/settle"
+    },
+    {
+      "method": "GET",
+      "path": "/api/front-cash/desk"
+    },
+    {
+      "method": "POST",
+      "path": "/api/front-cash/desk"
+    },
+    {
+      "method": "GET",
+      "path": "/api/front-cash/folio-balances"
+    },
+    {
+      "method": "GET",
+      "path": "/api/front-cash/folio-journal"
+    },
+    {
+      "method": "GET",
+      "path": "/api/front-cash/guest-debt"
+    },
+    {
+      "method": "POST",
+      "path": "/api/front-cash/guest-debt/:id/pay"
+    },
+    {
+      "method": "GET",
+      "path": "/api/front-cash/journal"
+    },
+    {
+      "method": "GET",
+      "path": "/api/front-cash/transactions"
+    },
+    {
+      "method": "GET",
+      "path": "/api/front-cash/unsettled-departures"
+    },
+    {
+      "method": "GET",
+      "path": "/api/fx-preview"
+    },
+    {
+      "method": "POST",
+      "path": "/api/guest-app/auth/confirmation"
+    },
+    {
+      "method": "POST",
+      "path": "/api/guest-app/auth/phone/start"
+    },
+    {
+      "method": "POST",
+      "path": "/api/guest-app/auth/phone/verify"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guest-app/board"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guest-app/booking-requests"
+    },
+    {
+      "method": "POST",
+      "path": "/api/guest-app/booking-requests"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guest-app/care/episodes"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guest-app/care/results"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guest-app/care/timetable"
+    },
+    {
+      "method": "POST",
+      "path": "/api/guest-app/exchange"
+    },
+    {
+      "method": "POST",
+      "path": "/api/guest-app/family-grants"
+    },
+    {
+      "method": "POST",
+      "path": "/api/guest-app/family-grants/:id/revoke"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guest-app/folio"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guest-app/laundry"
+    },
+    {
+      "method": "POST",
+      "path": "/api/guest-app/laundry"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guest-app/messages"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/guest-app/messages/:id/read"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guest-app/orders"
+    },
+    {
+      "method": "POST",
+      "path": "/api/guest-app/orders"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/guest-app/questionnaire"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guest-app/reservations/:reservationId/family-grants"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guest-app/reservations/:reservationId/orders"
+    },
+    {
+      "method": "POST",
+      "path": "/api/guest-app/reservations/:reservationId/pax/:paxId/link"
+    },
+    {
+      "method": "POST",
+      "path": "/api/guest-app/reservations/:reservationId/pax/:paxId/messages"
+    },
+    {
+      "method": "POST",
+      "path": "/api/guest-app/reservations/:reservationId/pax/:paxId/unlink"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guest-app/reservations/:reservationId/questionnaire"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guest-app/staff/booking-requests"
+    },
+    {
+      "method": "POST",
+      "path": "/api/guest-app/staff/booking-requests/:id/answer"
+    },
+    {
+      "method": "POST",
+      "path": "/api/guest-app/staff/family-grants/:id/confirm"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/guest-app/staff/orders/:id"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guest-app/tours"
+    },
+    {
+      "method": "POST",
+      "path": "/api/guest-app/tours"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guest-app/transfers"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guest-app/trip"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guests"
+    },
+    {
+      "method": "POST",
+      "path": "/api/guests"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guests/:id/accompanying"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guests/:id/addresses"
+    },
+    {
+      "method": "POST",
+      "path": "/api/guests/:id/addresses"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/guests/:id/allergens"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guests/:id/allergens"
+    },
+    {
+      "method": "POST",
+      "path": "/api/guests/:id/allergens"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guests/:id/archive"
+    },
+    {
+      "method": "POST",
+      "path": "/api/guests/:id/archive"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guests/:id/booker-history"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guests/:id/comments"
+    },
+    {
+      "method": "POST",
+      "path": "/api/guests/:id/comments"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guests/:id/communications"
+    },
+    {
+      "method": "POST",
+      "path": "/api/guests/:id/communications"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guests/:id/contact-logs"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guests/:id/contacts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/guests/:id/contacts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guests/:id/crm-badges"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guests/:id/crm-extension"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/guests/:id/crm-extension"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guests/:id/documents"
+    },
+    {
+      "method": "POST",
+      "path": "/api/guests/:id/documents"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/guests/:id/family"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guests/:id/family"
+    },
+    {
+      "method": "POST",
+      "path": "/api/guests/:id/family"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guests/:id/favorites"
+    },
+    {
+      "method": "POST",
+      "path": "/api/guests/:id/favorites"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guests/:id/full"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/guests/:id/full"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guests/:id/incidents"
+    },
+    {
+      "method": "POST",
+      "path": "/api/guests/:id/incidents"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guests/:id/loyalty"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/guests/:id/loyalty"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guests/:id/loyalty-cards"
+    },
+    {
+      "method": "POST",
+      "path": "/api/guests/:id/loyalty-cards"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guests/:id/loyalty/points"
+    },
+    {
+      "method": "POST",
+      "path": "/api/guests/:id/loyalty/points"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guests/:id/notes"
+    },
+    {
+      "method": "POST",
+      "path": "/api/guests/:id/notes"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/guests/:id/preferences"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guests/:id/preferences"
+    },
+    {
+      "method": "POST",
+      "path": "/api/guests/:id/preferences"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guests/:id/reclaims"
+    },
+    {
+      "method": "POST",
+      "path": "/api/guests/:id/reclaims"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guests/:id/reservation-analytics"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guests/:id/special-dates"
+    },
+    {
+      "method": "POST",
+      "path": "/api/guests/:id/special-dates"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guests/:id/special-notes"
+    },
+    {
+      "method": "POST",
+      "path": "/api/guests/:id/special-notes"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guests/:id/stats"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guests/:id/surveys"
+    },
+    {
+      "method": "POST",
+      "path": "/api/guests/:id/surveys"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/guests/:id/tags"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guests/:id/tags"
+    },
+    {
+      "method": "POST",
+      "path": "/api/guests/:id/tags"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guests/:id/tasks"
+    },
+    {
+      "method": "POST",
+      "path": "/api/guests/:id/tasks"
+    },
+    {
+      "method": "GET",
+      "path": "/api/guests/:id/time-shares"
+    },
+    {
+      "method": "POST",
+      "path": "/api/guests/:id/time-shares"
+    },
+    {
+      "method": "POST",
+      "path": "/api/guests/mrz-match"
+    },
+    {
+      "method": "GET",
+      "path": "/api/health"
+    },
+    {
+      "method": "GET",
+      "path": "/api/hotel/integration-settings"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/hotel/integration-settings"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/hotel/integration-settings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/hotel/profile"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/hotel/profile"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/hotel/profile/logo"
+    },
+    {
+      "method": "GET",
+      "path": "/api/hotel/profile/logo"
+    },
+    {
+      "method": "POST",
+      "path": "/api/hotel/profile/logo"
+    },
+    {
+      "method": "GET",
+      "path": "/api/housekeeping/closed-rooms"
+    },
+    {
+      "method": "POST",
+      "path": "/api/housekeeping/closed-rooms/:id/return"
+    },
+    {
+      "method": "POST",
+      "path": "/api/housekeeping/condition"
+    },
+    {
+      "method": "GET",
+      "path": "/api/housekeeping/consumption"
+    },
+    {
+      "method": "POST",
+      "path": "/api/housekeeping/consumption"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/housekeeping/consumption/:id"
+    },
+    {
+      "method": "POST",
+      "path": "/api/housekeeping/consumption/:id/reverse"
+    },
+    {
+      "method": "GET",
+      "path": "/api/housekeeping/discrepancy"
+    },
+    {
+      "method": "POST",
+      "path": "/api/housekeeping/discrepancy"
+    },
+    {
+      "method": "GET",
+      "path": "/api/housekeeping/eg"
+    },
+    {
+      "method": "POST",
+      "path": "/api/housekeeping/eg"
+    },
+    {
+      "method": "GET",
+      "path": "/api/housekeeping/finance-products"
+    },
+    {
+      "method": "GET",
+      "path": "/api/housekeeping/forecast"
+    },
+    {
+      "method": "GET",
+      "path": "/api/housekeeping/laundry"
+    },
+    {
+      "method": "POST",
+      "path": "/api/housekeeping/laundry"
+    },
+    {
+      "method": "GET",
+      "path": "/api/housekeeping/laundry/catalog"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/housekeeping/laundry/catalog"
+    },
+    {
+      "method": "POST",
+      "path": "/api/housekeeping/laundry/catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/housekeeping/lost-found"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/housekeeping/lost-found"
+    },
+    {
+      "method": "POST",
+      "path": "/api/housekeeping/lost-found"
+    },
+    {
+      "method": "GET",
+      "path": "/api/housekeeping/maids"
+    },
+    {
+      "method": "POST",
+      "path": "/api/housekeeping/maids"
+    },
+    {
+      "method": "GET",
+      "path": "/api/housekeeping/minibar"
+    },
+    {
+      "method": "POST",
+      "path": "/api/housekeeping/minibar"
+    },
+    {
+      "method": "POST",
+      "path": "/api/housekeeping/needed-by"
+    },
+    {
+      "method": "POST",
+      "path": "/api/housekeeping/nsr"
+    },
+    {
+      "method": "POST",
+      "path": "/api/housekeeping/outcome"
+    },
+    {
+      "method": "GET",
+      "path": "/api/housekeeping/personnel"
+    },
+    {
+      "method": "GET",
+      "path": "/api/housekeeping/policy"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/housekeeping/policy"
+    },
+    {
+      "method": "GET",
+      "path": "/api/housekeeping/roster"
+    },
+    {
+      "method": "POST",
+      "path": "/api/housekeeping/roster"
+    },
+    {
+      "method": "GET",
+      "path": "/api/housekeeping/rotation"
+    },
+    {
+      "method": "POST",
+      "path": "/api/housekeeping/rotation"
+    },
+    {
+      "method": "GET",
+      "path": "/api/housekeeping/sheet"
+    },
+    {
+      "method": "POST",
+      "path": "/api/housekeeping/stay-linen"
+    },
+    {
+      "method": "GET",
+      "path": "/api/housekeeping/tasks"
+    },
+    {
+      "method": "POST",
+      "path": "/api/housekeeping/tasks"
+    },
+    {
+      "method": "GET",
+      "path": "/api/import"
+    },
+    {
+      "method": "POST",
+      "path": "/api/import/:entity"
+    },
+    {
+      "method": "POST",
+      "path": "/api/integration/erp/inbound"
+    },
+    {
+      "method": "POST",
+      "path": "/api/integration/erp/simulate"
+    },
+    {
+      "method": "POST",
+      "path": "/api/integration/gl-status"
+    },
+    {
+      "method": "POST",
+      "path": "/api/integration/master-data-sync"
+    },
+    {
+      "method": "POST",
+      "path": "/api/integration/mock-licensing"
+    },
+    {
+      "method": "POST",
+      "path": "/api/integration/mock-receiver"
+    },
+    {
+      "method": "GET",
+      "path": "/api/integration/outbound-log"
+    },
+    {
+      "method": "POST",
+      "path": "/api/integration/retry"
+    },
+    {
+      "method": "POST",
+      "path": "/api/integration/staff-provision"
+    },
+    {
+      "method": "POST",
+      "path": "/api/integrations/channex/webhook"
+    },
+    {
+      "method": "POST",
+      "path": "/api/integrations/door-lock/unlock"
+    },
+    {
+      "method": "POST",
+      "path": "/api/integrations/elektraweb-bridge"
+    },
+    {
+      "method": "GET",
+      "path": "/api/integrations/elektraweb-bridge/health"
+    },
+    {
+      "method": "POST",
+      "path": "/api/integrations/elektraweb-bridge/login"
+    },
+    {
+      "method": "GET",
+      "path": "/api/integrations/elektraweb-bridge/outbox"
+    },
+    {
+      "method": "POST",
+      "path": "/api/integrations/elektraweb-bridge/outbox"
+    },
+    {
+      "method": "POST",
+      "path": "/api/integrations/elektraweb-bridge/outbox/:id/ack"
+    },
+    {
+      "method": "POST",
+      "path": "/api/integrations/minibar-sensor"
+    },
+    {
+      "method": "POST",
+      "path": "/api/integrations/ota/:channel"
+    },
+    {
+      "method": "POST",
+      "path": "/api/internal/v1/agency-commission/commission-offset-applied"
+    },
+    {
+      "method": "POST",
+      "path": "/api/internal/v1/agency-commission/commission-paid"
+    },
+    {
+      "method": "POST",
+      "path": "/api/internal/v1/city-ledger/payment-applied"
+    },
+    {
+      "method": "POST",
+      "path": "/api/internal/v1/consumption"
+    },
+    {
+      "method": "POST",
+      "path": "/api/internal/v1/folio-charges/received"
+    },
+    {
+      "method": "GET",
+      "path": "/api/internal/v1/guests/by-identity"
+    },
+    {
+      "method": "GET",
+      "path": "/api/internal/v1/organization/bind"
+    },
+    {
+      "method": "POST",
+      "path": "/api/internal/v1/organization/bind"
+    },
+    {
+      "method": "POST",
+      "path": "/api/internal/v1/placement/export-slice"
+    },
+    {
+      "method": "POST",
+      "path": "/api/internal/v1/placement/import-slice"
+    },
+    {
+      "method": "GET",
+      "path": "/api/internal/v1/placement/preflight"
+    },
+    {
+      "method": "POST",
+      "path": "/api/internal/v1/placement/preflight"
+    },
+    {
+      "method": "POST",
+      "path": "/api/internal/v1/reservations/checked-out"
+    },
+    {
+      "method": "POST",
+      "path": "/api/internal/v1/reservations/clinic-sync"
+    },
+    {
+      "method": "GET",
+      "path": "/api/internal/v1/revenue-codes"
+    },
+    {
+      "method": "GET",
+      "path": "/api/internal/v1/runtime-config"
+    },
+    {
+      "method": "POST",
+      "path": "/api/internal/v1/runtime-config"
+    },
+    {
+      "method": "GET",
+      "path": "/api/internal/v1/stays/by-external-ref"
+    },
+    {
+      "method": "GET",
+      "path": "/api/internal/v1/workforce/roles"
+    },
+    {
+      "method": "POST",
+      "path": "/api/locale"
+    },
+    {
+      "method": "GET",
+      "path": "/api/loyalty/balance"
+    },
+    {
+      "method": "GET",
+      "path": "/api/master/bar-rates"
+    },
+    {
+      "method": "POST",
+      "path": "/api/master/bar-rates"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/master/bar-rates/:id"
+    },
+    {
+      "method": "GET",
+      "path": "/api/master/bed-types"
+    },
+    {
+      "method": "POST",
+      "path": "/api/master/bed-types"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/master/bed-types/:id"
+    },
+    {
+      "method": "GET",
+      "path": "/api/master/booking-sources"
+    },
+    {
+      "method": "GET",
+      "path": "/api/master/departments"
+    },
+    {
+      "method": "POST",
+      "path": "/api/master/departments"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/master/departments/:id"
+    },
+    {
+      "method": "GET",
+      "path": "/api/master/inventory-caps"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/master/inventory-caps"
+    },
+    {
+      "method": "GET",
+      "path": "/api/master/lookups"
+    },
+    {
+      "method": "POST",
+      "path": "/api/master/lookups"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/master/lookups/:id"
+    },
+    {
+      "method": "GET",
+      "path": "/api/master/meal-plans"
+    },
+    {
+      "method": "GET",
+      "path": "/api/master/rate-plans"
+    },
+    {
+      "method": "POST",
+      "path": "/api/master/rate-plans"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/master/rate-plans/:id"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/master/rate-plans/:id"
+    },
+    {
+      "method": "GET",
+      "path": "/api/master/revenue-codes"
+    },
+    {
+      "method": "POST",
+      "path": "/api/master/revenue-codes"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/master/revenue-codes/:id"
+    },
+    {
+      "method": "GET",
+      "path": "/api/master/revenue-gl-mappings"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/master/revenue-gl-mappings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/master/room-types"
+    },
+    {
+      "method": "POST",
+      "path": "/api/master/room-types"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/master/room-types/:id"
+    },
+    {
+      "method": "GET",
+      "path": "/api/master/room-views"
+    },
+    {
+      "method": "POST",
+      "path": "/api/master/room-views"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/master/room-views/:id"
+    },
+    {
+      "method": "POST",
+      "path": "/api/mdm/person-lookup"
+    },
+    {
+      "method": "POST",
+      "path": "/api/mdm/person-merge"
+    },
+    {
+      "method": "GET",
+      "path": "/api/mdm/person-ops-profile"
+    },
+    {
+      "method": "GET",
+      "path": "/api/medical/alerts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/medical/alerts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/medical/orders"
+    },
+    {
+      "method": "GET",
+      "path": "/api/migration/:id/submit"
+    },
+    {
+      "method": "POST",
+      "path": "/api/migration/:id/submit"
+    },
+    {
+      "method": "GET",
+      "path": "/api/migration/registrations"
+    },
+    {
+      "method": "POST",
+      "path": "/api/migration/registrations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/migration/registrations/:id/prefill"
+    },
+    {
+      "method": "GET",
+      "path": "/api/night-audit/eod-reports"
+    },
+    {
+      "method": "GET",
+      "path": "/api/night-audit/preview"
+    },
+    {
+      "method": "GET",
+      "path": "/api/night-audit/reservation-updates"
+    },
+    {
+      "method": "POST",
+      "path": "/api/night-audit/run"
+    },
+    {
+      "method": "GET",
+      "path": "/api/night-audit/runs"
+    },
+    {
+      "method": "GET",
+      "path": "/api/night-audit/status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/night-audit/year-end"
+    },
+    {
+      "method": "POST",
+      "path": "/api/night-audit/year-end"
+    },
+    {
+      "method": "GET",
+      "path": "/api/notifications"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/notifications/:id/read"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/notifications/read-all"
+    },
+    {
+      "method": "GET",
+      "path": "/api/notifications/unread-count"
+    },
+    {
+      "method": "GET",
+      "path": "/api/payment-methods"
+    },
+    {
+      "method": "GET",
+      "path": "/api/platform/billing-snapshot"
+    },
+    {
+      "method": "GET",
+      "path": "/api/platform/billing-status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/pms/buffet-guest-nights"
+    },
+    {
+      "method": "GET",
+      "path": "/api/pms/guest-entitlements"
+    },
+    {
+      "method": "GET",
+      "path": "/api/pms/in-house"
+    },
+    {
+      "method": "GET",
+      "path": "/api/pms/pos-shift-status"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/pms/pos-shift-status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/pms/reservations/:reservationId/folio-summary"
+    },
+    {
+      "method": "GET",
+      "path": "/api/pms/room-charges"
+    },
+    {
+      "method": "GET",
+      "path": "/api/pos/reservations"
+    },
+    {
+      "method": "POST",
+      "path": "/api/pos/reservations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/pos/resources"
+    },
+    {
+      "method": "POST",
+      "path": "/api/pos/resources"
+    },
+    {
+      "method": "POST",
+      "path": "/api/pos/room-charge"
+    },
+    {
+      "method": "GET",
+      "path": "/api/procedures"
+    },
+    {
+      "method": "POST",
+      "path": "/api/procedures/appointments"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/procedures/appointments/:id"
+    },
+    {
+      "method": "GET",
+      "path": "/api/public/booking/rates"
+    },
+    {
+      "method": "GET",
+      "path": "/api/public/platform-links"
+    },
+    {
+      "method": "GET",
+      "path": "/api/public/v1/availability"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/public/v1/availability"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/public/v1/bookings"
+    },
+    {
+      "method": "POST",
+      "path": "/api/public/v1/bookings"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/public/v1/holds"
+    },
+    {
+      "method": "POST",
+      "path": "/api/public/v1/holds"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reports/:slug"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reports/:slug/layout"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reports/:slug/pdf"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reports/:slug/xlsx"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reports/agency-cl-summary"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reports/agency-profitability"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reports/booking-sources"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reports/cancellations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reports/event-profitability"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reports/guest-demographics"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reports/inhouse-daily"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reports/invoices"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/reports/invoices/:id"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reports/night-audit-runs"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reports/occupancy"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reports/pack"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reports/pack/download"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reports/payment-voids"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reports/reconciliation"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reports/reservation-notes"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reports/reservation-times"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reports/reservations-grid"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reports/room-changes"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reports/room-changes"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservation-groups"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservation-groups"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservation-groups/:id"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/reservation-groups/:id"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservation-groups/:id"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/reservation-groups/assign"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservation-groups/book"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/reservations/:id"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/add-room"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/amendments"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/amendments/preview"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/assign"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations/:id/attachments"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/attachments"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/reservations/:id/cancel"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations/:id/card-authorizations"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/reservations/:id/card-authorizations"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/card-authorizations"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/check-in"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/check-out"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations/:id/clinic-checkout"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations/:id/deposit-targets"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations/:id/deposits"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/deposits"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/deposits/apply"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/deposits/settle"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations/:id/early-checkout-preview"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations/:id/early-late-fees"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/extras"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations/:id/folio-routing"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/reservations/:id/folio-routing"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations/:id/full"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/reservations/:id/full"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations/:id/guest-overlaps"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations/:id/journal"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/reservations/:id/lock"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations/:id/missed-nights"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/missed-nights"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations/:id/packages"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/packages"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/pax/:paxId/clinic-admit"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/pax/:paxId/depart"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/pax/:paxId/move"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations/:id/payment-cards"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/payment-cards"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/pricing/charge-all"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/pricing/post-night"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/pricing/recalc"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/pricing/spread"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/relocate"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/restore"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations/:id/room-changes"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/reservations/:id/schedule"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/stay-split"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/swap-room"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations/:id/tasks"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/tasks"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/undo-checkout"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations/arrivals"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations/guest-overlaps"
+    },
+    {
+      "method": "GET",
+      "path": "/api/room-plan"
+    },
+    {
+      "method": "GET",
+      "path": "/api/room-service/qr"
+    },
+    {
+      "method": "GET",
+      "path": "/api/rooms"
+    },
+    {
+      "method": "POST",
+      "path": "/api/rooms"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/rooms/:id"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/rooms/:id/status"
+    },
+    {
+      "method": "POST",
+      "path": "/api/service/guest-request"
+    },
+    {
+      "method": "GET",
+      "path": "/api/service/recurring"
+    },
+    {
+      "method": "POST",
+      "path": "/api/service/recurring"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/service/recurring"
+    },
+    {
+      "method": "GET",
+      "path": "/api/service/requests"
+    },
+    {
+      "method": "POST",
+      "path": "/api/service/requests"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/service/requests/:id"
+    },
+    {
+      "method": "GET",
+      "path": "/api/settlement/pending"
+    },
+    {
+      "method": "POST",
+      "path": "/api/settlement/pending"
+    },
+    {
+      "method": "POST",
+      "path": "/api/settlement/pending/:id/closed-actions"
+    },
+    {
+      "method": "POST",
+      "path": "/api/settlement/pending/:id/pay"
+    },
+    {
+      "method": "POST",
+      "path": "/api/settlement/pending/:id/void"
+    },
+    {
+      "method": "POST",
+      "path": "/api/settlement/pending/basket/pay"
+    },
+    {
+      "method": "GET",
+      "path": "/api/settlement/pending/summary"
+    },
+    {
+      "method": "GET",
+      "path": "/api/spa/places"
+    },
+    {
+      "method": "POST",
+      "path": "/api/spa/places"
+    },
+    {
+      "method": "POST",
+      "path": "/api/spa/slots"
+    },
+    {
+      "method": "POST",
+      "path": "/api/stock/movements"
+    },
+    {
+      "method": "GET",
+      "path": "/api/stock/products"
+    },
+    {
+      "method": "POST",
+      "path": "/api/stock/products"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/stock/products/:id"
+    },
+    {
+      "method": "GET",
+      "path": "/api/stock/warehouses"
+    },
+    {
+      "method": "POST",
+      "path": "/api/stock/warehouses"
+    },
+    {
+      "method": "POST",
+      "path": "/api/tourism/:id/retry"
+    },
+    {
+      "method": "GET",
+      "path": "/api/tourism/failed"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/tours/bookings/:id"
+    },
+    {
+      "method": "POST",
+      "path": "/api/tours/bookings/:id/board"
+    },
+    {
+      "method": "POST",
+      "path": "/api/tours/bookings/:id/pay"
+    },
+    {
+      "method": "GET",
+      "path": "/api/tours/departures"
+    },
+    {
+      "method": "POST",
+      "path": "/api/tours/departures"
+    },
+    {
+      "method": "GET",
+      "path": "/api/tours/departures/:id"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/tours/departures/:id"
+    },
+    {
+      "method": "POST",
+      "path": "/api/tours/departures/:id/bookings"
+    },
+    {
+      "method": "POST",
+      "path": "/api/tours/departures/:id/close-boarding"
+    },
+    {
+      "method": "GET",
+      "path": "/api/tours/departures/:id/manifest"
+    },
+    {
+      "method": "GET",
+      "path": "/api/tours/in-house"
+    },
+    {
+      "method": "GET",
+      "path": "/api/tours/policy"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/tours/policy"
+    },
+    {
+      "method": "GET",
+      "path": "/api/tours/templates"
+    },
+    {
+      "method": "POST",
+      "path": "/api/tours/templates"
+    },
+    {
+      "method": "GET",
+      "path": "/api/transfers"
+    },
+    {
+      "method": "POST",
+      "path": "/api/transfers"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/transfers/:id"
+    },
+    {
+      "method": "POST",
+      "path": "/api/transfers/stay-apply"
+    },
+    {
+      "method": "GET",
+      "path": "/api/transfers/stay-open"
+    },
+    {
+      "method": "POST",
+      "path": "/api/transfers/stay-preview"
+    }
+  ]
+}

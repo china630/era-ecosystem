@@ -1,9 +1,8 @@
-import type { Response } from "express";
+import type { Request, Response } from "express";
 import { HttpException } from "@nestjs/common";
 import {
   SatelliteStaffSessionGuard,
   SATELLITE_STAFF_SESSION,
-  type SatelliteNestRequest,
 } from "@era/satellite-kit/nest";
 import { describeRouteError } from "@/lib/api-utils";
 import {
@@ -13,10 +12,8 @@ import {
 } from "@/lib/auth/session";
 import { runWithSatelliteTenant, agencyAuthCookieName, getBearerOrCookieToken } from "@era/satellite-kit";
 
-type StaffRequest = SatelliteNestRequest & {
-  originalUrl?: string;
-  params?: Record<string, string>;
-  body?: unknown;
+/** Express Request plus the session the staff guard writes. Params stay the Express dictionary. */
+type StaffRequest = Request & {
   [SATELLITE_STAFF_SESSION]?: {
     session: { organizationId: string };
     user: HotelSessionUser;

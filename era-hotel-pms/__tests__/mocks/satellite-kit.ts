@@ -110,6 +110,94 @@ export function normalizePersonPhone(input: { raw: string; nationalityIso?: stri
   return { status: "unchanged" as const, display: raw, e164: null, reasonKey: "unchanged" };
 }
 
+/** Safety-net double: missing or wrong service token is a 401, never an open gate. */
+export function assertEnvServiceToken(): { ok: false; status: 401; error: string } {
+  return { ok: false, status: 401, error: "Service token rejected" };
+}
+
+export function agencyAuthCookieName(): string {
+  return "era_agency_session";
+}
+
+export function getBearerOrCookieToken(): string | undefined {
+  return undefined;
+}
+
+export function satelliteRuntimeConfig(): { deploymentTopology: string } {
+  return { deploymentTopology: "DEDICATED" };
+}
+
+export async function runCronForEachTenant(): Promise<{ ok: false; status: 401; reason: string }> {
+  return { ok: false, status: 401, reason: "unauthorized" };
+}
+
+export function resolveSatelliteOrganizationId(): { organizationId: string; source: "fallback" } {
+  return { organizationId: "", source: "fallback" };
+}
+
+export function resolveSatelliteEventServiceToken(): string {
+  return "";
+}
+
+export function isFolkloreS2sToken(): boolean {
+  return false;
+}
+
+export async function readSatelliteStaffSession(): Promise<null> {
+  return null;
+}
+
+export async function authenticateIndustryStaffLogin(): Promise<{
+  ok: false;
+  status: 401;
+  error: string;
+}> {
+  return { ok: false, status: 401, error: "Invalid credentials" };
+}
+
+export class SatelliteOrganizationUnboundError extends Error {
+  constructor(message = "Satellite organizationId is not bound") {
+    super(message);
+    this.name = "SatelliteOrganizationUnboundError";
+  }
+}
+
+export class CronOrganizationListError extends Error {
+  readonly reason: string;
+  constructor(reason: string, message = reason) {
+    super(message);
+    this.reason = reason;
+    this.name = "CronOrganizationListError";
+  }
+}
+
+/** Pool registry is unavailable in the DB-free safety net, same as an unbound process. */
+export async function listCronOrganizationIds(): Promise<string[]> {
+  throw new SatelliteOrganizationUnboundError();
+}
+
+export function expressKitHeaders(req: { get?: (name: string) => string | undefined }) {
+  return { get: (name: string) => req.get?.(name) ?? null };
+}
+
+export function createRuntimeConfigHandlers() {
+  return {
+    readFrom: async () => ({ status: 401, body: { error: "Unauthorized" } }),
+    writeFrom: async () => ({ status: 401, body: { error: "Unauthorized" } }),
+  };
+}
+
+export function createOrganizationBindHandlers() {
+  return {
+    readFrom: async () => ({ status: 401, body: { error: "Unauthorized" } }),
+    writeFrom: async () => ({ status: 401, body: { error: "Unauthorized" } }),
+  };
+}
+
+export function readPlatformLinks() {
+  return { status: 200, body: { links: [] } };
+}
+
 export function personPhoneDedupDigits(raw: string) {
   return String(raw ?? "").replace(/\D/g, "");
 }

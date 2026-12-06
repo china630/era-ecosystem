@@ -5,8 +5,8 @@
   "description": "Standalone hotel PMS satellite — Nafta / ERA integration",
   "scripts": {
     "dev": "next dev -p 3201",
-    "nest:guests": "tsx --tsconfig tsconfig.nest.json nest/main.ts",
-    "nest:guests:compare": "node scripts/compare-guest-nest.mjs",
+    "nest": "tsx --tsconfig tsconfig.nest.json nest/main.ts",
+    "typecheck:nest": "node scripts/typecheck-nest.mjs",
     "build": "npm run verify:i18n && prisma generate && next build",
     "start": "next start -p 3201",
     "lint": "next lint",
@@ -63,7 +63,9 @@
     "zod": "^3.25.36"
   },
   "devDependencies": {
+    "@nestjs/testing": "^11.2.12",
     "@playwright/test": "^1.52.0",
+    "@types/express": "^5.0.6",
     "@types/jest": "^29.5.14",
     "@types/node": "^22.15.21",
     "@types/pdfkit": "^0.17.6",

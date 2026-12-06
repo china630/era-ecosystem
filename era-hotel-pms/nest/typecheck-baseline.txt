@@ -1,0 +1,335 @@
+TS18048 nest/native/controllers/integration_erp_inbound.ts 'request.headers.get' is possibly 'undefined'.
+TS18048 nest/native/controllers/integration_erp_inbound.ts 'request.headers.get' is possibly 'undefined'.
+TS2304 nest/native/controllers/auth_login.ts Cannot find name 'describeLoginHostBinding'.
+TS2322 nest/native/controllers/admin_allotment-blocks__id_pickup.ts Type 'string | string[]' is not assignable to type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2322 nest/native/controllers/admin_contracts__id_allotments.ts Type 'string | string[]' is not assignable to type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2322 nest/native/controllers/admin_pricing-components__code_versions.ts Type 'string | string[]' is not assignable to type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2322 nest/native/controllers/admin_rate-plans__id_sell-versions.ts Type 'string | string[]' is not assignable to type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2322 nest/native/controllers/agency_reservations__id_attachments.ts Type 'string | string[]' is not assignable to type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2322 nest/native/controllers/banquets__id_lines.ts Type 'string | string[]' is not assignable to type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2322 nest/native/controllers/banquets__id_resources.ts Type 'string | string[]' is not assignable to type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2322 nest/native/controllers/banquets__id_staff.ts Type 'string | string[]' is not assignable to type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2322 nest/native/controllers/folios_charges__chargeId_adjust.ts Type 'string | string[]' is not assignable to type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2322 nest/native/controllers/folios_charges__chargeId_transfer.ts Type 'string | string[]' is not assignable to type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2322 nest/native/controllers/folios_payments__id_refund.ts Type 'string | string[]' is not assignable to type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2322 nest/native/controllers/folios_payments__id_transfer.ts Type 'string | string[]' is not assignable to type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2322 nest/native/controllers/folios_payments__id_void.ts Type 'string | string[]' is not assignable to type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2322 nest/native/controllers/front-cash_guest-debt__id_pay.ts Type 'string | string[]' is not assignable to type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2322 nest/native/controllers/integration_erp_inbound.ts Type '(name: string) => string | null' is not assignable to type 'string | string[] | undefined'.
+TS2322 nest/native/controllers/integrations_elektraweb-bridge_outbox__id_ack.ts Type 'string | string[]' is not assignable to type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2322 nest/native/controllers/integrations_minibar-sensor.ts Type '(name: string) => string | null' is not assignable to type 'string | string[] | undefined'.
+TS2322 nest/native/controllers/internal_v1_folio-charges_received.ts Type '(name: string) => string | null' is not assignable to type 'string | string[] | undefined'.
+TS2322 nest/native/controllers/internal_v1_placement_export-slice.ts Type '(name: string) => string | null' is not assignable to type 'string | string[] | undefined'.
+TS2322 nest/native/controllers/internal_v1_placement_import-slice.ts Type '(name: string) => string | null' is not assignable to type 'string | string[] | undefined'.
+TS2322 nest/native/controllers/internal_v1_reservations_checked-out.ts Type '(name: string) => string | null' is not assignable to type 'string | string[] | undefined'.
+TS2322 nest/native/controllers/internal_v1_reservations_clinic-sync.ts Type '(name: string) => string | null' is not assignable to type 'string | string[] | undefined'.
+TS2322 nest/native/controllers/reservation-groups__id.ts Type 'string | string[]' is not assignable to type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2322 nest/native/controllers/reservations__id_amendments.ts Type 'string | string[]' is not assignable to type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2322 nest/native/controllers/reservations__id_amendments_preview.ts Type 'string | string[]' is not assignable to type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2322 nest/native/controllers/reservations__id_attachments.ts Type 'string | string[]' is not assignable to type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2322 nest/native/controllers/reservations__id_deposits.ts Type 'string | string[]' is not assignable to type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2322 nest/native/controllers/reservations__id_stay-split.ts Type 'string | string[]' is not assignable to type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2322 nest/native/controllers/settlement_pending__id_closed-actions.ts Type 'string | string[]' is not assignable to type 'string | StringFilter<"SettlementPendingCharge"> | undefined'. Type 'string[]' is not assignable to type 'string | StringFilter<"SettlementPendingCharge"> | undefined'.
+TS2322 nest/native/controllers/settlement_pending__id_pay.ts Type 'string | string[]' is not assignable to type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2322 nest/native/controllers/tours_departures__id_bookings.ts Type 'string | string[]' is not assignable to type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2339 nest/native/controllers/public_v1_availability.ts Property 'status' does not exist on type '{ headers: HeadersInit; }'.
+TS2345 nest/native/controllers/admin_allotment-blocks__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/admin_allotment-blocks__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/admin_allotment-blocks__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/admin_child-matrix__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/admin_child-matrix__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/admin_contracts__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/admin_contracts__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/admin_contracts__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/admin_contracts__id_allotments.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/admin_price-seasons__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/admin_pricing-components__code_versions.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/admin_pricing-components__code_versions.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/admin_rate-plans__id_sell-versions.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/admin_roles__code.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/admin_roles__code.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/admin_roles__code_permissions.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/admin_roles__code_permissions.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/admin_roles__code_permissions.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/admin_travel-agencies__id_portal-invite.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/admin_users__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/admin_yield-rules__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/admin_yield-rules__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/admin_yield-rules__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/admin_yield-rules__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/agencies__id_city-ledger-snapshot.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/agencies__id_city-ledger-snapshot.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/agencies__id_city-ledger-snapshot.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/agencies__id_ledger.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/agencies__id_ledger.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/agencies__id_settlement.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/agency_reservations__id_attachments.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/banquets__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/banquets__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/banquets__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/banquets__id_day-sheet.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/banquets__id_lines.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/banquets__id_settlement.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/banquets__id_staff.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/companies__id_city-ledger-snapshot.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/companies__id_city-ledger-snapshot.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/companies__id_city-ledger-snapshot.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/companies__id_ledger.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/companies__id_settlement.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/distribution_agency-commission_batches__id_submit.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/distribution_agency-commission_lines__id_dispute.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/distribution_agency-commission_lines__id_hold.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/distribution_agency-commission_lines__id_hold.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/duty-schedules__dept_axes.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string | undefined'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/duty-schedules__dept_axes.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string | undefined'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/duty-schedules__dept_binding.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string | undefined'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/duty-schedules__dept_binding.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string | undefined'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/duty-schedules__dept_personnel.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string | undefined'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/duty-schedules__dept_week.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string | undefined'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/duty-schedules__dept_week.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string | undefined'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/fleet_vehicles__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/folios__id_close.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/folios__id_issue-invoice.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/folios__id_retry-cl-invoice.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/folios_charges__chargeId_pay.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/folios_charges__chargeId_void.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_accompanying.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_addresses.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_addresses.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_allergens.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_allergens.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_allergens.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_archive.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_archive.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_booker-history.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_comments.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_comments.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_communications.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_communications.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_contact-logs.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_contacts.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_contacts.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_crm-badges.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_crm-extension.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_crm-extension.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_crm-extension.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_documents.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_documents.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_family.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_family.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_family.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_favorites.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_favorites.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_full.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_full.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_incidents.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_incidents.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_loyalty-cards.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_loyalty-cards.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_loyalty.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_loyalty.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_loyalty_points.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_loyalty_points.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_notes.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_notes.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_preferences.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_preferences.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_preferences.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_reclaims.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_reclaims.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_reservation-analytics.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_special-dates.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_special-dates.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_special-notes.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_special-notes.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_stats.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_surveys.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_surveys.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_tags.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_tags.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_tags.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_tasks.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_tasks.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_time-shares.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/guests__id_time-shares.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/housekeeping_closed-rooms__id_return.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/housekeeping_consumption__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/housekeeping_consumption__id_reverse.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/import__entity.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/import__entity.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/import__entity.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/import__entity.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/integrations_ota__channel.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/master_bar-rates__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/master_bed-types__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/master_departments__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/master_lookups__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/master_rate-plans__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/master_rate-plans__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/master_revenue-codes__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/master_room-types__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/master_room-types__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/master_room-views__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/migration__id_submit.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/migration__id_submit.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/migration_registrations__id_prefill.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/pms_reservations__reservationId_folio-summary.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/procedures_appointments__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/procedures_appointments__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reports__slug_layout.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reports__slug_layout.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reports__slug_layout.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reports__slug_layout.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reports__slug_layout.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reports__slug_layout.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reports__slug_pdf.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reports__slug_pdf.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reports__slug_pdf.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reports__slug_pdf.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reports__slug_xlsx.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reports__slug_xlsx.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reports__slug_xlsx.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reports__slug_xlsx.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reports_invoices__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservation-groups__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservation-groups__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_add-room.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_assign.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_attachments.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_attachments.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_cancel.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_card-authorizations.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_card-authorizations.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_check-in.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_check-out.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_clinic-checkout.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_clinic-checkout.ts Argument of type '{ organizationId: string; reservationId: string | string[]; }' is not assignable to parameter of type 'string | Record<string, string> | string[][] | URLSearchParams | undefined'. Types of property 'reservationId' are incompatible. Type 'string | string[]' is not assignable to type 'string | undefined'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_deposit-targets.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_deposits.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_deposits_settle.ts Argument of type '{ userId: string; request: { headers: { get: (name: string) => string | null; }; }; }' is not assignable to parameter of type 'ReservationAuditActor'. Types of property 'request' are incompatible. Type '{ headers: { get: (name: string) => string | null; }; }' is missing the following properties from type 'Request': cache, credentials, destination, integrity, and 17 more.
+TS2345 nest/native/controllers/reservations__id_deposits_settle.ts Argument of type '{ userId: string; request: { headers: { get: (name: string) => string | null; }; }; }' is not assignable to parameter of type 'ReservationAuditActor'. Types of property 'request' are incompatible. Type '{ headers: { get: (name: string) => string | null; }; }' is missing the following properties from type 'Request': cache, credentials, destination, integrity, and 17 more.
+TS2345 nest/native/controllers/reservations__id_early-checkout-preview.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_early-late-fees.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_extras.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_extras.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_folio-routing.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_folio-routing.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_full.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_full.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_full.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_guest-overlaps.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_journal.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_lock.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_missed-nights.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_missed-nights.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_packages.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_packages.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_pax__paxId_clinic-admit.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_pax__paxId_clinic-admit.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_pax__paxId_depart.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_pax__paxId_move.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_payment-cards.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_payment-cards.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_pricing_charge-all.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_pricing_post-night.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_pricing_recalc.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_pricing_spread.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_pricing_spread.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_pricing_spread.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_relocate.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_restore.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_room-changes.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_schedule.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_schedule.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_schedule.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_schedule.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_stay-split.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_stay-split.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_stay-split.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_swap-room.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_tasks.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_tasks.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/reservations__id_undo-checkout.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/rooms__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/rooms__id_status.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/service_requests__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/settlement_pending__id_void.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/stock_products__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/tourism__id_retry.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/tours_bookings__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/tours_bookings__id_board.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/tours_bookings__id_pay.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/tours_departures__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/tours_departures__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/tours_departures__id_close-boarding.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/tours_departures__id_manifest.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/transfers__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/transfers__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/transfers__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/transfers__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2349 nest/native/controllers/integration_erp_inbound.ts This expression is not callable. No constituent of type 'string | string[]' is callable.
+TS2349 nest/native/controllers/integration_erp_inbound.ts This expression is not callable. No constituent of type 'string | string[]' is callable.
+TS2349 nest/native/controllers/integrations_minibar-sensor.ts This expression is not callable. No constituent of type 'string | string[]' is callable.
+TS2349 nest/native/controllers/internal_v1_folio-charges_received.ts This expression is not callable. No constituent of type 'string | string[]' is callable.
+TS2349 nest/native/controllers/internal_v1_placement_export-slice.ts This expression is not callable. No constituent of type 'string | string[]' is callable.
+TS2349 nest/native/controllers/internal_v1_placement_import-slice.ts This expression is not callable. No constituent of type 'string | string[]' is callable.
+TS2349 nest/native/controllers/internal_v1_reservations_checked-out.ts This expression is not callable. No constituent of type 'string | string[]' is callable.
+TS2349 nest/native/controllers/internal_v1_reservations_clinic-sync.ts This expression is not callable. No constituent of type 'string | string[]' is callable.
+TS2353 nest/native/controllers/integrations_elektraweb-bridge.ts Object literal may only specify known properties, and 'url' does not exist in type '{ headers: { get(name: string): string | null; }; }'.
+TS2353 nest/native/controllers/integrations_elektraweb-bridge_health.ts Object literal may only specify known properties, and 'url' does not exist in type '{ headers: { get(name: string): string | null; }; }'.
+TS2353 nest/native/controllers/integrations_elektraweb-bridge_outbox.ts Object literal may only specify known properties, and 'url' does not exist in type '{ headers: { get(name: string): string | null; }; }'.
+TS2353 nest/native/controllers/integrations_elektraweb-bridge_outbox.ts Object literal may only specify known properties, and 'url' does not exist in type '{ headers: { get(name: string): string | null; }; }'.
+TS2353 nest/native/controllers/integrations_elektraweb-bridge_outbox.ts Object literal may only specify known properties, and 'url' does not exist in type '{ headers: { get(name: string): string | null; }; }'.
+TS2353 nest/native/controllers/integrations_elektraweb-bridge_outbox__id_ack.ts Object literal may only specify known properties, and 'url' does not exist in type '{ headers: { get(name: string): string | null; }; }'.
+TS2353 nest/native/controllers/pms_buffet-guest-nights.ts Object literal may only specify known properties, and 'url' does not exist in type '{ headers: { get(name: string): string | null; }; }'.
+TS2353 nest/native/controllers/pms_guest-entitlements.ts Object literal may only specify known properties, and 'url' does not exist in type '{ headers: { get(name: string): string | null; }; }'.
+TS2353 nest/native/controllers/pms_in-house.ts Object literal may only specify known properties, and 'url' does not exist in type '{ headers: { get(name: string): string | null; }; }'.
+TS2353 nest/native/controllers/pms_pos-shift-status.ts Object literal may only specify known properties, and 'url' does not exist in type '{ headers: { get(name: string): string | null; }; }'.
+TS2353 nest/native/controllers/pms_pos-shift-status.ts Object literal may only specify known properties, and 'url' does not exist in type '{ headers: { get(name: string): string | null; }; }'.
+TS2353 nest/native/controllers/pms_reservations__reservationId_folio-summary.ts Object literal may only specify known properties, and 'url' does not exist in type '{ headers: { get(name: string): string | null; }; }'.
+TS2353 nest/native/controllers/pms_room-charges.ts Object literal may only specify known properties, and 'url' does not exist in type '{ headers: { get(name: string): string | null; }; }'.
+TS2353 nest/native/controllers/pos_room-charge.ts Object literal may only specify known properties, and 'url' does not exist in type '{ headers: { get(name: string): string | null; }; }'.
+TS2353 nest/native/controllers/settlement_pending.ts Object literal may only specify known properties, and 'url' does not exist in type '{ headers: { get(name: string): string | null; }; }'.
+TS2353 nest/native/controllers/settlement_pending.ts Object literal may only specify known properties, and 'url' does not exist in type '{ headers: { get(name: string): string | null; }; }'.
+TS2552 nest/native/controllers/counterparties_voen-preview.ts Cannot find name 'req'. Did you mean 'Req'?
+TS2552 nest/native/controllers/folios_charges__chargeId_pay.ts Cannot find name 'req'. Did you mean 'Req'?
+TS2552 nest/native/controllers/tours_bookings__id_pay.ts Cannot find name 'req'. Did you mean 'Req'?
+TS2722 nest/native/controllers/integration_erp_inbound.ts Cannot invoke an object which is possibly 'undefined'.
+TS2722 nest/native/controllers/integration_erp_inbound.ts Cannot invoke an object which is possibly 'undefined'.
+TS2722 nest/native/controllers/integrations_minibar-sensor.ts Cannot invoke an object which is possibly 'undefined'.
+TS2722 nest/native/controllers/internal_v1_folio-charges_received.ts Cannot invoke an object which is possibly 'undefined'.
+TS2722 nest/native/controllers/internal_v1_placement_export-slice.ts Cannot invoke an object which is possibly 'undefined'.
+TS2722 nest/native/controllers/internal_v1_placement_import-slice.ts Cannot invoke an object which is possibly 'undefined'.
+TS2722 nest/native/controllers/internal_v1_reservations_checked-out.ts Cannot invoke an object which is possibly 'undefined'.
+TS2722 nest/native/controllers/internal_v1_reservations_clinic-sync.ts Cannot invoke an object which is possibly 'undefined'.
+TS2740 nest/native/controllers/admin_allotment-blocks__id_pickup.ts Type '{ get: (name: string) => string | null; }' is missing the following properties from type 'Headers': append, delete, getSetCookie, has, and 6 more.
+TS2740 nest/native/controllers/agency_reservations.ts Type '{ get: (name: string) => string | null; }' is missing the following properties from type 'Headers': append, delete, getSetCookie, has, and 6 more.
+TS2740 nest/native/controllers/cash_shifts.ts Type '{ get: (name: string) => string | null; }' is missing the following properties from type 'Headers': append, delete, getSetCookie, has, and 6 more.
+TS2740 nest/native/controllers/cash_shifts.ts Type '{ get: (name: string) => string | null; }' is missing the following properties from type 'Headers': append, delete, getSetCookie, has, and 6 more.
+TS2740 nest/native/controllers/folios.ts Type '{ get: (name: string) => string | null; }' is missing the following properties from type 'Headers': append, delete, getSetCookie, has, and 6 more.
+TS2740 nest/native/controllers/folios.ts Type '{ get: (name: string) => string | null; }' is missing the following properties from type 'Headers': append, delete, getSetCookie, has, and 6 more.
+TS2740 nest/native/controllers/folios.ts Type '{ get: (name: string) => string | null; }' is missing the following properties from type 'Headers': append, delete, getSetCookie, has, and 6 more.
+TS2740 nest/native/controllers/folios.ts Type '{ get: (name: string) => string | null; }' is missing the following properties from type 'Headers': append, delete, getSetCookie, has, and 6 more.
+TS2740 nest/native/controllers/folios_category-refund.ts Type '{ get: (name: string) => string | null; }' is missing the following properties from type 'Headers': append, delete, getSetCookie, has, and 6 more.
+TS2740 nest/native/controllers/folios_charges__chargeId_adjust.ts Type '{ get: (name: string) => string | null; }' is missing the following properties from type 'Headers': append, delete, getSetCookie, has, and 6 more.
+TS2740 nest/native/controllers/folios_charges__chargeId_transfer.ts Type '{ get: (name: string) => string | null; }' is missing the following properties from type 'Headers': append, delete, getSetCookie, has, and 6 more.
+TS2740 nest/native/controllers/folios_deposits_transfer.ts Type '{ get: (name: string) => string | null; }' is missing the following properties from type 'Headers': append, delete, getSetCookie, has, and 6 more.
+TS2740 nest/native/controllers/folios_payments__id_refund.ts Type '{ get: (name: string) => string | null; }' is missing the following properties from type 'Headers': append, delete, getSetCookie, has, and 6 more.
+TS2740 nest/native/controllers/folios_payments__id_transfer.ts Type '{ get: (name: string) => string | null; }' is missing the following properties from type 'Headers': append, delete, getSetCookie, has, and 6 more.
+TS2740 nest/native/controllers/folios_payments__id_void.ts Type '{ get: (name: string) => string | null; }' is missing the following properties from type 'Headers': append, delete, getSetCookie, has, and 6 more.
+TS2740 nest/native/controllers/folios_settle.ts Type '{ get: (name: string) => string | null; }' is missing the following properties from type 'Headers': append, delete, getSetCookie, has, and 6 more.
+TS2740 nest/native/controllers/front-cash_guest-debt__id_pay.ts Type '{ get: (name: string) => string | null; }' is missing the following properties from type 'Headers': append, delete, getSetCookie, has, and 6 more.
+TS2740 nest/native/controllers/housekeeping_condition.ts Type '{ get: (name: string) => string | null; }' is missing the following properties from type 'Headers': append, delete, getSetCookie, has, and 6 more.
+TS2740 nest/native/controllers/housekeeping_outcome.ts Type '{ get: (name: string) => string | null; }' is missing the following properties from type 'Headers': append, delete, getSetCookie, has, and 6 more.
+TS2740 nest/native/controllers/housekeeping_outcome.ts Type '{ get: (name: string) => string | null; }' is missing the following properties from type 'Headers': append, delete, getSetCookie, has, and 6 more.
+TS2740 nest/native/controllers/housekeeping_tasks.ts Type '{ get: (name: string) => string | null; }' is missing the following properties from type 'Headers': append, delete, getSetCookie, has, and 6 more.
+TS2740 nest/native/controllers/housekeeping_tasks.ts Type '{ get: (name: string) => string | null; }' is missing the following properties from type 'Headers': append, delete, getSetCookie, has, and 6 more.
+TS2740 nest/native/controllers/housekeeping_tasks.ts Type '{ get: (name: string) => string | null; }' is missing the following properties from type 'Headers': append, delete, getSetCookie, has, and 6 more.
+TS2740 nest/native/controllers/night-audit_run.ts Type '{ get: (name: string) => string | null; }' is missing the following properties from type 'Headers': append, delete, getSetCookie, has, and 6 more.
+TS2740 nest/native/controllers/reports_room-changes.ts Type '{ get: (name: string) => string | null; }' is missing the following properties from type 'Headers': append, delete, getSetCookie, has, and 6 more.
+TS2740 nest/native/controllers/reservation-groups__id.ts Type '{ get: (name: string) => string | null; }' is missing the following properties from type 'Headers': append, delete, getSetCookie, has, and 6 more.
+TS2740 nest/native/controllers/reservation-groups_book.ts Type '{ get: (name: string) => string | null; }' is missing the following properties from type 'Headers': append, delete, getSetCookie, has, and 6 more.
+TS2740 nest/native/controllers/reservations.ts Type '{ get: (name: string) => string | null; }' is missing the following properties from type 'Headers': append, delete, getSetCookie, has, and 6 more.
+TS2740 nest/native/controllers/reservations__id_amendments.ts Type '{ get: (name: string) => string | null; }' is missing the following properties from type 'Headers': append, delete, getSetCookie, has, and 6 more.
+TS2740 nest/native/controllers/reservations__id_deposits.ts Type '{ get: (name: string) => string | null; }' is missing the following properties from type 'Headers': append, delete, getSetCookie, has, and 6 more.

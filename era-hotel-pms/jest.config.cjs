@@ -11,6 +11,7 @@ module.exports = {
     "^@era/satellite-kit/nest$": "<rootDir>/__tests__/mocks/satellite-kit-nest.ts",
     "^@era/satellite-kit/integration/folio-charge-ref$":
       "<rootDir>/../packages/satellite-kit/src/integration/folio-charge-ref.ts",
+    "^jose$": "<rootDir>/__tests__/mocks/jose.cjs",
     "^@/(.*)$": "<rootDir>/src/$1",
   },
   transform: {
