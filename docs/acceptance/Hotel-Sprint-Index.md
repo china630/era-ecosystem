@@ -6,6 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ · BE ✅ · UI ✅ · Demo ✅ · Sell: mvp showable — do not claim GA; Pilot open; KKM STUB  
+**Nest API safety net (2026-12-06):** login host probe, import/ops-wipe session, agency token vs staff cookie, folio/tour pay audit, IBE CORS, empty checkout, S2S 401, default-deny, placement 423. No new Scaffold ✅. HOT-06 stays HEADLESS. Does not change the rollup. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
 **Overbook (2026-10-31):** type and house allowances default 0. HOT-FO-01/02 stay SHIPPED. AC-HOT-FO stays ✅. Does not change the rollup. `docs/editions/hotel.yaml` unchanged.
 **Opera inventory + Avl (2026-11-15):** unassigned=charged / assigned=door; matrix Avl may be negative vs base + Sold/Phys; last-slot assign OK; sell still base+overbook. HOT-FO-01/02 SHIPPED deepen. AC-HOT-FO stays ✅. Does not change the rollup. `hotel.yaml` untouched.
 **Night audit → finance (2026-10-31):** queue accepts the night-audit correlation id. HOT-NA-01 stays SHIPPED. Does not change the rollup.

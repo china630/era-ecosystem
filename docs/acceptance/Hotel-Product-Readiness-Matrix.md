@@ -10,6 +10,8 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
+**Closeout (2026-12-06 Nest API safety net):** No new screen. Hotel line rollup stays Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. Nest fixes (login host probe, import and ops-wipe session, agency token, folio/tour pay audit, IBE CORS, empty checkout, S2S 401, default-deny, placement 423) do not lift Demo, Pilot, or sell. HOT-06 stays HEADLESS — do not lift SHIPPED. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-03 Stage1 F6.H pending tenders + PAID closed-actions):** HOT-CASH-02 deepen — multi-tender + EXTERNAL card; PAID tab + closed-actions PIN+audit shell. Cash/CL SHOW rollup unchanged (signed demo still §6b). Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell **unchanged**. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-01 Elektraweb bridge disabled → 503):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. HOT-06 HEADLESS reliability only (`retryable:false`) — **do not** lift Demo/Pilot/sell / SHIPPED. Rollup unchanged. `hotel.yaml` untouched. Needs hotel image. `era-readiness-matrix` N/A.
