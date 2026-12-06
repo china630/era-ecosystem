@@ -27,13 +27,15 @@ type Props = {
   onRefresh: () => Promise<void>;
   setRows: (fn: (r: any[]) => any[]) => void;
   onLinkOrder?: (patientRaw: string, packetId: string) => void;
+  onAssignCode?: (row: any) => void;
+  onOpenBoard?: () => void;
   searchQ?: string;
   onCsvProvider?: (fn: (() => CsvTable | null) | null) => void;
 };
 
 const CLOSE_REASONS = ['qc', 'repeat', 'wrong_sample', 'other'] as const;
 
-export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, onLinkOrder, searchQ, onCsvProvider }: Props) {
+export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, onLinkOrder, onAssignCode, onOpenBoard, searchQ, onCsvProvider }: Props) {
   const toast = useToast();
   const { busy, run } = useAction();
   const [tab, setTab] = useState<'open' | 'archive'>('open');
@@ -112,7 +114,12 @@ export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, on
       </div>
 
       {tab === 'open' ? (
-        <table className="grid">
+        <>
+        <p className="unmatched-explain">
+          {tr('unmatched.explain' as MsgKey)}{' '}
+          <strong>{tr('unmatched.openCount' as MsgKey).replace('{count}', String(visibleOpen.length))}</strong>
+        </p>
+        <table className="grid unmatched-table">
           <thead>
             <tr>
               <th>{tr('col_date')}</th>
@@ -120,14 +127,13 @@ export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, on
               <th>{tr('col_reason')}</th>
               <th>{tr('col_id')}</th>
               <th>{tr('col_tests')}</th>
-              <th>{tr('reviewed')}</th>
               <th className="unmatched-actions-col">{tr('col_actions')}</th>
             </tr>
           </thead>
           <tbody>
             {visibleOpen.length === 0 ? (
               <tr>
-                <td colSpan={7} style={{ textAlign: 'center', padding: '24px', color: 'var(--era-muted)' }}>
+                <td colSpan={6} style={{ textAlign: 'center', padding: '24px', color: 'var(--era-muted)' }}>
                   {tr('unmatched.emptyOpen' as MsgKey)}
                 </td>
               </tr>
@@ -136,7 +142,7 @@ export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, on
               <tr key={`${u.itemId || u.packetId}-${u.rawName || ''}`} className={u.highlighted ? 'row-highlight' : ''}>
                 <td>{fmtLocal(u.receivedAt, tz)}</td>
                 <td>{unmatchedDeviceLabel(u.device, tr)}</td>
-                <td>
+                <td className="unmatched-reason">
                   {formatUnmatchedReason(u.reason, u.rawName, tr)}
                   {u.autoArchived ? <span className="tag-auto-archived">{tr('unmatched.autoClosed')}</span> : null}
                 </td>
@@ -146,30 +152,14 @@ export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, on
                     ? `${u.sentCount ?? 0}/${u.remainingCount ?? u.count ?? '—'}`
                     : (u.count ?? '—')}
                 </td>
-                <td>
-                  <Checkbox
-                    checked={!!u.reviewed}
-                    onCheckedChange={(checked) => {
-                      const snapshot = rows;
-                      setRows((list) => list.map((r) => ((r.itemId || r.packetId) === (u.itemId || u.packetId) ? { ...r, reviewed: checked } : r)));
-                      void ConnectorService.MarkReviewedKind(u.itemKind || 'auto', u.packetId, checked).then((res: any) => {
-                        if (!res?.ok) {
-                          setRows(() => snapshot);
-                          toast.error(res?.message || res?.code || tr('reviewError'), true);
-                        }
-                      }).catch((e: any) => {
-                        setRows(() => snapshot);
-                        toast.error(String(e?.message || e || tr('reviewError')), true);
-                      });
-                    }}
-                  />
-                </td>
                 <td className="unmatched-actions-col">
                   <UnmatchedActionsCell
                     u={u}
                     tr={tr}
                     busy={busy}
                     onAssign={() => showAssign(u)}
+                    onAssignCode={onAssignCode ? () => onAssignCode(u) : undefined}
+                    onOpenBoard={onOpenBoard}
                     onRecall={() => void run(async () => {
                       const res = await ConnectorService.Unbind(u.itemId || u.packetId);
                       if (!res?.ok) throw new Error(res?.message || res?.code || tr('toast.error'));
@@ -187,6 +177,7 @@ export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, on
             ))}
           </tbody>
         </table>
+        </>
       ) : (
         <>
           <div className="row">
@@ -214,6 +205,7 @@ export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, on
                   <td>
                     {(() => {
                       const raw = String(u.closeReason || u.reason || '');
+                      if (raw === 'moved_to_board') return tr('unmatched.movedToBoard' as MsgKey);
                       const key = (
                         raw === 'wrong_sample' ? 'closeReason.wrongSample'
                           : raw === 'qc' ? 'closeReason.qc'

@@ -97,7 +97,8 @@ export type PanelInstanceSlot = {
   assignedRawByCode: Map<string, RawAssignRow>;
 };
 
-const ASSIGNABLE_STATES = new Set(["AWAITING_SEND", "PENDING", "AMBIGUOUS"]);
+/** Live raw that is not a sent LabResult and not an explicit ignore. */
+const DEAD_SLOT_STATES = new Set(["IGNORED", "CLOSED", "UNMATCHED"]);
 
 export function assignRawsToPanelSlots(
   raws: RawAssignRow[],
@@ -109,7 +110,12 @@ export function assignRawsToPanelSlots(
 
   for (const raw of active) {
     const code = (raw.analyteCode ?? raw.deviceCode).toUpperCase();
-    if (!ASSIGNABLE_STATES.has(raw.distState) && raw.distState !== "CONFLICT") continue;
+    if (!code || DEAD_SLOT_STATES.has(raw.distState)) continue;
+
+    if (raw.distState === "AMBIGUOUS" || raw.ambiguous) {
+      byRawId.set(raw.id, { ...raw, ambiguous: true });
+      continue;
+    }
 
     const candidates = slotOrder.filter((slot) => {
       if (!slot.requiredCodes.some((c) => c.toUpperCase() === code)) return false;
@@ -119,18 +125,21 @@ export function assignRawsToPanelSlots(
     });
 
     if (candidates.length === 0) {
-      byRawId.set(raw.id, { ...raw, ambiguous: raw.distState === "AMBIGUOUS" });
+      byRawId.set(raw.id, { ...raw, ambiguous: false });
       continue;
     }
-    if (raw.distState === "AMBIGUOUS" || raw.ambiguous) {
-      byRawId.set(raw.id, { ...raw, ambiguous: true });
-      continue;
-    }
+
     const ordered = slotOrder.filter((s) =>
       candidates.some((c) => c.orderItemId === s.orderItemId),
     );
-    const slot = ordered[0]!;
-    slot.assignedRawByCode.set(code, raw);
+    // Same service (a repeat panel) keeps a single oldest empty slot.
+    // Different services each receive the value.
+    const seenService = new Set<string>();
+    for (const slot of ordered) {
+      if (seenService.has(slot.serviceCode)) continue;
+      seenService.add(slot.serviceCode);
+      slot.assignedRawByCode.set(code, raw);
+    }
     byRawId.set(raw.id, raw);
   }
 

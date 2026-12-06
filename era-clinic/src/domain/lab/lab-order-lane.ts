@@ -19,6 +19,33 @@ export function laneForServiceKind(kind: string | null | undefined): LabListLane
   return "lab";
 }
 
+const NON_BOARD_KINDS = new Set(["package", "visit"]);
+
+export type LabBoardItemShape = {
+  diagnosticService?: {
+    menuSurface?: string | null;
+    kind?: string | null;
+    modality?: { kind?: string | null } | null;
+  } | null;
+  results?: readonly unknown[] | null;
+};
+
+/**
+ * Laboratory board row.
+ * LAB menu surface always qualifies. A null surface uses the modality/service lane,
+ * except package and visit. A row with no catalog service stays only when it already has results.
+ */
+export function isLabBoardItem(item: LabBoardItemShape): boolean {
+  const svc = item.diagnosticService;
+  if (!svc) return (item.results?.length ?? 0) > 0;
+  const surface = (svc.menuSurface ?? "").trim().toUpperCase();
+  if (surface === "LAB") return true;
+  if (surface !== "") return false;
+  const kind = (svc.kind ?? svc.modality?.kind ?? "").trim();
+  if (NON_BOARD_KINDS.has(kind)) return false;
+  return laneForServiceKind(kind || null) === "lab";
+}
+
 /** List + workflow modal. Unknown kind stays on the analyses lane. */
 export function labOrderLaneHref(orderId: string, kind?: string | null): string {
   const lane = laneForServiceKind(kind);

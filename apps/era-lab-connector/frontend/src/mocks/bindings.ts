@@ -58,8 +58,49 @@ function boardList() {
 
 /** Detail payload with known-defect values for test.fail backlog. */
 function boardDetail() {
+  if (scenario() === "oldServer") {
+    return {
+      patient: { refCode: "P1000", fullName: "Patient 1" },
+      panels: [
+        {
+          key: "o1:i1",
+          serviceCode: "LAB-CBC",
+          titleAz: "ÜKT",
+          titleEn: "CBC",
+          orderItemId: "i1",
+          analytes: [{ code: "WBC", labelEn: "WBC", valueRaw: "5.1" }],
+        },
+      ],
+      unordered: [],
+    };
+  }
+  if (scenario() === "panels4") {
+    return {
+      patient: { refCode: "P1000", fullName: "Patient 1" },
+      serverCapabilities: ["board.panelStatus", "send-panels"],
+      panels: [
+        { key: "a", serviceCode: "QAN-UMA", titleAz: "Qan ÜMA", orderItemId: "a", itemStatus: "READY", sendable: true, expectedCount: 2, receivedCount: 2, analytes: [{ code: "WBC", valueRaw: "5", rawResultId: "r1" }] },
+        { key: "b", serviceCode: "QAN-BIO", titleAz: "Qan biokimya", orderItemId: "b", itemStatus: "PARTIAL", sendable: true, expectedCount: 2, receivedCount: 1, missingCodes: ["ALT"], analytes: [{ code: "AST", valueRaw: "20", rawResultId: "r2" }] },
+        { key: "c", serviceCode: "QAN-INF", titleAz: "Qan biokimya infeksiyalar", orderItemId: "c", itemStatus: "WAITING", sendable: false, expectedCount: 1, receivedCount: 0, analytes: [] },
+        { key: "d", serviceCode: "URINE-PANEL", titleAz: "Sidik analizi", orderItemId: "d", itemStatus: "READY", sendable: true, expectedCount: 1, receivedCount: 1, analytes: [{ code: "U-WBC", labelAz: "Leykositlər", valueRaw: "3-5", unitDisplay: "/HPF", valueType: "QUALITATIVE", rawResultId: "r3" }] },
+      ],
+      unordered: [{ key: "u", serviceCode: "UNORDERED", titleAz: "Sifarişsiz", analytes: [] }],
+    };
+  }
+  if (scenario() === "scroll") {
+    const patients = Array.from({ length: 60 }, (_, i) => ({
+      patientRefId: `ref-${i + 1}`,
+      refCode: `P${1000 + i}`,
+      fullName: `Patient ${i + 1}`,
+      testCount: 1,
+      deviceNames: ["Bench analyzer"],
+      lastReceivedAt: "2026-12-06T08:00:00Z",
+    }));
+    return { patients, detail: true };
+  }
   return {
     patient: { refCode: "P1000", fullName: "Patient 1" },
+    serverCapabilities: ["board.panelStatus", "send-panels"],
     panels: [
       {
         key: "o1:i1",
@@ -69,6 +110,8 @@ function boardDetail() {
         orderItemId: "i1",
         itemStatus: "READY",
         sendable: true,
+        expectedCount: 2,
+        receivedCount: 2,
         instanceNo: 1,
         orderCreatedAt: "2026-12-06T08:00:00Z",
         analytes: [
@@ -82,6 +125,8 @@ function boardDetail() {
         titleEn: "CBC repeat",
         orderItemId: "i2",
         itemStatus: "PARTIAL",
+        expectedCount: 2,
+        receivedCount: 1,
         isRepeat: true,
         instanceNo: 2,
         missingCodes: ["HGB"],
@@ -141,14 +186,37 @@ const impl: Record<string, AnyFn> = {
   }),
   GetSettings: async () => ({ ...mockSettings }),
   GetCaptureConfig: async () => ({ listeners: [] }),
-  ServiceActive: async () => true,
-  HasServicePIN: async () => false,
+  ServiceActive: async () => scenario() !== "pinSet",
+  HasServicePIN: async () => scenario() === "pinSet",
   PauseConfirmPending: async () => false,
   QuitConfirmPending: async () => false,
   Version: async () => "0.0.0-mock",
-  ListUnmatched: async () => (scenario() === "empty" ? [] : makeRows(3)),
+  ListUnmatched: async () => {
+    if (scenario() === "empty") return [];
+    if (scenario() === "unmatchedFlow") {
+      return {
+        items: [
+          { itemId: "u1", packetId: "p1", receivedAt: "2026-12-06T08:00:00Z", device: "Bench", reason: "bad_id", patientRaw: "", count: 2, reviewed: false },
+          { itemId: "u2", packetId: "p2", receivedAt: "2026-12-06T08:01:00Z", device: "Bench", reason: "rejected_code", patientRaw: "P1000", rawName: "XYZ", count: 1, reviewed: false },
+          { itemId: "u3", packetId: "p3", receivedAt: "2026-12-06T08:02:00Z", device: "Bench", reason: "not_collected", patientRaw: "P1000", count: 1, reviewed: false, closeReason: "moved_to_board", status: "archived" },
+        ],
+      };
+    }
+    return makeRows(3);
+  },
   UnmatchedSummary: async () => ({ count: scenario() === "empty" ? 0 : 3 }),
-  ListDevices: async () => [{ id: "dev1", name: "Mindray BC-6000" }],
+  ListDevices: async () => {
+    if (scenario() === "devices") {
+      return [
+        { name: "A", enabled: true, status: "listening", lastPacketAt: "2026-12-06T08:00:00Z" },
+        { name: "B", enabled: true, status: "listening", lastPacketAt: "2026-12-06T08:01:00Z" },
+        { name: "C", enabled: true, status: "idle" },
+        { name: "D", enabled: false, status: "stopped" },
+        { name: "E", enabled: false, status: "stopped" },
+      ];
+    }
+    return [{ id: "dev1", name: "Mindray BC-6000", enabled: true, status: "listening", lastPacketAt: "2026-12-06T08:00:00Z" }];
+  },
   ListPackets: async () => [],
   ListArchive: async () => [],
   LisPolicyJSON: async () =>
@@ -160,15 +228,65 @@ const impl: Record<string, AnyFn> = {
         devices: [{ lisDeviceId: 'd1', name: 'Mindray BC-6000', mode: 'MANUAL', source: 'device' }],
       },
     }),
-  EnqueueSendPanelJSON: async () => ok,
   EnqueueCorrectPanelJSON: async () => ok,
   PatientsBoardJSON: async (..._args: unknown[]) => {
     if (scenario() === "era500") return json({ error: "ERA 500" });
     if (scenario() === "offline") return json({ offline: true, error: "offline", patients: [] });
+    if (scenario() === "scroll") {
+      const items = Array.from({ length: 60 }, (_, i) => ({
+        patientRefId: `ref-${i + 1}`,
+        refCode: `P${1000 + i}`,
+        fullName: `Patient ${i + 1}`,
+        testCount: 1,
+        deviceNames: ["Bench analyzer"],
+        lastReceivedAt: "2026-12-06T08:00:00Z",
+      }));
+      return json({ items, total: items.length });
+    }
     const items = boardList();
     return json({ items, total: items.length });
   },
-  PatientBoardJSON: async () => json(boardDetail()),
+  PatientBoardJSON: async () => {
+    if (scenario() === "scroll") {
+      const analytes = Array.from({ length: 30 }, (_, i) => ({
+        code: `A${i + 1}`,
+        labelEn: `Analyte ${i + 1}`,
+        valueRaw: String(i + 1),
+        rawResultId: `raw-${i}`,
+      }));
+      return json({
+        patient: { refCode: "P1000", fullName: "Patient 1" },
+        serverCapabilities: ["board.panelStatus", "send-panels"],
+        panels: Array.from({ length: 6 }, (_, i) => ({
+          key: `p${i}`,
+          serviceCode: `PANEL-${i}`,
+          titleAz: `Panel ${i + 1}`,
+          orderItemId: `item-${i}`,
+          itemStatus: "READY",
+          sendable: true,
+          expectedCount: 30,
+          receivedCount: 30,
+          analytes,
+        })),
+      });
+    }
+    return json(boardDetail());
+  },
+  EnqueueSendPanelJSON: async (_ref: unknown, body: unknown) => {
+    let parsed: { allowPartial?: boolean; items?: unknown[] } = {};
+    try {
+      parsed = JSON.parse(String(body || "{}"));
+    } catch {
+      parsed = {};
+    }
+    const w = window as unknown as { __eraSends?: unknown[] };
+    w.__eraSends = w.__eraSends || [];
+    w.__eraSends.push(parsed);
+    if (scenario() === "send409" && !parsed.allowPartial) {
+      return { ok: false, code: "PARTIAL_REQUIRES_CONFIRM", message: JSON.stringify({ missing: ["HGB"] }) };
+    }
+    return ok;
+  },
   ListLabOrdersJSON: async () => {
     if (scenario() === "era500") return json({ data: [], error: "ERA 500", total: 0 });
     if (scenario() === "offline") return json({ data: [], offline: true, error: "offline", total: 0 });
@@ -259,7 +377,8 @@ const impl: Record<string, AnyFn> = {
   ResolveClinicURLForOrgCode: async () => ok,
   ChangeServicePIN: async () => ({ ok: true }),
   RemoveServicePIN: async () => ({ ok: true }),
-  ServiceUnlock: async () => ({ ok: true }),
+  ServiceUnlock: async (pin: unknown) =>
+    String(pin) === "2468" ? { ok: true } : { ok: false, code: "wrong_pin" },
   UpsertCodeMapRule: async () => ok,
   RematchAfterCodeMap: async () => ok,
   EnqueueStaffResults: async () => ok,

@@ -1,9 +1,25 @@
 import type { PacketMeta, UnmatchedRow } from '../../bindings/era/lab-connector/internal/core/capture';
 import type { IncomingRow, IncomingStatus } from '../screens/IncomingScreen';
 
+const OPERATOR_UNMATCHED = new Set([
+  'no_id',
+  'bad_id',
+  'bad_format',
+  'no_codes',
+  'rejected_code',
+  'unknown_test',
+  'crc_bad',
+]);
+
+export function isOperatorUnmatchedReason(reason: string | undefined | null): boolean {
+  return OPERATOR_UNMATCHED.has(String(reason || '').trim());
+}
+
 function inferStatusFromUnmatched(u: UnmatchedRow): IncomingStatus {
-  if (u.autoArchived || u.status === 'archived' || u.closeReason) return 'archive';
+  if (u.autoArchived || u.status === 'archived' || u.closeReason === 'moved_to_board') return 'archive';
+  if (u.closeReason && u.closeReason !== 'moved_to_board') return 'archive';
   if (u.deliveredEra) return 'sent';
+  if (!isOperatorUnmatchedReason(u.reason)) return 'buffer';
   return 'unmatched';
 }
 
@@ -38,7 +54,7 @@ function mapPacket(p: PacketMeta): IncomingRow | null {
   if (p.kind && p.kind !== 'result' && p.kind !== '') return null;
   const pid = p.patientId || p.patientRaw || p.notes?.patientId || '';
   let status: IncomingStatus = 'buffer';
-  if (p.idStatus === 'bad' || p.idReason) status = 'unmatched';
+  if (p.idStatus === 'bad' || isOperatorUnmatchedReason(p.idReason)) status = 'unmatched';
   else if (!p.complete) status = 'pending';
   const previewParts = [p.notes?.testName, p.notes?.screenValue].filter(Boolean);
   return {

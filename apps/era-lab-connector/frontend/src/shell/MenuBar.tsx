@@ -113,6 +113,7 @@ const TECH_ONLY_ACTIONS = new Set([
   'devices.testmap',
   'devices.releaseMode',
   'tools.packets',
+  'tools.resync',
 ]);
 
 function defaultDisabled(id: string, props: MenuBarProps): boolean {
@@ -247,11 +248,15 @@ function MenuItemRow({ item, menuBarProps, onRun, navIndex, pathPrefix, focusPat
         type="button"
         role="menuitem"
         data-menuitem={item.id}
-        className={`shell-menubar__item${isKeyboardFocused ? ' is-keyboard-focus' : ''}`}
-        disabled={disabled}
+        disabled={disabled && !(TECH_ONLY_ACTIONS.has(item.id) && !menuBarProps.techMode)}
         aria-disabled={disabled || undefined}
+        className={`shell-menubar__item${isKeyboardFocused ? ' is-keyboard-focus' : ''}${disabled ? ' is-disabled' : ''}`}
         title={title}
         onClick={() => {
+          if (TECH_ONLY_ACTIONS.has(item.id) && !menuBarProps.techMode) {
+            onRun('tools.techMode');
+            return;
+          }
           if (!disabled) onRun(item.id);
         }}
       >

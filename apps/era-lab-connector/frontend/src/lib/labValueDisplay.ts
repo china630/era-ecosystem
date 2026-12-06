@@ -6,13 +6,21 @@ export type LabValueRow = {
   valueNorm?: string;
   unitRaw?: string | null;
   decimals?: number | null;
+  valueType?: string | null;
+  refText?: string | null;
+  refRaw?: string | null;
+  code?: string | null;
 };
 
 export type LabDisplay = {
   displayValue: string;
   unit: string;
   warn?: string;
+  /** Spoken expansion of an abbreviation such as g/s. */
+  unitHint?: string;
 };
+
+const MICRO_UNITS = new Set(['/hpf', '/lpf', 'g/s', 'n/s']);
 
 const GLOSSARY_CODES = new Set([
   'NEGATIVE',
@@ -59,14 +67,45 @@ function formatNumericLike(raw: string, decimals: number | null | undefined): st
   return trimmed;
 }
 
+function compactValue(raw: string): string {
+  return raw.replace(/\s+/g, '').replace(/,/g, '.').replace(/–/g, '-').toLowerCase();
+}
+
+function echoesReference(value: string, refText?: string | null, refRaw?: string | null): boolean {
+  const v = compactValue(value);
+  if (!v) return false;
+  return [refText, refRaw].some((ref) => ref && compactValue(ref) === v);
+}
+
+function isMicroscopyUnit(unit: string): boolean {
+  return MICRO_UNITS.has(unit.trim().toLowerCase());
+}
+
 export function formatLabDisplay(
   row: LabValueRow,
   _lang: Lang,
   tr: (k: MsgKey) => string,
 ): LabDisplay {
   const primary = (row.valueNorm?.trim() || row.valueRaw?.trim() || '').trim();
+  const unit = normalizeUnit(row.unitRaw);
+  const microscopy = isMicroscopyUnit(unit);
+  const qualitative = String(row.valueType || '').toUpperCase() === 'QUALITATIVE' || microscopy;
+  const unitHint = microscopy ? tr('unit.perField' as MsgKey) : undefined;
 
-  if (isRangeLikeValue(primary)) {
+  if (!primary) {
+    if (qualitative) return { displayValue: '—', unit: '', unitHint };
+    return { displayValue: '—', unit: '', warn: tr('valueMissingFromDevice') };
+  }
+
+  const glossKey = glossaryKey(primary);
+  if (glossKey) {
+    const localized = tr(glossKey);
+    const displayValue = localized !== glossKey ? localized : primary;
+    return { displayValue, unit: '', unitHint };
+  }
+
+  const rangeLike = isRangeLikeValue(primary) || echoesReference(primary, row.refText, row.refRaw);
+  if (!qualitative && rangeLike) {
     return {
       displayValue: '—',
       unit: '',
@@ -74,14 +113,10 @@ export function formatLabDisplay(
     };
   }
 
-  const glossKey = glossaryKey(primary);
-  if (glossKey) {
-    const localized = tr(glossKey);
-    const displayValue = localized !== glossKey ? localized : primary;
-    return { displayValue, unit: '' };
+  if (microscopy && isRangeLikeValue(primary)) {
+    return { displayValue: primary.replace(/\s+/g, ''), unit, unitHint };
   }
 
-  const displayValue = primary ? formatNumericLike(primary, row.decimals ?? null) : '—';
-  const unit = normalizeUnit(row.unitRaw);
-  return { displayValue, unit };
+  const displayValue = formatNumericLike(primary, row.decimals ?? null);
+  return { displayValue, unit: qualitative && !microscopy ? '' : unit, unitHint };
 }

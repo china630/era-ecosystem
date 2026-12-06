@@ -106,24 +106,7 @@ type OrderWithItems = Prisma.LabOrderGetPayload<{
   };
 }>;
 
-export function computePanelItemStatus(
-  requiredCodes: string[],
-  resultCodes: string[],
-  pendingAssignedCodes: string[],
-): "WAITING" | "PARTIAL" | "READY" | "SENT" | "SENT_PARTIAL" {
-  const required = new Set(requiredCodes.map((c) => c.toUpperCase()));
-  const sent = new Set(resultCodes.map((c) => c.toUpperCase()));
-  const pending = new Set(pendingAssignedCodes.map((c) => c.toUpperCase()));
-  if (sent.size === 0 && pending.size === 0) return "WAITING";
-  const allSent = [...required].every((c) => sent.has(c));
-  if (allSent) return "SENT";
-  const anySent = sent.size > 0;
-  const covered = new Set([...sent, ...pending]);
-  const allCovered = [...required].every((c) => covered.has(c));
-  if (anySent && !allSent) return "SENT_PARTIAL";
-  if (allCovered && !anySent) return "READY";
-  return "PARTIAL";
-}
+export { computePanelItemStatus } from "@/domain/lab/lab-panel-status";
 
 /** Advance order status after LabResult rows change (manual send or auto distribute). */
 export async function syncOrderStatusAfterResults(

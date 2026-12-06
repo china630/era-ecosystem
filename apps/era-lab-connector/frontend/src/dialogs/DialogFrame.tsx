@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import type { MsgKey } from '../i18n';
 import { Button } from '../ui/Button';
 import '../shell/shell.css';
@@ -51,13 +51,19 @@ export function DialogFrame({
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const prevOpen = useRef(false);
+  const [discardOpen, setDiscardOpen] = useState(false);
+
+  const closeNow = () => {
+    setDiscardOpen(false);
+    (onCancel ?? onOk)?.();
+  };
 
   const dismiss = () => {
     if (dirty) {
-      const msg = tr('dlg.discardDirty' as MsgKey);
-      if (msg && msg !== 'dlg.discardDirty' && !window.confirm(msg)) return;
+      setDiscardOpen(true);
+      return;
     }
-    (onCancel ?? onOk)?.();
+    closeNow();
   };
 
   useEffect(() => {
@@ -126,13 +132,7 @@ export function DialogFrame({
   };
 
   return (
-    <div
-      className="shell-dialog-backdrop"
-      role="presentation"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) dismiss();
-      }}
-    >
+    <div className="shell-dialog-backdrop" role="presentation">
       <div
         ref={panelRef}
         className={`shell-dialog shell-dialog--${variant}`}
@@ -178,6 +178,23 @@ export function DialogFrame({
           )}
         </div>
       </div>
+      {discardOpen ? (
+        <div className="shell-dialog-backdrop shell-dialog-backdrop--confirm" role="presentation">
+          <div className="shell-dialog shell-dialog--compact" role="dialog" aria-modal="true">
+            <div className="shell-dialog__body">
+              <p>{tr('dlg.discardDirty' as MsgKey)}</p>
+            </div>
+            <div className="shell-dialog__footer">
+              <Button type="button" variant="secondary" onClick={() => setDiscardOpen(false)}>
+                {tr('dlg.cancel' as MsgKey)}
+              </Button>
+              <Button type="button" variant="primary" onClick={closeNow}>
+                {tr('dlg.ok' as MsgKey)}
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

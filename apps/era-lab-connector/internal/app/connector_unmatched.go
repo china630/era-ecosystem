@@ -261,6 +261,7 @@ func (s *ConnectorService) sendUnmatchedItem(it unmatched.Item, canon string) Ac
 	if err != nil {
 		return ActionResult{OK: false, Code: "orders", Message: err.Error()}
 	}
+	s.restoreListenerMeta(&meta)
 	decision := ordermatch.MatchPatientID(canon, candidates, deviceCodes, s.codeMapForDevice(meta.Device))
 	repo := s.umRepo()
 	switch decision.Reason {
@@ -498,6 +499,7 @@ func (s *ConnectorService) runUnmatchedMaintenance() {
 	if repo == nil {
 		return
 	}
+	_, _ = repo.ArchiveMovedToBoard(context.Background(), movedToBoardReasons())
 	pol := s.umPolicy()
 	ctx := context.Background()
 	hours := pol.AutoArchiveHours

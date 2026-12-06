@@ -27,4 +27,10 @@ func TestBuildRawResultsPayloadDeviceNameUsesListener(t *testing.T) {
 	if got := rawLines[0]["deviceName"]; got != "mindray-hl7" {
 		t.Fatalf("deviceName %v want mindray-hl7", got)
 	}
+	if rawLines[0]["vendor"] == "" || rawLines[0]["protocol"] == "" {
+		t.Fatalf("vendor/protocol missing: %#v", rawLines[0])
+	}
+	if rawLines[0]["deviceName"] == "LYMPH#" {
+		t.Fatal("deviceName must not be the analyte raw name")
+	}
 }

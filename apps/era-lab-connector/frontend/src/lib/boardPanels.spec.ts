@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { panelsReadyToSend, panelsPartial, sortPanels, type BoardPanel } from './boardPanels';
+import { hasSendablePanels, panelsReadyToSend, panelsPartial, sendAllPlan, sortPanels, type BoardPanel } from './boardPanels';
 
 describe('boardPanels', () => {
   const panels: BoardPanel[] = [
@@ -15,5 +15,25 @@ describe('boardPanels', () => {
   it('bulk ready excludes partial unless opted in', () => {
     expect(panelsReadyToSend(panels)).toHaveLength(1);
     expect(panelsPartial(panels)).toHaveLength(1);
+    const ready: BoardPanel = {
+      key: 'b',
+      itemStatus: 'READY',
+      orderItemId: 'item-b',
+      sendable: true,
+      analytes: [{ rawResultId: 'r1' }],
+    };
+    const partial: BoardPanel = {
+      key: 'c',
+      itemStatus: 'PARTIAL',
+      orderItemId: 'item-c',
+      sendable: true,
+      missingCodes: ['HGB'],
+      analytes: [{ rawResultId: 'r9' }],
+    };
+    expect(sendAllPlan([ready, partial], false).items).toEqual([
+      { labOrderItemId: 'item-b', rawResultIds: ['r1'] },
+    ]);
+    expect(sendAllPlan([ready, partial], true).items).toHaveLength(2);
+    expect(hasSendablePanels([ready, partial])).toBe(true);
   });
 });
