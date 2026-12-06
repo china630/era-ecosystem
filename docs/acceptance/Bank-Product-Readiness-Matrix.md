@@ -13,6 +13,8 @@
 **Row rollup** = worst(Gate, Scaffold BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.  
 **Line rollup** = worst across **all** module rows in § Modules × layers.
 
+**Closeout (2026-12-06 DBO auth):** Customer OTP and access-token claims hardened. No screen class change. Live ASAN stays BLOCKED / DECLARED. **Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot lab [x] / Pilot field [ ] / Edition `mvp` / Sell unchanged.** Rollup unchanged (Pilot field open; ≠ ga). `bank.yaml` `pilot_ready: false` untouched. `era-readiness-matrix` N/A. Not a full commercial CBS claim.
+
 **Closeout (2026-11-26 MFI meeting date):** `/mfi` default date is the Baku calendar day. Leasing / MFI stays **SCREEN** 🟡 (not SHOW). Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot lab [x] / Pilot field [ ] / Edition `mvp` / Sell unchanged. Rollup unchanged. `bank.yaml` `pilot_ready: false` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-11-26 posting lock org filter):** Account and nostro `FOR UPDATE` filters `organization_id`. No screen change. AC-BNK-CORE stays Scaffold ✅. Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot lab [x] / Pilot field [ ] / Edition `mvp` / Sell unchanged. Rollup unchanged. `bank.yaml` `pilot_ready: false` untouched. `era-readiness-matrix` N/A. Not a full commercial CBS claim.

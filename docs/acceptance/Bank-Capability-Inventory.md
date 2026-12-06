@@ -184,7 +184,7 @@
 | ID | Capability | Status | Notes |
 |----|------------|--------|-------|
 | CAP-DBO-UI | Retail/corp DBO + dual-sign | IN | Lab |
-| CAP-DBO-ASAN | ASAN/SİMA **live** | DECLARED | Live `completeChallenge` ConfigError (no fake success) → YC-E3 |
+| CAP-DBO-ASAN | ASAN/SİMA **live** | DECLARED | Live complete calls the partner and rejects without `verified`+FIN (no stub success) → YC-E3. OTP live SMS is the same bar (`BANK_OTP_MODE=live`) |
 | CAP-DBO-OB | Open Banking AIS/PIS suite | PARTIAL | Lab AIS/PIS + consent ≤90d + SCA challenge id required — **not** CBAR gateway / Manual v1.3 / TPP. AC-DBO-OPEN 🟡 |
 | CAP-DBO-PFM | PFM / chat / voice banking | IN | XO-4 DBO `/pfm` stub BFF (lab) |
 | CAP-DBO-H2H | Corporate H2H file exchange | IN | DboH2hFileJob |
@@ -245,6 +245,7 @@
 
 | Date | Change |
 |------|--------|
+| 2026-12-06 | CAP-DBO-ASAN stays DECLARED. Live complete calls the partner instead of always throwing; still no certified success. No IN/OUT change. Sell/`mvp` unchanged. |
 | 2026-11-26 | MFI sheet date default is Baku (`todayBakuYmd`). CAP-LN-MFI stays PARTIAL. No IN/OUT change. Sell/`mvp` unchanged. |
 | 2026-11-25 | Wave 1: CAP-DEP-TERM WHT lab note; CAP-RSK-PRUD/REG-CBAR/LN-COLL/LN-LEASE PARTIAL depth notes; no IN for partner paths; CAP-REG-CBAR stays DECLARED. |
 | 2026-11-25 | Audit v2 remediations: CAP-DBO-OB IN→PARTIAL (no CBAR gateway); CAP-RSK-PRUD PARTIAL (ümidsiz WO); CAP-AML-SCR lab seed honesty; CAP-TR-MM/LEASE/MFI/WEBHOOK notes. |

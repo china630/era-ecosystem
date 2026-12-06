@@ -12,13 +12,15 @@
 
 **Audit-v3 (2026-11-25):** Leasing BFF confirmed on Nest (`nest/generated/leasing_contracts*`, `/api` via `npm run front`) — not Next `app/api`. Engine customer isolation unchanged. **No Scaffold ✅** uplift.
 
+**Closeout (2026-12-06 DBO auth):** OTP is a random HMAC code (5 attempts, progressive lock, uniform 202/401). Production without a live provider returns 503. ASAN transaction ids are single-use; live complete calls the partner and rejects without `verified`+FIN. AC-DBO-AUTH stays Scaffold ✅ — PRD is lab OTP + ASAN stub, and the negative path is `dbo-auth.service.spec.ts` (wrong code, lock, unknown=known, ASAN mismatch, prod 503). Pilot-ready stays [ ]. No new Scaffold ✅. BE rollup stays 🟡 (OPEN). `era-readiness-matrix` N/A.
+
 ---
 
 ## AC rollup
 
 | AC ID | Intent (PRD) | Scaffold | Pilot-ready | Proof | Notes / COVERAGE |
 |-------|--------------|----------|-------------|-------|------------------|
-| AC-DBO-AUTH | Retail/corporate auth (OTP + ASAN/SİMA stub) | ✅ | [ ] | DELIVERY-BANK-DBO; UAT-SMOKE; login stub badge | mode=stub ASAN — field Scaffold ⏸ until YC-E3 |
+| AC-DBO-AUTH | Retail/corporate auth (OTP + ASAN/SİMA stub) | ✅ | [ ] | `dbo-auth.service.spec.ts` (wrong OTP ×5, lock on request and verify, unknown=known 202/429/401, ASAN mismatch vs match, prod 503); `bank-auth-jwt.spec.ts`; [ADR](../adr/bank-dbo-customer-auth.md) | Lab stub only. Live ASAN and live OTP provider stay YC-E3. Field Scaffold ⏸. Not a new ✅ |
 | AC-DBO-ACC | Accounts + dashboard balances via engine BFF | ✅ | [ ] | BFF → /api/v1/dbo/* | No local ledger |
 | AC-DBO-PAY | Transfers + payment orders + AML preflight | ✅ | [ ] | DELIVERY payments + preflight; insufficient-funds / reject paths in UAT | Live rails E1 |
 | AC-DBO-CORP | Corporate multi-signatory approve queue | ✅ | [ ] | PaymentSignRequest channel DB; dual-sign reject UAT step |  |
@@ -45,4 +47,5 @@ Do not call this table «product readiness». Do **not** mark OPEN Scaffold ✅ 
 | Suite | AC |
 |-------|----|
 | live Open API UAT (pending — keeps OPEN 🟡) | AC-DBO-OPEN |
-| UAT-SMOKE / DELIVERY negative paths (existing) | AC-DBO-AUTH / PAY / CORP / SO / LOAN-APP / 3DS |
+| `dbo-auth.service.spec.ts` + `bank-auth-jwt.spec.ts` | AC-DBO-AUTH |
+| UAT-SMOKE / DELIVERY negative paths (existing) | AC-DBO-PAY / CORP / SO / LOAN-APP / 3DS |
