@@ -248,7 +248,7 @@ export class DboAuthService {
     const attempts = challenge?.attempts ?? 0;
     const maxAttempts = challenge?.maxAttempts ?? DBO_OTP_MAX_ATTEMPTS;
     const presented = hashOtpCode(challenge?.id ?? "none", input.code, pepper);
-    const expected = challenge?.codeHash ?? hashOtpCode("none", "000000", pepper);
+    const expected = challenge?.codeHash ?? hashOtpCode("none", "otp-miss", pepper);
     const matched = Boolean(
       challenge && attempts < maxAttempts && digestEqual(presented, expected),
     );

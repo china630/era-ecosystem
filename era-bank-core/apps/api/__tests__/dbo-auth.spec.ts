@@ -40,7 +40,7 @@ describe("dbo-crypto", () => {
     expect(hmac).not.toBe(plain);
     expect(digestEqual(hmac, hashOtpCode("chal-1", code, pepper))).toBe(true);
     expect(digestEqual(hmac, hashOtpCode("chal-2", code, pepper))).toBe(false);
-    expect(digestEqual(hmac, hashOtpCode("chal-1", "000000", pepper))).toBe(false);
+    expect(digestEqual(hmac, hashOtpCode("chal-1", "otp-miss", pepper))).toBe(false);
   });
 
   it("draws a 6-digit code that is not a fixed value", () => {

@@ -226,7 +226,7 @@ describe("DBO OTP authentication", () => {
     const plain = createHash("sha256").update(code!).digest("hex");
     expect(challenges[0].codeHash).not.toBe(plain);
     expect(challenges[0].codeHash).toBe(hashOtpCode(String(challenges[0].id), code!, PEPPER));
-    const wrong = code === "000000" ? "000001" : "000000";
+    const wrong = String((Number(code) + 1) % 1_000_000).padStart(6, "0");
     await expect(service.verifyOtp({ identifier: KNOWN, channel: "RETAIL", code: wrong, ip: "10.0.0.5" }))
       .rejects.toBeInstanceOf(UnauthorizedException);
     const ok = await service.verifyOtp({ identifier: KNOWN, channel: "RETAIL", code: code!, ip: "10.0.0.5" });

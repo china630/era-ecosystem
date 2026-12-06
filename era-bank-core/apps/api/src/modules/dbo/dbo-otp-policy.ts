@@ -85,6 +85,6 @@ export function asanPresentedSubject(
 export function dummyOtpWork(identifierHash: string, pepper: string): void {
   const code = generateOtpCode();
   const left = createHmac("sha256", pepper).update(`dummy:${identifierHash}:${code}`).digest();
-  const right = createHmac("sha256", pepper).update(`dummy:${identifierHash}:000000`).digest();
+  const right = createHmac("sha256", pepper).update(`dummy:${identifierHash}:otp-miss`).digest();
   timingSafeEqual(left, right);
 }
