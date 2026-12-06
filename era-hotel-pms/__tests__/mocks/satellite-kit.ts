@@ -130,3 +130,14 @@ export {
   withMutationAudit,
 } from "../../../packages/satellite-kit/dist/audit/mutation-audit-belt.js";
 
+/**
+ * Test double for the public login host probe. Production parsing stays in the kit;
+ * this only proves the Nest handler passes a header reader and returns the object.
+ */
+export function describeLoginHostBinding(source: {
+  get?: (name: string) => string | null;
+}): { hostBound: boolean; orgNo?: string } {
+  const host = source?.get?.("x-forwarded-host") || source?.get?.("host") || "";
+  return host ? { hostBound: true, orgNo: "from-header" } : { hostBound: false };
+}
+
