@@ -56,5 +56,5 @@ Write-Host "Size bytes: $($exe.Length)"
 # Authenticode (out of this wave) — uncomment when cert available:
 # & "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.0.22621.0\x64\signtool.exe" sign /fd SHA256 /a $exe.FullName
 
-Write-Host "Mode: ERA Lab Connector 0.4.0 (buffer raw-results + UX v0.4)"
+Write-Host "Mode: ERA Lab Connector 0.4.5 (UI polish live walkthrough)"
 Get-ChildItem $binDir | Select-Object Name, Length | Format-Table

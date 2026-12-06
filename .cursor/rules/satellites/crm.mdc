@@ -1,0 +1,23 @@
+---
+description: crm satellite thin rule (port, env names, never-do)
+globs: ["era-crm/**"]
+---
+
+# crm
+
+- Port: **3210** (`docs/ECOSYSTEM_URLS.md`).
+- Env names: `DATABASE_URL`, `CONTROL_PLANE_URL`, `SATELLITE_EVENT_SERVICE_TOKEN`, `ERA_SSO_SHARED_SECRET`.
+- Before editing matched paths, read `docs/module-maps/crm.md`.
+- i18n: az / ru / en. Auth: local staff + SSO owner where applicable.
+
+## Never
+- Accounting counterparties stay in finance.
+- Map: crm.md.
+- CatalogField for pick-lists.
+- i18n az/ru/en.
+- organizationId.
+- No cross-satellite imports.
+- jest maxWorkers 2.
+- No client hard-coding.
+- SSO vs local auth.
+- Docs on behaviour change.

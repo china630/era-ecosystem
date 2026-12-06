@@ -2,6 +2,7 @@ import { runWithSatelliteTenant } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
 import { createLaundryTicket } from "@/lib/services/hk-nafta.service";
 import { listOpenTransfersForStay } from "@/lib/services/stay-mobility-sync.service";
+import { listTransferOrders } from '@/lib/services/transfer.service';
 import { addTourBooking, listTourDepartures } from "@/lib/services/tour.service";
 import { GuestAppHttpError } from "@/lib/services/guest-app-link.ops";
 import {
@@ -723,10 +724,6 @@ export async function confirmationLimitedLookup(args: {
           },
           take: 1,
         },
-        transferOrders: {
-          include: { vehicle: { select: { code: true } } },
-          orderBy: { pickupAt: "asc" },
-        },
       },
     });
     if (!reservation || reservation.paxGuests.length === 0) {
@@ -748,7 +745,7 @@ export async function confirmationLimitedLookup(args: {
         address: hotel?.address ?? null,
         phone: hotel?.phone ?? null,
       },
-      transfers: reservation.transferOrders
+      transfers: (await listTransferOrders({ reservationId: reservation.id }))
         .filter((tr) => tr.status === 'BOOKED' || tr.status === 'CONFIRMED')
         .map((tr) => ({
           direction: tr.direction,

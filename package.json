@@ -65,6 +65,9 @@
     "lint:baku-clock:strict": "node scripts/lint-baku-clock.mjs --strict",
     "lint:baku-clock:update": "node scripts/lint-baku-clock.mjs --update-baseline",
     "lint:design-tokens:update": "node scripts/lint-design-tokens.mjs --update-baseline",
+    "lint:cursor-rules": "node scripts/lint-cursor-rules.mjs",
+    "qa:ui": "playwright test -c e2e/mocked/playwright.config.ts --workers=1",
+    "qa:ui:list": "playwright test -c e2e/mocked/playwright.config.ts --workers=1 --list",
     "ship:prepush": "node scripts/era-ship-prepush.mjs",
     "ship:prepush:strict": "node scripts/era-ship-prepush.mjs --strict",
     "hooks:install": "node scripts/install-era-git-hooks.mjs",
@@ -75,12 +78,13 @@
     "test:baku-clock": "node --test scripts/__tests__/baku-clock.spec.mjs",
     "test:acceptance": "node --test scripts/__tests__/acceptance-consistency.spec.mjs",
     "test:security-sso": "node --test scripts/__tests__/sso-hmac-v2.spec.mjs",
-    "security:authz-smoke": "node scripts/security/authz-smoke.mjs",
-    "db:pull-from-droplet": "node scripts/pull-dbs-from-droplet.mjs",
-    "db:pull-from-droplet:nafta": "node scripts/pull-dbs-from-droplet.mjs --i-know-this-wipes-local --preset nafta"
+    "security:authz-smoke": "node scripts/security/authz-smoke.mjs"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.60.0",
-    "playwright": "^1.60.0"
+    "@types/node": "^26.6.11",
+    "playwright": "^1.60.0",
+    "typescript": "^7.0.2"
   }
 }

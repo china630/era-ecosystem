@@ -23,6 +23,9 @@ func EffectiveSendMode(server, local string) Mode {
 	return s
 }
 
+// NormalizeSendMode maps free-form mode strings to Mode.
+func NormalizeSendMode(m string) Mode { return normalizeMode(m) }
+
 func normalizeMode(m string) Mode {
 	switch strings.ToUpper(strings.TrimSpace(m)) {
 	case "AUTO", "AUTO_SEND", "AUTO_PUBLISH":
@@ -48,4 +51,41 @@ func Softness(m Mode) int {
 	default:
 		return 2
 	}
+}
+
+// ServerAllowsLocal reports whether local is allowed given server SoR
+// (empty server allows any local; otherwise local may only tighten).
+func ServerAllowsLocal(server, local string) bool {
+	if strings.TrimSpace(local) == "" {
+		return true
+	}
+	if strings.TrimSpace(server) == "" {
+		return true
+	}
+	return Softness(normalizeMode(local)) >= Softness(normalizeMode(server))
+}
+
+// AllowedLocalModes lists modes the agent may set as LocalSendMode for a server policy.
+// includeCapture must be true (technician mode) to offer CAPTURE_ONLY.
+func AllowedLocalModes(server string, includeCapture bool) []Mode {
+	floor := Softness(TechReview)
+	if strings.TrimSpace(server) != "" {
+		floor = Softness(normalizeMode(server))
+	} else {
+		floor = Softness(AutoSend) // empty server: local may choose any
+	}
+	out := make([]Mode, 0, 3)
+	for _, m := range []Mode{AutoSend, TechReview, CaptureOnly} {
+		if Softness(m) < floor {
+			continue
+		}
+		if m == CaptureOnly && !includeCapture {
+			continue
+		}
+		out = append(out, m)
+	}
+	if len(out) == 0 {
+		return []Mode{normalizeMode(server)}
+	}
+	return out
 }

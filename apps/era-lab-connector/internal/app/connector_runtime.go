@@ -169,13 +169,33 @@ func (s *ConnectorService) sendHeartbeat() {
 	defer cancel()
 	raw, err := client.Heartbeat(ctx, payload)
 	if err != nil {
+		now := time.Now().UTC()
+		s.mu.Lock()
+		wasDown := s.lastHeartbeatErr != ""
+		s.lastHeartbeatErr = err.Error()
+		s.lastHeartbeatErrAt = now
+		s.mu.Unlock()
 		if err == eraapi.ErrRevoked {
 			_ = s.secretsStore().ClearConnector()
 			s.SetPaired(false)
 			s.auditEvent("lab_unpaired", map[string]string{"reason": "revoked"})
 		}
 		slog.Warn("heartbeat", "err", err)
+		s.auditEvent("heartbeat_fail", map[string]string{"err": err.Error()})
+		if !wasDown {
+			s.appendDiag(now, "ERA", "era_unavailable", err.Error(), "")
+		}
+		s.appendDiag(now, "ERA", "heartbeat_fail", err.Error(), "")
 		return
+	}
+	s.mu.Lock()
+	wasDown := s.lastHeartbeatErr != ""
+	s.lastHeartbeatOKAt = time.Now().UTC()
+	s.lastHeartbeatErr = ""
+	s.lastHeartbeatErrAt = time.Time{}
+	s.mu.Unlock()
+	if wasDown {
+		s.appendDiag(time.Now().UTC(), "ERA", "era_restored", "", "")
 	}
 	var resp struct {
 		ConfigVersion string `json:"configVersion"`

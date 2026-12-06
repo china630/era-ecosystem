@@ -41,7 +41,7 @@ func TestVerifyFileHappyAndTamper(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	version := "0.4.1"
+	version := "0.4.5"
 	msg := []byte(hex.EncodeToString(mustDecodeHex(t, sum)) + "|" + version)
 	// FileSHA256 already returns hex string
 	msg = []byte(sum + "|" + version)

@@ -42,21 +42,22 @@ type DeviceStatus struct {
 }
 
 type Engine struct {
-	mu        sync.RWMutex
-	cfg       Config
-	packets   *PacketStore
-	exportDir string
-	statuses  map[string]*DeviceStatus
-	cancel    context.CancelFunc // legacy whole-engine cancel (optional)
-	parentCtx context.Context
-	runtimes  map[string]*listenerRuntime
-	paused    bool
-	logger    *slog.Logger
-	ack       *ack.Builder
-	dups      *dupIndex
-	onPacket  func()
-	onResult  func(meta PacketMeta, wire []byte)
-	onControl func(meta PacketMeta)
+	mu            sync.RWMutex
+	cfg           Config
+	packets       *PacketStore
+	exportDir     string
+	statuses      map[string]*DeviceStatus
+	cancel        context.CancelFunc // legacy whole-engine cancel (optional)
+	parentCtx     context.Context
+	runtimes      map[string]*listenerRuntime
+	paused        bool
+	logger        *slog.Logger
+	ack           *ack.Builder
+	dups          *dupIndex
+	onPacket      func()
+	onResult      func(meta PacketMeta, wire []byte)
+	onControl     func(meta PacketMeta)
+	onDeviceEvent func(name, kind, message string)
 }
 
 func NewEngine(cfg Config, packetDir, exportDir string, cipher *store.Cipher) (*Engine, error) {
@@ -100,6 +101,25 @@ func (e *Engine) SetOnControl(fn func(meta PacketMeta)) {
 	e.onControl = fn
 }
 
+// SetOnDeviceEvent registers a callback for device_error / device_recovered /
+// listener_start / listener_stop / frame_rejected (called without holding e.mu).
+func (e *Engine) SetOnDeviceEvent(fn func(name, kind, message string)) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	e.onDeviceEvent = fn
+}
+
+func (e *Engine) emitDeviceEvent(name, kind, message string) {
+	e.mu.RLock()
+	cb := e.onDeviceEvent
+	e.mu.RUnlock()
+	if cb == nil {
+		return
+	}
+	// Async so callers holding e.mu cannot deadlock on journal/store locks.
+	go cb(name, kind, message)
+}
+
 func (e *Engine) Packets() *PacketStore { return e.packets }
 
 func (e *Engine) Config() Config {
@@ -110,19 +130,31 @@ func (e *Engine) Config() Config {
 
 func (e *Engine) setErr(name, msg string) {
 	e.mu.Lock()
-	defer e.mu.Unlock()
+	prevStatus := ""
+	prevErr := ""
 	if st, ok := e.statuses[name]; ok {
+		prevStatus = st.Status
+		prevErr = st.LastError
 		st.Status = "error"
 		st.LastError = msg
+	}
+	e.mu.Unlock()
+	if prevStatus != "error" || prevErr != msg {
+		e.emitDeviceEvent(name, "device_error", msg)
 	}
 }
 
 func (e *Engine) setListening(name string) {
 	e.mu.Lock()
-	defer e.mu.Unlock()
+	prevStatus := ""
 	if st, ok := e.statuses[name]; ok {
+		prevStatus = st.Status
 		st.Status = "listening"
 		st.LastError = ""
+	}
+	e.mu.Unlock()
+	if prevStatus == "error" {
+		e.emitDeviceEvent(name, "device_recovered", "")
 	}
 }
 
@@ -138,7 +170,19 @@ func (e *Engine) runListener(ctx context.Context, l ListenerConfig) {
 }
 
 func (e *Engine) runUDP(ctx context.Context, l ListenerConfig) {
-	srv := transport.NewUDPServer(l.Addr, l.Allow, func(_ context.Context, remote string, payload []byte) error {
+	allow := map[string]struct{}{}
+	for _, ip := range l.Allow {
+		allow[ip] = struct{}{}
+	}
+	// Allowlist checked here (not in transport) so rejected peers hit the journal.
+	srv := transport.NewUDPServer(l.Addr, nil, func(_ context.Context, remote string, payload []byte) error {
+		if len(allow) > 0 {
+			if _, ok := allow[remote]; !ok {
+				e.logger.Warn("udp rejected", "ip", remote, "listener", l.Name)
+				e.emitDeviceEvent(l.Name, "frame_rejected", "ip "+remote)
+				return nil
+			}
+		}
 		fr := framer.Frame{Payload: payload, Wire: payload, Complete: true, End: "datagram"}
 		e.onFrame(l, remote, "0", store.NewID("conn"), 1, true, fr, nil)
 		return nil
@@ -280,6 +324,7 @@ func (e *Engine) onFrame(l ListenerConfig, remote, remotePort, connID string, re
 	// Prompt §3: do not ACK RESULT frames that fail CRC (device may retransmit — TODO(verify)).
 	if strings.EqualFold(meta.CRC, "crc_bad") {
 		e.logger.Warn("skip ack: crc_bad", "listener", l.Name, "packet", meta.ID, "detail", meta.CRCDetail)
+		e.emitDeviceEvent(l.Name, "frame_rejected", "crc_bad "+meta.CRCDetail)
 		return
 	}
 	ackBytes, ackKind, ackFraming := e.buildAck(l, fr, payload)

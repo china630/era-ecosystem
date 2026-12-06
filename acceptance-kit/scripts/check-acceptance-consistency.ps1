@@ -32,7 +32,7 @@ $excludeName = @(
 )
 $required = @(
     "docs\products\Product-Acceptance-Standard.md",
-    ".cursor\rules\task-acceptance.mdc"
+    ".cursor\rules\71-acceptance-docs.mdc"
 )
 $forbidBareGa = @()
 
@@ -105,8 +105,8 @@ foreach ($c in $candidates) {
         if ($null -ne $parsed) {
             if ($parsed.required.Count -gt 0) {
                 $required = @($parsed.required | Select-Object -Unique)
-                if ($required -notcontains ".cursor\rules\task-acceptance.mdc") {
-                    $required += ".cursor\rules\task-acceptance.mdc"
+                if ($required -notcontains ".cursor\rules\71-acceptance-docs.mdc") {
+                    $required += ".cursor\rules\71-acceptance-docs.mdc"
                 }
             }
             if ($parsed.forbid.Count -gt 0) { $forbidBareGa = @($parsed.forbid) }

@@ -56,3 +56,4 @@ Ops signal only: for a Baku day, count OPEN `SCHEDULED` unseated (`waiting`), OP
 - Zero new procedure registration screens.
 - CLI-26 day-ops notes OPEN / SAME_DAY branches; SHIPPED claims wait on UAT-SMOKE for CLI-62.
 - Pilot: soft SKUs only until HARD staff / bath open policy is proven.
+- Nafta ozone (`SVC-OZONTERAPIYA` / Ozonterapiya) is open-attendance in seed; ops script `scripts/ops/convert-ozon-to-open-attendance.mjs` flips the type flag and converts movable FIXED ozone orders to OPEN day-buckets (clears cabin). Past unattended OPEN: SA `admin-past-attend` WAS/WAS_NOT (see [clinic-procedure-day-ops.md](./clinic-procedure-day-ops.md)) — not A NO_SHOW.

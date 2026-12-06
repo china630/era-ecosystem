@@ -1,0 +1,23 @@
+---
+description: bank-dbo satellite thin rule (port, env names, never-do)
+globs: ["era-bank-dbo/**"]
+---
+
+# bank-dbo
+
+- Port: **see docs/ECOSYSTEM_URLS.md** (`docs/ECOSYSTEM_URLS.md`).
+- Env names: `DATABASE_URL`.
+- Before editing matched paths, read `docs/module-maps/bank-dbo.md`.
+- i18n: az / ru / en. Auth: local staff + SSO owner where applicable.
+
+## Never
+- Separate product line acceptance.
+- No silent ABS scope expansion.
+- Map: bank-dbo.md.
+- i18n az/ru/en.
+- jest maxWorkers 2.
+- No Docker local QA.
+- Auth via satellite kit.
+- Anonymised fixtures.
+- Update Product-Readiness on sell claims.
+- organizationId discipline.

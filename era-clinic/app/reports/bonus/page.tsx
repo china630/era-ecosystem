@@ -49,6 +49,9 @@ type MonthLine = {
 };
 type Month = {
   lines: MonthLine[];
+  completedTurnover: number;
+  procedureCompletedExtraAzN: number;
+  bonusProcedureTurnover: number;
   fundTurnover: number;
   fundBonus: number;
   total: number;
@@ -129,6 +132,9 @@ export default function BonusReportPage() {
       rawMonth
         ? {
             lines: (rawMonth.lines ?? []).map((line: MonthLine) => normalizeLine(line)),
+            completedTurnover: rawMonth.completedTurnover ?? 0,
+            procedureCompletedExtraAzN: rawMonth.procedureCompletedExtraAzN ?? 0,
+            bonusProcedureTurnover: rawMonth.bonusProcedureTurnover ?? 0,
             fundTurnover: rawMonth.fundTurnover ?? 0,
             fundBonus: rawMonth.fundBonus ?? 0,
             total: rawMonth.total ?? 0,
@@ -272,11 +278,49 @@ export default function BonusReportPage() {
           </EraListFilterBar>
         }
         toolbar={
-          !schedule ? (
-            <p className={`text-sm ${TEXT_MUTED_CLASS}`}>{common("loading")}</p>
-          ) : month && month.lines.length === 0 ? (
-            <p className={`text-sm ${TEXT_MUTED_CLASS}`}>{t("emptyRoster")}</p>
-          ) : null
+          <div className="space-y-2">
+            {!schedule ? (
+              <p className={`text-sm ${TEXT_MUTED_CLASS}`}>{common("loading")}</p>
+            ) : month && month.lines.length === 0 ? (
+              <p className={`text-sm ${TEXT_MUTED_CLASS}`}>{t("emptyRoster")}</p>
+            ) : null}
+            {month ? (
+              <div className="flex flex-wrap gap-3 text-[13px]">
+                <div className="rounded-lg border border-[#D5DADF] px-3 py-2">
+                  <p className={`mb-0 text-[11px] ${TEXT_MUTED_CLASS}`}>{t("headerCompletedExtras")}</p>
+                  <p className="mb-0 font-semibold tabular-nums">
+                    {month.procedureCompletedExtraAzN.toFixed(2)} AZN
+                  </p>
+                </div>
+                <div className="rounded-lg border border-[#D5DADF] px-3 py-2">
+                  <p className={`mb-0 text-[11px] ${TEXT_MUTED_CLASS}`}>{t("headerCompletedTurnover")}</p>
+                  <p className="mb-0 font-semibold tabular-nums">
+                    {month.completedTurnover.toFixed(2)} AZN
+                  </p>
+                </div>
+                <div className="rounded-lg border border-[#D5DADF] px-3 py-2">
+                  <p className={`mb-0 text-[11px] ${TEXT_MUTED_CLASS}`}>{t("headerFund")}</p>
+                  <p className="mb-0 font-semibold tabular-nums">
+                    {month.fundTurnover.toFixed(2)} AZN
+                  </p>
+                </div>
+                <div className="rounded-lg border border-[#D5DADF] px-3 py-2">
+                  <p className={`mb-0 text-[11px] ${TEXT_MUTED_CLASS}`}>{t("headerPayout")}</p>
+                  <p className="mb-0 font-semibold tabular-nums">{month.total.toFixed(2)} AZN</p>
+                </div>
+              </div>
+            ) : null}
+            {month ? (
+              <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>
+                {t("reconcileTitle")}:{" "}
+                {t("reconcileBody", {
+                  procedureAzN: month.procedureCompletedExtraAzN.toFixed(2),
+                  bonusProcAzN: month.bonusProcedureTurnover.toFixed(2),
+                })}
+              </p>
+            ) : null}
+            <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("emptyCategoryHint")}</p>
+          </div>
         }
         table={
           <div className="overflow-x-auto">
@@ -314,11 +358,18 @@ export default function BonusReportPage() {
                       <tr key={line.practitionerId} className={DATA_TABLE_TR_CLASS}>
                         <td className={DATA_TABLE_TD_CLASS}>{line.name}</td>
                         <td className={numTd}>{line.coefficient}</td>
-                        {BONUS_CATEGORIES.map((key) => (
-                          <td key={key} className={numTd}>
-                            {line.turnoverByCategory[key] || ""}
-                          </td>
-                        ))}
+                        {BONUS_CATEGORIES.map((key) => {
+                          const value = line.turnoverByCategory[key] ?? 0;
+                          const empty = !(value > 0);
+                          return (
+                            <td
+                              key={key}
+                              className={`${numTd}${empty ? ` ${TEXT_MUTED_CLASS}` : ""}`}
+                            >
+                              {empty ? t("emptyCategoryCell") : value}
+                            </td>
+                          );
+                        })}
                         <td className={numTd}>{line.turnover}</td>
                         <td className={numTd}>{line.bonus}</td>
                       </tr>
@@ -329,8 +380,32 @@ export default function BonusReportPage() {
                       {BONUS_CATEGORIES.map((key) => (
                         <td key={key} className={numTd} />
                       ))}
-                      <td className={numTd}>{month.fundTurnover}</td>
-                      <td className={numTd}>{month.fundBonus}</td>
+                      <td className={numTd}>{month.fundTurnover.toFixed(2)}</td>
+                      <td className={numTd}>{month.fundBonus.toFixed(2)}</td>
+                    </tr>
+                    <tr className={DATA_TABLE_TR_CLASS}>
+                      <td className={`${DATA_TABLE_TD_CLASS} font-semibold`}>{t("categoryTotals")}</td>
+                      <td className={numTd} />
+                      {BONUS_CATEGORIES.map((key) => {
+                        const sum = sortedLines.reduce(
+                          (acc, line) => acc + (line.turnoverByCategory[key] ?? 0),
+                          0,
+                        );
+                        return (
+                          <td key={key} className={`${numTd} font-semibold`}>
+                            {sum > 0 ? `${sum.toFixed(2)} AZN` : "0 AZN"}
+                          </td>
+                        );
+                      })}
+                      <td className={`${numTd} font-semibold`}>
+                        {sortedLines
+                          .reduce((acc, line) => acc + line.turnover, 0)
+                          .toFixed(2)}{" "}
+                        AZN
+                      </td>
+                      <td className={`${numTd} font-semibold`}>
+                        {sortedLines.reduce((acc, line) => acc + line.bonus, 0).toFixed(2)} AZN
+                      </td>
                     </tr>
                     <tr className={DATA_TABLE_TR_CLASS}>
                       <td className={`${DATA_TABLE_TD_CLASS} font-semibold`}>{t("total")}</td>
@@ -339,7 +414,7 @@ export default function BonusReportPage() {
                         <td key={key} className={numTd} />
                       ))}
                       <td className={numTd} />
-                      <td className={`${numTd} font-semibold`}>{month.total}</td>
+                      <td className={`${numTd} font-semibold`}>{month.total.toFixed(2)} AZN</td>
                     </tr>
                   </>
                 )}

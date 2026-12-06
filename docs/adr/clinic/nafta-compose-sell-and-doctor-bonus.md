@@ -21,6 +21,12 @@
 
 Paid extras store `prescribedByPractitionerId`: the acting practitioner when they are a doctor, otherwise the earliest `EpisodeCareDoctor` on the episode. Rows that were written without a doctor are backfilled the same way (`prisma/scripts/backfill-extra-prescriber.ts`). The procedure report `fulfillment` view counts package and extra assigned (`scheduledAt`) versus completed (`completedAt`); the amount column is completed paid extras only. `/reports/revenue` sums paid extras, paid lab items, and paid visit lines by the revenue code resolved at read time.
 
+**Honesty (2026-12-04, amended):** `/reports/bonus` is **COMPLETED paid extras × schedule rates** — `inPackage: false` and `amountNet > 0` only (same rule as `bonusEligible` / procedure-report Yekun). No catalog fill when `amountNet = 0`. `PENDING_PAY` and package in-quota are excluded. Labs/visits with `amountNet > 0` still enter category columns; `procedureCompletedExtraAzN` and `bonusProcedureTurnover` align on procedure extras.
+
+## Owner KPI money (home)
+
+Executive `blocks.*.amount` hero = **cash paid** (`paidAt` in range on extras). Separate fields: `amountCompleted` (`completedAt`) and `amountPending` (unpaid extras in schedule window). Package qty is never AZN. Procedures use SQL `groupBy`/`aggregate`; do not treat schedule-window `amountNet` sum as cash.
+
 ## Related
 
 HOT-PKG-03 (API until UAT), CLI-53 SCREEN; out of CASH/SAN rollups. Amends [hotel-bar-accounting-vs-package-sell.md](./hotel-bar-accounting-vs-package-sell.md).

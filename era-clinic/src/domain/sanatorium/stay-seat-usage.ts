@@ -55,15 +55,15 @@ export function canAddStaySeats(
  * Max hard package/extra goal for a code: seats already outside the tail keep
  * their count, plus one seat per working day in the tail.
  *
- * Soft checkout-morning is **not** part of this ceiling — it only unlocks via
- * the explicit Saxla ask (`remainingStayAdds` / checkoutMorning body). Including
- * it here inflated steppers (e.g. 7 package → 9 = outside+tail+soft).
+ * Soft checkout-morning is **not** part of this hard ceiling — see
+ * `maxEditableStayGoalQty` for the card stepper. Baking soft into this helper
+ * inflated steppers (e.g. outside+tail+soft looking like 7→9 with no ask gate).
  */
 export function maxStayGoalQty(opts: {
   assignedQty: number;
   seatsInHorizon: number;
   stayWorkingDays: number;
-  /** Ignored — kept for call-site compatibility; use remainingStayAdds for soft. */
+  /** Ignored on hard ceiling — kept for call-site compatibility. */
   checkoutMorningFree?: boolean;
 }): number {
   const assigned = nonNegInt(opts.assignedQty);
@@ -71,6 +71,29 @@ export function maxStayGoalQty(opts: {
   const outside = Math.max(0, assigned - inHorizon);
   const tail = nonNegInt(opts.stayWorkingDays);
   return outside + tail;
+}
+
+/**
+ * Card stepper goal ceiling: hard `maxStayGoalQty` plus at most one soft
+ * checkout-morning seat when calendar-eligible **and** marks have not already
+ * overflowed the hard tail (`seatsInHorizon ≤ stay`).
+ *
+ * Draft overflow anti-sticky (unsaved past soft) still lives in
+ * `remainingStayAdds` / `canAddOneStaySeat` — do not bake soft into hard
+ * `maxStayGoalQty`.
+ */
+export function maxEditableStayGoalQty(opts: {
+  assignedQty: number;
+  seatsInHorizon: number;
+  stayWorkingDays: number;
+  checkoutMorningFree?: boolean;
+}): number {
+  const hard = maxStayGoalQty(opts);
+  const stay = nonNegInt(opts.stayWorkingDays);
+  const seats = nonNegInt(opts.seatsInHorizon);
+  const soft =
+    opts.checkoutMorningFree && stay > 0 && seats <= stay ? 1 : 0;
+  return hard + soft;
 }
 
 /**

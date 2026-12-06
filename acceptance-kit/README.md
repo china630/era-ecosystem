@@ -11,7 +11,7 @@
 | [`docs/editions/`](../docs/editions/) | Edition honesty yaml |
 | [`kit-config.yaml`](../kit-config.yaml) | Product paths |
 | `npm run check:acceptance` | Consistency (CI) |
-| `.cursor/rules/task-acceptance.mdc` | Agent routing |
+| `.cursor/rules/71-acceptance-docs.mdc` | Agent routing |
 
 Эта папка `acceptance-kit/` остаётся **portable upstream** для копирования в другие репозитории.
 
@@ -42,7 +42,7 @@ pwsh -NoProfile -File path\to\acceptance-kit\scripts\install-acceptance-kit.ps1 
 
 Или скопируйте файлы вручную по таблице выше и подставьте имена продуктов в:
 
-- `.cursor/rules/task-acceptance.mdc`
+- `.cursor/rules/71-acceptance-docs.mdc`
 - `docs/products/Product-Acceptance-Standard.md` §«Карта продуктов»
 - `scripts/check-acceptance-consistency.ps1` (блок `$required` / `$editionGaForbid`)
 

@@ -1,0 +1,23 @@
+---
+description: construction satellite thin rule (port, env names, never-do)
+globs: ["era-construction/**"]
+---
+
+# construction
+
+- Port: **3208** (`docs/ECOSYSTEM_URLS.md`).
+- Env names: `DATABASE_URL`, `CONTROL_PLANE_URL`, `SATELLITE_EVENT_SERVICE_TOKEN`, `ERA_SSO_SHARED_SECRET`.
+- Before editing matched paths, read `docs/module-maps/construction.md`.
+- i18n: az / ru / en. Auth: local staff + SSO owner where applicable.
+
+## Never
+- Map: construction.md.
+- organizationId.
+- i18n az/ru/en.
+- CatalogField.
+- No cross-imports.
+- jest maxWorkers 2.
+- No client hard-coding.
+- Auth patterns.
+- Docs on change.
+- No Docker local QA.

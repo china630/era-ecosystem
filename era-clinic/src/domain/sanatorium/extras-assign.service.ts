@@ -350,7 +350,12 @@ const ABANDONED_EXTRA_PROPOSAL_MS = 90_000;
 function isCheckoutHoldReason(reason: string, hitAttemptCap?: boolean): boolean {
   // Cap/budget stop can look like no_slot with empty blocks — not a stay-horizon miss.
   if (hitAttemptCap) return false;
-  return reason === "no_slot" || reason === "no_day";
+  return (
+    reason === "no_slot" ||
+    reason === "no_day" ||
+    reason === "same_day" ||
+    reason === "day_full"
+  );
 }
 
 /**

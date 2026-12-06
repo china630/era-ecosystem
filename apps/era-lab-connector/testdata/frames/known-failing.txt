@@ -1,0 +1,3 @@
+# Cases where the fixture is correct input but current parser/UI still fails.
+# Format: relative path from testdata/frames/  # reason
+mindray/mindray_lymph_obx.hl7  # LYMPH# range-in-value / unit duplication backlog (v0.4.5)

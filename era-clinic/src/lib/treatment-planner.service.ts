@@ -22,7 +22,10 @@ import { cabinMatchesGuest } from "@/domain/procedure/resource-sex";
 import { replaceProcedureAllocations } from "@/domain/procedure/procedure-allocation.service";
 import { updateProcedureOrderIfPresent } from "@/domain/procedure/procedure-order-if-present";
 import { orderCountsForWallClockRest } from "@/domain/procedure/open-attendance";
-import { guestDayOccupancyStatusOr } from "@/domain/planning/guest-day-occupancy";
+import {
+  guestDayOccupancyStatusOr,
+  occupancyNotInIds,
+} from "@/domain/planning/guest-day-occupancy";
 import { isAbsentOnYmd, resolveDutyCandidates } from "@/domain/staff/staff-kind";
 import type { RotationContextSlot } from "@/lib/procedure-rotation.service";
 import {
@@ -383,6 +386,12 @@ export async function placeConfirmedProcedures(
     cabinBag?: CabinScanBag;
     /** Absolute Date.now() deadline for the scan hunt. */
     deadlineMs?: number;
+    /**
+     * Extra order ids omitted from guest-day occupancy (same_day / day_full).
+     * Day-series Save parks unpinned PROPOSED stubs while seating pinned siblings —
+     * those stubs must not poison the pin day even if still stamped on it.
+     */
+    occupancyExcludeIds?: string[];
   },
 ): Promise<PlaceConfirmedResult> {
   if (orderIds.length === 0) return { placed: 0, placedIds: [], missingCabinNames: [], failures: [] };
@@ -439,13 +448,15 @@ export async function placeConfirmedProcedures(
   if (bag && !bag.types) bag.types = types;
   const typeByCode = new Map(types.map((t) => [t.code, t]));
 
+  const occupancyNotIn = occupancyNotInIds(orderIds, opts?.occupancyExcludeIds);
   const existing = await prisma.procedureOrder.findMany({
     where: {
       patientRefId,
-      id: { notIn: orderIds },
+      id: { notIn: occupancyNotIn },
       OR: guestDayOccupancyStatusOr(),
     },
     select: {
+      id: true,
       status: true,
       procedureCode: true,
       bodyPart: true,

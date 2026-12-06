@@ -45,11 +45,13 @@ import { prisma } from "@/lib/prisma";
 import {
   handleGuestDeparted,
   handleGuestMoved,
+  handleRoomChanged,
 } from "@/lib/lifecycle-consumer";
 import { markProcedureNoShow } from "@/domain/procedure/procedure-attendance.service";
 import {
   SATELLITE_HOTEL_GUEST_DEPARTED,
   SATELLITE_HOTEL_GUEST_MOVED,
+  SATELLITE_HOTEL_ROOM_CHANGED,
 } from "@era/contracts";
 
 const mockedMarkNoShow = markProcedureNoShow as jest.MockedFunction<
@@ -128,7 +130,12 @@ describe("hotel person-level lifecycle (Depart / Move)", () => {
           status: "OPEN",
           OR: [{ id: { in: ["ep-spouse"] } }],
         }),
-        data: expect.objectContaining({ status: "CLOSED", roomNumber: null }),
+        data: expect.objectContaining({ status: "CLOSED" }),
+      }),
+    );
+    expect(mockedEpisodes.updateMany).not.toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ roomNumber: null }),
       }),
     );
     expect(mockedAllocations.deleteMany).toHaveBeenCalledWith({
@@ -255,6 +262,87 @@ describe("hotel person-level lifecycle (Depart / Move)", () => {
           hotelStayId: "to-res::mdm:mdm-1",
           roomNumber: "102",
         }),
+      }),
+    );
+  });
+
+  it("handleGuestMoved keeps episode room when newRoomNumber is empty", async () => {
+    mockedEpisodes.updateMany.mockResolvedValue({ count: 1 });
+    mockedVisits.updateMany.mockResolvedValue({ count: 0 });
+
+    await handleGuestMoved({
+      type: SATELLITE_HOTEL_GUEST_MOVED,
+      organizationId: "org-1",
+      correlationId: "c-empty-room",
+      occurredAt: new Date().toISOString(),
+      globalPersonId: "mdm-1",
+      payload: {
+        reservationId: "to-res",
+        fromReservationId: "from-res",
+        toReservationId: "to-res",
+        paxKey: "pax-1",
+        newRoomNumber: "  ",
+        globalPersonId: "mdm-1",
+      },
+    });
+
+    expect(mockedEpisodes.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.not.objectContaining({ roomNumber: expect.anything() }),
+      }),
+    );
+    const data = mockedEpisodes.updateMany.mock.calls[0][0].data as Record<
+      string,
+      unknown
+    >;
+    expect(data).not.toHaveProperty("roomNumber");
+    expect(data.reservationId).toBe("to-res");
+  });
+
+  it("handleRoomChanged ignores empty newRoomNumber (never wipe)", async () => {
+    mockedEpisodes.updateMany.mockResolvedValue({ count: 1 });
+    mockedVisits.updateMany.mockResolvedValue({ count: 1 });
+
+    await handleRoomChanged({
+      type: SATELLITE_HOTEL_ROOM_CHANGED,
+      organizationId: "org-1",
+      correlationId: "c-room-empty",
+      occurredAt: new Date().toISOString(),
+      payload: {
+        reservationId: "res-1",
+        previousRoomNumber: "407",
+        newRoomNumber: "",
+      },
+    });
+
+    expect(mockedEpisodes.updateMany).not.toHaveBeenCalled();
+    expect(mockedVisits.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("handleRoomChanged stamps a real new room", async () => {
+    mockedEpisodes.updateMany.mockResolvedValue({ count: 1 });
+    mockedVisits.updateMany.mockResolvedValue({ count: 1 });
+
+    await handleRoomChanged({
+      type: SATELLITE_HOTEL_ROOM_CHANGED,
+      organizationId: "org-1",
+      correlationId: "c-room-ok",
+      occurredAt: new Date().toISOString(),
+      payload: {
+        reservationId: "res-1",
+        previousRoomNumber: "407",
+        newRoomNumber: "805",
+      },
+    });
+
+    expect(mockedEpisodes.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: { roomNumber: "805" },
+      }),
+    );
+    expect(mockedVisits.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: { roomNumber: "805" },
       }),
     );
   });

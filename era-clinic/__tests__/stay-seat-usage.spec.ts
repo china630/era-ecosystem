@@ -3,6 +3,7 @@ import {
   canAddOneStaySeat,
   canAddStaySeats,
   exceedsStaySeatMax,
+  maxEditableStayGoalQty,
   maxStayGoalQty,
   remainingStayAdds,
   remainingStayAddsWithDraft,
@@ -55,7 +56,7 @@ describe("tail-based stay goal (past seats outside horizon do not burn)", () => 
         stayWorkingDays: 6,
       }),
     ).toBe(8);
-    // Soft checkout must not inflate the package stepper ceiling.
+    // Soft must not bake into hard maxStayGoalQty (card uses maxEditableStayGoalQty).
     expect(
       maxStayGoalQty({
         assignedQty: 5,
@@ -229,6 +230,87 @@ describe("tail-based stay goal (past seats outside horizon do not burn)", () => 
         checkoutMorningFree: true,
       }),
     ).toBe(4);
+  });
+
+  it("maxEditableStayGoalQty: soft +1 for card stepper (bath = physio; not sticky hard)", () => {
+    // Full tail, all marks in horizon — hard stays 3; editable allows soft 4.
+    expect(
+      maxStayGoalQty({
+        assignedQty: 3,
+        seatsInHorizon: 3,
+        stayWorkingDays: 3,
+        checkoutMorningFree: true,
+      }),
+    ).toBe(3);
+    expect(
+      maxEditableStayGoalQty({
+        assignedQty: 3,
+        seatsInHorizon: 3,
+        stayWorkingDays: 3,
+        checkoutMorningFree: true,
+      }),
+    ).toBe(4);
+    // Soft-ineligible (Sunday/closed / mark on checkout) → no extra day.
+    expect(
+      maxEditableStayGoalQty({
+        assignedQty: 3,
+        seatsInHorizon: 3,
+        stayWorkingDays: 3,
+        checkoutMorningFree: false,
+      }),
+    ).toBe(3);
+    // Akhmedova-class: hard 7, editable soft = 8 — never 9 (no double soft / no fake day).
+    expect(
+      maxEditableStayGoalQty({
+        assignedQty: 7,
+        seatsInHorizon: 7,
+        stayWorkingDays: 7,
+        checkoutMorningFree: true,
+      }),
+    ).toBe(8);
+    expect(
+      maxEditableStayGoalQty({
+        assignedQty: 7,
+        seatsInHorizon: 5,
+        stayWorkingDays: 6,
+        checkoutMorningFree: true,
+      }),
+    ).toBe(9); // outside 2 + tail 6 + soft 1 — one soft only
+    // Pre-load stay=0 → soft must not invent a morning seat.
+    expect(
+      maxEditableStayGoalQty({
+        assignedQty: 0,
+        seatsInHorizon: 0,
+        stayWorkingDays: 0,
+        checkoutMorningFree: true,
+      }),
+    ).toBe(0);
+    // Marks already past the hard tail → no soft on editable ceiling either.
+    expect(
+      maxEditableStayGoalQty({
+        assignedQty: 7,
+        seatsInHorizon: 7,
+        stayWorkingDays: 6,
+        checkoutMorningFree: true,
+      }),
+    ).toBe(6); // outside 0 + hard tail 6; soft refused (seats > stay)
+    // Draft overflow anti-sticky: remainingStayAdds / canAdd refuse second +.
+    expect(
+      remainingStayAddsWithDraft({
+        seatsInHorizon: 3,
+        unsavedAdds: 1,
+        stayWorkingDays: 3,
+        checkoutMorningFree: true,
+      }),
+    ).toBe(0);
+    expect(
+      canAddOneStaySeat({
+        seatsInHorizon: 3,
+        unsavedAdds: 1,
+        stayWorkingDays: 3,
+        checkoutMorningFree: true,
+      }),
+    ).toBe(false);
   });
 
   it("canAddOneStaySeat matches remaining ≥ 1 for bath and physio alike", () => {

@@ -17,6 +17,10 @@ export async function registerNode() {
   }
   const { startClinicStayReconcile } = await import("@/lib/stay-reconcile-schedule");
   startClinicStayReconcile();
+  const { startProcedureNoShowSweepSchedule } = await import(
+    "@/lib/procedure-no-show-schedule"
+  );
+  startProcedureNoShowSweepSchedule();
 }
 
 void registerNode();

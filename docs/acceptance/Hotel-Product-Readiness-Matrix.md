@@ -14,6 +14,10 @@
 
 **Closeout (2026-12-01 Elektraweb bridge disabled → 503):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. HOT-06 HEADLESS reliability only (`retryable:false`) — **do not** lift Demo/Pilot/sell / SHIPPED. Rollup unchanged. `hotel.yaml` untouched. Needs hotel image. `era-readiness-matrix` N/A.
 
+**Closeout (2026-12-05 transfer manifest + FO guest icons):** HOT-XFER-01 stays SHIPPED **SCREEN** / out of SHOW: one trip may carry one person/family/group across rooms, one payer stay, booking-time vehicle type, dispatch-time concrete vehicle, board/driver sheet rooms+names, and whole-trip ASK on amend / early-out. HOT-UI-01 stays SHIPPED / SHOW deepen: cake per guest with DOB tooltip; transfer icon before the affected guest name with pickup tooltip. Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. Sprint-Index updated; `hotel.yaml` untouched. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-05 transfer manifest second-pass):** Same rollup. HOT-UI-01 deepen: primary guest without pax rows still gets passenger-level transfer icon via `guestId`. HOT-XFER-01 deepen: driver sheet trip/room grouping. Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-04 Nest binary exports):** HOT-RPT-01/02 + HOT-HK-03 floor PDF + HOT-NA-03 ZIP button deepen. Nest Express `sendBytes` for ZIP/PDF/XLSX/HK sheet; NA hub fetch+blob. Stays SCREEN / API (not SHOW/SHIPPED for RPT). Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. Needs hotel image. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-11-28 HOT-PKG-05 second-pass):** sole MEDICAL auto-stamp + FO min/max nights + catalog compose (no hardcode FO filter). HOT-PKG-05 stays API / SCREEN. AC-HOT-PKG-CATALOG 🟡. Capability layers unchanged (BE 🟡 / UI 🟡 / Demo ❌). Hotel line rollup stays Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
@@ -127,7 +131,7 @@
 | Finance→Hotel CL pay (HOT-CL-07) | no new hotel screen (Finance allocate / bank match → `payment-applied`) | NONE / API — HEADLESS handoff; unsettled clears when SETTLED. Does not move Gate, UI ✅, Demo ✅, Pilot, or edition |
 | Early unused-nights refund (HOT-CO-04) | checkout confirm (folio + chessboard) | ✅ SHIPPED |
 | Guest tours (HOT-TOUR-01) | `/tours` (grid+roster/edit modals), `/fleet`, `/settings/policies#tours`, bare print; card tour chip | SCREEN — print day `дд.мм.гггг`; boarding-first; RESERVED drop on early-out/cancel; room live. Out of SHOW. Stay-lifecycle 2026-11-11: Gate/UI/Demo/Pilot/Edition unchanged |
-| Transfers (HOT-XFER-01) | `/transfers` + card chips; stay-preview/apply | SCREEN — chip / checkout / driver sheet dates `дд.мм.гггг` (+ time where applicable); stay cancel auto; date ASK; early-out OUT C; Airport = `?hasFlight=1`. Out of SHOW; Gate/Pilot/edition unchanged |
+| Transfers (HOT-XFER-01) | `/transfers` + card chips; stay-preview/apply | SCREEN — trip header + passenger manifest: one person/family/group across rooms; one payer stay; booking-time vehicle type; dispatch-time concrete vehicle; board/driver sheet rooms+names; amend and early-out ASK on the whole trip. Airport = `?hasFlight=1`. Out of SHOW; Gate/Pilot/edition unchanged |
 | B2B / MICE | `/distribution/contracts`, allotment, `/banquets*` | ✅ — icon actions; explicit party type; Cancel/Expire; terminal allotments read-only; gross/net + i18n; card room payer; FO sellable uses contract allotment when a quota row exists, else hotel inventory (`NO_ALLOTMENT_BAR`) with contract still tagged. Open debts SC-REST/DEP/REL — not claimed. Gate/Pilot/edition unchanged |
 | Agency portal (extranet) | `/agency/*` + FO `/fo/agency-inbox` | SCREEN / 🟡 (HOT-AGP API; not SHOW — no Demo-TE) |
 | HK / admin | HK MVP Dirty/Clean/Inspected, `/admin/*` | ✅ |

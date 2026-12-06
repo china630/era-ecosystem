@@ -9,6 +9,7 @@ import { getResourceCalendar } from "@/lib/procedure-scheduling.service";
 import { clinicDayIsClosed } from "@/domain/planning/slot-decision";
 import { countResourceAllocations } from "@/domain/procedure/procedure-allocation.service";
 import { cabinMatchesGuest } from "@/domain/procedure/resource-sex";
+import { resourceMatrixSlotGone } from "@/domain/procedure/resource-matrix-slot";
 import { addBakuDays, bakuDateKey, bakuDayBounds } from "@/lib/baku-day";
 
 function addMinutes(d: Date, mins: number): Date {
@@ -148,7 +149,7 @@ export async function listAvailableResourceSlots(input: {
   return out;
 }
 
-export async function getResourceDayMatrix(date: Date) {
+export async function getResourceDayMatrix(date: Date, locale = "az") {
   const dayYmd = bakuDateKey(date);
   const closed = await clinicDayIsClosed(dayYmd);
   if (closed) {
@@ -156,7 +157,13 @@ export async function getResourceDayMatrix(date: Date) {
       date: dayYmd,
       closed: true,
       resources: [] as Awaited<ReturnType<typeof getResourceCalendar>>,
-      openAttendance: { waiting: 0, inCabin: 0, capacity: 0, rows: [] as [] },
+      openAttendance: {
+        waiting: 0,
+        inCabin: 0,
+        capacity: 0,
+        bands: [] as [],
+        rows: [] as [],
+      },
     };
   }
   const calendar = await getResourceCalendar(date);
@@ -172,6 +179,7 @@ export async function getResourceDayMatrix(date: Date) {
             status: true,
             patientRefId: true,
             procedureCode: true,
+            procedureName: true,
             manuallyAdjusted: true,
             schedulingMode: true,
             patientRef: { select: { refCode: true } },
@@ -185,28 +193,90 @@ export async function getResourceDayMatrix(date: Date) {
   );
   const openAttendance = await loadOpenAttendanceForesight(date);
 
+  const { loadCatalogDisplayNameMap, resolveOrderDisplayName } = await import(
+    "@/domain/catalog/catalog-display-name.service"
+  );
+  const catalogCodes = [
+    ...orders.map((o) => o.procedureCode),
+    ...openAttendance.rows.map((r) => r.procedureCode),
+    ...openAttendance.bands.map((b) => b.procedureCode),
+  ];
+  const catalogNames = await loadCatalogDisplayNameMap(catalogCodes, locale);
+  // Cache miss: Prefer ProcedureType.name when Latin (avoids Cyrillic order snapshots on az).
+  const missing = [...new Set(catalogCodes)].filter(
+    (c) => c && !catalogNames.has(c),
+  );
+  if (missing.length > 0) {
+    const types = await prisma.procedureType.findMany({
+      where: { code: { in: missing } },
+      select: { code: true, name: true },
+    });
+    for (const pt of types) {
+      const name = pt.name?.trim() || "";
+      if (name && /^[\x20-\x7E]+$/.test(name) && /[A-Za-z]/.test(name)) {
+        catalogNames.set(pt.code, name);
+      }
+    }
+  }
+
   return {
     date: bakuDateKey(date),
     closed: false,
-    openAttendance,
+    openAttendance: {
+      ...openAttendance,
+      bands: openAttendance.bands.map((band) => ({
+        ...band,
+        procedureName: resolveOrderDisplayName(
+          { procedureCode: band.procedureCode, procedureName: band.procedureName },
+          catalogNames,
+        ),
+      })),
+      rows: openAttendance.rows.map((row) => ({
+        ...row,
+        procedureName: resolveOrderDisplayName(
+          { procedureCode: row.procedureCode, procedureName: row.procedureName },
+          catalogNames,
+        ),
+      })),
+    },
     resources: calendar.map((r) => ({
       ...r,
       slots: r.slots.map((s) => {
         const ord = s.procedureOrderId ? byId.get(s.procedureOrderId) : undefined;
-        const gone = ord?.clinicalEpisode?.status === "CLOSED";
+        const gone = resourceMatrixSlotGone({
+          orderStatus: ord?.status,
+          episodeStatus: ord?.clinicalEpisode?.status,
+        });
+        const procedureName = gone
+          ? undefined
+          : ord
+            ? resolveOrderDisplayName(
+                { procedureCode: ord.procedureCode, procedureName: ord.procedureName },
+                catalogNames,
+              )
+            : s.procedureName;
+        const cabinRest =
+          !gone && "cabinRest" in s ? Boolean((s as { cabinRest?: boolean }).cabinRest) : false;
         return {
           ...s,
-          status: gone ? undefined : ord?.status,
-          patientRefId: gone ? undefined : ord?.patientRefId,
-          patientRefCode: gone ? undefined : ord?.patientRef?.refCode ?? undefined,
-          roomNumber: gone ? undefined : ord?.clinicalEpisode?.roomNumber ?? undefined,
-          procedureCode: gone ? undefined : ord?.procedureCode,
-          manuallyAdjusted: ord?.manuallyAdjusted,
-          schedulingMode: ord?.schedulingMode,
+          procedureName: cabinRest ? undefined : procedureName,
+          status: gone || cabinRest ? undefined : ord?.status,
+          patientRefId: gone || cabinRest ? undefined : ord?.patientRefId,
+          patientRefCode: gone || cabinRest ? undefined : ord?.patientRef?.refCode ?? undefined,
+          // Episode may stay CLOSED after checkout; keep room when still stored.
+          roomNumber: gone || cabinRest ? undefined : ord?.clinicalEpisode?.roomNumber ?? undefined,
+          procedureCode: gone || cabinRest ? undefined : ord?.procedureCode,
+          manuallyAdjusted: cabinRest ? undefined : ord?.manuallyAdjusted,
+          schedulingMode: cabinRest ? undefined : ord?.schedulingMode,
           occupied: gone ? false : s.occupied,
           blocked: gone ? false : s.occupied,
+          cabinRest,
           lunch: s.lunch,
           outside: "outside" in s ? Boolean((s as { outside?: boolean }).outside) : false,
+          resourceGapMinutes:
+            "resourceGapMinutes" in s
+              ? (s as { resourceGapMinutes?: number }).resourceGapMinutes
+              : undefined,
         };
       }),
     })),

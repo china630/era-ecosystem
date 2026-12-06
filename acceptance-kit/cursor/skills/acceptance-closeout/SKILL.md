@@ -10,11 +10,11 @@ description: >-
 # Acceptance closeout
 
 **Canon:** `docs/products/Product-Acceptance-Standard.md`  
-**Agent rule:** `.cursor/rules/task-acceptance.mdc`
+**Agent rule:** `.cursor/rules/71-acceptance-docs.mdc`
 
 ## Steps (mandatory)
 
-1. Identify product line (see task-acceptance table).
+1. Identify product line (see `.cursor/rules/71-acceptance-docs.mdc` product table).
 2. Update **Implementation-Matrix** (SSOT of AC/BE color):
    - Scaffold ✅ only if PRD wording + **negative path** + no Critical residual + not field-intent.
    - Else 🟡. Worst-component: any 🟡 sub-row → AC 🟡.

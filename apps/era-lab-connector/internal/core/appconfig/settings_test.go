@@ -24,6 +24,18 @@ func TestSettingsRoundTrip(t *testing.T) {
 	}
 }
 
+func TestNormalizeTrimsApiURL(t *testing.T) {
+	s := appconfig.DefaultSettings()
+	s.ERA.APIURL = "  https://clinic.era-365.online/  "
+	appconfig.Normalize(&s)
+	if s.ERA.APIURL != "https://clinic.era-365.online/" {
+		t.Fatalf("apiUrl not trimmed: %q", s.ERA.APIURL)
+	}
+	if errs := appconfig.Validate(s, capture.DefaultConfig()); len(errs) != 0 {
+		t.Fatalf("unexpected validate errors: %+v", errs)
+	}
+}
+
 func TestValidateAndOldCapture(t *testing.T) {
 	s := appconfig.DefaultSettings()
 	cfg := capture.DefaultConfig()

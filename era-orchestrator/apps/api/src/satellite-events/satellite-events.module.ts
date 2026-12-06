@@ -12,6 +12,7 @@ import { SatelliteEventsController } from "./satellite-events.controller";
 import { SatelliteEventsService } from "./satellite-events.service";
 import { SatelliteFanoutWorker } from "./satellite-fanout.worker";
 import { SatelliteLaunchUrlController } from "./satellite-launch-url.controller";
+import { ConnectorResolveController } from "./connector-resolve.controller";
 import { SatellitePoolMembersController } from "./satellite-pool-members.controller";
 import { SatelliteDesiredStateController } from "./satellite-desired-state.controller";
 import { SatellitePeerEndpointController } from "./satellite-peer-endpoint.controller";
@@ -31,6 +32,7 @@ import { OrganizationModule } from "../organization/organization.module";
     SatelliteEndpointsController,
     SatelliteOrgBindSyncController,
     SatelliteLaunchUrlController,
+    ConnectorResolveController,
     SatellitePoolMembersController,
     SatelliteDesiredStateController,
     SatellitePeerEndpointController,

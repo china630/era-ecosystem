@@ -1,0 +1,7 @@
+MSH|^~\&|Mindray|BC-6000|||20261205170000||ORU^R01|MSG001|P|2.3.1
+PID|||002699||Test^Patient
+OBR|1||SID001|CBC^Complete Blood Count
+OBX|1|NM|LYMPH#^LYMPH#^LN||2.1|#|0.9-5.0|N|||F
+OBX|2|NM|MXD#^MXD#^LN||0.4|#|0.1-1.5|N|||F
+OBX|3|NM|NEUT#^NEUT#^LN||3.5|#|1.2-8.0|N|||F
+OBX|4|NM|LYMPH#^LYMPH#^LN||0.9-5.0|#||N|||F

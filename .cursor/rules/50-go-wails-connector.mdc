@@ -1,0 +1,14 @@
+---
+description: Go + Wails lab connector (apps/era-lab-connector)
+globs: ["apps/era-lab-connector/**"]
+---
+
+# Lab connector (Go + Wails)
+
+- Before editing matched paths, read `docs/module-maps/lab-connector.md`.
+- Go tests: `gofmt -l .`, `go vet ./...`, `go test ./internal/... -p 2 -parallel 2`. Never raise parallelism.
+- Analyzer frames live under `testdata/frames/{mindray,finecare,mythic}/` with `*.expected.json`. Folder-driven tests pick up new files.
+- Frontend: Vite + React. When `VITE_MOCK=1`, bindings alias to `src/mocks/bindings.ts`. Run frontend vitest and `npm run qa:ui` for project lab-connector.
+- `SetLanguage` must persist `settings.yaml` (covered by `set_language_test.go`).
+- No real credentials in fixtures. Anonymise with `scripts/anonymize-fixture.mjs`.
+- Do not "fix" known UI defects by weakening `test.fail()` backlog; product fixes are a separate change.

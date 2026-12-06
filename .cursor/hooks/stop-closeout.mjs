@@ -194,6 +194,16 @@ const FOLLOWUP = [
   "6) Engineering API/% only → skill era-readiness-matrix (not Product-Readiness)",
 ].join("\n");
 
+const REPORT_HEADINGS = ["Summary", "Files", "Gates", "UI evidence", "Not verified", "Docs updated"];
+
+/** Pure: true when product files changed and last assistant message lacks DoD headings. */
+export function needsReportFormatNudge(productChanged, lastAssistantMessage) {
+  if (!productChanged) return false;
+  const text = String(lastAssistantMessage || "");
+  if (!text.trim()) return true;
+  return !REPORT_HEADINGS.every((h) => new RegExp(`^##\\s+${h}\\b`, "m").test(text));
+}
+
 const mode = process.argv.includes("--baseline")
   ? "baseline"
   : process.argv.includes("--clear")
@@ -249,5 +259,20 @@ if (!baseline || baseline === current) {
 }
 
 remember();
-emit({ followup_message: FOLLOWUP });
+
+const lastMsg = String(
+  input.last_assistant_message ||
+    input.assistant_message ||
+    input.status?.message ||
+    input.transcript?.slice?.(-1)?.[0]?.content ||
+    ""
+);
+const reportNudge = needsReportFormatNudge(true, lastMsg)
+  ? [
+      "",
+      "DoD report format nudge (rule 01-era-dod): include headings Summary, Files, Gates, UI evidence, Not verified, Docs updated (and Commits).",
+    ].join("\n")
+  : "";
+
+emit({ followup_message: FOLLOWUP + reportNudge });
 process.exit(0);

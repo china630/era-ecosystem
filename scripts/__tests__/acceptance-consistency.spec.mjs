@@ -38,7 +38,7 @@ test("bare status: ga without pilot_ready fails", () => {
   fs.mkdirSync(path.join(tmp, "docs", "products"), { recursive: true });
   fs.mkdirSync(path.join(tmp, ".cursor", "rules"), { recursive: true });
   fs.writeFileSync(path.join(tmp, "docs", "products", "ERA-Acceptance-Standard.md"), "# canon\n");
-  fs.writeFileSync(path.join(tmp, ".cursor", "rules", "task-acceptance.mdc"), "# rule\n");
+  fs.writeFileSync(path.join(tmp, ".cursor", "rules", "71-acceptance-docs.mdc"), "# rule\n");
   fs.writeFileSync(
     path.join(tmp, "docs", "editions", "clinic.yaml"),
     "product: clinic\nstatus: ga\npilot_ready: false\nnotes: test\n"

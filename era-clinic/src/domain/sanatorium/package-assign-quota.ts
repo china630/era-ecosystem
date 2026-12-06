@@ -51,6 +51,11 @@ export function capBlockOfQuota(
   return quotaCode;
 }
 
+/** How many PROPOSED/SCHEDULED XFER seats to cancel when shrinking quotaTotal to nextTotal. */
+export function transferReturnCancelNeed(liveCount: number, nextTotal: number): number {
+  return Math.max(0, liveCount - Math.max(0, nextTotal));
+}
+
 export function isParaffinQuotaLine(code: string, name?: string | null): boolean {
   if (isBathTransferQuota(code)) return false;
   return /parafin|paraffin/.test(foldHay(`${code} ${name ?? ""}`));

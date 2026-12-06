@@ -1,6 +1,7 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   CARD_CONTAINER_CLASS,
@@ -10,15 +11,21 @@ import {
   DATA_TABLE_TD_CLASS,
   DATA_TABLE_TH_LEFT_CLASS,
   DATA_TABLE_TR_CLASS,
+  DANGER_BUTTON_CLASS,
+  EraListFilterBar,
+  EraListWorkspace,
   Field,
+  FilterChips,
   FORM_STACK_CLASS,
+  LIST_PAGE_SHELL_CLASS,
+  ModalFooter,
+  ModalShell,
   PageHeader,
   PRIMARY_BUTTON_CLASS,
-  SECONDARY_BUTTON_CLASS,
   TEXT_MUTED_CLASS,
   showApiError,
   showSuccess,
-  useCan,
+  useCanAny,
 } from "@era/satellite-kit/ui";
 import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
 
@@ -37,6 +44,7 @@ type DeviceRow = {
   name: string;
   active: boolean;
   sendMode: string;
+  resultReleaseMode?: string;
   profileStatus?: string;
   applyStatus?: "applied" | "pending" | "error";
   runtimeState?: string | null;
@@ -56,6 +64,8 @@ type ListenerDraftRow = {
   addr: string;
   transport: string;
 };
+
+type ConnectorStatusTab = "ALL" | "PENDING" | "ACTIVE" | "REJECTED" | "REVOKED";
 
 type ConnectorRow = {
   id: string;
@@ -107,11 +117,15 @@ const EMPTY_LISTENER_ROW = (): ListenerDraftRow => ({
 
 export default function LisConnectorsAdminPage() {
   const t = useTranslations("lisConnectors");
+  const tLis = useTranslations("lis");
   const tc = useTranslations("common");
-  const canApproveConnector =
-    useCan(CLINIC_PERMISSION.LIS_CONNECTOR_APPROVE) ||
-    useCan(CLINIC_PERMISSION.LIS_CONNECTOR_ADMIN);
+  // useCanAny (not `useCan || useCan`) — short-circuit would skip a hook and crash the page.
+  const canApproveConnector = useCanAny([
+    CLINIC_PERMISSION.LIS_CONNECTOR_APPROVE,
+    CLINIC_PERMISSION.LIS_CONNECTOR_ADMIN,
+  ]);
   const [rows, setRows] = useState<ConnectorRow[]>([]);
+  const [statusTab, setStatusTab] = useState<ConnectorStatusTab>("ALL");
   const [pairing, setPairing] = useState<{ pairingCode: string; connectorId: string } | null>(null);
   const [name, setName] = useState("");
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -150,6 +164,10 @@ export default function LisConnectorsAdminPage() {
     Record<string, { analyteCode: string; serviceCode: string }>
   >({});
   const [assignBusyId, setAssignBusyId] = useState<string | null>(null);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [dataView, setDataView] = useState<"connectors" | "unmatchedDevices" | "unrecognized">(
+    "connectors",
+  );
 
   const load = useCallback(async () => {
     const [connRes, summaryRes, unrecRes] = await Promise.all([
@@ -256,6 +274,7 @@ export default function LisConnectorsAdminPage() {
     showSuccess(tc("saved"));
     setName("");
     await load();
+    setDataView("connectors");
   }
 
   function openApprove(row: ConnectorRow) {
@@ -397,6 +416,7 @@ export default function LisConnectorsAdminPage() {
       body: JSON.stringify({
         name: edit.name,
         sendMode: edit.sendMode,
+        resultReleaseMode: edit.resultReleaseMode ?? "confirm",
         active: edit.active,
         config: {
           transport: edit.config?.transport,
@@ -425,6 +445,71 @@ export default function LisConnectorsAdminPage() {
     await load();
   }
 
+  const statusCounts = useMemo(() => {
+    const counts: Record<ConnectorStatusTab, number> = {
+      ALL: rows.length,
+      PENDING: 0,
+      ACTIVE: 0,
+      REJECTED: 0,
+      REVOKED: 0,
+    };
+    for (const row of rows) {
+      if (row.status === "PENDING") counts.PENDING += 1;
+      else if (row.status === "ACTIVE") counts.ACTIVE += 1;
+      else if (row.status === "REJECTED") counts.REJECTED += 1;
+      else if (row.status === "REVOKED") counts.REVOKED += 1;
+    }
+    return counts;
+  }, [rows]);
+
+  const visibleRows = useMemo(() => {
+    if (statusTab === "ALL") return rows;
+    return rows.filter((row) => row.status === statusTab);
+  }, [rows, statusTab]);
+
+  const statusTabs: Array<{ id: ConnectorStatusTab; label: string }> = useMemo(
+    () => [
+      { id: "ALL", label: tc("filterAll") },
+      { id: "PENDING", label: tLis("connectors.tab.pending") },
+      { id: "ACTIVE", label: tLis("connectors.tab.active") },
+      { id: "REJECTED", label: tLis("connectors.tab.rejected") },
+      { id: "REVOKED", label: tLis("connectors.tab.revoked") },
+    ],
+    [tLis, tc],
+  );
+
+  const dataViewChips = useMemo(() => {
+    const items: Array<{ id: string; label: string }> = [
+      { id: "connectors", label: t("tabConnectors") },
+    ];
+    if (Object.keys(unmatchedByDevice).length > 0) {
+      items.push({ id: "unmatchedDevices", label: t("tabUnmatchedByDevice") });
+    }
+    if (unrecognized.length > 0) {
+      items.push({
+        id: "unrecognized",
+        label: `${t("tabUnrecognized")} (${unrecognized.length})`,
+      });
+    }
+    return items;
+  }, [t, unmatchedByDevice, unrecognized.length]);
+
+  // Secondary tabs disappear when queues empty — do not leave table on a dead view.
+  useEffect(() => {
+    if (!dataViewChips.some((chip) => chip.id === dataView)) {
+      setDataView("connectors");
+    }
+  }, [dataViewChips, dataView]);
+
+  const unmatchedDeviceEntries = useMemo(
+    () =>
+      Object.entries(unmatchedByDevice).map(([key, bucket]) => {
+        const device = key.includes(":") ? key.split(":").slice(1).join(":") : key;
+        return { key, device, open: bucket.open ?? 0 };
+      }),
+    [unmatchedByDevice],
+  );
+
   function applyLabel(status?: string): string {
     if (status === "applied") return t("applyApplied");
     if (status === "error") return t("applyError");
@@ -432,7 +517,7 @@ export default function LisConnectorsAdminPage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-5xl space-y-6 p-6">
+    <div className={LIST_PAGE_SHELL_CLASS}>
       <PageHeader
         title={t("title")}
         subtitle={
@@ -440,52 +525,64 @@ export default function LisConnectorsAdminPage() {
             ? `${t("subtitle")} · ${t("unmatchedOpen", { count: unmatchedOpen })}`
             : t("subtitle")
         }
-      />
-      <section className={CARD_CONTAINER_CLASS}>
-        <div className={FORM_STACK_CLASS}>
-          <Field
-            label={t("name")}
-            preset="shortText"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-          <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={() => void createConnector()}>
+        actions={
+          <button
+            type="button"
+            className={PRIMARY_BUTTON_CLASS}
+            onClick={() => {
+              setName("");
+              setCreateOpen(true);
+            }}
+          >
+            <Plus className="h-4 w-4" aria-hidden />
             {t("create")}
           </button>
-          {pairing ? (
-            <p className={TEXT_MUTED_CLASS}>
-              {t("pairingCode")}: <strong>{pairing.pairingCode}</strong> ({pairing.connectorId})
-            </p>
-          ) : null}
-          <p className={TEXT_MUTED_CLASS}>{t("reissueHint")}</p>
-        </div>
-      </section>
-      {Object.keys(unmatchedByDevice).length > 0 ? (
-        <section className={CARD_CONTAINER_CLASS}>
-          <h2 className="mb-2 text-base font-semibold">{t("unmatchedByDeviceTitle")}</h2>
-          <table className={DATA_TABLE_CLASS}>
-            <thead>
-              <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
-                <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("deviceName")}</th>
-                <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("unmatchedOpenCol")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {Object.entries(unmatchedByDevice).map(([key, bucket]) => {
-                const device = key.includes(":") ? key.split(":").slice(1).join(":") : key;
-                return (
-                  <tr key={key} className={DATA_TABLE_TR_CLASS}>
-                    <td className={DATA_TABLE_TD_CLASS}>{device}</td>
-                    <td className={DATA_TABLE_TD_CLASS}>{bucket.open ?? 0}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </section>
-      ) : null}
-      <section className={DATA_TABLE_CLASS}>
-        <table className="w-full text-sm">
+        }
+      />
+
+      <EraListWorkspace
+        filter={
+          <EraListFilterBar
+            resetLabel={tc("filterReset")}
+            onReset={() => {
+              setStatusTab("ALL");
+              setDataView("connectors");
+            }}
+          >
+            {dataViewChips.length > 1 ? (
+              <FilterChips
+                value={dataView}
+                onChange={(id) =>
+                  setDataView(id as "connectors" | "unmatchedDevices" | "unrecognized")
+                }
+                items={dataViewChips}
+              />
+            ) : null}
+            {dataView === "connectors" ? (
+              <FilterChips
+                value={statusTab}
+                onChange={(id) => setStatusTab(id as ConnectorStatusTab)}
+                items={statusTabs.map((tab) => ({
+                  id: tab.id,
+                  label: `${tab.label} (${
+                    tab.id === "ALL"
+                      ? statusCounts.ALL
+                      : statusCounts[tab.id as Exclude<ConnectorStatusTab, "ALL">]
+                  })`,
+                }))}
+              />
+            ) : null}
+            {pairing ? (
+              <p className={`col-span-full text-[13px] ${TEXT_MUTED_CLASS}`}>
+                {t("pairingCode")}: <strong>{pairing.pairingCode}</strong> ({pairing.connectorId})
+              </p>
+            ) : null}
+          </EraListFilterBar>
+        }
+        table={
+          <div className={CARD_CONTAINER_CLASS}>
+            {dataView === "connectors" ? (
+              <table className={DATA_TABLE_CLASS}>
           <thead>
             <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
               <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("name")}</th>
@@ -501,7 +598,7 @@ export default function LisConnectorsAdminPage() {
             </tr>
           </thead>
           <tbody>
-            {rows.map((row) => (
+            {visibleRows.map((row) => (
               <Fragment key={row.id}>
                 <tr
                   className={`${DATA_TABLE_TR_CLASS} ${row.status === "PENDING" ? "bg-amber-50/80" : ""}`}
@@ -537,6 +634,7 @@ export default function LisConnectorsAdminPage() {
                       <CatalogField
                         kind="CLOSED_SMALL"
                         label={t("updateChannel")}
+                        hideLabel
                         value={row.updateChannel || "stable"}
                         options={[
                           { value: "stable", label: "stable" },
@@ -587,19 +685,19 @@ export default function LisConnectorsAdminPage() {
                         className={PRIMARY_BUTTON_CLASS}
                         onClick={() => openApprove(row)}
                       >
-                        {t("approve")}
+                        {tLis("connectors.approve")}
                       </button>
                     ) : null}
                     {row.status === "PENDING" && canApproveConnector ? (
                       <button
                         type="button"
-                        className={SECONDARY_BUTTON_CLASS}
+                        className={DANGER_BUTTON_CLASS}
                         onClick={() => {
                           setRejectId(row.id);
                           setRejectReason("");
                         }}
                       >
-                        {t("reject")}
+                        {tLis("connectors.reject")}
                       </button>
                     ) : null}
                     <button
@@ -681,13 +779,163 @@ export default function LisConnectorsAdminPage() {
               </Fragment>
             ))}
           </tbody>
-        </table>
-      </section>
+              </table>
+            ) : null}
 
-      {approveId ? (
-        <section className={CARD_CONTAINER_CLASS}>
-          <div className={FORM_STACK_CLASS}>
-            <h3 className="text-base font-semibold">{t("approveTitle")}</h3>
+            {dataView === "unmatchedDevices" ? (
+              <table className={DATA_TABLE_CLASS}>
+                <thead>
+                  <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
+                    <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("deviceName")}</th>
+                    <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("unmatchedOpenCol")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {unmatchedDeviceEntries.map((row) => (
+                    <tr key={row.key} className={DATA_TABLE_TR_CLASS}>
+                      <td className={DATA_TABLE_TD_CLASS}>{row.device}</td>
+                      <td className={DATA_TABLE_TD_CLASS}>{row.open}</td>
+                    </tr>
+                  ))}
+                  {unmatchedDeviceEntries.length === 0 ? (
+                    <tr className={DATA_TABLE_TR_CLASS}>
+                      <td colSpan={2} className={`${DATA_TABLE_TD_CLASS} ${TEXT_MUTED_CLASS}`}>
+                        {t("unmatchedByDeviceTitle")} — 0
+                      </td>
+                    </tr>
+                  ) : null}
+                </tbody>
+              </table>
+            ) : null}
+
+            {dataView === "unrecognized" ? (
+              <>
+                <p className={`px-3 pt-3 text-[13px] ${TEXT_MUTED_CLASS}`}>{t("unrecognizedHint")}</p>
+                <table className={DATA_TABLE_CLASS}>
+                  <thead>
+                    <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
+                      <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("deviceCode")}</th>
+                      <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("deviceName")}</th>
+                      <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("analyteCode")}</th>
+                      <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("serviceCode")}</th>
+                      <th className={DATA_TABLE_TH_LEFT_CLASS} />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {unrecognized.map((row) => {
+                      const draft = unrecognizedDraft[row.id] ?? { analyteCode: "", serviceCode: "" };
+                      return (
+                        <tr key={row.id} className={DATA_TABLE_TR_CLASS}>
+                          <td className={`${DATA_TABLE_TD_CLASS} font-mono text-[13px]`}>
+                            {row.deviceCode}
+                          </td>
+                          <td className={`${DATA_TABLE_TD_CLASS} text-[13px]`}>
+                            {row.deviceName ?? "—"}
+                            <span className={`ml-2 ${TEXT_MUTED_CLASS}`}>
+                              {row.receivedAt.slice(0, 19)}
+                            </span>
+                          </td>
+                          <td className={DATA_TABLE_TD_CLASS}>
+                            <Field
+                              label={t("analyteCode")}
+                              preset="code"
+                              value={draft.analyteCode}
+                              onChange={(e) =>
+                                setUnrecognizedDraft((prev) => ({
+                                  ...prev,
+                                  [row.id]: { ...draft, analyteCode: e.target.value },
+                                }))
+                              }
+                            />
+                          </td>
+                          <td className={DATA_TABLE_TD_CLASS}>
+                            <Field
+                              label={t("serviceCode")}
+                              preset="code"
+                              value={draft.serviceCode}
+                              onChange={(e) =>
+                                setUnrecognizedDraft((prev) => ({
+                                  ...prev,
+                                  [row.id]: { ...draft, serviceCode: e.target.value },
+                                }))
+                              }
+                            />
+                          </td>
+                          <td className={DATA_TABLE_TD_CLASS}>
+                            <button
+                              type="button"
+                              className={PRIMARY_BUTTON_CLASS}
+                              disabled={!row.lisDeviceId || assignBusyId === row.id}
+                              onClick={() => void assignCodeForUnrecognized(row)}
+                            >
+                              {t("assignCode")}
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                    {unrecognized.length === 0 ? (
+                      <tr className={DATA_TABLE_TR_CLASS}>
+                        <td colSpan={5} className={`${DATA_TABLE_TD_CLASS} ${TEXT_MUTED_CLASS}`}>
+                          {t("unrecognizedTitle")} — 0
+                        </td>
+                      </tr>
+                    ) : null}
+                  </tbody>
+                </table>
+                <p className={`px-3 pb-3 text-[12px] ${TEXT_MUTED_CLASS}`}>
+                  {t("unrecognizedCodeMapHint")}
+                </p>
+              </>
+            ) : null}
+          </div>
+        }
+      />
+
+      <ModalShell
+        open={createOpen}
+        title={t("create")}
+        onClose={() => {
+          setCreateOpen(false);
+          setName("");
+        }}
+      >
+        <div className={FORM_STACK_CLASS}>
+          <Field
+            label={t("name")}
+            preset="shortText"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+          {pairing ? (
+            <p className={TEXT_MUTED_CLASS}>
+              {t("pairingCode")}: <strong>{pairing.pairingCode}</strong> ({pairing.connectorId})
+            </p>
+          ) : null}
+          <p className={TEXT_MUTED_CLASS}>{t("reissueHint")}</p>
+        </div>
+        <ModalFooter
+          onCancel={() => {
+            setCreateOpen(false);
+            setName("");
+          }}
+          onSubmit={() => void createConnector()}
+          submitLabel={t("create")}
+          cancelLabel={tc("cancel")}
+        />
+      </ModalShell>
+
+      <ModalShell
+        open={Boolean(approveId)}
+        title={t("approveTitle")}
+        onClose={() => {
+          setApproveId(null);
+          setApproveName("");
+          setApproveListenersJson("");
+          setApproveListenerRows([EMPTY_LISTENER_ROW(), EMPTY_LISTENER_ROW()]);
+        }}
+      >
+        <div className={FORM_STACK_CLASS}>
             <Field
               label={t("name")}
               preset="shortText"
@@ -753,89 +1001,73 @@ export default function LisConnectorsAdminPage() {
                 />
               </div>
             ))}
-            <div className="flex gap-2">
-              <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={() => void submitApprove()}>
-                {t("approve")}
-              </button>
-              <button
-                type="button"
-                className={PRIMARY_BUTTON_CLASS}
-                onClick={() => {
-                  setApproveId(null);
-                  setApproveName("");
-                  setApproveListenersJson("");
-                  setApproveListenerRows([EMPTY_LISTENER_ROW(), EMPTY_LISTENER_ROW()]);
-                }}
-              >
-                {tc("cancel")}
-              </button>
-            </div>
-          </div>
-        </section>
-      ) : null}
+        </div>
+        <ModalFooter
+          onCancel={() => {
+            setApproveId(null);
+            setApproveName("");
+            setApproveListenersJson("");
+            setApproveListenerRows([EMPTY_LISTENER_ROW(), EMPTY_LISTENER_ROW()]);
+          }}
+          onSubmit={() => void submitApprove()}
+          submitLabel={tLis("connectors.approve")}
+          cancelLabel={tc("cancel")}
+        />
+      </ModalShell>
 
-      {rejectId ? (
-        <section className={CARD_CONTAINER_CLASS}>
-          <div className={FORM_STACK_CLASS}>
-            <h3 className="text-base font-semibold">{t("rejectTitle")}</h3>
-            <Field
-              label={t("rejectReason")}
-              preset="longText"
-              value={rejectReason}
-              onChange={(e) => setRejectReason(e.target.value)}
-            />
-            <div className="flex gap-2">
-              <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={() => void submitReject()}>
-                {t("reject")}
-              </button>
-              <button
-                type="button"
-                className={PRIMARY_BUTTON_CLASS}
-                onClick={() => {
-                  setRejectId(null);
-                  setRejectReason("");
-                }}
-              >
-                {tc("cancel")}
-              </button>
-            </div>
-          </div>
-        </section>
-      ) : null}
+      <ModalShell
+        open={Boolean(rejectId)}
+        title={t("rejectTitle")}
+        onClose={() => {
+          setRejectId(null);
+          setRejectReason("");
+        }}
+      >
+        <Field
+          label={t("rejectReason")}
+          preset="longText"
+          value={rejectReason}
+          onChange={(e) => setRejectReason(e.target.value)}
+        />
+        <ModalFooter
+          onCancel={() => {
+            setRejectId(null);
+            setRejectReason("");
+          }}
+          onSubmit={() => void submitReject()}
+          submitLabel={tLis("connectors.reject")}
+          cancelLabel={tc("cancel")}
+        />
+      </ModalShell>
 
-      {revokeId ? (
-        <section className={CARD_CONTAINER_CLASS}>
-          <div className={FORM_STACK_CLASS}>
-            <h3 className="text-base font-semibold">{t("revokeTitle")}</h3>
-            <Field
-              label={t("revokeReason")}
-              preset="longText"
-              value={revokeReason}
-              onChange={(e) => setRevokeReason(e.target.value)}
-            />
-            <div className="flex gap-2">
-              <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={() => void submitRevoke()}>
-                {t("revoke")}
-              </button>
-              <button
-                type="button"
-                className={PRIMARY_BUTTON_CLASS}
-                onClick={() => {
-                  setRevokeId(null);
-                  setRevokeReason("");
-                }}
-              >
-                {tc("cancel")}
-              </button>
-            </div>
-          </div>
-        </section>
-      ) : null}
+      <ModalShell
+        open={Boolean(revokeId)}
+        title={t("revokeTitle")}
+        onClose={() => {
+          setRevokeId(null);
+          setRevokeReason("");
+        }}
+      >
+        <Field
+          label={t("revokeReason")}
+          preset="longText"
+          value={revokeReason}
+          onChange={(e) => setRevokeReason(e.target.value)}
+        />
+        <ModalFooter
+          onCancel={() => {
+            setRevokeId(null);
+            setRevokeReason("");
+          }}
+          onSubmit={() => void submitRevoke()}
+          submitLabel={t("revoke")}
+          cancelLabel={tc("cancel")}
+        />
+      </ModalShell>
 
-      {edit ? (
-        <section className={CARD_CONTAINER_CLASS}>
+      <ModalShell open={Boolean(edit)} title={t("editDevice")} onClose={() => setEdit(null)}>
+        {edit ? (
           <div className={FORM_STACK_CLASS}>
-            <h3 className="text-base font-semibold">{t("editDevice")}</h3>
             <Field label={t("deviceName")} preset="shortText" value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} />
             <CatalogField
               kind="CLOSED_SMALL"
@@ -843,6 +1075,16 @@ export default function LisConnectorsAdminPage() {
               value={edit.sendMode}
               options={SEND_MODE_OPTIONS}
               onChange={(v) => setEdit({ ...edit, sendMode: String(v) })}
+            />
+            <CatalogField
+              kind="CLOSED_SMALL"
+              label={t("resultReleaseMode")}
+              value={edit.resultReleaseMode ?? "confirm"}
+              options={[
+                { value: "confirm", label: tLis("mode.confirm") },
+                { value: "auto", label: tLis("mode.auto") },
+              ]}
+              onChange={(v) => setEdit({ ...edit, resultReleaseMode: String(v) })}
             />
             <CatalogField
               kind="CLOSED_SMALL"
@@ -950,85 +1192,15 @@ export default function LisConnectorsAdminPage() {
               ))}
             </div>
 
-            <div className="flex gap-2">
-              <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={() => void saveDevice()}>
-                {tc("save")}
-              </button>
-              <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={() => setEdit(null)}>
-                {tc("cancel")}
-              </button>
-            </div>
           </div>
-        </section>
-      ) : null}
-      {unrecognized.length > 0 ? (
-        <section className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}>
-          <h2 className="text-base font-semibold">{t("unrecognizedTitle")}</h2>
-          <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{t("unrecognizedHint")}</p>
-          <table className={DATA_TABLE_CLASS}>
-            <thead>
-              <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
-                <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("deviceCode")}</th>
-                <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("deviceName")}</th>
-                <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("analyteCode")}</th>
-                <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("serviceCode")}</th>
-                <th className={DATA_TABLE_TH_LEFT_CLASS} />
-              </tr>
-            </thead>
-            <tbody>
-              {unrecognized.map((row) => {
-                const draft = unrecognizedDraft[row.id] ?? { analyteCode: "", serviceCode: "" };
-                return (
-                  <tr key={row.id} className={DATA_TABLE_TR_CLASS}>
-                    <td className={`${DATA_TABLE_TD_CLASS} font-mono text-[13px]`}>{row.deviceCode}</td>
-                    <td className={`${DATA_TABLE_TD_CLASS} text-[13px]`}>
-                      {row.deviceName ?? "—"}
-                      <span className={`ml-2 ${TEXT_MUTED_CLASS}`}>{row.receivedAt.slice(0, 19)}</span>
-                    </td>
-                    <td className={DATA_TABLE_TD_CLASS}>
-                      <Field
-                        label={t("analyteCode")}
-                        preset="code"
-                        value={draft.analyteCode}
-                        onChange={(e) =>
-                          setUnrecognizedDraft((prev) => ({
-                            ...prev,
-                            [row.id]: { ...draft, analyteCode: e.target.value },
-                          }))
-                        }
-                      />
-                    </td>
-                    <td className={DATA_TABLE_TD_CLASS}>
-                      <Field
-                        label={t("serviceCode")}
-                        preset="code"
-                        value={draft.serviceCode}
-                        onChange={(e) =>
-                          setUnrecognizedDraft((prev) => ({
-                            ...prev,
-                            [row.id]: { ...draft, serviceCode: e.target.value },
-                          }))
-                        }
-                      />
-                    </td>
-                    <td className={DATA_TABLE_TD_CLASS}>
-                      <button
-                        type="button"
-                        className={PRIMARY_BUTTON_CLASS}
-                        disabled={!row.lisDeviceId || assignBusyId === row.id}
-                        onClick={() => void assignCodeForUnrecognized(row)}
-                      >
-                        {t("assignCode")}
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-          <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("unrecognizedCodeMapHint")}</p>
-        </section>
-      ) : null}
-    </main>
+        ) : null}
+        <ModalFooter
+          onCancel={() => setEdit(null)}
+          onSubmit={() => void saveDevice()}
+          submitLabel={tc("save")}
+          cancelLabel={tc("cancel")}
+        />
+      </ModalShell>
+    </div>
   );
 }

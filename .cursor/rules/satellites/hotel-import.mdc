@@ -1,0 +1,10 @@
+---
+description: Hotel import wizard feature module
+globs: ["era-hotel-pms/src/lib/import/**"]
+---
+
+# Hotel import
+
+- Before editing matched paths, read `docs/module-maps/hotel-pms.md`.
+- Import stays org-scoped; no cross-tenant merges.
+- Anonymise fixtures; no real guest PII in testdata.

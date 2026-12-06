@@ -10,10 +10,22 @@ import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm,
 
 const bodySchema = z.object({
   reservationId: z.string().uuid(),
+  payerReservationId: z.string().uuid().optional(),
   direction: z.enum(['IN', 'OUT']),
   flightNo: z.string().optional(),
   pickupAt: z.string().datetime(),
   vehicleId: z.string().uuid().optional(),
+  vehicleType: z.enum(['SEDAN', 'SUV', 'MINIVAN', 'MINIBUS', 'BUS', 'OTHER']).optional(),
+  passengers: z
+    .array(
+      z.object({
+        reservationId: z.string().uuid(),
+        reservationGuestId: z.string().uuid().optional(),
+        guestId: z.string().uuid().optional(),
+        guestName: z.string().optional(),
+      }),
+    )
+    .optional(),
   price: z.number().nonnegative(),
   notes: z.string().optional(),
 });

@@ -53,6 +53,14 @@ async function main() {
   } catch (err) {
     console.error("[clinic] audit-exempt cache skipped", err);
   }
+  try {
+    const { startProcedureNoShowSweepSchedule } = await import(
+      "@/lib/procedure-no-show-schedule"
+    );
+    startProcedureNoShowSweepSchedule();
+  } catch (err) {
+    console.error("[clinic] procedure no-show schedule skipped", err);
+  }
   const port = Number(process.env.NEST_PORT ?? process.env.CLINIC_NEST_PORT ?? 13203);
   await app.listen(port, "127.0.0.1");
   console.log(`clinic nest http://127.0.0.1:${port}`);

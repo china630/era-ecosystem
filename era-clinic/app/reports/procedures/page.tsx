@@ -38,6 +38,8 @@ type FulfillmentItem = {
   extraAmount: number;
 };
 
+type SideItem = { code: string; name: string; completed: number; amount: number };
+
 type SortKey =
   | "procedure"
   | "packageAssigned"
@@ -65,6 +67,10 @@ export default function ProceduresReportPage() {
   );
   const [busy, setBusy] = useState(false);
   const [items, setItems] = useState<FulfillmentItem[]>([]);
+  const [labItems, setLabItems] = useState<SideItem[]>([]);
+  const [labTotal, setLabTotal] = useState(0);
+  const [diagnosticItems, setDiagnosticItems] = useState<SideItem[]>([]);
+  const [diagnosticTotal, setDiagnosticTotal] = useState(0);
   const [grandTotal, setGrandTotal] = useState<number | null>(null);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
@@ -131,9 +137,20 @@ export default function ProceduresReportPage() {
     void fetch(url)
       .then(async (res) => {
         const body = (await res.json()) as {
-          data?: { items?: FulfillmentItem[]; grandTotal?: number };
+          data?: {
+            items?: FulfillmentItem[];
+            grandTotal?: number;
+            labItems?: SideItem[];
+            labTotal?: number;
+            diagnosticItems?: SideItem[];
+            diagnosticTotal?: number;
+          };
           items?: FulfillmentItem[];
           grandTotal?: number;
+          labItems?: SideItem[];
+          labTotal?: number;
+          diagnosticItems?: SideItem[];
+          diagnosticTotal?: number;
         };
         if (!res.ok) {
           showApiError(body, tr("loadFailed"));
@@ -142,6 +159,10 @@ export default function ProceduresReportPage() {
         if (cancelled) return;
         const payload = body.data ?? body;
         setItems(payload.items ?? []);
+        setLabItems(payload.labItems ?? []);
+        setLabTotal(typeof payload.labTotal === "number" ? payload.labTotal : 0);
+        setDiagnosticItems(payload.diagnosticItems ?? []);
+        setDiagnosticTotal(typeof payload.diagnosticTotal === "number" ? payload.diagnosticTotal : 0);
         setGrandTotal(typeof payload.grandTotal === "number" ? payload.grandTotal : null);
       })
       .catch(() => showApiError({ error: tr("loadFailed") }))
@@ -246,58 +267,116 @@ export default function ProceduresReportPage() {
           </EraListFilterBar>
         }
         toolbar={
-          grandTotal != null ? (
-            <p className={`text-sm ${TEXT_MUTED_CLASS}`}>
-              {tr("grandTotal", { amount: grandTotal.toFixed(2) })}
-            </p>
-          ) : null
+          <div className={`space-y-1 text-sm ${TEXT_MUTED_CLASS}`}>
+            {grandTotal != null ? (
+              <p className="mb-0">{tr("grandTotal", { amount: grandTotal.toFixed(2) })}</p>
+            ) : null}
+            {labTotal > 0 ? (
+              <p className="mb-0">{tr("labTotal", { amount: labTotal.toFixed(2) })}</p>
+            ) : null}
+            {diagnosticTotal > 0 ? (
+              <p className="mb-0">{tr("diagnosticTotal", { amount: diagnosticTotal.toFixed(2) })}</p>
+            ) : null}
+          </div>
         }
         table={
-          <table className={DATA_TABLE_CLASS}>
-            <thead>
-              <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
-                {(
-                  [
-                    ["procedure", tr("colProcedure")],
-                    ["packageAssigned", tr("colPackageAssigned")],
-                    ["packageCompleted", tr("colPackageCompleted")],
-                    ["extraAssigned", tr("colExtraAssigned")],
-                    ["extraCompleted", tr("colExtraCompleted")],
-                    ["extraAmount", tr("colExtraAmount")],
-                  ] as const
-                ).map(([key, label]) => (
-                  <th key={key} className={DATA_TABLE_TH_LEFT_CLASS}>
-                    <button type="button" onClick={() => onSort(key)}>
-                      {label}
-                      {reportSortMark(sortKey, key, sortDir)}
-                    </button>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {sorted.length === 0 ? (
-                <tr className={DATA_TABLE_TR_CLASS}>
-                  <td className={DATA_TABLE_TD_CLASS} colSpan={6}>
-                    {tr("empty")}
-                  </td>
+          <div className="space-y-6">
+            <table className={DATA_TABLE_CLASS}>
+              <thead>
+                <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
+                  {(
+                    [
+                      ["procedure", tr("colProcedure")],
+                      ["packageAssigned", tr("colPackageAssigned")],
+                      ["packageCompleted", tr("colPackageCompleted")],
+                      ["extraAssigned", tr("colExtraAssigned")],
+                      ["extraCompleted", tr("colExtraCompleted")],
+                      ["extraAmount", tr("colExtraAmount")],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <th key={key} className={DATA_TABLE_TH_LEFT_CLASS}>
+                      <button type="button" onClick={() => onSort(key)}>
+                        {label}
+                        {reportSortMark(sortKey, key, sortDir)}
+                      </button>
+                    </th>
+                  ))}
                 </tr>
-              ) : (
-                pagedItems.map((row) => (
-                  <tr key={row.procedure.code} className={DATA_TABLE_TR_CLASS}>
-                    <td className={DATA_TABLE_TD_CLASS}>
-                      {row.procedure.code} — {row.procedure.name}
+              </thead>
+              <tbody>
+                {sorted.length === 0 ? (
+                  <tr className={DATA_TABLE_TR_CLASS}>
+                    <td className={DATA_TABLE_TD_CLASS} colSpan={6}>
+                      {tr("empty")}
                     </td>
-                    <td className={DATA_TABLE_TD_CLASS}>{row.packageAssigned}</td>
-                    <td className={DATA_TABLE_TD_CLASS}>{row.packageCompleted}</td>
-                    <td className={DATA_TABLE_TD_CLASS}>{row.extraAssigned}</td>
-                    <td className={DATA_TABLE_TD_CLASS}>{row.extraCompleted}</td>
-                    <td className={DATA_TABLE_TD_CLASS}>{row.extraAmount.toFixed(2)}</td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+                ) : (
+                  pagedItems.map((row) => (
+                    <tr key={row.procedure.code} className={DATA_TABLE_TR_CLASS}>
+                      <td className={DATA_TABLE_TD_CLASS}>
+                        {row.procedure.code} — {row.procedure.name}
+                      </td>
+                      <td className={DATA_TABLE_TD_CLASS}>{row.packageAssigned}</td>
+                      <td className={DATA_TABLE_TD_CLASS}>{row.packageCompleted}</td>
+                      <td className={DATA_TABLE_TD_CLASS}>{row.extraAssigned}</td>
+                      <td className={DATA_TABLE_TD_CLASS}>{row.extraCompleted}</td>
+                      <td className={DATA_TABLE_TD_CLASS}>{row.extraAmount.toFixed(2)}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+            {labItems.length > 0 ? (
+              <div>
+                <p className={`mb-2 text-sm font-medium`}>{tr("labSection")}</p>
+                <table className={DATA_TABLE_CLASS}>
+                  <thead>
+                    <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
+                      <th className={DATA_TABLE_TH_LEFT_CLASS}>{tr("colProcedure")}</th>
+                      <th className={DATA_TABLE_TH_LEFT_CLASS}>{tr("colExtraCompleted")}</th>
+                      <th className={DATA_TABLE_TH_LEFT_CLASS}>{tr("colExtraAmount")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {labItems.map((row) => (
+                      <tr key={`lab-${row.code}`} className={DATA_TABLE_TR_CLASS}>
+                        <td className={DATA_TABLE_TD_CLASS}>
+                          {row.code} — {row.name}
+                        </td>
+                        <td className={DATA_TABLE_TD_CLASS}>{row.completed}</td>
+                        <td className={DATA_TABLE_TD_CLASS}>{row.amount.toFixed(2)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : null}
+            {diagnosticItems.length > 0 ? (
+              <div>
+                <p className={`mb-2 text-sm font-medium`}>{tr("diagnosticSection")}</p>
+                <table className={DATA_TABLE_CLASS}>
+                  <thead>
+                    <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
+                      <th className={DATA_TABLE_TH_LEFT_CLASS}>{tr("colProcedure")}</th>
+                      <th className={DATA_TABLE_TH_LEFT_CLASS}>{tr("colExtraCompleted")}</th>
+                      <th className={DATA_TABLE_TH_LEFT_CLASS}>{tr("colExtraAmount")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {diagnosticItems.map((row) => (
+                      <tr key={`diag-${row.code}`} className={DATA_TABLE_TR_CLASS}>
+                        <td className={DATA_TABLE_TD_CLASS}>
+                          {row.code} — {row.name}
+                        </td>
+                        <td className={DATA_TABLE_TD_CLASS}>{row.completed}</td>
+                        <td className={DATA_TABLE_TD_CLASS}>{row.amount.toFixed(2)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : null}
+          </div>
         }
         footer={
           <ListPaginationFooter

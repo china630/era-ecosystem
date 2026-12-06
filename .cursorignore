@@ -1,0 +1,7 @@
+# Deny agent reads of secret env files (examples stay readable)
+.env
+.env.*
+!**/.env.example
+!**/.env.ci.example
+!**/.env.production.example
+!**/.env.droplet-pull.example

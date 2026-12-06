@@ -155,16 +155,12 @@ export async function closeEpisodes(
       ...(stayIds.length > 0 ? [{ reservationId: { in: stayIds }, status: "OPEN" as const }] : []),
     ],
   };
+  // Keep roomNumber: matrix NO_SHOW/COMPLETED bars after checkout still show the room.
+  // Live sanatorium list is OPEN-only, so a closed course with a room does not reappear there.
   await prisma.clinicalEpisode.updateMany({
     where: { ...episodeMatch, status: "OPEN" },
-    data: { status: "CLOSED", closedAt: new Date(), roomNumber: null },
+    data: { status: "CLOSED", closedAt: new Date() },
   });
-  if (ids.length > 0) {
-    await prisma.clinicalEpisode.updateMany({
-      where: { id: { in: ids }, status: "CLOSED" },
-      data: { roomNumber: null },
-    });
-  }
   const orderMatch = {
     OR: [
       ...(ids.length > 0 ? [{ clinicalEpisodeId: { in: ids } }] : []),
@@ -236,6 +232,41 @@ export async function closeEpisodes(
     },
     data: { status: "CANCELLED" },
   });
+
+  // LIS v0.4.1 §3.H: archive OPEN unmatched rows for checked-out patients (tenant toggle).
+  try {
+    const closedEps = await prisma.clinicalEpisode.findMany({
+      where: {
+        OR: [
+          ...(ids.length > 0 ? [{ id: { in: ids } }] : []),
+          ...(stayIds.length > 0 ? [{ reservationId: { in: stayIds } }] : []),
+        ],
+      },
+      select: { organizationId: true, patientRefId: true },
+    });
+    const byOrg = new Map<string, string[]>();
+    for (const ep of closedEps) {
+      if (!ep.patientRefId) continue;
+      const list = byOrg.get(ep.organizationId) ?? [];
+      list.push(ep.patientRefId);
+      byOrg.set(ep.organizationId, list);
+    }
+    if (byOrg.size > 0) {
+      const { scheduleLisPatientDeparted } = await import(
+        "@/domain/lis/lis-unmatched.service"
+      );
+      for (const [organizationId, patientRefIds] of byOrg) {
+        await scheduleLisPatientDeparted(
+          organizationId,
+          patientRefIds,
+          "stay_checkout",
+        );
+      }
+    }
+  } catch {
+    // Fail-soft: stay close must not fail because of LIS unmatched archive.
+  }
+
   return {
     closed: ids.length,
     cancelled: cancelIds.length,
@@ -320,6 +351,7 @@ export async function handleGuestMoved(event: SatelliteHotelGuestMovedEvent) {
     paxKey: p.paxKey,
   });
 
+  const nextRoom = p.newRoomNumber?.trim() || undefined;
   await prisma.clinicalEpisode.updateMany({
     where: {
       status: "OPEN",
@@ -329,7 +361,8 @@ export async function handleGuestMoved(event: SatelliteHotelGuestMovedEvent) {
     data: {
       reservationId: p.toReservationId,
       hotelStayId: toStayId,
-      roomNumber: p.newRoomNumber,
+      // Never clear room on empty payload — only stamp a real new number.
+      ...(nextRoom ? { roomNumber: nextRoom } : {}),
     },
   });
 
@@ -343,7 +376,7 @@ export async function handleGuestMoved(event: SatelliteHotelGuestMovedEvent) {
       },
       data: {
         reservationId: p.toReservationId,
-        roomNumber: p.newRoomNumber,
+        ...(nextRoom ? { roomNumber: nextRoom } : {}),
       },
     });
   }
@@ -352,14 +385,17 @@ export async function handleGuestMoved(event: SatelliteHotelGuestMovedEvent) {
 export async function handleRoomChanged(event: SatelliteHotelRoomChangedEvent) {
   enterRequestTenant(event.organizationId);
   const p = event.payload;
+  const nextRoom = p.newRoomNumber?.trim();
+  // Never wipe episode/visit room with empty ROOM_CHANGED; only replace with a real number.
+  if (!nextRoom) return;
   await prisma.visit.updateMany({
     where: { reservationId: p.reservationId, status: "IN_PROGRESS" },
-    data: { roomNumber: p.newRoomNumber },
+    data: { roomNumber: nextRoom },
   });
-  // Fan-out room to all OPEN episodes on this reservation
+  // Fan-out room to all OPEN episodes on this reservation (matrix reads episode.roomNumber).
   await prisma.clinicalEpisode.updateMany({
     where: { reservationId: p.reservationId, status: "OPEN" },
-    data: { roomNumber: p.newRoomNumber },
+    data: { roomNumber: nextRoom },
   });
 }
 

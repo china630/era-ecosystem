@@ -27,6 +27,13 @@ describe("lis-connector register service", () => {
     jest.clearAllMocks();
   });
 
+  it("rejects missing staff user id", async () => {
+    await expect(
+      registerLisConnector({ ...baseInput, userId: "  " }),
+    ).rejects.toMatchObject({ code: "unauthorized", status: 401 });
+    expect(prismaMock.lisConnector.create).not.toHaveBeenCalled();
+  });
+
   it("creates a PENDING row when install is new", async () => {
     prismaMock.lisConnector.findFirst.mockResolvedValue(null);
     prismaMock.lisConnector.create.mockResolvedValue({ id: "conn-new", status: "PENDING" });

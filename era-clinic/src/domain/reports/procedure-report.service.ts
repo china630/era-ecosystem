@@ -40,6 +40,77 @@ async function linkedDoctorForSession(sessionUserId: string) {
   });
 }
 
+type PaidSideAgg = { code: string; name: string; completed: number; amount: number };
+
+/** Paid completed lab/diagnostic extras (Yekun siblings for fulfillment views). */
+async function paidLabDiagnosticSideTotals(input: {
+  start: Date;
+  end: Date;
+  doctorId?: string | null;
+}): Promise<{
+  labItems: PaidSideAgg[];
+  labTotal: number;
+  diagnosticItems: PaidSideAgg[];
+  diagnosticTotal: number;
+}> {
+  const labOrders = await prisma.labOrder.findMany({
+    where: {
+      status: { in: ["COMPLETED", "PUBLISHED"] },
+      completedAt: { gte: input.start, lt: input.end },
+      inPackage: false,
+      amountNet: { gt: 0 },
+      ...(input.doctorId ? { prescribedByPractitionerId: input.doctorId } : {}),
+    },
+    select: {
+      testCode: true,
+      amountNet: true,
+      items: {
+        select: {
+          serviceCode: true,
+          diagnosticService: {
+            select: {
+              titleEn: true,
+              titleRu: true,
+              titleAz: true,
+              kind: true,
+              menuSurface: true,
+              modality: { select: { kind: true, code: true } },
+            },
+          },
+        },
+        take: 1,
+      },
+    },
+  });
+
+  const labByCode = new Map<string, PaidSideAgg>();
+  const diagByCode = new Map<string, PaidSideAgg>();
+  for (const order of labOrders) {
+    const item = order.items[0];
+    const svc = item?.diagnosticService;
+    const code = item?.serviceCode || order.testCode;
+    const name = svc?.titleAz || svc?.titleEn || svc?.titleRu || code;
+    const surface = (svc?.menuSurface || svc?.modality?.kind || svc?.kind || "LAB").toUpperCase();
+    const isLab =
+      surface.includes("LAB") || (svc?.modality?.code ?? "").toUpperCase().startsWith("LAB");
+    const bucket = isLab ? labByCode : diagByCode;
+    const row = bucket.get(code) ?? { code, name, completed: 0, amount: 0 };
+    row.completed += 1;
+    row.amount = Math.round((row.amount + Number(order.amountNet)) * 100) / 100;
+    bucket.set(code, row);
+  }
+  const labItems = [...labByCode.values()].sort((a, b) => a.name.localeCompare(b.name));
+  const diagnosticItems = [...diagByCode.values()].sort((a, b) => a.name.localeCompare(b.name));
+  const labTotal = labItems.reduce((sum, row) => sum + row.amount, 0);
+  const diagnosticTotal = diagnosticItems.reduce((sum, row) => sum + row.amount, 0);
+  return {
+    labItems,
+    labTotal: Math.round(labTotal * 100) / 100,
+    diagnosticItems,
+    diagnosticTotal: Math.round(diagnosticTotal * 100) / 100,
+  };
+}
+
 export async function listProcedureReportDoctors(organizationId: string) {
   const rows = await prisma.practitioner.findMany({
     where: {
@@ -188,7 +259,14 @@ export async function runProcedureReport(input: ProcedureReportInput) {
         extraAmount: row.extraAmount,
       }));
     const extraAmount = items.reduce((sum, row) => sum + row.extraAmount, 0);
-    return { view, items, grandTotal: Math.round(extraAmount * 100) / 100 };
+    const side = await paidLabDiagnosticSideTotals({ start, end, doctorId });
+
+    return {
+      view,
+      items,
+      grandTotal: Math.round(extraAmount * 100) / 100,
+      ...side,
+    };
   }
 
   if (view === "doctor-fulfillment") {
@@ -329,7 +407,13 @@ export async function runProcedureReport(input: ProcedureReportInput) {
         extraAmount: row.extraAmount,
       }));
     const extraAmount = items.reduce((sum, row) => sum + row.extraAmount, 0);
-    return { view, items, grandTotal: Math.round(extraAmount * 100) / 100 };
+    const side = await paidLabDiagnosticSideTotals({ start, end, doctorId });
+    return {
+      view,
+      items,
+      grandTotal: Math.round(extraAmount * 100) / 100,
+      ...side,
+    };
   }
 
   if (view === "doctor-lines") {

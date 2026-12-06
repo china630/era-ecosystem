@@ -58,6 +58,8 @@ const patchSchema = z.object({
   procedureCheckInSameDayUntil: z.string().datetime().nullable().optional(),
   receptionProcedureCheckIn: z.boolean().optional(),
   autoNoShowAfterMin: z.number().int().min(1).max(1440).nullable().optional(),
+  noShowNightSweepEnabled: z.boolean().optional(),
+  noShowNightSweepHour: z.number().int().min(0).max(23).optional(),
   patientCardResultsPreview: z.number().int().min(1).max(50).optional(),
   patientCardPlanPreview: z.number().int().min(1).max(50).optional(),
   patientCardHistoryPageSize: z.number().int().min(10).max(100).optional(),
@@ -118,6 +120,10 @@ const patchSchema = z.object({
   lisUnmatchedAutoArchiveDays: z.number().int().min(1).max(365).optional(),
   lisUnmatchedRetentionDays: z.number().int().min(1).max(365).optional(),
   lisUnmatchedHighlightHours: z.number().int().min(1).max(168).optional(),
+  lisUnmatchedAutoArchiveHours: z.number().int().min(1).max(720).optional(),
+  lisUnmatchedLocalRetentionDays: z.number().int().min(1).max(365).optional(),
+  lisUnmatchedArchiveOnCheckout: z.boolean().optional(),
+  lisUnmatchedCheckoutGraceHours: z.number().int().min(0).max(168).optional(),
 });
 
 @Controller()

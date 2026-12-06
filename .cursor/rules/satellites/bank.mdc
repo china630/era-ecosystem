@@ -1,0 +1,24 @@
+---
+description: bank satellite thin rule (port, env names, never-do)
+globs: ["era-bank/**","era-bank-core/**"]
+---
+
+# bank
+
+- Port: **see docs/ECOSYSTEM_URLS.md** (`docs/ECOSYSTEM_URLS.md`).
+- Env names: `DATABASE_URL`.
+- Before editing matched paths, read `docs/module-maps/bank.md`.
+- Before editing matched paths, read `docs/module-maps/bank-core.md`.
+- i18n: az / ru / en. Auth: local staff + SSO owner where applicable.
+
+## Never
+- AC!=full ABS; see Capability Inventory.
+- Fixtures under era-bank-core/apps/api/__fixtures__.
+- No trade/custody without inventory.
+- bank.md + bank-core.md TODO(owner): reconcile.
+- No hardcoded demo credentials.
+- jest maxWorkers 2.
+- No cross-tree imports without contracts.
+- VOEN/AZN compliance.
+- UI playbook for bank Next.
+- Document OUT scope honestly.

@@ -25,6 +25,8 @@ export type StoreRawResultLineInput = {
   labOrderIdHint?: string | null;
   deviceCode: string;
   deviceObxName?: string | null;
+  /** Optional ERA analyte when caller already knows the map (e.g. MANUAL board edit). */
+  analyteCode?: string | null;
   valueRaw: string;
   unitRaw?: string | null;
   refRaw?: string | null;
@@ -151,6 +153,7 @@ export async function storeRawResults(
       labOrderIdHint: line.labOrderIdHint ?? null,
       deviceCode: line.deviceCode,
       deviceObxName: line.deviceObxName ?? null,
+      analyteCode: line.analyteCode ?? null,
       valueRaw: line.valueRaw,
       unitRaw: line.unitRaw ?? null,
       refRaw: line.refRaw ?? null,
@@ -254,4 +257,205 @@ export async function closeRawResult(
       closedByUserId: actorUserId,
     },
   });
+}
+
+/** Re-open archived buffer row for rematch (web LIS restore). */
+export async function restoreRawResult(
+  rawId: string,
+  organizationId: string,
+  actorUserId: string | null,
+): Promise<void> {
+  const prev = await prisma.labRawResult.findFirst({
+    where: { id: rawId, organizationId, distState: "CLOSED" },
+  });
+  if (!prev) throw new Error("Not found");
+  const nextState = prev.patientRefId ? "PENDING" : "UNMATCHED";
+  await prisma.labRawResult.update({
+    where: { id: rawId },
+    data: {
+      distState: nextState,
+      closeReason: null,
+      closedByUserId: null,
+    },
+  });
+  await recordClinicAudit(
+    { userId: actorUserId },
+    "LabRawResult",
+    rawId,
+    "raw_result_restore",
+    { from: "CLOSED", to: nextState },
+  );
+  if (prev.patientRefId) {
+    await enqueueDistributionJob(organizationId, {
+      patientRefId: prev.patientRefId,
+      rawResultId: rawId,
+      reason: "restore",
+    });
+    await distributeForPatient(organizationId, prev.patientRefId);
+  }
+}
+
+export type AppendRawResultVersionInput = {
+  organizationId: string;
+  patientRefId: string;
+  deviceCode: string;
+  valueRaw: string;
+  editedByUserId: string;
+  unitRaw?: string | null;
+  analyteCode?: string | null;
+  labOrderIdHint?: string | null;
+  editReason?: string | null;
+  lisDeviceId?: string | null;
+  deviceName?: string | null;
+  observedAt?: Date;
+  idempotencyKey?: string | null;
+};
+
+export type AppendRawResultVersionResult = {
+  id: string;
+  supersededId: string | null;
+  duplicate: boolean;
+};
+
+/** Append-only amendment: supersedes the current head for patient+deviceCode (§3.I). */
+export async function appendRawResultVersion(
+  input: AppendRawResultVersionInput,
+): Promise<AppendRawResultVersionResult> {
+  const observedAt = input.observedAt ?? new Date();
+  const current = await prisma.labRawResult.findFirst({
+    where: {
+      organizationId: input.organizationId,
+      patientRefId: input.patientRefId,
+      deviceCode: input.deviceCode,
+      supersededAt: null,
+    },
+    orderBy: { receivedAt: "desc" },
+  });
+
+  if (current && current.valueRaw === input.valueRaw) {
+    return { id: current.id, supersededId: null, duplicate: true };
+  }
+
+  const idempotencyKey =
+    input.idempotencyKey ??
+    `amend:${current?.id ?? "new"}:${input.deviceCode}:${observedAt.toISOString()}:${input.valueRaw}`;
+  const dedupeKey = buildRawResultDedupeKey({
+    organizationId: input.organizationId,
+    source: "MANUAL",
+    deviceCode: input.deviceCode,
+    valueRaw: input.valueRaw,
+    observedAt,
+    idempotencyKey,
+  });
+
+  const existing = await prisma.labRawResult.findUnique({ where: { dedupeKey } });
+  if (existing) {
+    return { id: existing.id, supersededId: current?.id ?? null, duplicate: true };
+  }
+
+  const originRawResultId = current?.originRawResultId ?? current?.id ?? null;
+
+  const created = await prisma.$transaction(async (tx) => {
+    const row = await tx.labRawResult.create({
+      data: {
+        organizationId: input.organizationId,
+        source: "MANUAL",
+        enteredByUserId: input.editedByUserId,
+        editedByUserId: input.editedByUserId,
+        editedAt: new Date(),
+        editReason: input.editReason ?? null,
+        lisDeviceId: input.lisDeviceId ?? current?.lisDeviceId ?? null,
+        deviceName: input.deviceName ?? current?.deviceName ?? null,
+        patientRefId: input.patientRefId,
+        labOrderIdHint: input.labOrderIdHint ?? current?.labOrderIdHint ?? null,
+        deviceCode: input.deviceCode,
+        analyteCode: input.analyteCode ?? current?.analyteCode ?? null,
+        valueRaw: input.valueRaw,
+        unitRaw: input.unitRaw ?? current?.unitRaw ?? null,
+        observedAt,
+        distState: "PENDING",
+        distAttempts: 0,
+        supersedesId: current?.id ?? null,
+        originRawResultId,
+        dedupeKey,
+      },
+    });
+    const resolvedOrigin = originRawResultId ?? row.id;
+    if (!originRawResultId) {
+      await tx.labRawResult.update({
+        where: { id: row.id },
+        data: { originRawResultId: resolvedOrigin },
+      });
+    }
+    if (current) {
+      await tx.labRawResult.update({
+        where: { id: current.id },
+        data: { supersededAt: new Date(), supersededById: row.id },
+      });
+    }
+    return { ...row, originRawResultId: resolvedOrigin };
+  });
+
+  await enqueueDistributionJob(input.organizationId, {
+    patientRefId: input.patientRefId,
+    rawResultId: created.id,
+    reason: "amend",
+  });
+  await processDueDistributionJobs(input.organizationId);
+
+  await recordClinicAudit(
+    { userId: input.editedByUserId },
+    "LabRawResult",
+    created.id,
+    "raw_result_amend",
+    {
+      supersededId: current?.id ?? null,
+      deviceCode: input.deviceCode,
+      valueRaw: input.valueRaw,
+      editReason: input.editReason ?? null,
+    },
+  );
+
+  return {
+    id: created.id,
+    supersededId: current?.id ?? null,
+    duplicate: false,
+  };
+}
+
+export async function correctLabOrderResultsViaBuffer(params: {
+  organizationId: string;
+  orderId: string;
+  patientRefId: string;
+  editedByUserId: string;
+  lines: Array<{ code: string; value: string; unit?: string; editReason?: string }>;
+  lisDeviceId?: string | null;
+  deviceName?: string | null;
+  idempotencyKey?: string | null;
+}): Promise<{ amendments: AppendRawResultVersionResult[]; duplicates: number }> {
+  const amendments: AppendRawResultVersionResult[] = [];
+  let duplicates = 0;
+  for (const [idx, line] of params.lines.entries()) {
+    const lineKey = params.idempotencyKey
+      ? `${params.idempotencyKey}:${line.code}:${idx}`
+      : undefined;
+    const result = await appendRawResultVersion({
+      organizationId: params.organizationId,
+      patientRefId: params.patientRefId,
+      labOrderIdHint: params.orderId,
+      deviceCode: line.code,
+      analyteCode: line.code,
+      valueRaw: line.value,
+      unitRaw: line.unit ?? null,
+      editedByUserId: params.editedByUserId,
+      editReason: line.editReason ?? "order_correction",
+      lisDeviceId: params.lisDeviceId ?? null,
+      deviceName: params.deviceName ?? null,
+      idempotencyKey: lineKey,
+    });
+    amendments.push(result);
+    if (result.duplicate) duplicates += 1;
+  }
+  await distributeForPatient(params.organizationId, params.patientRefId);
+  return { amendments, duplicates };
 }

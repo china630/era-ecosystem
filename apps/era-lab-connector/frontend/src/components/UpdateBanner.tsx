@@ -41,7 +41,7 @@ export function UpdateBanner({ tr, lang, banner, onDismiss, onUpdate, onNotes }:
         {tr('updateNow')}
       </Button>
       {!banner.mandatory ? (
-        <Button type="button" variant="ghost" className="icon-x" onClick={onDismiss} aria-label={tr('updateDismiss')}>
+        <Button type="button" variant="ghost" className="icon-x" onClick={onDismiss} aria-label={tr('act.later')}>
           ×
         </Button>
       ) : null}

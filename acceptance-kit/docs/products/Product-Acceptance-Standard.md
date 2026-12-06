@@ -3,7 +3,7 @@
 **Version:** 1.0 (portable kit)  
 **Status:** Template — adapt product names and paths  
 **Consistency check:** `.\scripts\check-acceptance-consistency.ps1`  
-**Agent rule:** `.cursor/rules/task-acceptance.mdc`
+**Agent rule:** `.cursor/rules/71-acceptance-docs.mdc`
 
 ---
 
@@ -208,7 +208,7 @@ Templates: `docs/templates/`.
 
 ## 7. Cursor / agent
 
-Update the Acceptance-System of **that** product (see `.cursor/rules/task-acceptance.mdc`).  
+Update the Acceptance-System of **that** product (see `.cursor/rules/71-acceptance-docs.mdc`).  
 **Scaffold-Green ≠ product acceptance.**  
 **«Матрица готовности» → Product-Readiness-Matrix, not Implementation-Matrix.**
 
@@ -216,7 +216,7 @@ Update the Acceptance-System of **that** product (see `.cursor/rules/task-accept
 
 | Layer | Artifact | Purpose |
 |-------|----------|---------|
-| Project rule | `.cursor/rules/task-acceptance.mdc` | Matrix SSOT + consistency |
+| Project rule | `.cursor/rules/71-acceptance-docs.mdc` | Matrix SSOT + consistency |
 | Hooks | `.cursor/hooks.json` | block force-push / hard reset; stop-closeout |
 | Skill | `.cursor/skills/acceptance-closeout/` | task closeout |
 | Skill | `.cursor/skills/quality-gates/` | consistency (+ host-repo gates) |

@@ -22,4 +22,6 @@
     "noFallthroughCasesInSwitch": true
   },
   "include": ["src", "bindings"],
+  "exclude": ["src/**/*.spec.ts"]
 }
+

@@ -3,9 +3,11 @@ package app
 import (
 	"context"
 	"crypto/rand"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"era/lab-connector/internal/core/appconfig"
@@ -26,6 +28,7 @@ import (
 // Business logic lives in internal/core; this layer stays thin.
 type ConnectorService struct {
 	mu            sync.RWMutex
+	uiCaptureOnly bool // frontend "receive only without ERA" — treat as working for tray policy
 	dataRoot      string
 	exeDir        string
 	paired        bool
@@ -46,6 +49,7 @@ type ConnectorService struct {
 	quitApp       func()
 	pinGuard      *servicepin.Guard
 	pauseGate     *pausectrl.Gate
+	quitGate      *pausectrl.Gate
 	db            *store.DB
 	audit         *audit.Chain
 	worker        *outbox.Worker
@@ -57,6 +61,14 @@ type ConnectorService struct {
 	connectorStatus       string
 	connectorStatusReason string
 	attentionPulse        time.Time // last HELD/FAILED pulse for tray badge
+
+	lastHeartbeatOKAt  time.Time
+	lastHeartbeatErr   string
+	lastHeartbeatErrAt time.Time
+	networkOfflineInit bool
+
+	// quitting is set before wailsApp.Quit so WindowClosing does not Hide+Cancel.
+	quitting atomic.Bool
 }
 
 type Options struct {
@@ -81,6 +93,7 @@ func NewConnectorServiceOpts(opts Options) *ConnectorService {
 		auto:      autostart.New(""),
 		pinGuard:  servicepin.NewGuard(),
 		pauseGate: pausectrl.NewGate(),
+		quitGate:  pausectrl.NewGate(),
 	}
 	if opts.ExeDir != "" {
 		settingsPath := filepath.Join(opts.ExeDir, "settings.yaml")
@@ -117,8 +130,21 @@ func (s *ConnectorService) ShowMainWindow() {
 	}
 }
 
+// BeginQuit marks the process as exiting so WindowClosing does not hide to tray.
+func (s *ConnectorService) BeginQuit() {
+	s.quitting.Store(true)
+}
+
+// IsQuitting reports whether a confirmed quit/restart is in progress.
+func (s *ConnectorService) IsQuitting() bool {
+	return s.quitting.Load()
+}
+
 func (s *ConnectorService) Quit() {
+	slog.Info("quit-confirm")
 	s.StopCapture()
+	s.BeginQuit()
+	slog.Info("quit")
 	s.mu.RLock()
 	fn := s.quitApp
 	s.mu.RUnlock()
@@ -149,10 +175,27 @@ func (s *ConnectorService) SetLanguage(lang string) bool {
 	switch lang {
 	case "az", "ru", "en":
 		s.lang = lang
+		s.settings.Language = lang
+		path := filepath.Join(s.exeDir, "settings.yaml")
+		_ = appconfig.Save(path, s.settings)
 		return true
 	default:
 		return false
 	}
+}
+
+// SetUiCaptureOnly marks the UI receive-only (no ERA login) mode for tray/quit policy.
+func (s *ConnectorService) SetUiCaptureOnly(on bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.uiCaptureOnly = on
+}
+
+// IsUiCaptureOnly reports whether the UI is in capture-only (no staff session) mode.
+func (s *ConnectorService) IsUiCaptureOnly() bool {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.uiCaptureOnly
 }
 
 func (s *ConnectorService) IsPaired() bool {
@@ -254,6 +297,7 @@ func (s *ConnectorService) StartCapture() error {
 	eng.SetOnControl(func(meta capture.PacketMeta) {
 		s.recordControlJournal(meta)
 	})
+	eng.SetOnDeviceEvent(s.onCaptureDeviceEvent)
 	ctx, cancel := context.WithCancel(context.Background())
 	if err := eng.Start(ctx); err != nil {
 		cancel()

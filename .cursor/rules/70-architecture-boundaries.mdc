@@ -1,0 +1,29 @@
+---
+description: cross-satellite imports, SSO, events, MDM, orchestrator contract, shared packages placement
+globs:
+  - docs/ECOSYSTEM_LAWS.md
+  - docs/CONTROL_PLANE_ARCHITECTURE.md
+  - docs/INTEGRATION_SSO_EVENTS.md
+  - era-orchestrator/**
+  - packages/era-contracts/**
+  - packages/satellite-kit/**
+---
+
+# Architecture boundaries
+
+- Before editing matched paths, read `docs/ECOSYSTEM_LAWS.md`.
+
+Three planes: **control plane** (`era-orchestrator`) owns identity/billing/MDM/events/org mode; **finance** (`era-finance-core`) owns ledger/docs/HR tax CRM for accounting; **industry satellites** own vertical ops data only.
+
+## Do not conflate
+- **Outlet** = POS inside one org. **DEPARTMENT/STANDALONE** = legal/money. **SHARED/DEDICATED/ONPREM** = placement. DEPARTMENT ≠ dedicated VM.
+- Person PII only in MDM (`globalPersonId` in satellites).
+
+## Auth
+- Ops staff: local satellite login. Owner/management: SSO HMAC `email|organizationId|expiresAt`. SSO users cannot local-login.
+
+## Events
+- Publish via `publishToOrchestratorGateway` → `POST /api/v1/satellite-events` with Bearer `SATELLITE_EVENT_SERVICE_TOKEN`. Envelope in `@era/contracts`.
+
+## Shared packages
+- Kit behaviour → `packages/satellite-kit`. Cross-satellite contracts → `packages/era-contracts`. Fiscal → `packages/era-fiscal`. i18n shared → `packages/i18n-common`.

@@ -3,6 +3,9 @@
 import { ColorLegend, TEXT_DANGER_CLASS, TEXT_MUTED_CLASS, TEXT_SUCCESS_CLASS } from "@era/satellite-kit/ui";
 import { bakuHourMinute, bakuTimeLabel, todayBakuYmd } from "@/lib/baku-day";
 import { matrixNowLineLeft } from "@/components/sanatorium/matrix-now-line";
+import { buildSegments } from "@/components/sanatorium/resource-matrix-segments";
+
+export { buildSegments } from "@/components/sanatorium/resource-matrix-segments";
 
 export type MatrixSlot = {
   time: string;
@@ -12,6 +15,11 @@ export type MatrixSlot = {
   lunch?: boolean;
   /** Outside this cabin's bookable window (peak darkening). */
   outside?: boolean;
+  /**
+   * Cabin turnover after endsAt (resourceGap). Held, but not guest procedure —
+   * paint as rest, not the white patient bar.
+   */
+  cabinRest?: boolean;
   procedureOrderId?: string;
   patientName?: string;
   roomNumber?: string;
@@ -25,10 +33,14 @@ export type MatrixSlot = {
   staffPractitionerId?: string;
   staffName?: string;
   manuallyAdjusted?: boolean;
+  /** FIXED timed cabin vs OPEN day-bucket (from ProcedureOrder). */
+  schedulingMode?: string;
   /** Outpatient appointment visit (when mapped from Appointment). */
   visitId?: string | null;
   /** Reception length in minutes. Procedure cells leave this empty. */
   durationMinutes?: number;
+  /** Type resourceGapMinutes when this slot is under an allocation. */
+  resourceGapMinutes?: number;
 };
 
 export type MatrixResourceRow = {
@@ -69,6 +81,7 @@ export type ResourceDayMatrixLabels = {
   legendCompleted: string;
   legendBlocked: string;
   legendLunch: string;
+  legendCabinRest?: string;
   legendOutside?: string;
   legendOpenQueue?: string;
   openQueueBefore?: (lane: OpenAttendanceLane) => string;
@@ -78,18 +91,6 @@ export type ResourceDayMatrixLabels = {
   /** Localized status chip on the bar (PENDING_PAY → unpaid, etc.). */
   statusLabel: (status: string) => string;
 };
-
-type Segment =
-  | { kind: "free"; slot: MatrixSlot; col: number }
-  | { kind: "blocked"; slot: MatrixSlot; col: number }
-  | { kind: "lunch"; slot: MatrixSlot; col: number }
-  | { kind: "outside"; slot: MatrixSlot; col: number }
-  | {
-      kind: "bar";
-      slot: MatrixSlot;
-      col: number;
-      span: number;
-    };
 
 type Props = {
   date: string;
@@ -266,47 +267,6 @@ function slotMinutesOf(slots: MatrixSlot[]): number {
   return minutes > 0 ? minutes : 5;
 }
 
-function buildSegments(slots: MatrixSlot[]): Segment[] {
-  const out: Segment[] = [];
-  let i = 0;
-  while (i < slots.length) {
-    const slot = slots[i];
-    if (slot.lunch) {
-      out.push({ kind: "lunch", slot, col: i });
-      i += 1;
-      continue;
-    }
-    if (slot.outside) {
-      out.push({ kind: "outside", slot, col: i });
-      i += 1;
-      continue;
-    }
-    if (slot.blocked && !slot.procedureOrderId) {
-      out.push({ kind: "blocked", slot, col: i });
-      i += 1;
-      continue;
-    }
-    const occupied = slot.occupied || slot.blocked;
-    if (!occupied || !slot.procedureOrderId) {
-      out.push({ kind: "free", slot, col: i });
-      i += 1;
-      continue;
-    }
-    let span = 1;
-    while (
-      i + span < slots.length &&
-      !slots[i + span].lunch &&
-      (slots[i + span].occupied || slots[i + span].blocked) &&
-      slots[i + span].procedureOrderId === slot.procedureOrderId
-    ) {
-      span += 1;
-    }
-    out.push({ kind: "bar", slot, col: i, span });
-    i += span;
-  }
-  return out;
-}
-
 export function ResourceDayMatrix({
   date,
   resources,
@@ -398,6 +358,15 @@ export function ResourceDayMatrix({
             label: labels.legendBlocked,
             swatchClassName: "bg-amber-50 border-amber-300",
           },
+          ...(labels.legendCabinRest
+            ? [
+                {
+                  id: "cabin-rest",
+                  label: labels.legendCabinRest,
+                  swatchClassName: "bg-slate-100 border-slate-400 border-dashed",
+                },
+              ]
+            : []),
           {
             id: "lunch",
             label: labels.legendLunch,
@@ -527,6 +496,30 @@ export function ResourceDayMatrix({
                           />
                         );
                       }
+                      if (seg.kind === "cabin_rest") {
+                        const restTitle =
+                          labels.legendCabinRest ??
+                          `Cabin rest${
+                            seg.slot.resourceGapMinutes != null
+                              ? ` (${seg.slot.resourceGapMinutes}m)`
+                              : ""
+                          }`;
+                        return (
+                          <div
+                            key={`${row.resourceId}-rest-${seg.slot.time}`}
+                            className="contents"
+                          >
+                            {Array.from({ length: seg.span }, (_, offset) => (
+                              <div
+                                key={`${row.resourceId}-rest-${seg.slot.time}-${offset}`}
+                                className={`relative z-[1] ${rowMin} border-b border-r border-dashed border-slate-400 bg-[repeating-linear-gradient(-45deg,#f1f5f9,#f1f5f9_4px,#e2e8f0_4px,#e2e8f0_8px)]`}
+                                style={{ gridColumn: "span 1" }}
+                                title={restTitle}
+                              />
+                            ))}
+                          </div>
+                        );
+                      }
                       if (seg.kind === "free") {
                         return (
                           <div
@@ -546,10 +539,9 @@ export function ResourceDayMatrix({
                       }
                       const { slot, span } = seg;
                       const scheduled = slot.status === "SCHEDULED";
-                      const paintedMinutes =
-                        slot.durationMinutes && slot.durationMinutes > 0
-                          ? slot.durationMinutes
-                          : span * columnMinutes;
+                      // Bar span is procedure slots only (cabin_rest is a sibling segment).
+                      // Prefer grid span so white never undershoots and fakes an extra gap cell.
+                      const paintedMinutes = span * columnMinutes;
                       const origin = new Date(rowSlots[0].time).getTime();
                       const start = new Date(slot.time).getTime();
                       const left = ((start - origin) / 60_000 / rowMinutes) * 100;

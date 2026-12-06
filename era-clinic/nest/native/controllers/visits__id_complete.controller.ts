@@ -57,6 +57,22 @@ export class VisitsIdCompleteController {
       await completeLinkedAppointment(completed.appointment.id);
     }
 
+    try {
+      const { scheduleLisPatientDeparted } = await import(
+        "@/domain/lis/lis-unmatched.service"
+      );
+      const orgId = completed.organizationId || requestOrganizationId();
+      if (orgId && completed.patientRefId) {
+        await scheduleLisPatientDeparted(
+          orgId,
+          [completed.patientRefId],
+          "visit_complete",
+        );
+      }
+    } catch {
+      // Fail-soft: visit complete must not fail on LIS schedule.
+    }
+
     const billing = await completeVisitBilling(completed.id);
 
     const organizationId = requestOrganizationId();

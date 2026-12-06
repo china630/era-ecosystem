@@ -1,0 +1,23 @@
+---
+description: fnb satellite thin rule (port, env names, never-do)
+globs: ["era-fnb-pos/**"]
+---
+
+# fnb
+
+- Port: **3202** (`docs/ECOSYSTEM_URLS.md`).
+- Env names: `DATABASE_URL`, `CONTROL_PLANE_URL`, `SATELLITE_EVENT_SERVICE_TOKEN`, `ERA_SSO_SHARED_SECRET`.
+- Before editing matched paths, read `docs/module-maps/fnb-pos.md`.
+- i18n: az / ru / en. Auth: local staff + SSO owner where applicable.
+
+## Never
+- Outlet=POS not topology.
+- organizationId column quoted.
+- No cross-import hotel/clinic.
+- Fiscal via satellite-kit.
+- i18n az/ru/en.
+- CatalogField for catalogs.
+- No client hard-coding.
+- Keep fnb-pos map in sync.
+- Local staff vs SSO owner.
+- No Docker during local QA.

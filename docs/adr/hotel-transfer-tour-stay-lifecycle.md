@@ -2,14 +2,17 @@
 
 **Status:** Accepted — implementing  
 **Date:** 2026-11-11  
-**Scope:** `era-hotel-pms` stay-linked `TransferOrder` and `TourBooking`  
+**Updated:** 2026-12-05  
+**Scope:** `era-hotel-pms` `TransferOrder` trip header + passenger manifest and `TourBooking`  
 **SKU:** `hotel_transfers` · Coverage HOT-XFER-01 / HOT-TOUR-01  
 
 Related: [hotel-guest-tours.md](./hotel-guest-tours.md) · early-checkout unused nights
 
 ## Context
 
-Transfers and tour seats are bound to a reservation. Cancel, date amend, and early checkout previously left open BOOKED/CONFIRMED transfers and RESERVED tour seats on the board — wrong headcount and driver/tour manifests. Room number is already live via `reservation.room` (no denorm).
+Transfers are no longer honest when modeled as one stay-only row. Hotel ops need one booked trip to cover one person, one family in one room, or one group across multiple rooms. The board, driver sheet, reservation chips, checkout hooks, and folio routing must stay consistent when part of that passenger set changes. Room number is already live via `reservation.room` (no denorm), so manifests always resolve the current room at read time.
+
+**2026-12-05 addendum:** The rules below now apply to a trip header plus passenger manifest, not to one stay-linked transfer row. Where older wording says "stay-linked transfer", read it as "one `TransferOrder` trip header with passenger rows". This addendum is the current truth for HOT-XFER-01.
 
 ## Decision
 
@@ -56,3 +59,26 @@ If OUT was SHIFT, restore prior `pickupAt` / vehicle from checkout audit snapsho
 - Nest: stay preview/apply + checkout/full body fields
 - UI: checkout OUT decisions; date-amend transfer modal; reservation card transfer/tour chips
 - UAT §14 / §14b; COVERAGE notes; edition unchanged (`mvp`)
+
+## 2026-12-05 transfer manifest clarifications
+
+### Transfer shape
+
+- `TransferOrder` remains the trip header
+- passenger membership moves to `TransferOrderPassenger`
+- one trip may carry one person, one family, or one group across multiple rooms
+- one stay is the payer before completion; completion posts `TRANSFER` to that payer stay folio
+- booking stores requested vehicle type; dispatch later assigns the concrete vehicle
+
+### Lifecycle
+
+- stay cancel / no-show removes only that stay's passenger rows; cancel the whole trip only when no active passengers remain
+- date amend ASK remains whole-trip: `SHIFT` | `KEEP` | `CANCEL`
+- early checkout ASK remains whole-trip: `SHIFT` | `CANCEL` | `LEAVE`
+- `LEAVE` drops only the checked-out stay from passengers; if it was the last active passenger, cancel the trip
+
+### Read models
+
+- driver sheet groups by trip/flight and prints rooms + names from the passenger manifest
+- FO reservations list renders transfer icons per affected guest, not once per stay
+- room/door moves still resolve live room number from the reservation at read time

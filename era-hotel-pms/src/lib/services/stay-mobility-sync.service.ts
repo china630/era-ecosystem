@@ -2,7 +2,11 @@ import { bakuTimeLabel, parseBakuDateTime } from '@era/satellite-kit/time';
 import { hotelDateKey } from '@/lib/hotel-calendar';
 import { prisma } from '@/lib/prisma';
 import { assertVehicleSlotFree, TRANSFER_OCCUPANCY_MS } from '@/lib/services/tour.service';
-import { cancelTransfer } from '@/lib/services/transfer.service';
+import {
+  cancelTransfer,
+  detachStayFromTransfer,
+  listActiveTransferOrdersForStay,
+} from '@/lib/services/transfer.service';
 
 export type TransferStayAction = 'SHIFT' | 'KEEP' | 'CANCEL' | 'LEAVE';
 
@@ -39,10 +43,7 @@ export function shiftPickupToDay(pickupAt: Date, targetYmd: string): Date {
 }
 
 export async function listOpenTransfersForStay(reservationId: string) {
-  return prisma.transferOrder.findMany({
-    where: { reservationId, status: { in: [...OPEN_TRANSFER] } },
-    orderBy: { pickupAt: 'asc' },
-  });
+  return listActiveTransferOrdersForStay(reservationId);
 }
 
 export async function proposeTransferShiftsForStay(
@@ -69,11 +70,18 @@ export async function proposeTransferShiftsForStay(
 export async function cancelOpenTransfersForStay(reservationId: string, reason: string) {
   const rows = await listOpenTransfersForStay(reservationId);
   const cancelled: string[] = [];
+  const detached: string[] = [];
   for (const row of rows) {
-    await cancelTransfer(row.id, reason);
-    cancelled.push(row.id);
+    const result = await detachStayFromTransfer(row.id, reservationId, reason);
+    if (result.cancelledOrder) cancelled.push(row.id);
+    else if (result.removedCount > 0) detached.push(row.id);
   }
-  return { cancelledCount: cancelled.length, cancelledIds: cancelled };
+  return {
+    cancelledCount: cancelled.length,
+    cancelledIds: cancelled,
+    detachedCount: detached.length,
+    detachedIds: detached,
+  };
 }
 
 async function applyOneTransferDecision(
@@ -249,6 +257,12 @@ export async function applyEarlyOutTransferDecisions(
     }
     const pickupAt = d.pickupAt ?? shiftPickupToDay(row.pickupAt, newOutYmd).toISOString();
     await applyOneTransferDecision(row.id, 'SHIFT', pickupAt);
+  }
+  for (const row of outs) {
+    const d = byId.get(row.id)!;
+    if (d.action === 'LEAVE') {
+      await detachStayFromTransfer(row.id, reservationId, 'Early checkout passenger leave');
+    }
   }
   return snaps;
 }

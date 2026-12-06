@@ -186,6 +186,7 @@ export default function AppointmentsPage() {
     legendScheduled: t("legendScheduled"),
     legendCompleted: t("legendCompleted"),
     legendBlocked: t("legendBlocked"),
+    legendCabinRest: t("legendCabinRest"),
     legendLunch: t("legendLunch"),
     statusLabel: (status: string) => status,
   };

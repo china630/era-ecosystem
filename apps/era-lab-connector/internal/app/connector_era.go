@@ -149,12 +149,18 @@ func (s *ConnectorService) Login(login, password, orgNo string) ActionResult {
 	go s.registerAfterLogin()
 	s.SetPaired(s.ConnectorCanSend())
 	s.auditEvent("login", map[string]string{"userId": uid, "login": res.User.Login})
+	s.appendDiag(time.Now().UTC(), "session", "shift_login", res.User.Login, "")
 	return ActionResult{OK: true}
 }
 
 func (s *ConnectorService) Logout() ActionResult {
+	login := ""
+	if sess, err := s.secretsStore().LoadSession(); err == nil {
+		login = sess.Login
+	}
 	s.auditEvent("logout", nil)
 	_ = s.secretsStore().ClearSession()
+	s.appendDiag(time.Now().UTC(), "session", "shift_logout", login, "")
 	return ActionResult{OK: true}
 }
 
@@ -380,6 +386,23 @@ func (s *ConnectorService) ListSpecimensJSON(orderID string) json.RawMessage {
 	return raw
 }
 
+// PatientsBoardJSON lists patients with buffer activity for dateYmd (Asia/Baku YYYY-MM-DD).
+func (s *ConnectorService) PatientsBoardJSON(dateYmd string) json.RawMessage {
+	tok := s.sessionJWT()
+	if tok == "" {
+		return json.RawMessage(`{"error":"unauthorized"}`)
+	}
+	client := eraapi.NewStaffClient(s.apiBase(), tok)
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	raw, err := client.ListPatientsBoard(ctx, strings.TrimSpace(dateYmd))
+	if err != nil {
+		b, _ := json.Marshal(map[string]string{"error": err.Error()})
+		return b
+	}
+	return raw
+}
+
 // LocalDeviceLinesJSON returns local capture lines for a patient P-code (or 6 digits).
 func (s *ConnectorService) PatientBoardJSON(patientRef string) json.RawMessage {
 	tok := s.sessionJWT()
@@ -518,9 +541,26 @@ func (s *ConnectorService) RefreshNetworkFlag() {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	err := client.PingLoginEndpoint(ctx)
+	nowOffline := err != nil
 	s.mu.Lock()
-	s.offline = err != nil
+	prevOffline := s.offline
+	inited := s.networkOfflineInit
+	s.offline = nowOffline
+	s.networkOfflineInit = true
 	s.mu.Unlock()
+	if !inited {
+		return
+	}
+	if !prevOffline && nowOffline {
+		msg := "network_offline"
+		if err != nil {
+			msg = err.Error()
+		}
+		s.appendDiag(time.Now().UTC(), "ERA", "era_unavailable", msg, "")
+	}
+	if prevOffline && !nowOffline {
+		s.appendDiag(time.Now().UTC(), "ERA", "era_restored", "", "")
+	}
 }
 
 func (s *ConnectorService) HasMachinePair() bool {

@@ -14,7 +14,13 @@ Amended 2026-10-29 — optional reception check-in from resource matrix (`recept
 Amended 2026-11-26 — plan vs actual occupancy: auto-complete waits on `actualEndsAt` after check-in; see [clinic-open-attendance.md](./clinic-open-attendance.md).  
 Amended 2026-11-27 — check-in asserts cabin free **before** writing `actual_*`/bookings; `RESOURCE_BUSY` returns blocking guest + end; failed check-in leaves no residue; FIXED does **not** fall through to another cabin.  
 Amended 2026-12-02 — platform SuperAdmin **A check-in** on `/sanatorium/resources` (`POST …/admin-plan-check-in`): fact = plan (`actualStartsAt`/`actualEndsAt` ← scheduled window); `checkedInAt` = wall clock; no check-in window / no rebase to now; requires seated cabin; past plan end → complete after check-in; audit `PROCEDURE_ADMIN_PLAN_CHECK_IN` / reason `SA_PLAN_FACT_CHECK_IN`. Ordinary Check-in unchanged.  
-Amended 2026-12-03 — hotel checkout / guest departed / stay close (`closeEpisodes`): past + **today** (Asia/Baku) unattended **FIXED** `SCHEDULED` → `NO_SHOW` (keeps `ResourceBooking` / matrix bar); **OPEN** day-buckets cancel (no auto-NO_SHOW burn, same as EOD sweep); **future** `SCHEDULED` and `PROPOSED` / `PENDING_PAY` → `CANCELLED` (occupancy cleared). Prevents early daytime checkout from erasing today’s no-show evidence before EOD sweep. EOD cron still covers overnight stays; self-timer wiring is separate ops.
+Amended 2026-12-03 — hotel checkout / guest departed / stay close (`closeEpisodes`): past + **today** (Asia/Baku) unattended **FIXED** `SCHEDULED` → `NO_SHOW` (keeps `ResourceBooking` / matrix bar); **OPEN** day-buckets cancel (no auto-NO_SHOW burn, same as EOD sweep); **future** `SCHEDULED` and `PROPOSED` / `PENDING_PAY` → `CANCELLED` (occupancy cleared). Prevents early daytime checkout from erasing today’s no-show evidence before EOD sweep. EOD cron still covers overnight stays; self-timer wiring is separate ops.  
+Amended 2026-12-04 — `/sanatorium/resources` must **not** clear a bar solely because `ClinicalEpisode.status === CLOSED`. `getResourceDayMatrix` uses `resourceMatrixSlotGone` (hide `CANCELLED` / `UNPAID_MISSED` / `PROPOSED` only). Stay close keeps `roomNumber` on the episode so NO_SHOW/COMPLETED bars still show the room (live sanatorium list is OPEN-only).  
+Amended 2026-12-04 (evening) — EOD no-show cron / in-process timer at **00:30 Asia/Baku** closes the **previous** civil day (`resolveNoShowSweepYmd`); unpaid extras use the same ymd. Matrix calendar honors `?locale=` via `loadCatalogDisplayNameMap` (no Cyrillic snapshot on az). Platform SuperAdmin `POST /api/admin/procedure-day-close` (`yesterday` / `today` / `backfill_past` / `both`, optional `dryRun`) on session org — Settings panel.  
+Amended 2026-12-04 (night) — Tenant `noShowNightSweepEnabled` (**default false**). In-process night timer + HTTP `procedure-no-show-sweep` skip the org until Settings → **Cron / night jobs** turns it on. Manual SA day-close ignores the flag.  
+Amended 2026-12-04 (late) — Tenant `noShowNightSweepHour` (0–23, **default 0** → HH:30 Asia/Baku). In-process timer ticks every `:30`; each org runs only when wall hour matches (`hour_mismatch` otherwise). HTTP cron still gated by enabled flag only (no hour filter).  
+Amended 2026-12-05 — Matrix modal **second row** Platform SuperAdmin actions (separate colours): **A check-in** (existing); **A NO_SHOW** `POST …/admin-no-show` (FIXED + seated only; OPEN refused; audit `PROCEDURE_ADMIN_NO_SHOW` / `SA_ADMIN_NO_SHOW`); **A Restore** `POST …/admin-restore` (`CHECKED_IN` \| `NO_SHOW` → `SCHEDULED`; `COMPLETED` refused v1; quota resync; folio no-show penalty left with `folioPenaltyLeft`; audit `PROCEDURE_ADMIN_RESTORE` / `SA_ADMIN_RESTORE`); **A-Pay** UI stub only (money path deferred — virtual folio / walk-in settlement TBD). Ordinary reception Check-in / Cancel / Move stay on the first row.  
+Amended 2026-12-05 (night) — Platform SuperAdmin **past attend** `POST …/admin-past-attend` `{ outcome: WAS | WAS_NOT }`: refuses while ordinary check-in window is open. **WAS** on OPEN → day-fact `COMPLETED` without cabin (`SA_OPEN_DAY_ATTENDED`); FIXED seated → existing A check-in. **WAS_NOT** on OPEN → `CANCELLED` + `SA_OPEN_MISSED` (no FIXED NO_SHOW burn); FIXED seated → A NO_SHOW. Surfaces: nurse Late cards, nurse **list** actions column, matrix modal for OPEN when window closed. Nurse SA staff filter: no DEMO banner; one-line SEARCHABLE autocomplete (staff ∪ procedure names). Nafta **Ozonterapiya** (`SVC-OZONTERAPIYA`) catalog + ops migrate → `openAttendance` / OPEN day-buckets.
 
 ## Context
 
@@ -34,7 +40,7 @@ The 2026-07-18 amendment treated short cabin procedures as “check-in = complet
 | **RECEPTION** | Day inventory: resource×time matrix, reschedule, cancel, assign walk-in into free slots. Optional matrix check-in when `Tenant.receptionProcedureCheckIn` is on (Nafta default **on**) — same window rules as nurse (`STRICT` / `SAME_DAY` / OPEN). |
 | **NURSE** | Attendance: one click check-in when the window is open → `CHECKED_IN`. No-show is the day sweep, not a nurse button |
 | **DOCTOR / CLINIC_ADMIN** | Check-in **override** with reason (supervisor path); medical program composition unchanged |
-| **Platform SuperAdmin** | Matrix **A check-in** (`admin-plan-check-in`): fact = plan times; bypasses day window; does not rebase cabin to now |
+| **Platform SuperAdmin** | Matrix **second-row** A-actions: **A check-in** (`admin-plan-check-in`, fact = plan, FIXED); **A NO_SHOW** (`admin-no-show`, FIXED seated); **Was / Was not** (`admin-past-attend`, OPEN past / closed window — also nurse Late + list); **A Restore** (`admin-restore` → `SCHEDULED`); **A-Pay** UI stub (not wired). Does not rebase cabin to now on A check-in |
 
 Nurse does **not** orchestrate the matrix. Reception marks check-in from the matrix modal only when the tenant setting allows it (help desk / cutover); nurse board remains the primary attendance surface.
 
@@ -90,20 +96,22 @@ Nurse board shows **Check-in** only on a today row whose window is open (no disa
 - EOD / `autoNoShowAfterMin` sweep marks `SCHEDULED` → `NO_SHOW` for the **current Asia/Baku day only** (does not backfill history).
 - Hotel stay close (checkout / guest departed / walk-in close that uses `closeEpisodes`): leftover **FIXED** `SCHEDULED` with `scheduledAt` before tomorrow’s Baku midnight → `NO_SHOW` (same keep-booking rule); **OPEN** day-buckets, later days, and unpaid drafts → `CANCELLED`.
 - `NO_SHOW` **keeps** `ResourceBooking` so the resource matrix still shows the bar (proof the guest was booked and did not attend). Availability already ignores `NO_SHOW` via status filter — relevant only for historical viewing after day close.
+- Matrix overlay must not treat episode `CLOSED` as “gone”: after checkout the course is CLOSED while `NO_SHOW`/`COMPLETED` bars remain painted (`resourceMatrixSlotGone`).
 
 ### Cron / lazy catch-up
 
 | Endpoint | Action |
 |----------|--------|
 | `POST /api/cron/procedure-auto-complete` | `CHECKED_IN` with `actualEndsAt` (else plan `endsAt`) `< now` → `COMPLETED` |
-| `POST /api/cron/procedure-no-show-sweep` | stale `SCHEDULED` → `NO_SHOW`, then after `dayEndHour` unpaid extras → `UNPAID_MISSED` (today seated + overdue + unseated before today; see ADR clinic-extra-procedure-route) |
+| `POST /api/cron/procedure-no-show-sweep` | stale FIXED `SCHEDULED` → `NO_SHOW` for the resolved civil day (before `dayStartHour` / configured HH:30 timer → **yesterday**; else today), then unpaid extras → `UNPAID_MISSED` for that ymd (see ADR clinic-extra-procedure-route). In-process timer ticks `:30` Asia/Baku; org hour = `noShowNightSweepHour` (default 0). **Requires** tenant `noShowNightSweepEnabled` (default off) — else per-org `night_sweep_disabled`. |
+| `POST /api/admin/procedure-day-close` | Platform SuperAdmin; session org; `mode` yesterday\|today\|backfill_past\|both + optional `dryRun` |
 | `POST /api/cron/episode-walkin-close` | idle `WALK_IN`+`OPEN` → `CLOSED` (CLI-55) |
 | `GET /api/procedures` (nurse board) | lazy `autoCompleteElapsedCheckedIn` before list |
 
 Auth: `Authorization: Bearer PLATFORM_CRON_SECRET` (same pattern as other clinic crons).
 Path→module: `CLINIC_MODULE_BY_ROUTE` in satellite-kit (`/api/cron/episode-walkin-close` → `clinic_inpatient`).
 
-Tenant flags: `checkInRequiresQr` (default true), `autoNoShowAfterMin` (nullable = EOD-only).
+Tenant flags: `checkInRequiresQr` (default true), `autoNoShowAfterMin` (nullable = EOD-only), `noShowNightSweepEnabled` (default false), `noShowNightSweepHour` (0–23, default 0 → 00:30).
 
 ### Inventory UX (reception)
 
@@ -144,10 +152,11 @@ Four columns when the board itself is about 1000px wide, and always inside the f
 | POST | `/api/procedures/[id]/no-show` | NURSE — burns quota + may charge |
 | PATCH | `/api/procedures/[id]/reschedule` | **RECEPTION** (+ admin) |
 | POST | `/api/procedures/[id]/cancel` | **RECEPTION** (+ admin) |
-| GET | `/api/sanatorium/resources/calendar` | RECEPTION/NURSE/DOCTOR — matrix incl. status |
+| GET | `/api/sanatorium/resources/calendar` | RECEPTION/NURSE/DOCTOR — matrix incl. status; `?locale=` catalog display names |
 | GET | `/api/sanatorium/resources/available-slots` | RECEPTION — free slots for assign/move |
 | POST | `/api/cron/procedure-auto-complete` | cron secret |
-| POST | `/api/cron/procedure-no-show-sweep` | cron secret |
+| POST | `/api/cron/procedure-no-show-sweep` | cron secret (configured HH:30 Baku → previous civil day) |
+| POST | `/api/admin/procedure-day-close` | Platform SuperAdmin — manual yesterday/today/backfill (+ dryRun) |
 
 Legacy `POST …/start` remains an alias of check-in.
 

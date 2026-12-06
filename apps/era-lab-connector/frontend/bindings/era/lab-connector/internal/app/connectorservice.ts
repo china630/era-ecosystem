@@ -45,6 +45,13 @@ export function AssignID(itemID: string, rawPID: string): $CancellablePromise<$m
     return $Call.ByID(601136583, itemID, rawPID);
 }
 
+/**
+ * BeginQuit marks the process as exiting so WindowClosing does not hide to tray.
+ */
+export function BeginQuit(): $CancellablePromise<void> {
+    return $Call.ByID(1232121731);
+}
+
 export function BindDevice(listenerName: string, eraDeviceID: string): $CancellablePromise<$models.ActionResult> {
     return $Call.ByID(3995519558, listenerName, eraDeviceID);
 }
@@ -132,6 +139,13 @@ export function EffectiveSendModeForListener(name: string): $CancellablePromise<
 
 export function EnqueueStaffResults(labOrderID: string, linesJSON: string): $CancellablePromise<$models.ActionResult> {
     return $Call.ByID(2906192279, labOrderID, linesJSON);
+}
+
+/**
+ * EraLinkStatusJSON reports ERA link for the status bar (heartbeat-aware).
+ */
+export function EraLinkStatusJSON(): $CancellablePromise<json$0.RawMessage> {
+    return $Call.ByID(687462527);
 }
 
 export function ExportAuditCSV(dateFrom: string, user: string, orderID: string): $CancellablePromise<string> {
@@ -223,6 +237,20 @@ export function IsPaired(): $CancellablePromise<boolean> {
 
 export function IsPaused(): $CancellablePromise<boolean> {
     return $Call.ByID(3993799865);
+}
+
+/**
+ * IsQuitting reports whether a confirmed quit/restart is in progress.
+ */
+export function IsQuitting(): $CancellablePromise<boolean> {
+    return $Call.ByID(1566429196);
+}
+
+/**
+ * IsUiCaptureOnly reports whether the UI is in capture-only (no staff session) mode.
+ */
+export function IsUiCaptureOnly(): $CancellablePromise<boolean> {
+    return $Call.ByID(3937188195);
 }
 
 export function ListArchive(query: string, autoOnly: boolean): $CancellablePromise<$models.UnmatchedArchivePage> {
@@ -345,6 +373,13 @@ export function PatientBoardJSON(patientRef: string): $CancellablePromise<json$0
 }
 
 /**
+ * PatientsBoardJSON lists patients with buffer activity for dateYmd (Asia/Baku YYYY-MM-DD).
+ */
+export function PatientsBoardJSON(dateYmd: string): $CancellablePromise<json$0.RawMessage> {
+    return $Call.ByID(1766584841, dateYmd);
+}
+
+/**
  * PauseConfirmPending reports whether the in-window pause dialog should open.
  */
 export function PauseConfirmPending(): $CancellablePromise<boolean> {
@@ -353,6 +388,13 @@ export function PauseConfirmPending(): $CancellablePromise<boolean> {
 
 export function PauseReceiving(): $CancellablePromise<void> {
     return $Call.ByID(2087856531);
+}
+
+/**
+ * PickDirectory opens a native folder picker (empty string when cancelled).
+ */
+export function PickDirectory(title: string): $CancellablePromise<string> {
+    return $Call.ByID(2460374493, title);
 }
 
 export function Ping(): $CancellablePromise<string> {
@@ -373,6 +415,13 @@ export function QueueSummary(): $CancellablePromise<$models.QueueSummary> {
 
 export function Quit(): $CancellablePromise<void> {
     return $Call.ByID(2986582156);
+}
+
+/**
+ * QuitConfirmPending reports whether the in-window quit dialog should open.
+ */
+export function QuitConfirmPending(): $CancellablePromise<boolean> {
+    return $Call.ByID(3590023615);
 }
 
 export function RefreshAPIURL(): $CancellablePromise<$models.ActionResult> {
@@ -425,10 +474,31 @@ export function RequestPauseConfirm(): $CancellablePromise<void> {
 }
 
 /**
+ * RequestQuitConfirm shows the main window and asks the UI to confirm exit.
+ */
+export function RequestQuitConfirm(): $CancellablePromise<void> {
+    return $Call.ByID(1392646813);
+}
+
+/**
+ * ResolveClinicURLForOrgCode calls orchestrator GET /v1/connector/resolve (no bearer).
+ */
+export function ResolveClinicURLForOrgCode(orgCode: string): $CancellablePromise<$models.ActionResult> {
+    return $Call.ByID(2986382712, orgCode);
+}
+
+/**
  * ResolvePauseConfirm applies or cancels a pending pause. Cancel must not pause.
  */
 export function ResolvePauseConfirm(confirmed: boolean): $CancellablePromise<void> {
     return $Call.ByID(180961071, confirmed);
+}
+
+/**
+ * ResolveQuitConfirm quits the app or cancels a pending quit request.
+ */
+export function ResolveQuitConfirm(confirmed: boolean): $CancellablePromise<void> {
+    return $Call.ByID(1451787326, confirmed);
 }
 
 /**
@@ -494,6 +564,13 @@ export function SetPaired(paired: boolean): $CancellablePromise<void> {
     return $Call.ByID(3151057060, paired);
 }
 
+/**
+ * SetUiCaptureOnly marks the UI receive-only (no ERA login) mode for tray/quit policy.
+ */
+export function SetUiCaptureOnly(on: boolean): $CancellablePromise<void> {
+    return $Call.ByID(254815785, on);
+}
+
 export function SetWindowHooks(show: any, quit: any): $CancellablePromise<void> {
     return $Call.ByID(2984963263, show, quit);
 }
@@ -538,6 +615,13 @@ export function TailLog(maxBytes: number): $CancellablePromise<string> {
 
 export function Unbind(itemID: string): $CancellablePromise<$models.ActionResult> {
     return $Call.ByID(2304103355, itemID);
+}
+
+/**
+ * UnmatchedPolicyJSON returns active local unmatched archive/retention policy (no secrets).
+ */
+export function UnmatchedPolicyJSON(): $CancellablePromise<json$0.RawMessage> {
+    return $Call.ByID(2727798600);
 }
 
 export function UnmatchedSummary(): $CancellablePromise<$models.UnmatchedSummary> {

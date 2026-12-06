@@ -1,0 +1,23 @@
+---
+description: clinic satellite thin rule (port, env names, never-do)
+globs: ["era-clinic/**"]
+---
+
+# clinic
+
+- Port: **3203** (`docs/ECOSYSTEM_URLS.md`).
+- Env names: `DATABASE_URL`, `CONTROL_PLANE_URL`, `CONTROL_PLANE_SERVICE_TOKEN`, `SATELLITE_EVENT_SERVICE_TOKEN`, `ERA_SSO_SHARED_SECRET`.
+- Before editing matched paths, read `docs/module-maps/clinic.md`.
+- i18n: az / ru / en. Auth: local staff + SSO owner where applicable.
+
+## Never
+- Do not set ERA_SATELLITE_ORGANIZATION_ID=demo-org at import.
+- Do not duplicate FIN/passport when MDM-linked.
+- Do not run next build/dev for clinic on 16GB PC during QA; typecheck + qa:ui:list only.
+- i18n via messages/{az,ru,en}.json.
+- Auth: local login + SSO exchange.
+- Update module map for new routes.
+- Prefer client fetch to /api over Prisma pages.
+- Lab/LIS parser bugs need connector fixtures.
+- Do not weaken mocked UI guards.
+- organizationId on every new tenant table.

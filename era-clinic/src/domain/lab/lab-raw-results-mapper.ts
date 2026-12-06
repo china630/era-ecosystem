@@ -81,6 +81,7 @@ export function mapRawResultsRequestToLines(params: {
       labOrderIdHint: params.body.labOrderId ?? null,
       deviceCode: line.deviceCode,
       deviceObxName: line.deviceName ?? null,
+      analyteCode: line.analyteCode ?? null,
       valueRaw: line.valueRaw,
       unitRaw: line.unitRaw ?? null,
       refRaw: line.refRaw ?? null,

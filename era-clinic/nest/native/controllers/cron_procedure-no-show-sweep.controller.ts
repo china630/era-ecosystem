@@ -5,6 +5,7 @@ import {
   withClinicHttp,
 } from "../../bridge";
 import { sweepNoShowScheduled, sweepUnpaidMissed } from "@/domain/procedure/procedure-day-close.service";
+import { isNoShowNightSweepEnabled } from "@/domain/procedure/no-show-night-sweep";
 import { fetchClinicPoolOrganizationIds } from "@/lib/cron-organization-ids";
 import { runCronForEachTenant } from "@era/satellite-kit";
 
@@ -25,9 +26,14 @@ export class CronProcedureNoShowSweepController {
         fetchPoolOrganizationIds: fetchClinicPoolOrganizationIds,
       },
       async (organizationId) => {
+        if (!(await isNoShowNightSweepEnabled())) {
+          return { organizationId, skipped: true, reason: "night_sweep_disabled" };
+        }
+        // Before dayStartHour → previous civil day via resolveNoShowSweepYmd; daytime → today.
+        // Hour slot is enforced by the in-process timer only; HTTP is enabled-flag gated.
         const result = await sweepNoShowScheduled();
-        const unpaidMissed = await sweepUnpaidMissed();
-        return { organizationId, ...result, unpaidMissed };
+        const unpaidMissed = await sweepUnpaidMissed(new Date(), { ymd: result.ymd });
+        return { organizationId, ymd: result.ymd, ...result, unpaidMissed };
       },
     );
     if (!gate.ok) {

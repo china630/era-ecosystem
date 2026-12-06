@@ -28,6 +28,7 @@ func (e *Engine) serveConn(ctx context.Context, l ListenerConfig, conn net.Conn)
 	if len(allow) > 0 {
 		if _, ok := allow[remoteHost]; !ok {
 			e.logger.Warn("tcp rejected", "ip", remoteHost, "listener", l.Name)
+			e.emitDeviceEvent(l.Name, "frame_rejected", "ip "+remoteHost)
 			return
 		}
 	}

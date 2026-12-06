@@ -124,7 +124,7 @@ function loadKitConfig() {
   }
   if (current) products.push(current);
 
-  required.add(path.join(".cursor", "rules", "task-acceptance.mdc"));
+  required.add(path.join(".cursor", "rules", "71-acceptance-docs.mdc"));
   required.add(path.join("docs", "acceptance", "UI-COVERAGE-BOARD.md"));
 
   for (const p of products) {

@@ -1,0 +1,9 @@
+{
+  "results": [
+    { "code": "LYMPH#", "name": "LYMPH#", "value": "2.1", "unit": "#", "refRange": "0.9-5.0", "flag": "" },
+    { "code": "MXD#", "name": "MXD#", "value": "0.4", "unit": "#", "refRange": "0.1-1.5", "flag": "" },
+    { "code": "NEUT#", "name": "NEUT#", "value": "3.5", "unit": "#", "refRange": "1.2-8.0", "flag": "" },
+    { "code": "", "name": "", "value": "", "unit": "#", "refRange": "0.9-5.0", "flag": "" }
+  ],
+  "errors": []
+}

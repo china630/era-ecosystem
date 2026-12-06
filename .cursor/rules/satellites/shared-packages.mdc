@@ -1,0 +1,23 @@
+---
+description: shared-packages satellite thin rule (port, env names, never-do)
+globs: ["packages/satellite-kit/**","packages/era-contracts/**","packages/era-fiscal/**","packages/i18n-common/**","packages/integrations-kit/**","packages/clinic-domain/**"]
+---
+
+# shared-packages
+
+- Port: **n/a** (`docs/ECOSYSTEM_URLS.md`).
+- Env names: n/a.
+- Before editing matched paths, read `docs/ECOSYSTEM_LAWS.md`.
+- i18n: az / ru / en. Auth: local staff + SSO owner where applicable.
+
+## Never
+- Kit behaviour in satellite-kit.
+- Schemas in era-contracts.
+- No phone-home telemetry.
+- check-satellite-kit-exports.
+- Fixtures under integrations-kit/__fixtures__.
+- Time: @era/satellite-kit/time.
+- Breaking contracts need note.
+- No client literals.
+- Tests maxWorkers 2.
+- UTF-8 LF.

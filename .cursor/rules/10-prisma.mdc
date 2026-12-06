@@ -1,0 +1,12 @@
+---
+description: Prisma schema and migrations
+globs: ["**/prisma/**", "**/schema.prisma"]
+---
+
+# Prisma
+
+- Create migrations with `npx prisma migrate dev --create-only --name <slug>`; review the SQL; never apply to shared DBs from this machine.
+- Never run `migrate reset`, `db push --accept-data-loss`, or edit/rename an applied migration folder.
+- Folder name: `YYYYMMDDHHMMSS_<slug>`; one concern per migration; backfills are separate, idempotent and batched.
+- Every tenant table has `organizationId`; uniques include it. No raw SQL without an org filter (`npm run check:satellite-raw-sql`).
+- After a schema change: `prisma validate`, `prisma generate`, then update the touched tests.

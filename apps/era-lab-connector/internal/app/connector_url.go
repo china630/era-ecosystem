@@ -16,6 +16,10 @@ import (
 
 const apiURLUnsetMsg = "Server ünvanı təyin edilməyib"
 
+// DefaultControlPlaneURL is the public orchestrator API origin (platform, not a clinic).
+// Overridable in technician mode via settings.era.controlPlaneUrl.
+const DefaultControlPlaneURL = "https://api.era-365.online"
+
 func (s *ConnectorService) apiBase() string {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
@@ -36,6 +40,16 @@ func (s *ConnectorService) APIBaseOrError() (string, string) {
 	return base, ""
 }
 
+func (s *ConnectorService) controlPlaneBase() string {
+	s.mu.RLock()
+	cp := strings.TrimSpace(s.settings.ERA.ControlPlaneURL)
+	s.mu.RUnlock()
+	if cp != "" {
+		return strings.TrimRight(cp, "/")
+	}
+	return DefaultControlPlaneURL
+}
+
 func (s *ConnectorService) cacheResolvedAPIURL(base string) {
 	base = strings.TrimSpace(base)
 	if base == "" {
@@ -43,22 +57,45 @@ func (s *ConnectorService) cacheResolvedAPIURL(base string) {
 	}
 	s.mu.Lock()
 	s.settings.ERA.CachedAPIURL = base
-	path := ""
+	// Do not overwrite a technician-set APIURL; only fill when empty.
+	if strings.TrimSpace(s.settings.ERA.APIURL) == "" {
+		s.settings.ERA.APIURL = base
+	}
 	if s.exeDir != "" {
-		path = s.exeDir + "/settings.yaml"
-		_ = appconfig.Save(path, s.settings)
+		_ = appconfig.Save(s.exeDir+"/settings.yaml", s.settings)
 	}
 	s.mu.Unlock()
-	_ = path
 }
 
-// TODO(verify): orchestrator GET /v1/satellites/launch-url requires owner bearer; connector uses clinic session or org bootstrap.
-func (s *ConnectorService) resolveClinicURLFromControlPlane(ctx context.Context) (string, error) {
-	s.mu.RLock()
-	cp := strings.TrimSpace(s.settings.ERA.ControlPlaneURL)
-	orgNo := strings.TrimSpace(s.settings.ERA.OrgNo)
-	s.mu.RUnlock()
-	if cp == "" || orgNo == "" {
+// ResolveClinicURLForOrgCode calls orchestrator GET /v1/connector/resolve (no bearer).
+func (s *ConnectorService) ResolveClinicURLForOrgCode(orgCode string) ActionResult {
+	orgCode = strings.TrimSpace(orgCode)
+	if len(orgCode) != 6 {
+		return ActionResult{OK: false, Code: "org_code", Message: "orgCode must be 6 digits"}
+	}
+	for _, r := range orgCode {
+		if r < '0' || r > '9' {
+			return ActionResult{OK: false, Code: "org_code", Message: "orgCode must be 6 digits"}
+		}
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	base, err := s.resolveClinicURLFromControlPlane(ctx, orgCode)
+	if err != nil {
+		return ActionResult{OK: false, Code: "resolve_failed", Message: err.Error()}
+	}
+	s.cacheResolvedAPIURL(base)
+	return ActionResult{OK: true, Message: base}
+}
+
+func (s *ConnectorService) resolveClinicURLFromControlPlane(ctx context.Context, orgCode string) (string, error) {
+	cp := s.controlPlaneBase()
+	if orgCode == "" {
+		s.mu.RLock()
+		orgCode = strings.TrimSpace(s.settings.ERA.OrgNo)
+		s.mu.RUnlock()
+	}
+	if cp == "" || orgCode == "" {
 		return "", fmt.Errorf(apiURLUnsetMsg)
 	}
 	u, err := url.Parse(cp)
@@ -66,9 +103,8 @@ func (s *ConnectorService) resolveClinicURLFromControlPlane(ctx context.Context)
 		return "", err
 	}
 	q := url.Values{}
-	q.Set("satelliteKey", "clinic")
-	q.Set("orgNo", orgNo)
-	fetchURL := strings.TrimRight(u.String(), "/") + "/v1/satellites/launch-url?" + q.Encode()
+	q.Set("orgCode", orgCode)
+	fetchURL := strings.TrimRight(u.String(), "/") + "/v1/connector/resolve?" + q.Encode()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, fetchURL, nil)
 	if err != nil {
 		return "", err
@@ -79,37 +115,35 @@ func (s *ConnectorService) resolveClinicURLFromControlPlane(ctx context.Context)
 		return "", err
 	}
 	defer resp.Body.Close()
+	body, _ := io.ReadAll(io.LimitReader(resp.Body, 1024))
+	if resp.StatusCode == http.StatusTooManyRequests {
+		return "", fmt.Errorf("control plane rate limited")
+	}
+	if resp.StatusCode == http.StatusForbidden {
+		return "", fmt.Errorf("clinic satellite suspended")
+	}
+	if resp.StatusCode == http.StatusNotFound {
+		return "", fmt.Errorf("organization not found")
+	}
 	if resp.StatusCode >= 400 {
-		b, _ := io.ReadAll(io.LimitReader(resp.Body, 512))
-		return "", fmt.Errorf("control plane: %s", strings.TrimSpace(string(b)))
+		return "", fmt.Errorf("control plane: %s", strings.TrimSpace(string(body)))
 	}
 	var out struct {
 		BaseURL string `json:"baseUrl"`
 	}
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+	if err := json.Unmarshal(body, &out); err != nil {
 		return "", err
 	}
 	out.BaseURL = strings.TrimSpace(out.BaseURL)
 	if out.BaseURL == "" {
 		return "", fmt.Errorf(apiURLUnsetMsg)
 	}
-	s.mu.Lock()
-	s.settings.ERA.APIURL = out.BaseURL
-	s.settings.ERA.CachedAPIURL = out.BaseURL
-	if s.exeDir != "" {
-		_ = appconfig.Save(s.exeDir+"/settings.yaml", s.settings)
-	}
-	s.mu.Unlock()
 	return out.BaseURL, nil
 }
 
 func (s *ConnectorService) RefreshAPIURL() ActionResult {
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
-	base, err := s.resolveClinicURLFromControlPlane(ctx)
-	if err != nil {
-		return ActionResult{OK: false, Code: "url_unset", Message: err.Error()}
-	}
-	s.cacheResolvedAPIURL(base)
-	return ActionResult{OK: true, Message: base}
+	s.mu.RLock()
+	org := strings.TrimSpace(s.settings.ERA.OrgNo)
+	s.mu.RUnlock()
+	return s.ResolveClinicURLForOrgCode(org)
 }

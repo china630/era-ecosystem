@@ -316,6 +316,11 @@ export default function LabOrdersPage() {
     );
   }, [lane]);
 
+  function openWorkflow(order: LabOrder) {
+    setSelectedId(order.id);
+    setWorkflowId(order.id);
+  }
+
   function closeWorkflow() {
     setWorkflowId(null);
     if (searchParams.get("order")) {
@@ -762,10 +767,7 @@ export default function LabOrdersPage() {
                                       : OPEN_ROW
                                 }
                                 onClick={() => setSelectedId(order.id)}
-                                onDoubleClick={() => {
-                                  setSelectedId(order.id);
-                                  setWorkflowId(order.id);
-                                }}
+                                onDoubleClick={() => openWorkflow(order)}
                               >
                                 <td className={DATA_TABLE_TD_CLASS} />
                                 <td className={DATA_TABLE_TD_CLASS} />
@@ -776,7 +778,7 @@ export default function LabOrdersPage() {
                                     className="text-left font-medium text-[#2980B9] hover:underline"
                                     onClick={(event) => {
                                       event.stopPropagation();
-                                      setWorkflowId(order.id);
+                                      openWorkflow(order);
                                     }}
                                   >
                                     {servicesLabel(order, locale)}
@@ -795,7 +797,7 @@ export default function LabOrdersPage() {
                                       type="button"
                                       className={TABLE_ROW_ICON_BTN_CLASS}
                                       aria-label={t("openOrder")}
-                                      onClick={() => setWorkflowId(order.id)}
+                                      onClick={() => openWorkflow(order)}
                                     >
                                       <Eye className="h-4 w-4 text-[#2980B9]" aria-hidden />
                                     </button>

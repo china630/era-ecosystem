@@ -1,0 +1,125 @@
+name: QA PR (mocked UI + lab connector)
+
+# Parked on workflow_dispatch until Linux screenshot baselines + go embed CI are green.
+# Main CI (ci.yml) remains the merge gate for this wave.
+on:
+  workflow_dispatch:
+    inputs:
+      update_baseline:
+        description: "Set UPDATE_BASELINE=1 to refresh Playwright screenshots"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+
+jobs:
+  lab-connector-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm --prefix apps/era-lab-connector/frontend ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm --prefix apps/era-lab-connector/frontend test
+      - name: Mocked UI (lab connector)
+        env:
+          UPDATE_BASELINE: ${{ github.event.inputs.update_baseline == 'true' && '1' || '' }}
+          VITE_MOCK: "1"
+        run: npm run qa:ui -- --project=lab-connector
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lab-connector-playwright
+          path: |
+            playwright-report
+            e2e/mocked/artifacts
+            e2e/mocked/snapshots
+          if-no-files-found: ignore
+
+  clinic-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            era-clinic/package-lock.json
+      - name: Root QA tooling
+        run: npm ci
+      - name: Build shared packages
+        run: chmod +x scripts/ci-build-packages.sh && ./scripts/ci-build-packages.sh
+      - name: Install clinic
+        working-directory: era-clinic
+        run: npm ci
+      - name: Prisma generate (clinic)
+        working-directory: era-clinic
+        env:
+          DATABASE_URL: postgresql://era:era@127.0.0.1:5432/era_clinic_ci
+        run: npx prisma generate
+      - name: Next build (dummy env)
+        working-directory: era-clinic
+        env:
+          DATABASE_URL: postgresql://era:era@127.0.0.1:5432/era_clinic_ci
+          CONTROL_PLANE_URL: http://127.0.0.1:4000
+          CONTROL_PLANE_SERVICE_TOKEN: ci-dummy-token
+          SATELLITE_EVENT_SERVICE_TOKEN: ci-dummy-token
+          ERA_SSO_SHARED_SECRET: ci-dummy-sso-secret-32chars-min
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: npx next build
+      - name: Next start
+        working-directory: era-clinic
+        env:
+          DATABASE_URL: postgresql://era:era@127.0.0.1:5432/era_clinic_ci
+          CONTROL_PLANE_URL: http://127.0.0.1:4000
+          CONTROL_PLANE_SERVICE_TOKEN: ci-dummy-token
+          SATELLITE_EVENT_SERVICE_TOKEN: ci-dummy-token
+          ERA_SSO_SHARED_SECRET: ci-dummy-sso-secret-32chars-min
+          PORT: "3203"
+        run: npx next start -p 3203 &
+      - run: npx wait-on http://127.0.0.1:3203 --timeout 120000
+      - run: npx playwright install --with-deps chromium
+      - name: Mocked UI (clinic)
+        env:
+          PLAYWRIGHT_CLINIC_URL: http://127.0.0.1:3203
+          PLAYWRIGHT_SKIP_WEBSERVER: "1"
+          UPDATE_BASELINE: ${{ github.event.inputs.update_baseline == 'true' && '1' || '' }}
+        run: npm run qa:ui -- --project=clinic
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: clinic-playwright
+          path: |
+            playwright-report
+            e2e/mocked/artifacts
+          if-no-files-found: ignore
+
+  go-connector:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/era-lab-connector
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: apps/era-lab-connector/go.mod
+      # //go:embed all:frontend/dist requires at least one file; CI does not build the Wails UI.
+      - name: Stub frontend/dist for embed
+        run: |
+          mkdir -p frontend/dist
+          printf '%s\n' '<!doctype html><title>ci</title>' > frontend/dist/index.html
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test ./internal/... -p 2 -parallel 2

@@ -1,0 +1,28 @@
+---
+description: acceptance docs, COVERAGE_MATRIX, Product-Readiness vs Implementation-Matrix, documentation upkeep
+globs:
+  - docs/DOC_UPKEEP_MAP.md
+  - docs/acceptance/**
+  - docs/COVERAGE_MATRIX.md
+  - docs/READINESS_MATRIX.md
+  - docs/products/**
+  - docs/editions/**
+---
+
+# Acceptance and documentation
+
+- Before editing matched paths, read `docs/DOC_UPKEEP_MAP.md`.
+- Canon: `docs/products/ERA-Acceptance-Standard.md`.
+
+## Routing
+- Sell/show/pilot → Product-Readiness-Matrix. Scaffold/AC → Implementation-Matrix. Engineering API/% → `docs/READINESS_MATRIX.md`. Bank OUT scope → Bank-Capability-Inventory.
+- Forbidden: answering sell with Implementation-Matrix or COVERAGE SHIPPED alone. Scaffold-Green ≠ product acceptance. SHIPPED ≠ Pilot-ready.
+
+## Closeout (same change as code)
+1. COVERAGE_MATRIX actor rows. 2. Implementation-Matrix. 3. Product-Readiness. 4. Bank inventory if boundary changed. 5. editions yaml if sell claim. 6. `npm run check:acceptance`.
+
+## Coverage status
+SHIPPED needs Doc+API+UI+UAT-SMOKE UI path. API=[~], STUB=[s], HEADLESS=[h]+ADR. No `[x]` on master data without SatAdmin CRUD.
+
+## Docs are part of done
+Feature/behaviour/contract/architecture change without a doc update is not done. Prefer an ADR over silent decisions.

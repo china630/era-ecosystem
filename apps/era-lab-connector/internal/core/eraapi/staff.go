@@ -353,6 +353,21 @@ func (c *StaffClient) GetPatientBoard(ctx context.Context, refCode string) (json
 	return raw, err
 }
 
+// ListPatientsBoard returns the patient index for a calendar day (Asia/Baku YYYY-MM-DD).
+func (c *StaffClient) ListPatientsBoard(ctx context.Context, dateYmd string) (json.RawMessage, error) {
+	var raw json.RawMessage
+	q := url.Values{}
+	if strings.TrimSpace(dateYmd) != "" {
+		q.Set("date", strings.TrimSpace(dateYmd))
+	}
+	path := "/api/lis/patients/board"
+	if enc := q.Encode(); enc != "" {
+		path += "?" + enc
+	}
+	err := doJSON(ctx, c.HTTP, http.MethodGet, c.BaseURL+path, c.authHeaders(), nil, &raw)
+	return raw, err
+}
+
 func (c *StaffClient) ListLabs(ctx context.Context) (json.RawMessage, error) {
 	var raw json.RawMessage
 	err := doJSON(ctx, c.HTTP, http.MethodGet, c.BaseURL+"/api/admin/lis-connectors", c.authHeaders(), nil, &raw)

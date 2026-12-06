@@ -22,6 +22,10 @@
 10. **Отправка** — `POST /api/lis/v1/raw-results` (machine) / `POST /api/lis/raw-results` (сессия); все строки, `unitConverted:false`; fallback на legacy только если нет `raw-results` в capabilities.
 11. **URL** — без хардкода clinic; override в настройках → cache → control plane (`TODO(verify)` launch-url) → «Server ünvanı təyin edilməyib».
 12. **UDP Finecare** 8001/20035 выключены по умолчанию; opt-in в настройках.
-13. **Pasiyent lövhəsi** — `GET /api/lis/patients/:ref/board` при входе и paired.
+13. **Pasiyent lövhəsi** — `GET /api/lis/patients/:ref/board` при входе; без pair — баннер, форма доступна.
 14. **Uyğunsuz v0.3.2** — ID daxil et / Bağla / архив / offline — без регрессии.
 15. Кнопки через `ui/Button`, тосты через `ui/Toast`.
+16. **Parametrlər** — карточки (ERA / General / ID / Paths); listeners только в **Servis**.
+17. **apiUrl** — пробелы trim; `invalid_api_url` человекочитаемо; badge «Yalnız qəbul» только в capture-only.
+18. **Tray** — Hide в трей; клик → UnMinimise/Restore/Show; autostart HKCU Run `--minimized`.
+19. **Clinic board** — `/lis/patient-board` (LIS buffer desk; own nav). `/lab-orders` Open/Eye/create → `LabOrderWorkflowModal` (direct `LabResult`/BL). Migrate `20261204100000_*` + `node prisma/load-instrument-analyte-aliases.mjs` на стенде.

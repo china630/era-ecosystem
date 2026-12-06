@@ -42,7 +42,13 @@ import {
   type ReservationQueue,
 } from '@/lib/reservation-queue';
 
-type GuestSegment = { name: string; departed: boolean };
+type GuestSegment = {
+  name: string;
+  departed: boolean;
+  birthDate?: string | null;
+  reservationGuestId?: string | null;
+  guestId?: string | null;
+};
 
 type Row = {
   id: string;
@@ -53,7 +59,7 @@ type Row = {
   checkInBusinessDate?: string | null;
   /** Open business day at CO — shown in Çıxış when set. */
   checkOutBusinessDate?: string | null;
-  guest: { fullName: string; birthDate?: string | null };
+  guest: { id?: string | null; fullName: string; birthDate?: string | null };
   guestLabel?: string;
   guestSegments?: GuestSegment[];
   noteText?: string | null;
@@ -72,6 +78,12 @@ type Row = {
   notePreview?: string | null;
   notes?: Array<{ noteType: string; text: string }>;
   transfers?: Array<{ direction: 'IN' | 'OUT'; pickupOn: string }>;
+  guestTransfers?: Array<{
+    reservationGuestId?: string | null;
+    guestId?: string | null;
+    direction: 'IN' | 'OUT';
+    pickupOn: string;
+  }>;
   laundryOpen?: boolean;
 };
 
@@ -411,45 +423,67 @@ export default function ReservationsListPage() {
                   header: t('guest'),
                   sortable: true,
                   render: (r) => {
-                    const night = birthdayNightInStay(
-                      r.guest.birthDate,
-                      r.checkInDate,
-                      r.checkOutDate,
-                    );
-                    const showCake = night != null && birthdayIconVisible(night, todayBakuYmd());
                     const segments =
                       r.guestSegments && r.guestSegments.length > 0
                         ? r.guestSegments
-                        : [{ name: r.guestLabel || r.guest.fullName, departed: false }];
-                    const transferTitle = (r.transfers ?? [])
-                      .map((row) =>
-                        row.direction === 'OUT'
-                          ? t('transferOut', { date: bakuDateDisplay(row.pickupOn) })
-                          : t('transferIn', { date: bakuDateDisplay(row.pickupOn) }),
-                      )
-                      .join(' · ');
+                        : [{
+                            name: r.guestLabel || r.guest.fullName,
+                            departed: false,
+                            birthDate: r.guest.birthDate ?? null,
+                            reservationGuestId: null,
+                            guestId: r.guest.id ?? null,
+                          }];
                     return (
                       <span className="inline-flex flex-wrap items-center gap-1">
-                        {transferTitle ? (
-                          <span title={transferTitle}>
-                            <Car
-                              className="h-4 w-4 shrink-0 text-[#2980B9]"
-                              aria-label={transferTitle}
-                              role="img"
-                            />
-                          </span>
-                        ) : null}
-                        {showCake ? (
-                          <Cake
-                            className="h-4 w-4 shrink-0 text-amber-500"
-                            aria-label={t('birthday')}
-                          />
-                        ) : null}
                         {segments.map((seg, index) => (
                           <span key={`${seg.name}-${index}`} className="inline-flex items-center">
                             {index > 0 ? (
                               <span className={`${TEXT_MUTED_CLASS} mx-0.5`}>/</span>
                             ) : null}
+                            {(() => {
+                              const guestTransferTitle = (r.guestTransfers ?? [])
+                                .filter(
+                                  (row) =>
+                                    (seg.reservationGuestId && row.reservationGuestId === seg.reservationGuestId) ||
+                                    (!seg.reservationGuestId && seg.guestId && row.guestId === seg.guestId),
+                                )
+                                .map((row) =>
+                                  row.direction === 'OUT'
+                                    ? t('transferOut', { date: bakuDateDisplay(row.pickupOn) })
+                                    : t('transferIn', { date: bakuDateDisplay(row.pickupOn) }),
+                                )
+                                .join(' · ');
+                              return guestTransferTitle ? (
+                                <span title={guestTransferTitle}>
+                                  <Car
+                                    className="h-4 w-4 shrink-0 text-[#2980B9]"
+                                    aria-label={guestTransferTitle}
+                                    role="img"
+                                  />
+                                </span>
+                              ) : null;
+                            })()}
+                            {(() => {
+                              const night = birthdayNightInStay(
+                                seg.birthDate,
+                                r.checkInDate,
+                                r.checkOutDate,
+                              );
+                              const showCake =
+                                night != null && birthdayIconVisible(night, todayBakuYmd());
+                              const birthdayTitle = seg.birthDate
+                                ? t('birthdayOn', { date: bakuDateDisplay(seg.birthDate) })
+                                : t('birthday');
+                              return showCake ? (
+                                <span title={birthdayTitle}>
+                                  <Cake
+                                    className="h-4 w-4 shrink-0 text-amber-500"
+                                    aria-label={birthdayTitle}
+                                    role="img"
+                                  />
+                                </span>
+                              ) : null;
+                            })()}
                             <span
                               className={
                                 seg.departed

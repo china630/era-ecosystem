@@ -1,0 +1,22 @@
+---
+description: finance satellite thin rule (port, env names, never-do)
+globs: ["era-finance-core/**"]
+---
+
+# finance
+
+- Port: **4100** (`docs/ECOSYSTEM_URLS.md`).
+- Env names: `DATABASE_URL`, `REDIS_URL`, `SATELLITE_EVENT_SERVICE_TOKEN`.
+- Before editing matched paths, read `docs/module-maps/finance-core.md`.
+- i18n: az / ru / en. Auth: local staff + SSO owner where applicable.
+
+## Never
+- Ledger postings atomic.
+- Never reset finance to origin/dev for CI green.
+- AuditMutationInterceptor is Nest audit reference.
+- Prisma tenant extension; org filter on raw SQL.
+- No parallel finance apps.
+- Heavy integration tests in CI.
+- AZN; VOEN 10 digits.
+- jest maxWorkers 2.
+- No .env secrets in fixtures.

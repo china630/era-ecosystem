@@ -38,4 +38,15 @@ describe("boardOccupancyDisplay", () => {
     expect(view.kind).toBe("open");
     expect(view.openUnseated).toBe(true);
   });
+
+  it("keeps unpaid OPEN day-buckets on open-attendance label", () => {
+    const view = boardOccupancyDisplay({
+      status: "PENDING_PAY",
+      schedulingMode: "OPEN",
+      scheduledAt: "2026-11-26T04:00:00.000Z",
+    });
+    expect(view.kind).toBe("open");
+    expect(view.openUnseated).toBe(true);
+    expect(view.endIso).toBeNull();
+  });
 });

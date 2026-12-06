@@ -1,0 +1,23 @@
+---
+description: orchestrator satellite thin rule (port, env names, never-do)
+globs: ["era-orchestrator/**"]
+---
+
+# orchestrator
+
+- Port: **4000** (`docs/ECOSYSTEM_URLS.md`).
+- Env names: `DATABASE_URL`, `REDIS_URL`, `SATELLITE_EVENT_SERVICE_TOKEN`, `ERA_SSO_SHARED_SECRET`.
+- Before editing matched paths, read `docs/module-maps/orchestrator.md`.
+- i18n: az / ru / en. Auth: local staff + SSO owner where applicable.
+
+## Never
+- Owns billing/MDM/events/org mode.
+- No industry ops data in orch DB.
+- SSO HMAC discipline.
+- MDM SoR for PII.
+- pricing_modules for new SKUs.
+- Map: orchestrator.md.
+- Check platform-web vs apps/web.
+- Keep service-token auth.
+- BullMQ tenant from payload.
+- jest maxWorkers 2.

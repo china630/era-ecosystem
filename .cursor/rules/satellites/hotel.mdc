@@ -1,0 +1,25 @@
+---
+description: hotel satellite thin rule (port, env names, never-do)
+globs: ["era-hotel-pms/**"]
+---
+
+# hotel
+
+- Port: **3201** (`docs/ECOSYSTEM_URLS.md`).
+- Env names: `DATABASE_URL`, `CONTROL_PLANE_URL`, `SATELLITE_EVENT_SERVICE_TOKEN`, `ERA_SSO_SHARED_SECRET`.
+- Before editing matched paths, read `docs/module-maps/hotel-pms.md`.
+- Before editing matched paths, read `docs/module-maps/hotel-ui.md`.
+- i18n: az / ru / en. Auth: local staff + SSO owner where applicable.
+
+## Never
+- Folio/ledger truth stays in finance.
+- organizationId on child/line tables.
+- Elektraweb/import have satellite feature rules.
+- No free-text catalog fields.
+- Channel payloads in integrations-kit fixtures.
+- i18n parity az/ru/en.
+- No ERA_SATELLITE_ORGANIZATION_ID at import.
+- Guest PII via globalPersonId/MDM.
+- Status filters use Select.
+
+

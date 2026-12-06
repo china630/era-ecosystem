@@ -3,7 +3,10 @@ import type { Request } from "express";
 import { withClinicHttp, nestHeader } from "../../bridge";
 import { fetchClinicPoolOrganizationIds } from "@/lib/cron-organization-ids";
 import { runCronForEachTenant } from "@era/satellite-kit";
-import { archiveExpiredLisUnmatched } from "@/domain/lis/lis-unmatched.service";
+import {
+  archiveExpiredLisUnmatched,
+  processExpiredLisCheckoutArchives,
+} from "@/domain/lis/lis-unmatched.service";
 import { prisma } from "@/lib/prisma";
 
 @Controller()
@@ -22,11 +25,12 @@ export class CronLisUnmatchedArchiveController {
         async (organizationId) => {
           const tenant = await prisma.tenant.findFirst({
             where: { organizationId },
-            select: { lisUnmatchedAutoArchiveDays: true },
+            select: { lisUnmatchedAutoArchiveHours: true },
           });
-          const days = tenant?.lisUnmatchedAutoArchiveDays ?? 7;
-          const archived = await archiveExpiredLisUnmatched(organizationId, days);
-          return { organizationId, archived };
+          const hours = tenant?.lisUnmatchedAutoArchiveHours ?? 72;
+          const archived = await archiveExpiredLisUnmatched(organizationId, hours);
+          const checkout = await processExpiredLisCheckoutArchives(organizationId);
+          return { organizationId, archived, checkout };
         },
       );
       if (!gate.ok) {

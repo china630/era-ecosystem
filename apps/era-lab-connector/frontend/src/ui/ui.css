@@ -30,6 +30,15 @@
   color: #fff;
 }
 
+.era-btn--primary:disabled,
+.era-btn--primary[aria-disabled='true'] {
+  background: #cfd6dc;
+  border-color: #b8c0c8;
+  color: #34495e;
+  opacity: 1;
+  cursor: not-allowed;
+}
+
 .era-btn--danger {
   background: var(--era-danger);
   border-color: var(--era-danger);
@@ -47,6 +56,13 @@
 
 .era-btn--primary:hover:not(:disabled) {
   background: var(--era-primary-hover);
+  color: #fff;
+}
+
+.era-btn--primary:focus-visible {
+  outline: 2px solid var(--era-primary);
+  outline-offset: 2px;
+  color: #fff;
 }
 
 .era-btn:active:not(:disabled) {
@@ -63,6 +79,25 @@
 .era-btn[aria-disabled='true'] {
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+.era-btn--primary:disabled,
+.era-btn--primary[aria-disabled='true'] {
+  opacity: 1;
+  background: #c8d0d6;
+  border-color: #b8c2ca;
+  color: #2c3e50;
+}
+
+.era-btn--primary:hover:not(:disabled),
+.era-btn--primary:focus-visible:not(:disabled) {
+  color: #fff;
+  border-color: var(--era-primary-hover);
+}
+
+.era-btn--primary:focus-visible:not(:disabled) {
+  outline: 2px solid var(--era-primary);
+  outline-offset: 2px;
 }
 
 .era-btn__label {

@@ -6,6 +6,9 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   output: "standalone",
+  // Flat eslint.config.mjs + eslint-config-next pulls @typescript-eslint rules
+  // without a resolvable plugin on CI `next build`; keep lint as `npm run lint`.
+  eslint: { ignoreDuringBuilds: true },
   // Host hot-reload: browser uses 127.0.0.1; Next prints localhost — without this,
   // /_next/* is treated as cross-origin and SSO soft-nav can stick on "Signing you in…".
   allowedDevOrigins: ["127.0.0.1", "localhost"],

@@ -144,13 +144,15 @@ Room plan UI (Wave C+ / EW palette):
 ## 14. TRANSFER (HOT-XFER-01)
 
 1. `/transfers` — seed shows CONFIRMED IN transfer for **Ali Mammadov** (flight J2-812, VAN-01). Filter «with flight» shows the same board (`/transfers/airport` redirects here).
-2. Book OUT transfer for stay-linked guest (autocomplete OPTION/CONFIRMED/IN_HOUSE) — status BOOKED.
-3. Assign vehicle → Complete → `TRANSFER` charge on guest folio; order status DONE.
+2. Book OUT transfer as a trip header with passenger manifest: one person, one family in one room, or one group across multiple rooms. Select passengers, payer stay, and booking-time vehicle type — status BOOKED.
+3. Assign concrete vehicle at execution → Complete → `TRANSFER` charge on the payer stay folio; order status DONE.
 4. Cancel DONE+charged → void when possible. Print driver sheet for the pickup date.
 5. **Stay cancel / no-show** — open BOOKED/CONFIRMED transfers auto-cancel; reservation card chips clear.
 6. **Date amend** — change check-in/out with open transfers → ASK modal (SHIFT/KEEP/CANCEL); save blocked until decided (`TRANSFER_DATE_PENDING`).
 7. **Early check-out** — open OUT → checkout block SHIFT/CANCEL/LEAVE (`TRANSFER_OUT_PENDING` if missing). Room move → driver sheet/list show new room number without editing the transfer.
 8. Card header — transfer chips (all open) + tour count; chip opens `/transfers?reservationId=`.
+
+**2026-12-05 addendum:** Transfers are now tested as one trip header plus passenger manifest. Cover multi-room passenger selection, payer stay selection, booking-time vehicle type, dispatch-time concrete vehicle, and driver sheet rooms+names. Stay cancel/no-show removes only that stay's passengers and cancels the trip only when none remain. Date amend ASK remains whole-trip (`SHIFT`/`KEEP`/`CANCEL`). Early check-out ASK remains whole-trip (`SHIFT`/`CANCEL`/`LEAVE`), where `LEAVE` drops only the checked-out stay from passengers and cancels the trip if it was the last active passenger. FO reservations list must show cake per guest with DOB tooltip and transfer icon before each affected guest with pickup tooltip.
 
 ## 14b. TOURS (HOT-TOUR-01) — boarding-first default
 

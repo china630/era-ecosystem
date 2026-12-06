@@ -3260,5 +3260,31 @@
       "valueType": "NUMERIC",
       "unit": "g/s"
     }
+  ],
+  "proposedItems": [
+    {
+      "code": "GRA#",
+      "status": "PROPOSED",
+      "label": {
+        "en": "Granulocytes abs (3-part diff)",
+        "ru": "Гранулоциты абс. (3-частный дифф.)",
+        "az": "Qranulositlər abs (3-hissəli diff)"
+      },
+      "valueType": "NUMERIC",
+      "unit": "10^9/L",
+      "notes": "Mythic 18 GRA; not seeded to AnalyteDictionary until lab approves (distinct from NEUT#)."
+    },
+    {
+      "code": "GRA%",
+      "status": "PROPOSED",
+      "label": {
+        "en": "Granulocytes % (3-part diff)",
+        "ru": "Гранулоциты % (3-частный дифф.)",
+        "az": "Qranulositlər % (3-hissəli diff)"
+      },
+      "valueType": "NUMERIC",
+      "unit": "%",
+      "notes": "Mythic 18 GRA%; proposed counterpart to GRA#."
+    }
   ]
 }

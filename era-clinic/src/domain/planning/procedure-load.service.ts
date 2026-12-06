@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { addBakuDays, bakuDateKey, todayBakuYmd } from "@/lib/baku-day";
 import { getSchedulingSettings } from "@/domain/settings/scheduling-settings";
+import { listClinicDays } from "@/domain/planning/clinic-day";
 import {
   buildProcedureLoadMatrix,
   clampLoadHorizonDays,
@@ -10,7 +11,12 @@ import {
 
 const LIVE = ["SCHEDULED", "CHECKED_IN", "COMPLETED", "PENDING_PAY", "PROPOSED"] as const;
 
-type CacheEntry = { at: number; topN: number; matrix: ProcedureLoadMatrix };
+type CacheEntry = {
+  at: number;
+  topN: number;
+  locale: string;
+  matrix: ProcedureLoadMatrix;
+};
 let memoryCache: CacheEntry | null = null;
 const TTL_MS = 90_000;
 
@@ -18,11 +24,10 @@ export function invalidateProcedureLoadCache(): void {
   memoryCache = null;
 }
 
-async function dayCapacityByProcedureCodes(
-  codes: string[],
-  settings: Awaited<ReturnType<typeof getSchedulingSettings>>,
-): Promise<Map<string, number>> {
-  const out = new Map<string, number>();
+type SkuSeatMeta = { durationMin: number; resourceCapacitySum: number };
+
+async function skuSeatMetaByCodes(codes: string[]): Promise<Map<string, SkuSeatMeta>> {
+  const out = new Map<string, SkuSeatMeta>();
   if (codes.length === 0) return out;
 
   const types = await prisma.procedureType.findMany({
@@ -66,17 +71,10 @@ async function dayCapacityByProcedureCodes(
     let resourceCapacitySum = 0;
     for (const code of listed) resourceCapacitySum += capByCode.get(code) ?? 0;
     if (resourceCapacitySum < 1) resourceCapacitySum = 1;
-    out.set(
-      pt.code,
-      estimateDayCapacity({
-        dayStartHour: settings.dayStartHour,
-        dayEndHour: settings.dayEndHour,
-        lunchStartHour: settings.lunchStartHour,
-        lunchEndHour: settings.lunchEndHour,
-        durationMin: pt.durationMin,
-        resourceCapacitySum,
-      }),
-    );
+    out.set(pt.code, {
+      durationMin: pt.durationMin,
+      resourceCapacitySum,
+    });
   }
   return out;
 }
@@ -86,6 +84,7 @@ export async function getProcedureLoadMatrix(opts?: {
   toYmd?: string;
   topN?: number;
   bypassCache?: boolean;
+  locale?: string;
 }): Promise<ProcedureLoadMatrix> {
   const settings = await getSchedulingSettings();
   const horizon = clampLoadHorizonDays(settings.procedureLoadHorizonDays ?? 21, 21);
@@ -93,10 +92,18 @@ export async function getProcedureLoadMatrix(opts?: {
   const fromYmd = opts?.fromYmd ?? today;
   const toYmd = opts?.toYmd ?? addBakuDays(fromYmd, horizon - 1);
   const topN = opts?.topN ?? 10;
+  const locale = (opts?.locale ?? "az").trim() || "az";
 
   if (!opts?.bypassCache && memoryCache && Date.now() - memoryCache.at < TTL_MS) {
     const m = memoryCache.matrix;
-    if (m.fromYmd === fromYmd && m.toYmd === toYmd && memoryCache.topN === topN) return m;
+    if (
+      m.fromYmd === fromYmd &&
+      m.toYmd === toYmd &&
+      memoryCache.topN === topN &&
+      memoryCache.locale === locale
+    ) {
+      return m;
+    }
   }
 
   const fromInstant = new Date(`${fromYmd}T00:00:00+04:00`);
@@ -129,7 +136,80 @@ export async function getProcedureLoadMatrix(opts?: {
     byDay.set(ymd, (byDay.get(ymd) ?? 0) + 1);
   }
 
-  const dayCapacityByCode = await dayCapacityByProcedureCodes([...counts.keys()], settings);
+  const codes = [...counts.keys()];
+  const { loadCatalogDisplayNameMap, resolveOrderDisplayName } = await import(
+    "@/domain/catalog/catalog-display-name.service"
+  );
+  const catalogNames = await loadCatalogDisplayNameMap(codes, locale);
+  for (const code of codes) {
+    names.set(
+      code,
+      resolveOrderDisplayName(
+        { procedureCode: code, procedureName: names.get(code) },
+        catalogNames,
+      ),
+    );
+  }
+  const seatMeta = await skuSeatMetaByCodes(codes);
+  const clinicDays = await listClinicDays(fromYmd, addBakuDays(toYmd, 1));
+  const dayByYmd = new Map(clinicDays.map((d) => [d.ymd, d]));
+
+  const dayCapacityByCode = new Map<string, number>();
+  const dayCapacityByCodeYmd = new Map<string, Map<string, number>>();
+
+  for (const code of codes) {
+    const meta = seatMeta.get(code);
+    if (!meta) continue;
+    const weekdayCap = estimateDayCapacity({
+      dayStartHour: settings.dayStartHour,
+      dayEndHour: settings.dayEndHour,
+      lunchStartHour: settings.lunchStartHour,
+      lunchEndHour: settings.lunchEndHour,
+      durationMin: meta.durationMin,
+      resourceCapacitySum: meta.resourceCapacitySum,
+    });
+    dayCapacityByCode.set(code, weekdayCap);
+
+    const byYmd = new Map<string, number>();
+    for (const day of clinicDays) {
+      if (!day.working) {
+        byYmd.set(day.ymd, 0);
+        continue;
+      }
+      byYmd.set(
+        day.ymd,
+        estimateDayCapacity({
+          dayStartHour: day.startHour,
+          dayEndHour: day.endHour,
+          lunchStartHour: settings.lunchStartHour,
+          lunchEndHour: settings.lunchEndHour,
+          durationMin: meta.durationMin,
+          resourceCapacitySum: meta.resourceCapacitySum,
+        }),
+      );
+    }
+    // Ensure horizon days not returned by listClinicDays still get a value
+    for (let ymd = fromYmd; ymd <= toYmd; ymd = addBakuDays(ymd, 1)) {
+      if (byYmd.has(ymd)) continue;
+      const day = dayByYmd.get(ymd);
+      if (!day || !day.working) {
+        byYmd.set(ymd, 0);
+        continue;
+      }
+      byYmd.set(
+        ymd,
+        estimateDayCapacity({
+          dayStartHour: day.startHour,
+          dayEndHour: day.endHour,
+          lunchStartHour: settings.lunchStartHour,
+          lunchEndHour: settings.lunchEndHour,
+          durationMin: meta.durationMin,
+          resourceCapacitySum: meta.resourceCapacitySum,
+        }),
+      );
+    }
+    dayCapacityByCodeYmd.set(code, byYmd);
+  }
 
   const matrix = buildProcedureLoadMatrix({
     fromYmd,
@@ -138,10 +218,11 @@ export async function getProcedureLoadMatrix(opts?: {
     counts,
     names,
     dayCapacityByCode,
+    dayCapacityByCodeYmd,
     topN,
     nowYmd: today,
   });
 
-  memoryCache = { at: Date.now(), topN, matrix };
+  memoryCache = { at: Date.now(), topN, locale, matrix };
   return matrix;
 }

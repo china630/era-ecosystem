@@ -126,6 +126,15 @@ describe("Clinic RBAC ops API catalog (Wave 3)", () => {
     expect(opsApiRoutePermission("/api/lab/import")).toBe(
       CLINIC_PERMISSION.API_LAB_ORDERS,
     );
+    expect(opsApiRoutePermission("/api/lis/patients/board")).toBe(
+      CLINIC_PERMISSION.API_LAB_ORDERS,
+    );
+    expect(opsApiRoutePermission("/api/lis/raw-results", "POST")).toBe(
+      CLINIC_PERMISSION.API_LAB_ORDERS_WRITE,
+    );
+    expect(opsApiRoutePermission("/api/lis/unmatched/summary")).toBe(
+      CLINIC_PERMISSION.LIS_UNMATCHED_OVERVIEW,
+    );
     expect(opsApiRoutePermission("/api/imaging-phrases")).toBe(
       CLINIC_PERMISSION.API_CATALOG_READ,
     );

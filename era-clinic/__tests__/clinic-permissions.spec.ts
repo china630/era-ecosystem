@@ -207,6 +207,7 @@ describe("clinic default permissions", () => {
     // SA-only handlers stay off the permission map (fail-closed if assertClinicAdminRoute used).
     expect(adminApiRoutePermission("/api/admin/schedule-recalc")).toBeNull();
     expect(adminApiRoutePermission("/api/admin/schedule-reseat")).toBeNull();
+    expect(adminApiRoutePermission("/api/admin/procedure-day-close")).toBeNull();
   });
 
   it("CLINIC_ADMIN role alone does not bypass sessionHasClinicPermission", () => {

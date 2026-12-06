@@ -10,12 +10,12 @@ description: >-
 # Acceptance closeout
 
 **Canon:** `docs/products/ERA-Acceptance-Standard.md`  
-**Agent rule:** `.cursor/rules/task-acceptance.mdc`  
+**Agent rule:** `.cursor/rules/71-acceptance-docs.mdc`  
 **Index:** `docs/acceptance/README.md`
 
 ## Steps (mandatory)
 
-1. Identify product line (see task-acceptance table).
+1. Identify product line (see `.cursor/rules/71-acceptance-docs.mdc` product table).
 2. Update **COVERAGE_MATRIX** Doc/API/actor columns for touched IDs.
 3. Update **Implementation-Matrix** (SSOT of AC/BE color):
    - Scaffold ✅ only if PRD wording + **negative path** + no Critical residual + not field-intent.

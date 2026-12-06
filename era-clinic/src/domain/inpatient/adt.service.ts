@@ -155,7 +155,7 @@ export async function dischargeAdmission(
 
   const active = admission.assignments[0];
 
-  return prisma.$transaction(async (tx) => {
+  const discharged = await prisma.$transaction(async (tx) => {
     if (active) {
       await tx.bedAssignment.update({
         where: { id: active.id },
@@ -175,6 +175,21 @@ export async function dischargeAdmission(
       },
     });
   });
+
+  try {
+    const { scheduleLisPatientDeparted } = await import(
+      "@/domain/lis/lis-unmatched.service"
+    );
+    await scheduleLisPatientDeparted(
+      discharged.organizationId,
+      [discharged.patientRefId],
+      "inpatient_discharge",
+    );
+  } catch {
+    // Fail-soft: discharge must not fail on LIS schedule.
+  }
+
+  return discharged;
 }
 
 export async function listRegisteredAdmissions() {

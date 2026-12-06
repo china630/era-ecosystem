@@ -79,6 +79,9 @@ func (e *Engine) startListenerLocked(l ListenerConfig) {
 		defer close(done)
 		e.runListener(ctx, lc)
 	}(l)
+	if e.onDeviceEvent != nil {
+		go e.onDeviceEvent(l.Name, "listener_start", l.Addr)
+	}
 }
 
 func (e *Engine) stopListenerLocked(name string) {
@@ -98,6 +101,9 @@ func (e *Engine) stopListenerLocked(name string) {
 		} else {
 			st.Status = "stopped"
 		}
+	}
+	if e.onDeviceEvent != nil {
+		go e.onDeviceEvent(name, "listener_stop", "")
 	}
 }
 

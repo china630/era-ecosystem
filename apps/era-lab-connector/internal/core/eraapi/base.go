@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-const UserAgent = "ERA-Lab-Connector/0.4.0"
+const UserAgent = "ERA-Lab-Connector/0.4.5"
 
 type Options struct {
 	BaseURL   string

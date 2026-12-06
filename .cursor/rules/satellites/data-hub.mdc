@@ -1,0 +1,23 @@
+---
+description: data-hub satellite thin rule (port, env names, never-do)
+globs: ["era-data-hub/**"]
+---
+
+# data-hub
+
+- Port: **see docs/ECOSYSTEM_URLS.md** (`docs/ECOSYSTEM_URLS.md`).
+- Env names: `DATABASE_URL`.
+- Before editing matched paths, read `docs/module-maps/data-hub.md`.
+- i18n: az / ru / en. Auth: local staff + SSO owner where applicable.
+
+## Never
+- API-only Nest.
+- Map: data-hub.md.
+- organizationId where tenant.
+- jest maxWorkers 2.
+- Contracts via era-contracts.
+- No Docker local QA.
+- No .env in tests.
+- Keep apps/api maps honest.
+- Docs on contract change.
+- No UI rules for data-hub.

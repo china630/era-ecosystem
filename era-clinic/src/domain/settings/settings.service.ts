@@ -25,6 +25,7 @@ import {
   parseGuestEqMode,
   type CapacityGuestEqMode,
 } from "@/lib/capacity-thresholds";
+import { clampNoShowNightSweepHour } from "@/domain/procedure/no-show-night-sweep";
 
 const DEFAULT_TENANT_CODE = "default";
 
@@ -79,6 +80,8 @@ export async function getClinicSettings() {
       tenant.procedureCheckInMode ??
       (tenant.checkInRequiresQr === false ? "MANUAL" : "QR"),
     autoNoShowAfterMin: tenant.autoNoShowAfterMin ?? null,
+    noShowNightSweepEnabled: tenant.noShowNightSweepEnabled === true,
+    noShowNightSweepHour: clampNoShowNightSweepHour(tenant.noShowNightSweepHour),
     procedureCheckInWindow:
       tenant.procedureCheckInWindow === "SAME_DAY" ? "SAME_DAY" : "STRICT",
     procedureCheckInSameDayUntil: tenant.procedureCheckInSameDayUntil
@@ -149,6 +152,14 @@ export async function getClinicSettings() {
     lisUnmatchedAutoArchiveDays: tenant.lisUnmatchedAutoArchiveDays ?? 7,
     lisUnmatchedRetentionDays: tenant.lisUnmatchedRetentionDays ?? 90,
     lisUnmatchedHighlightHours: tenant.lisUnmatchedHighlightHours ?? 24,
+    lisUnmatchedAutoArchiveHours:
+      (tenant as { lisUnmatchedAutoArchiveHours?: number }).lisUnmatchedAutoArchiveHours ?? 72,
+    lisUnmatchedLocalRetentionDays:
+      (tenant as { lisUnmatchedLocalRetentionDays?: number }).lisUnmatchedLocalRetentionDays ?? 30,
+    lisUnmatchedArchiveOnCheckout:
+      (tenant as { lisUnmatchedArchiveOnCheckout?: boolean }).lisUnmatchedArchiveOnCheckout ?? true,
+    lisUnmatchedCheckoutGraceHours:
+      (tenant as { lisUnmatchedCheckoutGraceHours?: number }).lisUnmatchedCheckoutGraceHours ?? 24,
   };
 }
 
@@ -192,6 +203,8 @@ export async function updateClinicSettings(input: {
   procedureCheckInSameDayUntil?: string | null;
   receptionProcedureCheckIn?: boolean;
   autoNoShowAfterMin?: number | null;
+  noShowNightSweepEnabled?: boolean;
+  noShowNightSweepHour?: number;
   patientCardResultsPreview?: number;
   patientCardPlanPreview?: number;
   patientCardHistoryPageSize?: number;
@@ -234,6 +247,10 @@ export async function updateClinicSettings(input: {
   lisUnmatchedAutoArchiveDays?: number;
   lisUnmatchedRetentionDays?: number;
   lisUnmatchedHighlightHours?: number;
+  lisUnmatchedAutoArchiveHours?: number;
+  lisUnmatchedLocalRetentionDays?: number;
+  lisUnmatchedArchiveOnCheckout?: boolean;
+  lisUnmatchedCheckoutGraceHours?: number;
 }) {
   // CP-ORG-PROFILE-01 Track A: ignore header branding writes when orch snapshot is cached.
   const cpLocks = await (async () => {
@@ -466,6 +483,12 @@ export async function updateClinicSettings(input: {
       ...(input.noShowBurnsQuota !== undefined
         ? { noShowBurnsQuota: input.noShowBurnsQuota }
         : {}),
+      ...(input.noShowNightSweepEnabled !== undefined
+        ? { noShowNightSweepEnabled: input.noShowNightSweepEnabled === true }
+        : {}),
+      ...(input.noShowNightSweepHour !== undefined
+        ? { noShowNightSweepHour: clampNoShowNightSweepHour(input.noShowNightSweepHour) }
+        : {}),
       ...(input.capacityWarnPct !== undefined
         ? { capacityWarnPct: clampPct(Number(input.capacityWarnPct), DEFAULT_WARN_PCT) }
         : {}),
@@ -549,6 +572,33 @@ export async function updateClinicSettings(input: {
             lisUnmatchedHighlightHours: Math.min(
               720,
               Math.max(1, Math.floor(input.lisUnmatchedHighlightHours)),
+            ),
+          }
+        : {}),
+      ...(input.lisUnmatchedAutoArchiveHours != null
+        ? {
+            lisUnmatchedAutoArchiveHours: Math.min(
+              720,
+              Math.max(1, Math.floor(input.lisUnmatchedAutoArchiveHours)),
+            ),
+          }
+        : {}),
+      ...(input.lisUnmatchedLocalRetentionDays != null
+        ? {
+            lisUnmatchedLocalRetentionDays: Math.min(
+              365,
+              Math.max(1, Math.floor(input.lisUnmatchedLocalRetentionDays)),
+            ),
+          }
+        : {}),
+      ...(input.lisUnmatchedArchiveOnCheckout != null
+        ? { lisUnmatchedArchiveOnCheckout: Boolean(input.lisUnmatchedArchiveOnCheckout) }
+        : {}),
+      ...(input.lisUnmatchedCheckoutGraceHours != null
+        ? {
+            lisUnmatchedCheckoutGraceHours: Math.min(
+              168,
+              Math.max(0, Math.floor(input.lisUnmatchedCheckoutGraceHours)),
             ),
           }
         : {}),

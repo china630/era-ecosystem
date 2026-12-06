@@ -44,6 +44,7 @@ describe("clinic nav presets", () => {
     expect(links).toContain("/admin/working-hours");
     expect(links).toContain("/admin/import");
     expect(links).toContain("/admin/note-templates");
+    expect(links).toContain("/lis/patient-board");
     expect(links).toContain("/lis/connectors");
     expect(links).toContain("/admin/access");
     expect(links).toContain("/admin/users");
@@ -53,6 +54,16 @@ describe("clinic nav presets", () => {
     expect(links).not.toContain("/doctor");
     expect(links).not.toContain("/inpatient");
     expect(links).not.toContain("/admin/wards");
+  });
+
+  it("keeps the patient board and panel templates directly under diagnostics in LIS nav", () => {
+    const links = hrefs([CLINIC_PRESET.SANATORIUM_CLINICAL]);
+    const diagnosticIndex = links.indexOf("/lab-orders?lane=diagnostic");
+    const patientBoardIndex = links.indexOf("/lis/patient-board");
+    const panelTemplatesIndex = links.indexOf("/lis/panel-templates");
+    expect(diagnosticIndex).toBeGreaterThanOrEqual(0);
+    expect(patientBoardIndex).toBe(diagnosticIndex + 1);
+    expect(panelTemplatesIndex).toBe(patientBoardIndex + 1);
   });
 
   it("outpatient hides sanatorium and inpatient modules", () => {

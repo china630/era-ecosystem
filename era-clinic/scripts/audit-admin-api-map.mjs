@@ -22,6 +22,7 @@ const SA_ONLY_ALLOWLIST = new Set([
   "schedule-recalc",
   "schedule-reseat",
   "ops-wipe",
+  "procedure-day-close",
 ]);
 
 /**

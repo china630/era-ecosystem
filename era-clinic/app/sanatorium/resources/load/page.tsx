@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   CARD_CONTAINER_CLASS,
   DatePicker,
@@ -18,6 +18,7 @@ import { addBakuDays, todayBakuYmd } from "@/lib/baku-day";
 export default function SanatoriumProcedureLoadPage() {
   const t = useTranslations("sanatoriumResources");
   const tc = useTranslations("common");
+  const locale = useLocale();
   const [matrix, setMatrix] = useState<ProcedureLoadMatrix | null>(null);
   const [fromYmd, setFromYmd] = useState(() => todayBakuYmd());
   const [toYmd, setToYmd] = useState(() => addBakuDays(todayBakuYmd(), 20));
@@ -30,6 +31,7 @@ export default function SanatoriumProcedureLoadPage() {
       const q = new URLSearchParams();
       if (fromYmd) q.set("from", fromYmd);
       if (toYmd) q.set("to", toYmd);
+      q.set("locale", locale);
       if (bypassCache) q.set("bust", String(Date.now()));
       const res = await fetch(`/api/sanatorium/procedure-load?${q.toString()}`);
       const body = await res.json().catch(() => ({}));
@@ -41,7 +43,7 @@ export default function SanatoriumProcedureLoadPage() {
     } finally {
       setBusy(false);
     }
-  }, [fromYmd, toYmd]);
+  }, [fromYmd, toYmd, locale]);
 
   useEffect(() => {
     void load();

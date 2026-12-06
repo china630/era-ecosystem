@@ -63,7 +63,7 @@
 | `/lab-orders?lane=lab` (заказы лаб.) | Klinik → «Laboratoriya» (подпункты) | 215-226 |
 | `/lab-orders/unreleased` «Tətbiq olunmamış nəticələr» | там же, подпункт заказов (perm `LAB_UNRELEASED_VIEW`) | 234-240 |
 | `/lab-orders/unmatched` «LIS uyğunsuz icmalı» | там же (perm `LIS_UNMATCHED_OVERVIEW`) | 241-247 |
-| `/admin/lis-profiles` | Setup → Şablonlar | 530-536 |
+| `/lis/panel-templates` | Laboratoriya / LIS | 530-536 |
 | `/admin/lis-connectors` | Setup → Şablonlar | 537-543 |
 | `/admin/lis-connectors/templates` | Setup → Şablonlar | 544-550 |
 | `/admin/lis-label-templates` | Setup → Şablonlar | 551-557 |

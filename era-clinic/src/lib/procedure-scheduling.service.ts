@@ -8,7 +8,7 @@ import {
   resolveProcedureDayWindow,
   type ProcedureDayWindow,
 } from "@/domain/planning/procedure-day-window";
-import { allocationOccupiesCandidate } from "@/domain/procedure/resource-occupancy";
+import { allocationCabinPhase } from "@/domain/procedure/resource-occupancy";
 import { addBakuDays, bakuDateKey, bakuDayBounds, parseBakuDateTime } from "@/lib/baku-day";
 
 function addMinutes(d: Date, mins: number): Date {
@@ -72,7 +72,9 @@ export async function getResourceCalendar(date: Date, opts?: { procedureCode?: s
     }
   }
 
-  const allResources = await prisma.resource.findMany({ orderBy: { code: "asc" } });
+  const allResources = await prisma.resource.findMany({
+    orderBy: [{ name: "asc" }, { code: "asc" }],
+  });
   const [bookings, allocations, procedureTypes] = await Promise.all([
     prisma.resourceBooking.findMany({
       where: {
@@ -191,6 +193,8 @@ export async function getResourceCalendar(date: Date, opts?: { procedureCode?: s
       durationMinutes?: number;
       lunch?: boolean;
       outside?: boolean;
+      cabinRest?: boolean;
+      resourceGapMinutes?: number;
     }> = [];
     for (let h = startHour; h < endHour; h++) {
       for (let m = 0; m < 60; m += schedulingSlotMinutes) {
@@ -207,17 +211,25 @@ export async function getResourceCalendar(date: Date, opts?: { procedureCode?: s
           const keep = status === "NO_SHOW" || !b.procedureOrderId;
           return keep && b.startsAt < slotEnd && b.endsAt > slotStart;
         });
-        const held = resourceAllocations.find((row) =>
-          allocationOccupiesCandidate(
+        let heldPhase: "procedure" | "cabin_rest" | null = null;
+        const held = resourceAllocations.find((row) => {
+          const phase = allocationCabinPhase(
             row.startsAt,
             row.endsAt,
             row.procedureOrder.procedureType?.resourceGapMinutes ?? 5,
             slotStart,
             slotEnd,
-          ),
-        );
+          );
+          if (!phase) return false;
+          heldPhase = phase;
+          return true;
+        });
         const order = held?.procedureOrder ?? proof?.procedureOrder;
+        const gapMinutes = held
+          ? (held.procedureOrder.procedureType?.resourceGapMinutes ?? 5)
+          : undefined;
         const occupied = Boolean(held || proof);
+        const cabinRest = heldPhase === "cabin_rest";
         const procedureMinutes = held
           ? Math.max(1, Math.round((held.endsAt.getTime() - held.startsAt.getTime()) / 60_000))
           : proof
@@ -226,12 +238,14 @@ export async function getResourceCalendar(date: Date, opts?: { procedureCode?: s
         slots.push({
           time: slotStart.toISOString(),
           occupied,
+          cabinRest,
           lunch: !occupied && inLunch,
           outside: !occupied && !inLunch && outside,
           procedureOrderId: order?.id ?? proof?.procedureOrderId ?? undefined,
-          patientName: order?.patientRef.fullName,
-          procedureName: order?.procedureName,
-          durationMinutes: procedureMinutes,
+          patientName: cabinRest ? undefined : order?.patientRef.fullName,
+          procedureName: cabinRest ? undefined : order?.procedureName,
+          durationMinutes: cabinRest ? undefined : procedureMinutes,
+          resourceGapMinutes: gapMinutes,
         });
       }
     }

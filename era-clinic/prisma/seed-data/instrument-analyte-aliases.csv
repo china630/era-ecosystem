@@ -6,10 +6,10 @@ Orphee,Mythic 18,mythic-c2 (CRC16/MODBUS),HCT,Hematocrit,%,HCT,%,1,0,LAB-CBC,LAB
 Orphee,Mythic 18,mythic-c2 (CRC16/MODBUS),PLT,Platelets,10^9/L,PLT,10^9/L,1,0,LAB-CBC,LAB-CBC,777-3,capture,mapped,
 Orphee,Mythic 18,mythic-c2 (CRC16/MODBUS),LYM,Lymphocytes abs (3-part diff),10^9/L,LYMPH#,10^9/L,1,0,LAB-CBC,LAB-CBC,731-0,capture,mapped,
 Orphee,Mythic 18,mythic-c2 (CRC16/MODBUS),MON,Monocytes/mid abs (3-part diff),10^9/L,MXD#,10^9/L,1,0,LAB-CBC,LAB-CBC,,capture,mapped,3-part diff MON = mid-cells; ERA has both MXD# and MONO#. TODO(verify) with lab head
-Orphee,Mythic 18,mythic-c2 (CRC16/MODBUS),GRA,Granulocytes abs (3-part diff),10^9/L,NEUT#,10^9/L,1,0,LAB-CBC,LAB-CBC,751-8,capture,mapped,GRA includes neutrophils+eos+baso; ERA has no GRA#. Candidate to add GRA#. TODO(verify)
+Orphee,Mythic 18,mythic-c2 (CRC16/MODBUS),GRA,Granulocytes abs (3-part diff),10^9/L,GRA#,10^9/L,1,0,LAB-CBC,LAB-CBC,751-8,capture,proposed,3-part diff granulocytes abs; proposed ERA analyte GRA# (distinct from NEUT#). TODO(verify) with lab head
 Orphee,Mythic 18,mythic-c2 (CRC16/MODBUS),LYM%,Lymphocytes %,%,LYMPH%,%,1,0,LAB-CBC,LAB-CBC,736-9,capture,mapped,
 Orphee,Mythic 18,mythic-c2 (CRC16/MODBUS),MON%,Monocytes/mid %,%,MXD%,%,1,0,LAB-CBC,LAB-CBC,,capture,mapped,see MON
-Orphee,Mythic 18,mythic-c2 (CRC16/MODBUS),GRA%,Granulocytes %,%,NEUT%,%,1,0,LAB-CBC,LAB-CBC,770-8,capture,mapped,see GRA
+Orphee,Mythic 18,mythic-c2 (CRC16/MODBUS),GRA%,Granulocytes %,%,GRA%,%,1,0,LAB-CBC,LAB-CBC,770-8,capture,proposed,3-part diff granulocytes %; proposed ERA analyte GRA% (distinct from NEUT%). TODO(verify) with lab head
 Orphee,Mythic 18,mythic-c2 (CRC16/MODBUS),MCV,Mean corpuscular volume,fL,MCV,fL,1,0,LAB-CBC,LAB-CBC,787-2,capture,mapped,
 Orphee,Mythic 18,mythic-c2 (CRC16/MODBUS),MCH,Mean corpuscular Hb,pg,MCH,pg,1,0,LAB-CBC,LAB-CBC,785-6,capture,mapped,
 Orphee,Mythic 18,mythic-c2 (CRC16/MODBUS),MCHC,MCH concentration,g/dL,MCHC,g/L,10,0,LAB-CBC,LAB-CBC,786-4,capture,mapped,frame limits 31.0-35.5 => g/dL; ERA g/L (x10)

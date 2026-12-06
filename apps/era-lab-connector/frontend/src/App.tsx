@@ -1,27 +1,50 @@
-import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { WML } from '@wailsio/runtime';
 import { ConnectorService } from '../bindings/era/lab-connector/internal/app';
 import { OrderWorkflowModal } from './components/OrderWorkflowModal';
-import { deleteTestMapRule, fetchLabOrders, fetchLabs, loadTestMapBundle } from './api';
+import { deleteTestMapRule, fetchLabOrders, loadTestMapBundle } from './api';
 import type { Lang, MsgKey } from './i18n';
 import { t } from './i18n';
-import { UpdateBanner } from './components/UpdateBanner';
 import { UpdateConfirmModal } from './components/UpdateConfirmModal';
-import { AnalysesEra } from './screens/AnalysesEra';
 import { AuditScreen } from './screens/Audit';
-import { LabScreen } from './screens/Lab';
+import { parseBinding } from './lib/parseBinding';
+import { patientIdPreview } from './lib/patientIdPreview';
 import { LoginScreen } from './screens/LoginScreen';
 import { QueueScreen } from './screens/Queue';
-import { mapLabOrdersError } from './lib/unmatchedReason';
 import './ui/tokens.css';
 import './ui/ui.css';
+import './shell/shell.css';
 import { ToastProvider } from './ui/Toast';
 import { UnmatchedScreen } from './screens/UnmatchedScreen';
 import { PatientBoardScreen } from './screens/PatientBoardScreen';
+import { IncomingScreen } from './screens/IncomingScreen';
+import { MenuBar } from './shell/MenuBar';
+import { ShellTabs } from './shell/ShellTabs';
+import { Toolbar } from './shell/Toolbar';
+import { StatusBar, humanizeEraHint } from './shell/StatusBar';
+import { DialogFrame } from './dialogs/DialogFrame';
+import { SettingsLabeled } from './dialogs/settingsControls';
 import { Button } from './ui/Button';
 import { Checkbox } from './ui/Checkbox';
+import { humanProtocolLabel, portFromAddr } from './lib/humanProtocol';
+import { settingsFieldsValid, stableSettingsJSON } from './lib/settingsValidation';
+import { isOpenDialogId } from './lib/dialogIds';
+import { downloadCsv, type CsvTable } from './lib/exportVisibleCsv';
+import { humanDeviceLabel } from './lib/deviceLabels';
+import {
+  allowedLocalModes,
+  effectiveSendMode,
+  normalizeSendMode,
+  sendModesMismatch,
+  type SendModeCode,
+} from './lib/sendMode';
 
-type Screen = 'analyses' | 'patients' | 'unmatched' | 'devices' | 'settings' | 'service' | 'capture';
+type Screen = 'patients' | 'unmatched' | 'incoming';
+const SCREEN_ORDER: Screen[] = ['patients', 'unmatched', 'incoming'];
+const TZ_PRESET = ['Asia/Baku', 'Europe/Moscow', 'UTC', 'Europe/Istanbul', 'Asia/Tbilisi'];
+type ProgramTab = 'lang' | 'tz' | 'pin' | 'idRule';
+type ConnectionTab = 'era' | 'listeners' | 'sendMode';
+type ExportTab = 'archive' | 'paths';
 
 /** Transitional analyte hints until ListDiagnosticCatalogJSON is in Wails bindings. */
 const CBC_ANALYTE_CODES = [
@@ -56,53 +79,81 @@ function fmtLocal(iso: string, tz: string): string {
 }
 
 function App() {
-  const [lang, setLang] = useState<Lang>('az');
+  const [lang, setLang] = useState<Lang>(() => {
+    try {
+      const v = localStorage.getItem('era.lis.lang');
+      if (v === 'az' || v === 'ru' || v === 'en') return v;
+    } catch {
+      /* ignore */
+    }
+    return 'az';
+  });
   const [tz, setTz] = useState('Asia/Baku');
-  const [screen, setScreen] = useState<Screen>('analyses');
-  const [version, setVersion] = useState('0.4.0');
+  const [screen, setScreen] = useState<Screen>('patients');
+  const [version, setVersion] = useState('0.4.5');
   const [updateBanner, setUpdateBanner] = useState<any>({ visible: false });
   const [updateModal, setUpdateModal] = useState(false);
   const [updateToast, setUpdateToast] = useState('');
   const [service, setService] = useState(false);
   const [hasPin, setHasPin] = useState(false);
+  const [boardSearch, setBoardSearch] = useState('');
+  const [boardDate, setBoardDate] = useState(() => todayYmd('Asia/Baku'));
+  const [boardRefreshKey, setBoardRefreshKey] = useState(0);
+  const [uiScale, setUiScale] = useState<100 | 125 | 150>(() => {
+    try {
+      const n = Number(localStorage.getItem('era.lis.uiScale') || '100');
+      return n === 125 || n === 150 ? n : 100;
+    } catch {
+      return 100;
+    }
+  });
+  const [fullscreen, setFullscreen] = useState(false);
+  const [eraLink, setEraLink] = useState<{ state?: string; lastError?: string; lastOkAt?: string }>({});
+  const [dialog, setDialog] = useState<string | null>(null);
+  const [queuePending, setQueuePending] = useState(0);
+  const [queueHasError, setQueueHasError] = useState(false);
   const [session, setSession] = useState<any>(null);
   const [sessionReady, setSessionReady] = useState(false);
   /** When true, user skipped ERA login and uses capture-only UI (receive still works). */
   const [captureOnly, setCaptureOnly] = useState(false);
-  const [loginForm, setLoginForm] = useState({ login: '', password: '', orgNo: '' });
-  const [pairCode, setPairCode] = useState('');
-  const [newLabName, setNewLabName] = useState('');
-  const [eraOrders, setEraOrders] = useState<any[]>([]);
-  const [eraDevices, setEraDevices] = useState<Array<{ id: string; name: string }>>([]);
+  const [loginForm, setLoginForm] = useState(() => {
+    try {
+      const raw = localStorage.getItem('era.lis.loginDraft');
+      if (raw) {
+        const j = JSON.parse(raw) as { login?: string; orgNo?: string };
+        return { login: j.login || '', password: '', orgNo: j.orgNo || '' };
+      }
+    } catch { /* ignore */ }
+    return { login: '', password: '', orgNo: '' };
+  });
   const [summary, setSummary] = useState<{ state?: string; listening?: number; total?: number; paused?: boolean }>({});
-  const [patients, setPatients] = useState<any[]>([]);
   const [page, setPage] = useState({ page: 1, pageSize: 25, total: 0, totalPages: 1 });
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [modal, setModal] = useState<any | null>(null);
   const [pauseDialog, setPauseDialog] = useState(false);
+  const [quitDialog, setQuitDialog] = useState(false);
   const [pinForm, setPinForm] = useState({ open: false as false | 'change' | 'remove', current: '', next: '', repeat: '' });
   const [unmatched, setUnmatched] = useState<any[]>([]);
   const [unmatchedOpenCount, setUnmatchedOpenCount] = useState(0);
-  const [diagJournal, setDiagJournal] = useState<Array<Record<string, string>>>([]);
+  const [diagJournal, setDiagJournal] = useState<Array<Record<string, string | number>>>([]);
+  const [diagCurrentStatus, setDiagCurrentStatus] = useState<Array<Record<string, string>>>([]);
   const [devices, setDevices] = useState<any[]>([]);
   const [settings, setSettings] = useState<any>(null);
   const [captureCfg, setCaptureCfg] = useState<any>(null);
   const [packets, setPackets] = useState<any[]>([]);
-  const [logTail, setLogTail] = useState('');
-  const [query, setQuery] = useState('');
-  const [status, setStatus] = useState('all');
-  const [device, setDevice] = useState('');
-  const [criticalOnly, setCriticalOnly] = useState(false);
-  const [room, setRoom] = useState('');
-  const [modality, setModality] = useState('');
   const [dateFrom, setDateFrom] = useState(() => todayYmd('Asia/Baku'));
   const [dateTo, setDateTo] = useState(() => todayYmd('Asia/Baku'));
   const [idTrial, setIdTrial] = useState({ raw: '', canon: '', status: '', display: '' });
+  const [probeResults, setProbeResults] = useState<Record<string, string>>({});
+  const [restartMsg, setRestartMsg] = useState('');
+  const csvProviderRef = useRef<(() => CsvTable | null) | null>(null);
+  const [csvEmpty, setCsvEmpty] = useState(true);
+  const setCsvProvider = useCallback((fn: (() => CsvTable | null) | null) => {
+    csvProviderRef.current = fn;
+    const table = fn?.() ?? null;
+    setCsvEmpty(!table || !table.rows.length);
+  }, []);
   const [msg, setMsg] = useState('');
-  const [queryLive, setQueryLive] = useState('');
-  const [queueCount, setQueueCount] = useState(0);
-  const [queueDelivered, setQueueDelivered] = useState(0);
-  const [queueAttention, setQueueAttention] = useState(0);
+  const [resolveHint, setResolveHint] = useState('');
   const [queueItems, setQueueItems] = useState<any[]>([]);
   const [auditItems, setAuditItems] = useState<any[]>([]);
   const [auditFilter, setAuditFilter] = useState({ dateFrom: '', user: '', orderId: '' });
@@ -110,10 +161,6 @@ function App() {
   const [workflowOrderId, setWorkflowOrderId] = useState<string | null>(null);
   const [eraOffline, setEraOffline] = useState(false);
   const [eraCachedAt, setEraCachedAt] = useState('');
-  const [orderBadges, setOrderBadges] = useState<Record<string, string[]>>({});
-  const [showCaptureList, setShowCaptureList] = useState(false);
-  const [labs, setLabs] = useState<any[]>([]);
-  const [eraOrdersError, setEraOrdersError] = useState('');
   const [linkModal, setLinkModal] = useState<null | { packetId: string; patientRaw: string }>(null);
   const [linkOrders, setLinkOrders] = useState<any[]>([]);
   const [linkSelected, setLinkSelected] = useState('');
@@ -121,26 +168,79 @@ function App() {
   const [linkBusy, setLinkBusy] = useState(false);
   const [testMapRules, setTestMapRules] = useState<any[]>([]);
   const [testMapUnmapped, setTestMapUnmapped] = useState<any[]>([]);
-  const [testMapForm, setTestMapForm] = useState({ device: 'mythic', match: '', code: '', era: '' });
   const [codeMapModal, setCodeMapModal] = useState<null | { device: string; deviceCode: string }>(null);
   const [codeMapForm, setCodeMapForm] = useState({ analyteCode: '', serviceCode: 'LAB-CBC', unitFactor: '' });
   const [analyteCatalogOptions, setAnalyteCatalogOptions] = useState<string[]>(CBC_ANALYTE_CODES);
   const [serviceCatalogOptions, setServiceCatalogOptions] = useState<string[]>(['LAB-CBC']);
   const [analyteCatalogBinding, setAnalyteCatalogBinding] = useState(false);
-  const [captureEffectiveInfo, setCaptureEffectiveInfo] = useState<{
-    path?: string;
-    examplePath?: string;
-    exists?: boolean;
+  const [logoutConfirm, setLogoutConfirm] = useState(false);
+  const [programTab, setProgramTab] = useState<ProgramTab>('lang');
+  const [connectionTab, setConnectionTab] = useState<ConnectionTab>('era');
+  const [exportTab, setExportTab] = useState<ExportTab>('archive');
+  const [settingsBaseline, setSettingsBaseline] = useState('');
+  const [dataRootPath, setDataRootPath] = useState('');
+  const [archivePolicy, setArchivePolicy] = useState<{
+    unmatchedAutoArchiveHours?: number;
+    unmatchedLocalRetentionDays?: number;
+    highlightHours?: number;
   } | null>(null);
-  const [idTrialErr, setIdTrialErr] = useState('');
+  const langRef = useRef<Lang>(lang);
 
   const tr = useCallback((k: MsgKey) => t(lang, k), [lang]);
   const isLoggedIn = !!(session && (session.loggedIn === true || (session as any).LoggedIn === true));
+  const showLogin = !isLoggedIn && !captureOnly;
 
   useEffect(() => {
-    const id = window.setTimeout(() => setQuery(queryLive), 250);
-    return () => window.clearTimeout(id);
-  }, [queryLive]);
+    langRef.current = lang;
+    try {
+      document.documentElement.lang = lang;
+    } catch {
+      /* ignore */
+    }
+  }, [lang]);
+
+  useEffect(() => {
+    void ConnectorService.SetUiCaptureOnly(captureOnly);
+  }, [captureOnly]);
+
+  useEffect(() => {
+    const d = todayYmd(tz);
+    setDateFrom(d);
+    setDateTo(d);
+    setBoardDate(d);
+  }, [tz]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        'era.lis.loginDraft',
+        JSON.stringify({ login: loginForm.login, orgNo: loginForm.orgNo }),
+      );
+    } catch { /* ignore */ }
+  }, [loginForm.login, loginForm.orgNo]);
+
+  useEffect(() => {
+    try {
+      if (idTrial.raw) localStorage.setItem('era.lis.idTrialDraft', idTrial.raw);
+    } catch { /* ignore */ }
+  }, [idTrial.raw]);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('era.lis.idTrialDraft');
+      if (raw && !idTrial.raw) {
+        const prev = patientIdPreview(raw);
+        setIdTrial({
+          raw,
+          canon: prev?.canon || '',
+          display: prev?.display || '',
+          status: prev?.status || '',
+        });
+      }
+    } catch { /* ignore */ }
+    // hydrate once on mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const pinMsg = (code?: string) => {
     if (code === 'wrong_pin') return tr('pinWrong');
@@ -163,6 +263,13 @@ function App() {
     void ConnectorService.ResolvePauseConfirm(confirmed).then(() => refresh());
   };
 
+  const resolveQuit = (confirmed: boolean) => {
+    setQuitDialog(false);
+    void ConnectorService.ResolveQuitConfirm(confirmed);
+  };
+
+  const attentionN = unmatchedOpenCount;
+
   const refresh = useCallback(async () => {
     try {
       // Session first so login gate never waits on slower list calls.
@@ -176,20 +283,16 @@ function App() {
       setSessionReady(true);
       if (sess?.loggedIn) setCaptureOnly(false);
 
-      const [sum, st, cfg, act, pinOn, pausePend, qsum] = await Promise.all([
+      const [sum, st, cfg, act, pinOn, pausePend] = await Promise.all([
         ConnectorService.GetStatusSummary(),
         ConnectorService.GetSettings(),
         ConnectorService.GetCaptureConfig(),
         ConnectorService.ServiceActive(),
         ConnectorService.HasServicePIN(),
         ConnectorService.PauseConfirmPending(),
-        ConnectorService.QueueSummary().catch(() => ({ pending: 0, delivered: 0, attention: 0 })),
       ]);
       setSummary(sum ?? {});
       setHasPin(!!pinOn);
-      setQueueCount((qsum as any)?.pending ?? 0);
-      setQueueDelivered((qsum as any)?.delivered ?? 0);
-      setQueueAttention((qsum as any)?.attention ?? 0);
       if (sess && !loginForm.login) {
         setLoginForm((f) => ({
           ...f,
@@ -200,7 +303,7 @@ function App() {
       if (pausePend) setPauseDialog(true);
       if (st) {
         setSettings(st);
-        if (st.language) setLang(st.language as Lang);
+        if (st.language && st.language !== langRef.current) setLang(st.language as Lang);
         if (st.timezone) setTz(st.timezone);
         if (st.listPageSize) setPage((p) => ({ ...p, pageSize: st.listPageSize }));
         if ((st as any)?.era?.login || (st as any)?.era?.orgNo) {
@@ -218,16 +321,9 @@ function App() {
             pageSize: page.pageSize || 25,
             dateFrom,
             dateTo,
-            q: query,
-            room,
-            modality,
-            criticalOnly,
-            status: status === 'all' ? '' : status,
           });
-          setEraOrders(pageRes.data);
           setEraOffline(!!pageRes.offline);
           setEraCachedAt(pageRes.cachedAt || '');
-          setEraOrdersError(mapLabOrdersError(pageRes.error, tr, pageRes.offline, pageRes.cachedAt));
           setPage((p) => ({
             ...p,
             page: pageRes.page,
@@ -237,46 +333,10 @@ function App() {
           }));
         } catch (e: any) {
           setEraOffline(true);
-          setEraOrdersError(mapLabOrdersError(String(e?.message || e), tr, true, eraCachedAt));
-        }
-      }
-      if (sess?.paired) {
-        try {
-          const cfgRaw = await ConnectorService.GetEraConfigCachedJSON();
-          const cfg = typeof cfgRaw === 'string' ? JSON.parse(cfgRaw) : cfgRaw;
-          const raw = cfg?.raw && (typeof cfg.raw === 'string' ? JSON.parse(cfg.raw) : cfg.raw);
-          const devices = raw?.devices || cfg?.devices || [];
-          if (Array.isArray(devices)) {
-            setEraDevices(devices.map((d: any) => ({ id: d.id, name: d.name || d.id })));
-          }
-        } catch {
-          /* ignore */
         }
       }
       setCaptureCfg(cfg);
       setService(!!act);
-      const filter = {
-        query,
-        status: status === 'all' ? '' : status,
-        dateFrom,
-        dateTo,
-        device,
-        criticalOnly,
-        page: page.page,
-        pageSize: page.pageSize,
-        timezone: st?.timezone || tz,
-      };
-      const pg = await ConnectorService.ListPatients(filter as any);
-      setPatients(pg?.items ?? []);
-      if (!sess?.loggedIn) {
-        setPage((p) => ({
-          ...p,
-          page: pg?.page ?? 1,
-          total: pg?.total ?? 0,
-          totalPages: pg?.totalPages ?? 1,
-          pageSize: pg?.pageSize ?? p.pageSize,
-        }));
-      }
       const um = await ConnectorService.ListUnmatched();
       setUnmatched(um?.items ?? []);
       try {
@@ -288,14 +348,13 @@ function App() {
       setDevices((await ConnectorService.ListDevices()) ?? []);
       if (act) {
         setPackets((await ConnectorService.ListPackets()) ?? []);
-        setLogTail((await ConnectorService.TailLog(20000)) ?? '');
       }
     } catch {
       /* Still force login gate: Session may have failed if old exe / bindings. */
       setSessionReady(true);
       setSession((prev: any) => prev ?? { loggedIn: false });
     }
-  }, [query, status, dateFrom, dateTo, device, criticalOnly, room, modality, page.page, page.pageSize, tz]);
+  }, [dateFrom, dateTo, page.page, page.pageSize, tz, tr, eraCachedAt, loginForm.login]);
 
   useEffect(() => {
     ConnectorService.Version().then(setVersion).catch(() => undefined);
@@ -305,7 +364,7 @@ function App() {
       void (ConnectorService as any).GetUpdateBanner?.().then((b: any) => setUpdateBanner(b ?? { visible: false })).catch(() => undefined);
       void (ConnectorService as any).GetUpdateToastJSON?.().then((raw: any) => {
         try {
-          const j = typeof raw === 'string' ? JSON.parse(raw) : raw;
+          const j = parseBinding<Record<string, unknown>>(raw);
           if (j?.toast === 'installed') setUpdateToast(`${tr('updateInstalled')} v${j.version || ''}`);
           if (j?.toast === 'rolled_back') setUpdateToast(tr('updateRolledBack'));
         } catch { /* ignore */ }
@@ -314,12 +373,15 @@ function App() {
     pullUpdate();
     const fast = window.setInterval(() => {
       void ConnectorService.GetStatusSummary().then((sum) => setSummary(sum ?? {}));
-      void ConnectorService.QueueSummary().then((q) => {
-        setQueueCount((q as any)?.pending ?? 0);
-        setQueueDelivered((q as any)?.delivered ?? 0);
-        setQueueAttention((q as any)?.attention ?? 0);
+      void (ConnectorService as any).EraLinkStatusJSON?.().then((raw: any) => {
+        try { setEraLink(parseBinding(raw) || {}); } catch { /* ignore */ }
+      }).catch(() => undefined);
+      void (ConnectorService as any).QueueSummary?.().then((q: any) => {
+        setQueuePending(Number(q?.pending ?? q?.Pending ?? 0));
+        setQueueHasError(Number(q?.failed ?? q?.held ?? 0) > 0);
       }).catch(() => undefined);
       void ConnectorService.PauseConfirmPending().then((p) => { if (p) setPauseDialog(true); }).catch(() => undefined);
+      void ConnectorService.QuitConfirmPending().then((p) => { if (p) setQuitDialog(true); }).catch(() => undefined);
       pullUpdate();
     }, 2000);
     const orders = window.setInterval(() => {
@@ -332,176 +394,65 @@ function App() {
   }, [refresh, isLoggedIn, tr]);
 
   useEffect(() => {
-    if (screen !== 'settings' || !session?.paired) return;
+    if (dialog !== 'settings.connection' || !session?.paired) return;
     void ConnectorService.RefreshEraConfig()
       .then(() => ConnectorService.GetEraConfigCachedJSON())
       .then((cfgRaw) => {
-        const cfg = typeof cfgRaw === 'string' ? JSON.parse(cfgRaw) : cfgRaw;
-        const raw = cfg?.raw && (typeof cfg.raw === 'string' ? JSON.parse(cfg.raw) : cfg.raw);
+        const cfg = parseBinding<Record<string, unknown>>(cfgRaw);
+        const raw = cfg?.raw != null ? parseBinding<Record<string, unknown>>(cfg.raw) : null;
         const devices = raw?.devices || [];
         if (Array.isArray(devices)) {
-          setEraDevices(devices.map((d: any) => ({ id: d.id, name: d.name || d.id })));
         }
       })
       .catch(() => undefined);
-  }, [screen, session?.paired]);
+  }, [dialog, session?.paired]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'F5') { e.preventDefault(); void refresh(); setBoardRefreshKey((k) => k + 1); return; }
+      if (e.key === 'F11') {
+        e.preventDefault();
+        const el = document.documentElement;
+        if (!document.fullscreenElement) void el.requestFullscreen?.();
+        else void document.exitFullscreen?.();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key === '1') { e.preventDefault(); setScreen('patients'); return; }
+      if ((e.ctrlKey || e.metaKey) && e.key === '2') { e.preventDefault(); setScreen('unmatched'); return; }
+      if ((e.ctrlKey || e.metaKey) && e.key === '3') { e.preventDefault(); setScreen('incoming'); return; }
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Tab') {
+        e.preventDefault();
+        const idx = SCREEN_ORDER.indexOf(screen);
+        const next = e.shiftKey
+          ? SCREEN_ORDER[(idx - 1 + SCREEN_ORDER.length) % SCREEN_ORDER.length]
+          : SCREEN_ORDER[(idx + 1) % SCREEN_ORDER.length];
+        setScreen(next);
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        const el = document.querySelector('.shell-toolbar .search, .shell-toolbar__search') as HTMLInputElement | null;
+        el?.focus();
+        return;
+      }
       if (e.key === 'Escape') {
         setModal(null);
         if (pauseDialog) resolvePause(false);
+        if (quitDialog) resolveQuit(false);
+        if (logoutConfirm) setLogoutConfirm(false);
         setPinForm({ open: false, current: '', next: '', repeat: '' });
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [pauseDialog]);
+  }, [pauseDialog, quitDialog, logoutConfirm, screen, refresh]);
 
-  const chip = useMemo(() => {
-    if (summary.paused) return tr('chip_paused');
-    if (summary.state === 'degraded' || summary.state === 'error') return tr('chip_error');
-    return tr('chip_active');
-  }, [summary, tr]);
-
-  const resetFilters = () => {
-    const d = todayYmd(tz);
-    setQuery('');
-    setQueryLive('');
-    setStatus('all');
-    setDevice('');
-    setCriticalOnly(false);
-    setRoom('');
-    setModality('');
-    setDateFrom(d);
-    setDateTo(d);
-    setPage((p) => ({ ...p, page: 1 }));
-  };
-
-  const openPanel = async (patientId: string, panelCode: string, receivedAt: string, hasRepeat?: boolean) => {
-    const day = receivedAt ? fmtLocal(receivedAt, tz).slice(0, 10).split('.').reverse().join('-') : '';
-    // backend expects YYYY-MM-DD in timezone — derive via ISO day helper
-    let ymd = '';
-    try {
-      ymd = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(receivedAt));
-    } catch {
-      ymd = day;
-    }
-    const detail = await ConnectorService.GetPanelDetail(patientId, panelCode, ymd);
-    setModal({ ...(detail as object), hasRepeat: !!(hasRepeat || (detail as any)?.hasRepeat) });
-  };
-
-  const saveSettings = async () => {
-    if (!settings || !captureCfg) return;
-    const digits = Number(settings.idRule?.digits ?? 6);
-    if (!Number.isFinite(digits) || digits < 4 || digits > 12) {
-      setMsg(tr('idDigitsRange'));
-      return;
-    }
-    if (service) {
-      for (const l of captureCfg.listeners || []) {
-        if (l?.name) {
-          try {
-            await ConnectorService.MarkListenerOverride(l.name);
-          } catch { /* ignore */ }
-        }
-      }
-    }
-    const res = await ConnectorService.SaveSettings(settings, captureCfg);
-    setMsg(res.ok ? tr('save') : JSON.stringify(res.errors));
-    if (res.ok) await refresh();
-  };
-
-  const roleLabel = (role?: string) => {
-    if (!role) return '';
-    const key = `role_${role}` as MsgKey;
-    const human = tr(key);
-    return human !== key ? human : role;
-  };
-
-  const nav: { id: Screen; key: MsgKey; badge?: number }[] = [
-    { id: 'analyses', key: 'nav_analyses' },
-    { id: 'patients', key: 'nav_patients' },
-    { id: 'unmatched', key: 'nav_unmatched', badge: unmatchedOpenCount || undefined },
-    { id: 'devices', key: 'nav_devices' },
-    { id: 'settings', key: 'nav_settings' },
-  ];
-
-  useEffect(() => {
-    if (!isLoggedIn || !eraOrders.length) {
-      setOrderBadges({});
-      return;
-    }
-    let cancelled = false;
-    void (async () => {
-      const next: Record<string, string[]> = {};
-      const push = (id: string, label: string) => {
-        if (!id) return;
-        const cur = next[id] || [];
-        if (!cur.includes(label)) next[id] = [...cur, label];
-      };
-      for (const o of eraOrders) {
-        const ref = o.patientRef?.refCode || '';
-        const local = patients.find((p) => p.displayCode === ref || p.patientId === ref.replace(/^P-/i, ''));
-        if (local) {
-          push(o.id, tr('badgeDeviceResult'));
-          if ((local.panels || []).some((pan: { hasRepeat?: boolean }) => pan.hasRepeat)) {
-            push(o.id, tr('repeat'));
-          }
-        }
-      }
-      try {
-        const raw = await ConnectorService.ListQueueJSON();
-        const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
-        for (const q of parsed?.items || []) {
-          const id = q.labOrderId;
-          if (!id) continue;
-          if (q.status === 'DELIVERED' || q.status === 'DELIVERED_PARTIAL') push(id, tr('badgeSent'));
-          else if (q.status === 'HELD') push(id, tr('badgeUnmatched'));
-          else if (q.status === 'FAILED_PERMANENT') push(id, tr('badgeError'));
-          else if (q.status === 'PENDING' || q.status === 'SENDING' || q.status === 'WAITING_SESSION' || q.status === 'WAITING_NETWORK') {
-            push(id, tr('badgeQueued'));
-          }
-        }
-      } catch { /* ignore */ }
-      if (!cancelled) setOrderBadges(next);
-    })();
-    return () => { cancelled = true; };
-  }, [eraOrders, patients, isLoggedIn, tr, queueCount]);
-
-  useEffect(() => {
-    if (screen !== 'settings' || !isLoggedIn) return;
-    void fetchLabs().then(setLabs).catch(() => setLabs([]));
-  }, [screen, isLoggedIn]);
-
-  useEffect(() => {
-    if (screen !== 'service' || !service) return;
-    void (async () => {
-      try {
-        const raw = await ConnectorService.ListDiagnosticJournalJSON();
-        const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
-        setDiagJournal(Array.isArray(parsed) ? parsed : []);
-      } catch {
-        setDiagJournal([]);
-      }
-    })();
-  }, [screen, service, packets.length]);
-
-  useEffect(() => {
-    if (screen !== 'settings') {
-      setCaptureEffectiveInfo(null);
-      return;
-    }
-    void ConnectorService.EffectiveCaptureInfo()
-      .then((info) => setCaptureEffectiveInfo(info as typeof captureEffectiveInfo))
-      .catch(() => setCaptureEffectiveInfo(null));
-  }, [screen]);
 
   useEffect(() => {
     if (!codeMapModal) return;
     void ConnectorService.ListDiagnosticCatalogJSON()
       .then((raw) => {
-        const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        const parsed = parseBinding<Record<string, unknown>>(raw);
         const codes = new Set<string>();
         const services = new Set<string>(['LAB-CBC']);
         for (const p of (parsed as any)?.panels || []) {
@@ -536,12 +487,12 @@ function App() {
   }, [codeMapModal]);
 
   useEffect(() => {
-    if (screen !== 'service' || !service) return;
+    if (dialog !== 'devices.testmap') return;
     void loadTestMapBundle().then((b) => {
       setTestMapRules(b.rules);
       setTestMapUnmapped(b.unmapped);
     }).catch(() => undefined);
-  }, [screen, service, packets.length]);
+  }, [dialog, packets.length]);
 
   const openLinkOrder = async (patientRaw: string, packetId: string) => {
     setLinkModal({ packetId, patientRaw });
@@ -551,119 +502,363 @@ function App() {
       const q = patientRaw.trim();
       const pageRes = await fetchLabOrders({ q, pageSize: 50, dateFrom, dateTo });
       setLinkOrders(pageRes.data);
-      setEraOrdersError(mapLabOrdersError(pageRes.error, tr, pageRes.offline, pageRes.cachedAt));
       const dlRaw = await ConnectorService.LocalDeviceLinesJSON(q);
-      const lines = typeof dlRaw === 'string' ? JSON.parse(dlRaw) : dlRaw;
+      const lines = parseBinding<unknown[]>(dlRaw);
       setLinkLines(Array.isArray(lines) ? lines : []);
     } finally {
       setLinkBusy(false);
     }
   };
 
-  const showLogin = !isLoggedIn && !captureOnly;
-  if (showLogin) {
-    return (
-      <LoginScreen
-        tr={tr}
-        version={version}
-        loading={!sessionReady}
-        loginForm={loginForm}
-        setLoginForm={setLoginForm}
-        msg={msg}
-        onLogin={async () => {
-          try {
-            const res = await ConnectorService.Login(loginForm.login, loginForm.password, loginForm.orgNo);
-            setLoginForm({ ...loginForm, password: '' });
-            if (res?.ok) {
-              setCaptureOnly(false);
-              await refresh();
-              try {
-                const umSum = await ConnectorService.UnmatchedSummary();
-                const open = Number(umSum?.open ?? 0);
-                if (open > 0) setMsg(tr('unmatchedOpenToast').replace('{count}', String(open)));
-              } catch { /* ignore */ }
-            } else {
-              setMsg(res?.message || res?.code || 'error');
-            }
-          } catch (e: any) {
-            setMsg(String(e?.message || e || 'login failed'));
-          }
-        }}
-        onClearOrg={() => {
-          void ConnectorService.ClearOrgPref();
-          setLoginForm({ ...loginForm, orgNo: '' });
-        }}
-        onCaptureOnly={() => setCaptureOnly(true)}
-      />
-    );
-  }
+  const saveSettingsNow = async () => {
+    if (settings) {
+      await ConnectorService.SaveSettings(settings, captureCfg ?? { listeners: [] });
+      setSettingsBaseline(stableSettingsJSON(settings));
+    }
+  };
+
+  const settingsDialogOpen =
+    dialog === 'settings.program' || dialog === 'settings.connection' || dialog === 'settings.export';
+  const settingsDirty = settingsDialogOpen && !!settingsBaseline && stableSettingsJSON(settings) !== settingsBaseline;
+  const settingsValid = settingsFieldsValid(settings);
+
+  useEffect(() => {
+    if (!settingsDialogOpen || !settings) return;
+    setSettingsBaseline(stableSettingsJSON(settings));
+    // snapshot once per dialog open
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dialog]);
+
+  useEffect(() => {
+    if (dialog !== 'help.about') return;
+    void ConnectorService.DataRoot()
+      .then((p) => setDataRootPath(typeof p === 'string' ? p : ''))
+      .catch(() => setDataRootPath(''));
+  }, [dialog]);
+
+  useEffect(() => {
+    if (dialog !== 'settings.export') return;
+    void ConnectorService.UnmatchedPolicyJSON()
+      .then((raw) => {
+        const p = parseBinding<Record<string, number>>(raw);
+        setArchivePolicy(p ?? null);
+      })
+      .catch(() => setArchivePolicy(null));
+  }, [dialog]);
+
+  const deviceStatusLabel = useCallback(
+    (d: { status?: string; lastError?: string }) => {
+      if (d.lastError) return tr('device.status.error' as MsgKey);
+      const st = String(d.status || '').toLowerCase();
+      const key = `device.status.${st}` as MsgKey;
+      const label = tr(key);
+      return label !== key ? label : st || '—';
+    },
+    [tr],
+  );
+
+  const eraLinkStateLabel = useCallback(
+    (state?: string) => {
+      const key =
+        state === 'connected'
+          ? ('era.connected' as MsgKey)
+          : state === 'pending'
+            ? ('era.pending' as MsgKey)
+            : state === 'unpaired'
+              ? ('era.unpaired' as MsgKey)
+              : state === 'serverError'
+                ? ('era.serverError' as MsgKey)
+                : ('era.offline' as MsgKey);
+      return tr(key);
+    },
+    [tr],
+  );
+
+  const boardTodayYmd = useMemo(() => todayYmd(tz), [tz]);
+
+  const journalKindLabel = useCallback(
+    (kind: string) => {
+      const key = `journal.kind.${kind}` as MsgKey;
+      const label = tr(key);
+      return label !== key ? label : kind;
+    },
+    [tr],
+  );
+
+  const mapSettingsMenu = (id: string): boolean => {
+    if (id === 'settings.program' || id === 'settings.general' || id === 'settings.pin' || id === 'settings.idRule') {
+      if (id === 'settings.pin') setProgramTab('pin');
+      else if (id === 'settings.idRule') setProgramTab('idRule');
+      else if (id === 'settings.general') setProgramTab('tz');
+      else setProgramTab('lang');
+      setDialog('settings.program');
+      return true;
+    }
+    if (id === 'settings.connection' || id === 'settings.era') {
+      setConnectionTab('era');
+      setDialog('settings.connection');
+      return true;
+    }
+    if (id === 'settings.export' || id === 'settings.archive') {
+      setExportTab('archive');
+      setDialog('settings.export');
+      return true;
+    }
+    return false;
+  };
+
+  const sectionTabBtn = (active: boolean, label: string, onClick: () => void) => (
+    <Button type="button" variant={active ? 'primary' : 'ghost'} className={active ? 'is-active' : ''} onClick={onClick}>
+      {label}
+    </Button>
+  );
 
   return (
     <ToastProvider copyLabel={tr('btn.copy')}>
-    <div className="shell">
-      <aside className="nav">
-        <div className="brand">{tr('appTitle')}</div>
-        {session?.fullName ? (
-          <div className="user-card">
-            <div className="user-card-name">{session.fullName}</div>
-            <div className="user-card-role">{roleLabel(session.role)}</div>
-          </div>
-        ) : null}
-        {nav.map((n) => (
-          <Button key={n.id} type="button" className={screen === n.id ? 'active' : ''} onClick={() => setScreen(n.id)}>
-            {tr(n.key)}
-            {n.badge ? <span className="badge">{n.badge}</span> : null}
-          </Button>
-        ))}
-        <div className="nav-bottom">
-          <Button
-            type="button"
-            onClick={async () => {
-              const first = await ConnectorService.ServiceUnlock('');
-              if (first?.ok) {
-                setService(true);
-                setScreen('service');
+    <div className="shell-frame desk-shell" lang={lang} style={{ zoom: uiScale / 100 } as CSSProperties}>
+      <MenuBar
+        tr={tr}
+        techMode={!!service}
+        lang={lang}
+        scale={uiScale}
+        screen={screen}
+        unmatchedBadge={attentionN}
+        fullscreen={fullscreen}
+        hasSession={isLoggedIn}
+        loginMode={showLogin}
+        itemDisabled={(id) => (id === 'file.exportCsv' && csvEmpty) || (id === 'tools.resync' && queuePending === 0)}
+        itemDisabledReason={(id) => {
+          if (id === 'file.exportCsv' && csvEmpty) return tr('menu.disabled.emptyTable' as MsgKey);
+          if (id === 'tools.resync' && queuePending === 0) return tr('menu.tools.resyncDisabled' as MsgKey);
+          return undefined;
+        }}
+        onAction={(id) => {
+          if (id === 'file.quit') {
+            void ConnectorService.RequestQuitConfirm();
+            setQuitDialog(true);
+            return;
+          }
+          if (id === 'view.refresh') { void refresh(); setBoardRefreshKey((k) => k + 1); return; }
+          if (id === 'view.tab.board') { setScreen('patients'); return; }
+          if (id === 'view.tab.unmatched') { setScreen('unmatched'); return; }
+          if (id === 'view.tab.incoming') { setScreen('incoming'); return; }
+          if (id === 'tools.techMode') {
+            void (async () => {
+              if (service) {
+                setService(false);
                 return;
               }
-              const pin = window.prompt(tr('pinPrompt')) || '';
-              const res = await ConnectorService.ServiceUnlock(pin);
-              if (res?.ok) {
-                setService(true);
-                setScreen('service');
-              } else {
-                setMsg(pinMsg(res?.code));
+              if (!hasPin) {
+                // First-time PIN uses pinForm modal only (avoid stacking settings.pin dialog).
+                setPinForm({ open: 'change', current: '', next: '', repeat: '' });
+                return;
               }
-            }}
-          >
-            {tr('nav_service')}
-          </Button>
-          {isLoggedIn ? (
-            <Button type="button" onClick={async () => { await ConnectorService.Logout(); setCaptureOnly(false); setMsg(''); await refresh(); }}>{tr('signOut')}</Button>
-          ) : (
-            <Button type="button" onClick={() => setCaptureOnly(false)}>{tr('signIn')}</Button>
-          )}
-          <div className="ver">
-            v{version}{service ? ` · ${tr('serviceBadge')}` : ''}{session?.paired ? ' · lab' : ''}
-            {queueDelivered ? ` · ${tr('queueDelivered')}: ${queueDelivered}` : ''}
-            {queueCount ? ` · ${tr('queueCount')}: ${queueCount}` : ''}
-            {queueAttention ? ` · ${tr('queueAttention')}: ${queueAttention}` : ''}
-            {unmatchedOpenCount ? ` · ${tr('nav_unmatched')}: ${unmatchedOpenCount}` : ''}
-          </div>
-        </div>
-      </aside>
-      <main className="main">
-        <UpdateBanner
+              setPinForm({ open: false, current: '', next: '', repeat: '' });
+              setProgramTab('pin');
+              setDialog('settings.program');
+            })();
+            return;
+          }
+          if (id === 'file.logout') {
+            setLogoutConfirm(true);
+            return;
+          }
+          if (id === 'file.print') {
+            window.print();
+            return;
+          }
+          if (id === 'file.exportCsv') {
+            const table = csvProviderRef.current?.() ?? null;
+            if (!table || !table.rows.length) {
+              setMsg(tr('menu.disabled.emptyTable' as MsgKey));
+              return;
+            }
+            downloadCsv(table);
+            setMsg(tr('csv.exported' as MsgKey));
+            return;
+          }
+          if (id === 'file.diagnostics') {
+            void ConnectorService.ExportCapture()
+              .then((dir) => setMsg(tr('menu.file.diagnostics' as MsgKey) + ': ' + dir))
+              .catch((e: any) => setMsg(String(e?.message || e)));
+            return;
+          }
+          if (id === 'view.lang.az' || id === 'view.lang.ru' || id === 'view.lang.en') {
+            const l = id.slice(-2) as Lang;
+            setLang(l);
+            try {
+              localStorage.setItem('era.lis.lang', l);
+            } catch {
+              /* ignore */
+            }
+            void ConnectorService.SetLanguage(l);
+            return;
+          }
+          if (id === 'view.scale.100' || id === 'view.scale.125' || id === 'view.scale.150') {
+            const n = Number(id.split('.').pop()) as 100 | 125 | 150;
+            setUiScale(n);
+            try { localStorage.setItem('era.lis.uiScale', String(n)); } catch { /* ignore */ }
+            return;
+          }
+          if (id === 'view.fullscreen') {
+            const el = document.documentElement;
+            if (!document.fullscreenElement) {
+              void el.requestFullscreen?.().then(() => setFullscreen(true));
+            } else {
+              void document.exitFullscreen?.().then(() => setFullscreen(false));
+            }
+            return;
+          }
+          if (id === 'help.shortcuts') {
+            setDialog('help.shortcuts');
+            return;
+          }
+          if (id === 'devices.portStatus' || id === 'devices.testConnection' || id === 'devices.restart' || id === 'devices.releaseMode' || id === 'devices.testmap') {
+            if (id === 'devices.testConnection') setProbeResults({});
+            if (id === 'devices.restart') setRestartMsg('');
+            setDialog(id);
+            return;
+          }
+          if (id === 'tools.queue' || id === 'tools.resync') {
+            setDialog('queue');
+            void ConnectorService.ListQueueJSON().then((raw) => {
+              const parsed = parseBinding<{ items?: unknown[] }>(raw);
+              setQueueItems((parsed?.items || []) as any[]);
+            }).catch(() => undefined);
+            return;
+          }
+          if (id === 'tools.audit') {
+            setDialog('audit');
+            void ConnectorService.ListAuditFilteredJSON(auditFilter.dateFrom, auditFilter.user, auditFilter.orderId).then((raw) => {
+              const parsed = parseBinding<{ items?: unknown[] }>(raw);
+              setAuditItems((parsed?.items || []) as any[]);
+            }).catch(() => undefined);
+            return;
+          }
+          if (id === 'tools.eventLog') {
+            setDialog('eventLog');
+            void ConnectorService.ListDiagnosticJournalJSON().then((raw) => {
+              const parsed = parseBinding<{ journal?: unknown[]; currentStatus?: unknown[] } | unknown[]>(raw);
+              if (Array.isArray(parsed)) {
+                setDiagJournal(parsed as Array<Record<string, string | number>>);
+                setDiagCurrentStatus([]);
+                return;
+              }
+              const body = parsed as { journal?: unknown[]; currentStatus?: unknown[] } | null;
+              setDiagJournal(Array.isArray(body?.journal) ? (body!.journal as Array<Record<string, string | number>>) : []);
+              setDiagCurrentStatus(
+                Array.isArray(body?.currentStatus) ? (body!.currentStatus as Array<Record<string, string>>) : [],
+              );
+            }).catch(() => {
+              setDiagJournal([]);
+              setDiagCurrentStatus([]);
+            });
+            return;
+          }
+          if (id === 'tools.packets') {
+            setDialog('packets');
+            void ConnectorService.ListPackets().then((p) => setPackets(p ?? [])).catch(() => setPackets([]));
+            return;
+          }
+          if (id === 'help.checkUpdate') {
+            void ConnectorService.CheckForUpdates().then((r) => setMsg(r?.ok ? tr('updateChecking') : (r?.message || r?.code || ''))).catch(() => undefined);
+            return;
+          }
+          if (id.startsWith('settings.')) {
+            if (mapSettingsMenu(id) || isOpenDialogId(id)) setDialog(id);
+            return;
+          }
+          if (id.startsWith('devices.') || id.startsWith('help.')) {
+            if (isOpenDialogId(id)) setDialog(id);
+            return;
+          }
+          if (id === 'file.openData') { void ConnectorService.OpenFolder('data'); return; }
+          if (id === 'file.openLogs') { void ConnectorService.OpenFolder('logs'); return; }
+        }}
+      />
+      <div className="shell-frame__main">
+      {showLogin ? (
+        <LoginScreen
           tr={tr}
-          lang={lang}
-          banner={updateBanner}
-          onDismiss={() => { void (ConnectorService as any).DismissUpdateBanner?.().then(() => setUpdateBanner((b: any) => ({ ...b, visible: false }))); }}
-          onUpdate={() => setUpdateModal(true)}
-          onNotes={() => {
-            const n = lang === 'ru' ? updateBanner.notesRu : lang === 'en' ? updateBanner.notesEn : updateBanner.notesAz;
-            window.alert(n || updateBanner.version || '');
+          version={version}
+          loading={!sessionReady}
+          loginForm={loginForm}
+          setLoginForm={setLoginForm}
+          msg={msg}
+          resolveHint={resolveHint}
+          onResolveOrg={async (orgNo) => {
+            try {
+              const res = await ConnectorService.ResolveClinicURLForOrgCode(orgNo);
+              if (res?.ok) {
+                setResolveHint(tr('urlResolved' as MsgKey));
+                setMsg('');
+              } else {
+                setResolveHint('');
+                setMsg(res?.message || res?.code || tr('urlResolveFail' as MsgKey));
+              }
+            } catch (e: any) {
+              setResolveHint('');
+              setMsg(String(e?.message || e || tr('urlResolveFail' as MsgKey)));
+            }
           }}
+          onLogin={async () => {
+            try {
+              if (loginForm.orgNo.length === 6) {
+                try {
+                  await ConnectorService.ResolveClinicURLForOrgCode(loginForm.orgNo);
+                } catch { /* login still attempted; tech mode can set URL */ }
+              }
+              const res = await ConnectorService.Login(loginForm.login, loginForm.password, loginForm.orgNo);
+              setLoginForm({ ...loginForm, password: '' });
+              if (res?.ok) {
+                setCaptureOnly(false);
+                await refresh();
+                try {
+                  const umSum = await ConnectorService.UnmatchedSummary();
+                  const open = Number(umSum?.open ?? 0);
+                  if (open > 0) setMsg(tr('unmatchedOpenToast').replace('{count}', String(open)));
+                } catch { /* ignore */ }
+              } else {
+                setMsg(res?.message || res?.code || 'error');
+              }
+            } catch (e: any) {
+              setMsg(String(e?.message || e || 'login failed'));
+            }
+          }}
+          onClearOrg={() => {
+            void ConnectorService.ClearOrgPref();
+            setLoginForm({ ...loginForm, orgNo: '' });
+            setResolveHint('');
+          }}
+          onCaptureOnly={() => setCaptureOnly(true)}
         />
-        {updateToast ? <p className="toast ok">{updateToast}</p> : null}
+      ) : (
+        <>
+      <Toolbar
+        tr={tr}
+        lang={lang}
+        search={boardSearch}
+        setSearch={setBoardSearch}
+        dateYmd={boardDate}
+        setDateYmd={setBoardDate}
+        todayYmd={boardTodayYmd}
+        onRefresh={() => { void refresh(); setBoardRefreshKey((k) => k + 1); }}
+      />
+      <ShellTabs
+        aria-label={tr('appTitle')}
+        panelId="shell-main-panel"
+        activeId={screen}
+        onChange={(id) => setScreen(id as Screen)}
+        tabs={[
+          { id: 'patients', label: tr('tab.board' as MsgKey) },
+          { id: 'unmatched', label: tr('tab.unmatched' as MsgKey), badge: attentionN || undefined },
+          { id: 'incoming', label: tr('tab.incoming' as MsgKey) },
+        ]}
+      />
+      {eraLink.state === 'serverError' && queuePending > 0 ? (
+        <div className="critical-banner" role="alert">{tr('criticalEraQueue' as MsgKey)}</div>
+      ) : null}
+      <main id="shell-main-panel" className="desk-main" role="tabpanel">
         <UpdateConfirmModal
           tr={tr}
           version={updateBanner.version || ''}
@@ -671,173 +866,39 @@ function App() {
           onClose={() => setUpdateModal(false)}
           onApplied={() => { setUpdateModal(false); setUpdateToast(tr('updateApplying')); }}
         />
-        {summary.paused ? (
-          <div className="pause-banner" role="status">
-            <span>{tr('pauseBanner')}</span>
-            <Button type="button" onClick={() => void ConnectorService.ResumeReceiving().then(() => refresh())}>{tr('resume')}</Button>
-          </div>
-        ) : null}
-        {unmatchedOpenCount > 0 ? (
-          <div className="pause-banner" role="status">
-            <span>{tr('unmatchedOpenBanner').replace('{count}', String(unmatchedOpenCount))}</span>
-            <Button type="button" onClick={() => setScreen('unmatched')}>{tr('nav_unmatched')}</Button>
-          </div>
-        ) : null}
-        <header className="top">
-          <h1>{tr(
-            screen === 'analyses' ? 'nav_analyses'
-              : screen === 'patients' ? 'nav_patients'
-                : screen === 'unmatched' ? 'nav_unmatched'
-                  : screen === 'devices' ? 'nav_devices'
-                    : screen === 'settings' ? 'nav_settings'
-                      : 'nav_service',
-          )}</h1>
-          <div className="top-right">
-            <div className="lang">
-              {(['az', 'ru', 'en'] as Lang[]).map((l) => (
-                <Button
-                  key={l}
-                  type="button"
-                  className={lang === l ? 'on' : ''}
-                  onClick={async () => {
-                    setLang(l);
-                    await ConnectorService.SetLanguage(l);
-                    if (settings) {
-                      const next = { ...settings, language: l };
-                      setSettings(next);
-                      await ConnectorService.SaveSettings(next, captureCfg ?? { listeners: [] });
-                    }
-                  }}
-                >
-                  {l.toUpperCase()}
-                </Button>
-              ))}
-            </div>
-            <span className={`chip st-${summary.state || 'running'}`}>{chip}</span>
-            {queueDelivered ? <span className="chip">{tr('queueDelivered')}: {queueDelivered}</span> : null}
-            {queueCount ? <span className="chip">{tr('queueCount')}: {queueCount}</span> : null}
-            {queueAttention ? <span className="chip warn">{tr('queueAttention')}: {queueAttention}</span> : null}
-            <span className="badge-ro">{tr('receiveOnly')}</span>
-            <Button type="button" onClick={() => void refresh()}>{tr('refresh')}</Button>
-          </div>
-        </header>
-
-        {queueAttention > 0 ? (
-          <div className="pause-banner queue-attention" role="alert">
-            <span>{tr('queueAttention')}: {queueAttention}</span>
-          </div>
-        ) : null}
-
-        {screen === 'analyses' && isLoggedIn ? (
-          <>
-            <AnalysesEra
-              tr={tr}
-              orders={eraOrders}
-              offline={eraOffline}
-              cachedAt={eraCachedAt}
-              queryLive={queryLive}
-              setQueryLive={setQueryLive}
-              room={room}
-              setRoom={setRoom}
-              modality={modality}
-              setModality={setModality}
-              status={status}
-              setStatus={setStatus}
-              dateFrom={dateFrom}
-              setDateFrom={setDateFrom}
-              dateTo={dateTo}
-              setDateTo={setDateTo}
-              criticalOnly={criticalOnly}
-              setCriticalOnly={setCriticalOnly}
-              onReset={resetFilters}
-              onOpen={(id) => setWorkflowOrderId(id)}
-              onRefresh={() => void refresh()}
-              page={page}
-              setPage={setPage}
-              badges={orderBadges}
-              apiError={eraOrdersError}
-              fmtLocal={fmtLocal}
-              tz={tz}
-            />
-            <div className="row" style={{ marginTop: 8 }}>
-              <Button type="button" onClick={() => setShowCaptureList((v) => !v)}>
-                {showCaptureList ? '▾' : '▸'} {tr('receiveOnly')}
-              </Button>
-            </div>
-          </>
-        ) : null}
-
-        {screen === 'analyses' && (!isLoggedIn || showCaptureList) ? (
-          <section className="card">
-            {!isLoggedIn ? <p className="muted">{tr('captureOnlyLink')}</p> : null}
-            <div className="filters">
-              <input value={queryLive} onChange={(e) => setQueryLive(e.target.value)} placeholder={tr('searchPh')} />
-              <select value={device} onChange={(e) => setDevice(e.target.value)}>
-                <option value="">{tr('deviceAll')}</option>
-                <option value="mindray">Mindray BS</option>
-                <option value="mythic">Mythic 18</option>
-                <option value="finecare">Finecare FS-114</option>
-              </select>
-              <Button type="button" onClick={resetFilters}>{tr('reset')}</Button>
-            </div>
-            {patients.length === 0 ? (
-              <p className="empty">{tr('emptyAnalyses')}</p>
-            ) : (
-              <table className="grid">
-                <thead>
-                  <tr>
-                    <th />
-                    <th>{tr('col_patient')}</th>
-                    <th>{tr('col_panels')}</th>
-                    <th>{tr('col_date')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {patients.map((p) => (
-                    <Fragment key={p.patientId}>
-                      <tr className="patient" onClick={() => setExpanded((e) => ({ ...e, [p.patientId]: !e[p.patientId] }))}>
-                        <td>{expanded[p.patientId] ? '▾' : '▸'}</td>
-                        <td title={tr('nameHint')}>
-                          <strong>{p.fullName || p.displayCode}</strong>
-                          {p.fullName ? <span className="muted"> {p.displayCode}</span> : null}
-                          {p.hasCritical ? <span className="dot red" /> : null}
-                          {(p.panels || []).some((pan: { hasRepeat?: boolean }) => pan.hasRepeat)
-                            ? <span className="tag">{tr('repeat')}</span>
-                            : null}
-                        </td>
-                        <td>{p.panelCount}</td>
-                        <td>{fmtLocal(p.lastAt, tz)}</td>
-                      </tr>
-                      {expanded[p.patientId]
-                        ? (p.panels || []).map((pan: any) => (
-                            <tr key={`${p.patientId}-${pan.panelCode}-${pan.receivedAt}`} className="panel-row" onClick={() => void openPanel(p.patientId, pan.panelCode, pan.receivedAt, pan.hasRepeat)}>
-                              <td />
-                              <td colSpan={1}>
-                                {pan.panelTitle} <span className="muted">{pan.accepted}/{pan.total}</span>
-                                {pan.hasRepeat ? <span className="tag">{tr('repeat')}</span> : null}
-                              </td>
-                              <td>
-                                <span className="dot yellow" /> {tr('statusReceived')}
-                              </td>
-                              <td>
-                                {(pan.devices || []).join(', ')} · {fmtLocal(pan.receivedAt, tz)}
-                                <Button type="button" variant="ghost" className="icon" aria-label={tr('eyeOpen')} title={tr('eyeOpen')} onClick={() => { void openPanel(p.patientId, pan.panelCode, pan.receivedAt, pan.hasRepeat); }}>
-                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2980B9" strokeWidth="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z"/><circle cx="12" cy="12" r="3"/></svg>
-                                </Button>
-                              </td>
-                            </tr>
-                          ))
-                        : null}
-                    </Fragment>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </section>
-        ) : null}
-
+        {updateToast ? <p className="toast ok">{updateToast}</p> : null}
         {screen === 'patients' && (
-          <PatientBoardScreen tr={tr} isLoggedIn={isLoggedIn} paired={!!session?.paired} />
+          <PatientBoardScreen
+            tr={tr}
+            lang={lang}
+            isLoggedIn={isLoggedIn}
+            paired={!!session?.paired}
+            awaitingApproval={!!session?.awaitingApproval}
+            tz={tz}
+            fmtLocal={fmtLocal}
+            todayYmd={todayYmd(tz)}
+            dateYmd={boardDate}
+            searchQ={boardSearch}
+            refreshKey={boardRefreshKey}
+            onCsvProvider={setCsvProvider}
+          />
+        )}
+
+        {screen === 'incoming' && (
+          <IncomingScreen
+            tr={tr}
+            tz={tz}
+            fmtLocal={fmtLocal}
+            search={boardSearch}
+            dateYmd={boardDate}
+            captureListeners={(captureCfg?.listeners || [])
+              .map((l: { device?: string; driver?: string; name?: string }) =>
+                String(l.device || l.driver || l.name || '').trim(),
+              )
+              .filter(Boolean)}
+            onRefresh={() => void refresh()}
+            onCsvProvider={setCsvProvider}
+          />
         )}
 
         {screen === 'unmatched' && (
@@ -849,433 +910,10 @@ function App() {
             onRefresh={refresh}
             setRows={(fn) => setUnmatched(fn)}
             onLinkOrder={(patientRaw, packetId) => void openLinkOrder(patientRaw, packetId)}
+            searchQ={boardSearch}
+            onCsvProvider={setCsvProvider}
           />
         )}
-
-        {screen === 'devices' && (
-          <div className="cards">
-            {['mindray', 'mythic', 'finecare'].map((dev) => {
-              const list = devices.filter((d) => String(d.device).toLowerCase().includes(dev));
-              if (!list.length) return null;
-              const title = dev === 'mindray' ? 'Mindray BS' : dev === 'mythic' ? 'Mythic 18' : 'Finecare FS-114';
-              return (
-                <div key={dev} className="card device">
-                  <h3>{title}</h3>
-                  {list.map((d) => (
-                    <div key={d.name} className="dev-line">
-                      <span className={`dot ${d.status === 'error' ? 'red' : d.status === 'paused' ? 'yellow' : 'green'}`} />
-                      {d.name} · {d.addr} · {d.status === 'connected' || d.lastControlAt ? tr('deviceOnline') : d.status}
-                      {d.lastControlAt ? ` · ${tr('lastStartup')}: ${fmtLocal(d.lastControlAt, tz)}${d.lastControlKind ? ` (${d.lastControlKind})` : ''}` : ''}
-                      {d.clockSuspect ? ` · ${tr('clockSuspect')}` : ''}
-                      <div className="muted">{d.lastError || ''}</div>
-                    </div>
-                  ))}
-                  <div className="row">
-                    <Button type="button" onClick={askPause}>
-                      {summary.paused ? tr('resume') : tr('pause')}
-                    </Button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-
-        {screen === 'settings' && settings && (
-          <section className="card settings">
-            {!hasPin ? <p className="warn">{tr('pinLess')}</p> : <p className="muted">{tr('pinConfigured')}</p>}
-            <div className="row">
-              <Button type="button" onClick={() => setPinForm({ open: 'change', current: '', next: '', repeat: '' })}>{tr('changePin')}</Button>
-              {hasPin ? (
-                <Button type="button" onClick={() => setPinForm({ open: 'remove', current: '', next: '', repeat: '' })}>{tr('removePin')}</Button>
-              ) : null}
-            </div>
-            <LabScreen
-              tr={tr}
-              session={session}
-              pairCode={pairCode}
-              setPairCode={setPairCode}
-              newLabName={newLabName}
-              setNewLabName={setNewLabName}
-              labs={labs}
-              onRefresh={() => {
-                void fetchLabs().then(setLabs).catch(() => setLabs([]));
-                void refresh();
-              }}
-              setMsg={setMsg}
-            />
-            {eraOrders.length ? <p className="muted">{tr('eraOrdersLoaded')}: {eraOrders.length}</p> : null}
-            <h3>{tr('general')}</h3>
-            {captureEffectiveInfo?.path ? (
-              <div className="muted capture-effective">
-                <p>
-                  {tr('captureEffectivePath')}: <code className="mono-inline">{captureEffectiveInfo.path}</code>
-                  {captureEffectiveInfo.exists === false && captureEffectiveInfo.examplePath
-                    ? ` · ${captureEffectiveInfo.examplePath}`
-                    : ''}
-                </p>
-                <p>{tr('captureEffectiveNote')}</p>
-              </div>
-            ) : null}
-            <label>{tr('language')}
-              <select value={settings.language} onChange={(e) => setSettings({ ...settings, language: e.target.value })}>
-                <option value="az">AZ</option><option value="ru">RU</option><option value="en">EN</option>
-              </select>
-            </label>
-            <label>{tr('timezone')}
-              <input value={settings.timezone} onChange={(e) => setSettings({ ...settings, timezone: e.target.value })} />
-            </label>
-            <Checkbox label={tr('autostart')} checked={!!settings.autostart} onCheckedChange={(checked) => setSettings({ ...settings, autostart: checked })} />
-            <Checkbox label={tr('startMin')} checked={!!settings.startMinimized} onCheckedChange={(checked) => setSettings({ ...settings, startMinimized: checked })} />
-            <h3>{tr('listeners')}</h3>
-            <table className="grid">
-              <thead>
-                <tr>
-                  <th>{tr('th_name')}</th>
-                  <th>{tr('th_device')}</th>
-                  <th>{tr('th_addr')}</th>
-                  <th>{tr('th_allow')}</th>
-                  <th>{tr('eraDeviceId')}</th>
-                  <th>{tr('col_status')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {(captureCfg?.listeners ?? []).map((l: any, idx: number) => (
-                  <tr key={l.name || idx}>
-                    <td>{l.name}</td>
-                    <td>{l.device}</td>
-                    <td>
-                      <input
-                        value={l.addr || ''}
-                        readOnly={!service}
-                        disabled={!service}
-                        onChange={(e) => {
-                          if (!service) return;
-                          const listeners = [...(captureCfg.listeners || [])];
-                          listeners[idx] = { ...listeners[idx], addr: e.target.value };
-                          setCaptureCfg({ ...captureCfg, listeners });
-                        }}
-                      />
-                    </td>
-                    <td>
-                      <input
-                        value={(l.allow || []).join(', ')}
-                        readOnly={!service}
-                        disabled={!service}
-                        onChange={(e) => {
-                          if (!service) return;
-                          const listeners = [...(captureCfg.listeners || [])];
-                          listeners[idx] = {
-                            ...listeners[idx],
-                            allow: e.target.value.split(',').map((x: string) => x.trim()).filter(Boolean),
-                          };
-                          setCaptureCfg({ ...captureCfg, listeners });
-                        }}
-                      />
-                    </td>
-                    <td>
-                      <select
-                        value={l.eraDeviceId || ''}
-                        onChange={(e) => {
-                          const id = e.target.value;
-                          void ConnectorService.BindDevice(l.name, id).then(() => refresh());
-                        }}
-                      >
-                        <option value="">—</option>
-                        {eraDevices.map((d) => (
-                          <option key={d.id} value={d.id}>{d.name}</option>
-                        ))}
-                      </select>
-                    </td>
-                    <td className="muted">{!l.localOverride && l.eraDeviceId ? tr('serverManaged') : tr('localManaged')}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <div className="row">
-              <Button
-                type="button"
-                onClick={() =>
-                  void (async () => {
-                    if (service) {
-                      for (const l of captureCfg?.listeners || []) {
-                        if (l?.name) {
-                          try {
-                            await ConnectorService.MarkListenerOverride(l.name);
-                          } catch { /* ignore */ }
-                        }
-                      }
-                    }
-                    await ConnectorService.ApplyListeners();
-                    await refresh();
-                  })()
-                }
-              >
-                {tr('applyRx')}
-              </Button>
-              <Button type="button" onClick={() => void ConnectorService.RestartApp()}>{tr('restartApp')}</Button>
-            </div>
-            <h3>{tr('eraApi')}</h3>
-            <label>{tr('eraApi')}
-              <input
-                placeholder="https://clinic.example.local"
-                value={settings.era?.apiUrl || ''}
-                onChange={(e) => setSettings({ ...settings, era: { ...settings.era, apiUrl: e.target.value } })}
-              />
-            </label>
-            <p className="muted">
-              {session?.loggedIn
-                ? `${session.fullName || ''} · ${session.organizationName || session.orgNo || ''}`
-                : tr('notPaired')}
-            </p>
-            {session?.loggedIn && session?.awaitingApproval ? (
-              <p className="warn">{tr('connectorPending')}{session?.connectorHostname ? ` · ${session.connectorHostname}` : ''}</p>
-            ) : null}
-            {session?.loggedIn && (session?.connectorStatus === 'REJECTED' || session?.connectorStatus === 'REVOKED') ? (
-              <p className="warn">{tr('connectorBlocked')}: {session.connectorStatusReason || session.connectorStatus}</p>
-            ) : null}
-            {session?.loggedIn && session?.paired ? (
-              <p className="ok">{tr('connectorActive')}</p>
-            ) : null}
-            <div className="row">
-              <Button
-                type="button"
-                onClick={() =>
-                  void ConnectorService.RefreshEraConfig().then(async (r) => {
-                    setMsg(r?.ok ? (r.message || tr('save')) : (r?.message || r?.code || ''));
-                    await refresh();
-                  })
-                }
-              >
-                {tr('checkConn')}
-              </Button>
-              <Button
-                type="button"
-                onClick={() =>
-                  void ConnectorService.ImportLocalListenersToServer().then(async (r) => {
-                    setMsg(r?.ok ? tr('importListeners') : (r?.message || r?.code || ''));
-                    await refresh();
-                  })
-                }
-              >
-                {tr('importListeners')}
-              </Button>
-            </div>
-            <h3>{tr('sendMode')}</h3>
-            <Checkbox
-              label={tr('exactMatchOnly')}
-              checked={settings.era?.exactMatchOnly !== false}
-              onCheckedChange={(checked) => setSettings({
-                ...settings,
-                era: { ...settings.era, exactMatchOnly: checked },
-              })}
-            />
-            <table className="grid">
-              <thead>
-                <tr><th>{tr('th_name')}</th><th>{tr('th_server')}</th><th>{tr('th_local')}</th></tr>
-              </thead>
-              <tbody>
-                {(captureCfg?.listeners ?? []).map((l: any) => (
-                  <tr key={l.name}>
-                    <td>{l.name}</td>
-                    <td>{l.serverSendMode || '—'}</td>
-                    <td>
-                      <select
-                        value={l.localSendMode || ''}
-                        onChange={(e) => {
-                          void ConnectorService.SetLocalSendMode(l.name, e.target.value).then(() => refresh());
-                        }}
-                      >
-                        <option value="">{tr('sendModeFromServer')}</option>
-                        <option value="AUTO_SEND">{tr('sendModeAuto')}</option>
-                        <option value="TECH_REVIEW">{tr('sendModeManual')}</option>
-                        <option value="CAPTURE_ONLY">{tr('sendModeCaptureOnly')}</option>
-                      </select>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <h3>{tr('idRule')}</h3>
-            <label>{tr('idDigits')}
-              <input
-                type="number"
-                min={4}
-                max={12}
-                value={settings.idRule?.digits ?? 6}
-                onChange={(e) => setSettings({ ...settings, idRule: { ...settings.idRule, digits: Number(e.target.value) } })}
-              />
-            </label>
-            <Checkbox label="P / P-" checked={settings.idRule?.acceptPrefix !== false} onCheckedChange={(checked) => setSettings({ ...settings, idRule: { ...settings.idRule, acceptPrefix: checked } })} />
-            <div className="row">
-              <input value={idTrial.raw} onChange={(e) => setIdTrial({ ...idTrial, raw: e.target.value, canon: '', display: '', status: '' })} placeholder="p-002683" />
-              <Button type="button" onClick={async () => {
-                const digits = Number(settings.idRule?.digits ?? 6);
-                if (digits < 4 || digits > 12) {
-                  setIdTrialErr(tr('idDigitsRange'));
-                  return;
-                }
-                setIdTrialErr('');
-                const r = await ConnectorService.NormalizeIDTrial(idTrial.raw);
-                setIdTrial({ ...idTrial, ...r });
-                if (!r?.canon && !r?.display) setIdTrialErr(tr('reason_bad_format'));
-              }}>{tr('trialBtn')}</Button>
-            </div>
-            <p className="muted">
-              {tr('idCanon')}: {idTrial.canon || '—'} · {tr('idDisplay')}: {idTrial.display || '—'} · {tr('idStatusLabel')}: {idTrial.status || '—'}
-            </p>
-            {idTrialErr ? <p className="warn">{idTrialErr}</p> : null}
-            <h3>{tr('paths')}</h3>
-            <Button type="button" onClick={() => void ConnectorService.OpenFolder('data')}>{tr('openFolder')} data</Button>
-            <Button type="button" onClick={() => void ConnectorService.OpenFolder('logs')}>{tr('openFolder')} logs</Button>
-            <h3>{tr('about')}</h3>
-            <p>v{version}{updateBanner?.dot ? ' · ●' : ''}</p>
-            <Button
-              type="button"
-              onClick={() => {
-                void (ConnectorService as any).CheckForUpdates?.().then(() => setMsg(tr('updateChecking')));
-              }}
-            >
-              {tr('updateCheck')}
-            </Button>
-            <div className="row">
-              <Button type="button" variant="primary" onClick={() => void saveSettings()}>{tr('save')}</Button>
-              <Button type="button" onClick={() => void refresh()}>{tr('cancel')}</Button>
-            </div>
-            {msg ? <p>{msg}</p> : null}
-          </section>
-        )}
-
-        {screen === 'service' && service && (
-          <section className="card">
-            <h3>{tr('packets')}</h3>
-            <p>{packets.length} packets</p>
-            <Button
-              type="button"
-              onClick={async () => {
-                try {
-                  const dir = await ConnectorService.ExportCapture();
-                  setMsg(`${tr('exportDone')}: ${dir}`);
-                } catch (e: any) {
-                  setMsg(String(e?.message || e));
-                }
-              }}
-            >
-              {tr('export')}
-            </Button>
-            <QueueScreen
-              tr={tr}
-              items={queueItems}
-              setItems={setQueueItems}
-              deletePin={deletePin}
-              setDeletePin={setDeletePin}
-              onRefresh={() => void refresh()}
-              setMsg={setMsg}
-            />
-            <AuditScreen
-              tr={tr}
-              items={auditItems}
-              setItems={setAuditItems}
-              filter={auditFilter}
-              setFilter={setAuditFilter}
-              setMsg={setMsg}
-            />
-            <h3>{tr('diagnostics')}</h3>
-            <pre className="mono log">{logTail}</pre>
-            <h3>{tr('testMap')}</h3>
-            <table className="grid">
-              <thead>
-                <tr>
-                  <th>{tr('testMapDevice')}</th>
-                  <th>{tr('testMapMatch')}</th>
-                  <th>{tr('testMapCode')}</th>
-                  <th>{tr('testMapEra')}</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {testMapRules.map((r, i) => (
-                  <tr key={`${r.device}-${r.code}-${i}`}>
-                    <td>{r.device}</td>
-                    <td>{r.match || '—'}</td>
-                    <td>{r.code || '—'}</td>
-                    <td>{r.era}</td>
-                    <td>
-                      <Button
-                        type="button"
-                        onClick={() =>
-                          void deleteTestMapRule(r.device, r.match || '', r.code || '').then(async (res: any) => {
-                            if (res?.ok) {
-                              const b = await loadTestMapBundle();
-                              setTestMapRules(b.rules);
-                              setTestMapUnmapped(b.unmapped);
-                            }
-                          })
-                        }
-                      >
-                        {tr('testMapRemove')}
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <div className="row">
-              <input value={testMapForm.device} onChange={(e) => setTestMapForm({ ...testMapForm, device: e.target.value })} placeholder={tr('testMapDevice')} />
-              <input value={testMapForm.match} onChange={(e) => setTestMapForm({ ...testMapForm, match: e.target.value })} placeholder={tr('testMapMatch')} />
-              <input value={testMapForm.code} onChange={(e) => setTestMapForm({ ...testMapForm, code: e.target.value })} placeholder={tr('testMapCode')} />
-              <input value={testMapForm.era} onChange={(e) => setTestMapForm({ ...testMapForm, era: e.target.value })} placeholder={tr('testMapEra')} />
-              <Button
-                type="button"
-                onClick={() =>
-                  void ConnectorService.SaveTestMapRule(
-                    testMapForm.device,
-                    testMapForm.match,
-                    testMapForm.code,
-                    testMapForm.era,
-                  ).then(async () => {
-                    const b = await loadTestMapBundle();
-                    setTestMapRules(b.rules);
-                    setTestMapUnmapped(b.unmapped);
-                  })
-                }
-              >
-                {tr('testMapAdd')}
-              </Button>
-            </div>
-            <h4>{tr('testMapUnmapped')}</h4>
-            <ul className="muted">
-              {testMapUnmapped.map((u, i) => (
-                <li key={`${u.device}-${u.rawCode}-${i}`}>{u.device}: {u.rawName || u.rawCode} = {u.value}</li>
-              ))}
-            </ul>
-            <h3>{tr('journal')}</h3>
-            {diagJournal.length === 0 ? (
-              <p className="muted">{tr('journalEmpty')}</p>
-            ) : (
-              <table className="grid">
-                <thead>
-                  <tr>
-                    <th>{tr('journalAt')}</th>
-                    <th>{tr('journalDevice')}</th>
-                    <th>{tr('journalKind')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {diagJournal.map((row, i) => (
-                    <tr key={`${row.at ?? ''}-${row.packetId ?? i}`}>
-                      <td>{row.at ? fmtLocal(row.at, tz) : '—'}</td>
-                      <td>{row.device || '—'}</td>
-                      <td>{row.kind || row.summary || '—'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-            <Button type="button" onClick={() => void ConnectorService.OpenFolder('logs')}>{tr('openFolder')}</Button>
-          </section>
-        )}
-      </main>
 
       {pauseDialog ? (
         <div className="modal-backdrop" onClick={() => resolvePause(false)}>
@@ -1331,13 +969,20 @@ function App() {
                 type="button"
                 variant="primary"
                 onClick={async () => {
-                  const res = pinForm.open === 'remove'
+                  const mode = pinForm.open;
+                  const nextPin = pinForm.next;
+                  const res = mode === 'remove'
                     ? await ConnectorService.RemoveServicePIN(pinForm.current)
                     : await ConnectorService.ChangeServicePIN(pinForm.current, pinForm.next, pinForm.repeat);
                   if (res?.ok) {
+                    const unlockAfterSet = mode === 'change' && !hasPin;
                     setPinForm({ open: false, current: '', next: '', repeat: '' });
                     setMsg(tr('save'));
                     await refresh();
+                    if (unlockAfterSet && nextPin) {
+                      const unlock = await ConnectorService.ServiceUnlock(nextPin);
+                      if (unlock?.ok) setService(true);
+                    }
                   } else {
                     setMsg(pinMsg(res?.code));
                   }
@@ -1545,6 +1190,831 @@ function App() {
         </div>
       ) : null}
 
+      </main>
+        </>
+      )}
+      </div>
+      {!showLogin ? (
+      <StatusBar
+        tr={tr}
+        receiveState={summary.paused ? 'paused' : summary.state === 'stopped' ? 'offline' : 'active'}
+        devices={(devices || []).map((d: any) => ({
+          name: d.name || d.device || '?',
+          ok: d.lastError ? 'error' : (d.lastPacketAt || d.LastPacketAt) ? 'ok' : 'stale',
+          lastAt: d.lastPacketAt || d.LastPacketAt,
+        }))}
+        eraState={(eraLink.state as any) || (eraOffline ? 'offline' : session?.paired ? 'connected' : session?.awaitingApproval ? 'pending' : 'offline')}
+        eraHint={humanizeEraHint(eraLink.lastError) || (eraOffline && eraCachedAt ? eraCachedAt : undefined)}
+        queueN={queuePending}
+        queueError={queueHasError}
+        attentionN={attentionN}
+        techMode={!!service}
+        userName={session?.fullName || undefined}
+        version={version}
+        updateDot={!!updateBanner?.visible}
+        onClickZone={(z) => {
+          if (z === 'attention') setScreen('unmatched');
+          if (z === 'queue') setDialog('queue');
+          if (z === 'era') { setConnectionTab('era'); setDialog('settings.connection'); }
+          if (z === 'devices') setDialog('devices.portStatus');
+          if (z === 'receive') askPause();
+          if (z === 'version') setDialog('help.about');
+        }}
+      />
+      ) : null}
+      {logoutConfirm ? (
+        <DialogFrame
+          tr={tr}
+          title={tr('menu.file.logout' as MsgKey)}
+          open
+          variant="default"
+          onCancel={() => setLogoutConfirm(false)}
+          onOk={() => {
+            setLogoutConfirm(false);
+            void ConnectorService.Logout().then(() => refresh()).catch(() => undefined);
+          }}
+          okLabel={tr('logoutConfirmOk' as MsgKey)}
+        >
+          <p>{tr('logoutConfirm' as MsgKey)}</p>
+        </DialogFrame>
+      ) : null}
+      {quitDialog ? (
+        <DialogFrame
+          tr={tr}
+          title={tr('menu.file.quit' as MsgKey)}
+          open
+          variant="default"
+          onCancel={() => resolveQuit(false)}
+          onOk={() => resolveQuit(true)}
+          okLabel={tr('quitConfirmOk')}
+        >
+          <p>{tr('quitConfirm')}</p>
+          <p className="muted">{tr('quitGraceHint' as MsgKey)}</p>
+        </DialogFrame>
+      ) : null}
+      <DialogFrame
+        tr={tr}
+        variant="settings"
+        title={tr('dlg.program.title' as MsgKey)}
+        open={dialog === 'settings.program'}
+        dirty={settingsDirty}
+        okDisabled={!settingsValid}
+        applyDisabled={!settingsValid}
+        onCancel={() => setDialog(null)}
+        onOk={async () => { await saveSettingsNow(); setDialog(null); }}
+        onApply={() => void saveSettingsNow()}
+      >
+        <div className="dialog-section-tabs" role="tablist">
+          {sectionTabBtn(programTab === 'lang', tr('settings.tab.lang' as MsgKey), () => setProgramTab('lang'))}
+          {sectionTabBtn(programTab === 'tz', tr('settings.tab.tz' as MsgKey), () => setProgramTab('tz'))}
+          {sectionTabBtn(programTab === 'pin', tr('settings.tab.pin' as MsgKey), () => setProgramTab('pin'))}
+          {sectionTabBtn(programTab === 'idRule', tr('settings.tab.idRule' as MsgKey), () => setProgramTab('idRule'))}
+        </div>
+        {programTab === 'lang' ? (
+          <>
+            <p className="muted">{tr('menu.view.language' as MsgKey)}: {tr(`menu.lang.${lang}` as MsgKey)} — Görünüş → Dil</p>
+            <SettingsLabeled label={tr('autostart')}>
+              <Checkbox
+                checked={!!settings?.autostart}
+                onCheckedChange={(checked) => settings && setSettings({ ...settings, autostart: checked })}
+              />
+            </SettingsLabeled>
+            <SettingsLabeled label={tr('startMinimized' as MsgKey)}>
+              <Checkbox
+                checked={!!settings?.startMinimized}
+                onCheckedChange={(checked) => settings && setSettings({ ...settings, startMinimized: checked })}
+              />
+            </SettingsLabeled>
+          </>
+        ) : null}
+        {programTab === 'tz' ? (
+          <label>{tr('timezone' as MsgKey)}
+            <select
+              value={settings?.timezone || tz}
+              onChange={(e) => settings && setSettings({ ...settings, timezone: e.target.value })}
+            >
+              {TZ_PRESET.map((z) => (
+                <option key={z} value={z}>{z}</option>
+              ))}
+              {settings?.timezone && !TZ_PRESET.includes(settings.timezone) ? (
+                <option value={settings.timezone}>{settings.timezone}</option>
+              ) : null}
+            </select>
+          </label>
+        ) : null}
+        {programTab === 'pin' ? (
+          <>
+            {hasPin || pinForm.open === 'remove' ? (
+              <label>{tr('pinCurrent')}
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  value={pinForm.current}
+                  onChange={(e) => setPinForm({ ...pinForm, open: pinForm.open || 'change', current: e.target.value.replace(/\D/g, '').slice(0, 8) })}
+                />
+              </label>
+            ) : (
+              <p className="muted">{tr('pinSet' as MsgKey)}</p>
+            )}
+            <label>{tr('pinNew')}
+              <input
+                type="password"
+                inputMode="numeric"
+                autoComplete="new-password"
+                value={pinForm.next}
+                onChange={(e) => setPinForm({ ...pinForm, open: 'change', next: e.target.value.replace(/\D/g, '').slice(0, 8) })}
+              />
+            </label>
+            <label>{tr('pinRepeat')}
+              <input
+                type="password"
+                inputMode="numeric"
+                autoComplete="new-password"
+                value={pinForm.repeat}
+                onChange={(e) => setPinForm({ ...pinForm, open: 'change', repeat: e.target.value.replace(/\D/g, '').slice(0, 8) })}
+              />
+            </label>
+            <div className="row">
+              <Button
+                type="button"
+                variant="primary"
+                onClick={async () => {
+                  const res = await ConnectorService.ChangeServicePIN(pinForm.current, pinForm.next, pinForm.repeat);
+                  if (res?.ok) {
+                    setPinForm({ open: false, current: '', next: '', repeat: '' });
+                    setMsg(tr('save'));
+                    await refresh();
+                  } else {
+                    setMsg(pinMsg(res?.code));
+                  }
+                }}
+              >
+                {tr('save')}
+              </Button>
+            </div>
+          </>
+        ) : null}
+        {programTab === 'idRule' ? (
+          <>
+            <label>{tr('patientId')}
+              <input
+                type="number"
+                min={4}
+                max={12}
+                value={String(settings?.idRule?.digits ?? 6)}
+                onChange={(e) =>
+                  settings &&
+                  setSettings({
+                    ...settings,
+                    idRule: { ...settings.idRule, digits: Number(e.target.value) || 6 },
+                  })
+                }
+              />
+            </label>
+            {idTrial.raw || idTrial.display ? (
+              <p className="muted">{idTrial.display || idTrial.canon || idTrial.raw}</p>
+            ) : (
+              <p className="muted">P-######</p>
+            )}
+          </>
+        ) : null}
+      </DialogFrame>
+      <DialogFrame
+        tr={tr}
+        variant="settings"
+        title={tr('dlg.connection.title' as MsgKey)}
+        open={dialog === 'settings.connection'}
+        dirty={settingsDirty}
+        okDisabled={!settingsValid}
+        applyDisabled={!settingsValid}
+        onCancel={() => setDialog(null)}
+        onOk={async () => { await saveSettingsNow(); setDialog(null); }}
+        onApply={() => void saveSettingsNow()}
+      >
+        <div className="dialog-section-tabs" role="tablist">
+          {sectionTabBtn(connectionTab === 'era', tr('settings.tab.era' as MsgKey), () => setConnectionTab('era'))}
+          {sectionTabBtn(connectionTab === 'listeners', tr('settings.tab.listeners' as MsgKey), () => setConnectionTab('listeners'))}
+          {sectionTabBtn(connectionTab === 'sendMode', tr('settings.tab.sendMode' as MsgKey), () => setConnectionTab('sendMode'))}
+        </div>
+        {connectionTab === 'era' ? (
+          <>
+            <SettingsLabeled label={tr('eraApi')}>
+              <input
+                type="url"
+                value={settings?.era?.apiUrl || ''}
+                disabled={!service}
+                onChange={(e) => settings && setSettings({ ...settings, era: { ...settings.era, apiUrl: e.target.value } })}
+              />
+            </SettingsLabeled>
+            {String(settings?.era?.apiUrl || '').trim() ? (
+              <p className="muted" role="status">
+                {settings?.era?.apiUrl}
+                {' · '}
+                {eraLinkStateLabel(eraLink.state)}
+                {eraLink.lastOkAt ? ` · ${fmtLocal(eraLink.lastOkAt, tz)}` : ''}
+                {eraLink.lastError ? ` · ${humanizeEraHint(eraLink.lastError)}` : ''}
+              </p>
+            ) : null}
+            {service ? (
+              <SettingsLabeled label={tr('controlPlaneUrl' as MsgKey)}>
+                <input
+                  type="url"
+                  value={settings?.era?.controlPlaneUrl || ''}
+                  onChange={(e) => settings && setSettings({ ...settings, era: { ...settings.era, controlPlaneUrl: e.target.value } })}
+                />
+              </SettingsLabeled>
+            ) : !String(settings?.era?.apiUrl || '').trim() ? (
+              <p className="muted">{tr('urlResolveFail' as MsgKey)}</p>
+            ) : null}
+            <p className="muted">{session?.organizationName || session?.orgNo || '—'}</p>
+          </>
+        ) : null}
+        {connectionTab === 'listeners' ? (
+          (devices || []).length === 0 ? (
+            <p className="muted">—</p>
+          ) : (
+            <ul className="device-dialog-list">
+              {(devices || []).map((d: any) => (
+                <li key={d.name || d.device}>
+                  <span className={'dot ' + (d.status === 'error' || d.lastError ? 'red' : d.status === 'paused' ? 'yellow' : 'green')} />
+                  {humanDeviceLabel(d.device || d.driver || d.name)} · {d.name}
+                  {d.addr ? ' · ' + d.addr : ''}
+                  {' · ' + (d.status || '—')}
+                  {d.lastPacketAt ? ' · ' + fmtLocal(d.lastPacketAt, tz) : ''}
+                  {d.lastError ? ' · ' + d.lastError : ''}
+                </li>
+              ))}
+            </ul>
+          )
+        ) : null}
+        {connectionTab === 'sendMode' ? (
+          (captureCfg?.listeners || []).length === 0 ? (
+            <p className="muted">—</p>
+          ) : (
+            <ul className="device-dialog-list">
+              {(captureCfg?.listeners || []).map((l: any) => {
+                const serverRaw = String(l.serverSendMode || '');
+                const localRaw = String(l.localSendMode || '');
+                const serverMode = serverRaw ? normalizeSendMode(serverRaw) : null;
+                const eff = effectiveSendMode(serverRaw, localRaw);
+                const allowed = allowedLocalModes(serverRaw, !!service);
+                const selectValue: SendModeCode = localRaw ? normalizeSendMode(localRaw) : eff;
+                const selectOpts = allowed.includes(selectValue) ? allowed : ([selectValue, ...allowed] as SendModeCode[]);
+                const labelFor = (m: SendModeCode) =>
+                  m === 'AUTO_SEND'
+                    ? tr('sendModeAuto')
+                    : m === 'CAPTURE_ONLY'
+                      ? tr('sendModeCaptureOnly')
+                      : tr('sendModeConfirm' as MsgKey);
+                const mismatch = sendModesMismatch(serverRaw, localRaw);
+                return (
+                  <li key={l.name}>
+                    <div>{humanDeviceLabel(l.device || l.driver || l.name)} · {l.name}</div>
+                    <div className="muted">
+                      {tr('sendModeServer' as MsgKey)}:{' '}
+                      {serverMode ? labelFor(serverMode) + ' ' + tr('sendModeFromServer') : '—'}
+                      {' · '}
+                      {tr('sendModeEffective' as MsgKey)}: {labelFor(eff)}
+                    </div>
+                    {mismatch ? (
+                      <div style={{ color: 'var(--era-warn)' }}>
+                        {tr('sendModeMismatchWarn' as MsgKey).replace('{server}', labelFor(serverMode!))}
+                      </div>
+                    ) : null}
+                    <select
+                      disabled={!service || selectOpts.length === 0}
+                      value={selectValue}
+                      onChange={(e) => {
+                        void ConnectorService.SetLocalSendMode(l.name, e.target.value).then((res: any) => {
+                          if (res && res.ok === false) setMsg(tr('sendModeServerReject' as MsgKey));
+                          void refresh();
+                        });
+                      }}
+                    >
+                      {selectOpts.map((m) => (
+                        <option key={m} value={m}>{labelFor(m)}</option>
+                      ))}
+                    </select>
+                  </li>
+                );
+              })}
+            </ul>
+          )
+        ) : null}
+      </DialogFrame>
+      <DialogFrame
+        tr={tr}
+        variant="settings"
+        title={tr('dlg.export.title' as MsgKey)}
+        open={dialog === 'settings.export'}
+        dirty={settingsDirty}
+        okDisabled={!settingsValid}
+        applyDisabled={!settingsValid}
+        onCancel={() => setDialog(null)}
+        onOk={async () => { await saveSettingsNow(); setDialog(null); }}
+        onApply={() => void saveSettingsNow()}
+      >
+        <div className="dialog-section-tabs" role="tablist">
+          {sectionTabBtn(exportTab === 'archive', tr('settings.tab.archive' as MsgKey), () => setExportTab('archive'))}
+          {sectionTabBtn(exportTab === 'paths', tr('settings.tab.paths' as MsgKey), () => setExportTab('paths'))}
+        </div>
+        {exportTab === 'archive' ? (
+          <>
+            <p>{tr('archive.openCount' as MsgKey).replace('{n}', String(unmatchedOpenCount))}</p>
+            <p className="muted">
+              {tr('archive.activePolicy' as MsgKey)
+                .replace('{h}', String(archivePolicy?.unmatchedAutoArchiveHours ?? 72))
+                .replace('{d}', String(archivePolicy?.unmatchedLocalRetentionDays ?? 30))
+                .replace(
+                  '{checkout}',
+                  archivePolicy?.highlightHours != null
+                    ? ` · ${tr('archive.checkoutOn' as MsgKey)}`
+                    : tr('archive.checkoutOn' as MsgKey),
+                )}
+            </p>
+            <SettingsLabeled label={tr('archive.hoursAuto' as MsgKey)}>
+              <input
+                type="number"
+                disabled
+                title={tr('archive.policyReadOnly' as MsgKey)}
+                value={String(archivePolicy?.unmatchedAutoArchiveHours ?? 72)}
+                readOnly
+              />
+            </SettingsLabeled>
+            <SettingsLabeled label={tr('archive.daysLocal' as MsgKey)}>
+              <input
+                type="number"
+                disabled
+                title={tr('archive.policyReadOnly' as MsgKey)}
+                value={String(archivePolicy?.unmatchedLocalRetentionDays ?? 30)}
+                readOnly
+              />
+            </SettingsLabeled>
+            <SettingsLabeled label={tr('archive.hoursGrace' as MsgKey)}>
+              <input
+                type="number"
+                disabled
+                title={tr('archive.policyReadOnly' as MsgKey)}
+                value={String(archivePolicy?.highlightHours ?? 24)}
+                readOnly
+              />
+            </SettingsLabeled>
+          </>
+        ) : null}
+        {exportTab === 'paths' ? (
+          <>
+            <SettingsLabeled label={tr('settings.path.exportDir' as MsgKey)}>
+              <span className="path-field-row">
+                <input
+                  type="text"
+                  value={settings?.paths?.exportDir || ''}
+                  onChange={(e) =>
+                    settings &&
+                    setSettings({ ...settings, paths: { ...(settings.paths || {}), exportDir: e.target.value } })
+                  }
+                />
+                <Button
+                  type="button"
+                  variant="secondary"
+                  title={tr('settings.browse' as MsgKey)}
+                  onClick={() =>
+                    void ConnectorService.PickDirectory(tr('settings.path.exportDir' as MsgKey)).then((dir) => {
+                      if (!dir || !settings) return;
+                      setSettings({ ...settings, paths: { ...(settings.paths || {}), exportDir: dir } });
+                    })
+                  }
+                >
+                  {tr('settings.browse' as MsgKey)}
+                </Button>
+              </span>
+            </SettingsLabeled>
+            <SettingsLabeled label={tr('settings.path.logDir' as MsgKey)}>
+              <span className="path-field-row">
+                <input
+                  type="text"
+                  value={settings?.paths?.logDir || ''}
+                  onChange={(e) =>
+                    settings &&
+                    setSettings({ ...settings, paths: { ...(settings.paths || {}), logDir: e.target.value } })
+                  }
+                />
+                <Button
+                  type="button"
+                  variant="secondary"
+                  title={tr('settings.browse' as MsgKey)}
+                  onClick={() =>
+                    void ConnectorService.PickDirectory(tr('settings.path.logDir' as MsgKey)).then((dir) => {
+                      if (!dir || !settings) return;
+                      setSettings({ ...settings, paths: { ...(settings.paths || {}), logDir: dir } });
+                    })
+                  }
+                >
+                  {tr('settings.browse' as MsgKey)}
+                </Button>
+              </span>
+            </SettingsLabeled>
+            <div className="row">
+              <Button type="button" onClick={() => void ConnectorService.OpenFolder('data')}>{tr('menu.file.openData' as MsgKey)}</Button>
+              <Button type="button" onClick={() => void ConnectorService.OpenFolder('logs')}>{tr('menu.file.openLogs' as MsgKey)}</Button>
+              <Button
+                type="button"
+                onClick={() =>
+                  void ConnectorService.ExportCapture()
+                    .then((dir) => setMsg(tr('menu.file.diagnostics' as MsgKey) + ': ' + dir))
+                    .catch((e: any) => setMsg(String(e?.message || e)))
+                }
+              >
+                {tr('menu.file.diagnostics' as MsgKey)}
+              </Button>
+            </div>
+          </>
+        ) : null}
+      </DialogFrame>
+      <DialogFrame
+        tr={tr}
+        variant="info"
+        title={tr('menu.help.shortcuts' as MsgKey)}
+        open={dialog === 'help.shortcuts'}
+        onOk={() => setDialog(null)}
+        okLabel={tr('dlg.close' as MsgKey)}
+      >
+        <ul className="shortcuts-list">
+          <li>F5 — {tr('menu.view.refresh' as MsgKey)}</li>
+          <li>F11 — {tr('menu.view.fullscreen' as MsgKey)}</li>
+          <li>Ctrl+1 / 2 / 3 — {tr('tab.board' as MsgKey)} / {tr('tab.unmatched' as MsgKey)} / {tr('tab.incoming' as MsgKey)}</li>
+          <li>Ctrl+Tab / Ctrl+Shift+Tab — {tr('tab.board' as MsgKey)} / …</li>
+          <li>Ctrl+F — {tr('searchPh')}</li>
+          <li>Esc — {tr('dlg.close' as MsgKey)}</li>
+          <li>Alt+F4 — {tr('menu.file.quit' as MsgKey)}</li>
+        </ul>
+      </DialogFrame>
+      <DialogFrame
+        tr={tr}
+        variant="tool"
+        title={tr('menu.devices.portStatus' as MsgKey)}
+        open={dialog === 'devices.portStatus'}
+        onOk={() => setDialog(null)}
+        okLabel={tr('dlg.close' as MsgKey)}
+      >
+        {(devices || []).length === 0 ? (
+          <p className="muted">—</p>
+        ) : (
+          <table className="grid">
+            <thead>
+              <tr>
+                <th>{tr('col_device')}</th>
+                <th>{tr('col.protocol' as MsgKey)}</th>
+                <th>{tr('col_port' as MsgKey)}</th>
+                <th>{tr('col_status')}</th>
+                <th>{tr('journalAt')}</th>
+                <th>{tr('chip_error')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(devices || []).map((d: any) => (
+                <tr key={d.name || d.device}>
+                  <td>{humanDeviceLabel(d.device || d.driver || d.name)}</td>
+                  <td>{humanProtocolLabel(d.device, d.driver, d.transport)}</td>
+                  <td>{portFromAddr(d.addr)}</td>
+                  <td>{deviceStatusLabel(d)}</td>
+                  <td>{d.lastPacketAt ? fmtLocal(d.lastPacketAt, tz) : '—'}</td>
+                  <td className="muted">{d.lastError || '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </DialogFrame>
+      <DialogFrame
+        tr={tr}
+        variant="tool"
+        title={tr('menu.devices.testConnection' as MsgKey)}
+        open={dialog === 'devices.testConnection'}
+        onOk={() => setDialog(null)}
+        okLabel={tr('dlg.close' as MsgKey)}
+      >
+        {!service ? <p className="muted">{tr('menu.disabled.techMode' as MsgKey)}</p> : null}
+        {(captureCfg?.listeners || []).length === 0 ? (
+          <p className="muted">—</p>
+        ) : (
+          <ul className="device-dialog-list">
+            {(captureCfg?.listeners || []).map((l: any) => {
+              const key = String(l.name || l.addr || '');
+              const res = probeResults[key];
+              return (
+                <li key={key}>
+                  {humanDeviceLabel(l.device || l.driver || l.name)} · {l.name} · {l.addr || '—'}
+                  {res === undefined ? '' : res === '' ? ' · ' + tr('probe.ok' as MsgKey) : ' · ' + tr('probe.fail' as MsgKey) + ': ' + res}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <div className="row">
+          <Button
+            type="button"
+            variant="primary"
+            disabled={!service}
+            onClick={() => {
+              void (async () => {
+                const next: Record<string, string> = {};
+                for (const l of captureCfg?.listeners || []) {
+                  const key = String(l.name || l.addr || '');
+                  try {
+                    const err = await ConnectorService.ProbeListenerPort(l.transport || 'tcp', l.addr || '');
+                    next[key] = typeof err === 'string' ? err : '';
+                  } catch (e: any) {
+                    next[key] = String(e?.message || e);
+                  }
+                }
+                setProbeResults(next);
+              })();
+            }}
+          >
+            {tr('probe.run' as MsgKey)}
+          </Button>
+        </div>
+      </DialogFrame>
+      <DialogFrame
+        tr={tr}
+        variant="tool"
+        title={tr('menu.devices.restart' as MsgKey)}
+        open={dialog === 'devices.restart'}
+        onOk={() => setDialog(null)}
+        okLabel={tr('dlg.close' as MsgKey)}
+      >
+        {!service ? <p className="muted">{tr('menu.disabled.techMode' as MsgKey)}</p> : null}
+        <p className="muted">{restartMsg || '—'}</p>
+        <div className="row">
+          <Button
+            type="button"
+            variant="primary"
+            disabled={!service}
+            onClick={() => {
+              void ConnectorService.ApplyListeners().then((res) => {
+                const restarted = (res?.restarted || []).join(', ');
+                const errs = res?.errors ? Object.entries(res.errors).map(([k, v]) => k + ': ' + v).join('; ') : '';
+                setRestartMsg((restarted ? tr('restart.done' as MsgKey) + ': ' + restarted : tr('restart.done' as MsgKey)) + (errs ? ' · ' + errs : ''));
+                void refresh();
+              });
+            }}
+          >
+            {tr('restart.run' as MsgKey)}
+          </Button>
+        </div>
+      </DialogFrame>
+      <DialogFrame
+        tr={tr}
+        variant="tool"
+        title={tr('menu.devices.releaseMode' as MsgKey)}
+        open={dialog === 'devices.releaseMode'}
+        onOk={() => setDialog(null)}
+        okLabel={tr('dlg.close' as MsgKey)}
+      >
+        {!service ? <p className="muted">{tr('menu.disabled.techMode' as MsgKey)}</p> : null}
+        {(captureCfg?.listeners || []).length === 0 ? (
+          <p className="muted">—</p>
+        ) : (
+          <ul className="device-dialog-list">
+            {(captureCfg?.listeners || []).map((l: any) => {
+              const serverRaw = String(l.serverSendMode || '');
+              const localRaw = String(l.localSendMode || '');
+              const serverMode = serverRaw ? normalizeSendMode(serverRaw) : null;
+              const eff = effectiveSendMode(serverRaw, localRaw);
+              const allowed = allowedLocalModes(serverRaw, !!service);
+              const selectValue: SendModeCode = localRaw
+                ? normalizeSendMode(localRaw)
+                : eff;
+              const selectOpts = allowed.includes(selectValue) ? allowed : ([selectValue, ...allowed] as SendModeCode[]);
+              const labelFor = (m: SendModeCode) =>
+                m === 'AUTO_SEND'
+                  ? tr('sendModeAuto')
+                  : m === 'CAPTURE_ONLY'
+                    ? tr('sendModeCaptureOnly')
+                    : tr('sendModeConfirm' as MsgKey);
+              const mismatch = sendModesMismatch(serverRaw, localRaw);
+              return (
+                <li key={l.name}>
+                  <div>
+                    {humanDeviceLabel(l.device || l.driver || l.name)} · {l.name}
+                  </div>
+                  <div className="muted">
+                    {tr('sendModeServer' as MsgKey)}:{' '}
+                    {serverMode ? labelFor(serverMode) + ' ' + tr('sendModeFromServer') : '—'}
+                    {' · '}
+                    {tr('sendModeEffective' as MsgKey)}: {labelFor(eff)}
+                  </div>
+                  {mismatch ? (
+                    <div style={{ color: 'var(--era-warn)' }}>
+                      {tr('sendModeMismatchWarn' as MsgKey).replace('{server}', labelFor(serverMode!))}
+                    </div>
+                  ) : null}
+                  <select
+                    disabled={!service || selectOpts.length === 0}
+                    value={selectValue}
+                    onChange={(e) => {
+                      void ConnectorService.SetLocalSendMode(l.name, e.target.value).then((res: any) => {
+                        if (res && res.ok === false) {
+                          setMsg(tr('sendModeServerReject' as MsgKey));
+                        }
+                        void refresh();
+                      });
+                    }}
+                  >
+                    {selectOpts.map((m) => (
+                      <option key={m} value={m}>
+                        {labelFor(m)}
+                      </option>
+                    ))}
+                  </select>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </DialogFrame>
+      <DialogFrame
+        tr={tr}
+        variant="tool"
+        title={tr('menu.devices.testmap' as MsgKey)}
+        open={dialog === 'devices.testmap'}
+        onOk={() => setDialog(null)}
+        okLabel={tr('dlg.close' as MsgKey)}
+      >
+        {!service ? <p className="muted">{tr('menu.disabled.techMode' as MsgKey)}</p> : null}
+        <h4>{tr('testMapUnmapped')}</h4>
+        {(testMapUnmapped || []).length === 0 ? (
+          <p className="muted">—</p>
+        ) : (
+          <ul>
+            {(testMapUnmapped || []).slice(0, 40).map((u: any, i: number) => (
+              <li key={(u.device || '') + '-' + (u.deviceCode || u.code || i)}>
+                {(u.device || '?') + ' · ' + (u.deviceCode || u.code || '?') + ' '}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  disabled={!service}
+                  onClick={() => setCodeMapModal({ device: String(u.device || ''), deviceCode: String(u.deviceCode || u.code || '') })}
+                >
+                  {tr('assignCode')}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <h4>{tr('testMapAdd')}</h4>
+        <ul>
+          {(testMapRules || []).slice(0, 60).map((r: any, i: number) => (
+            <li key={(r.device || '') + '-' + (r.deviceCode || r.match || i)}>
+              {(r.device || '?') + ' · ' + (r.deviceCode || r.match || '?') + ' → ' + (r.analyteCode || r.era || r.code || '—') + ' '}
+              {service ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => {
+                    void deleteTestMapRule(String(r.device || ''), String(r.deviceCode || r.match || ''), String(r.analyteCode || r.era || r.code || '')).then(async () => {
+                      const b = await loadTestMapBundle();
+                      setTestMapRules(b.rules);
+                      setTestMapUnmapped(b.unmapped);
+                    });
+                  }}
+                >
+                  {tr('testMapRemove')}
+                </Button>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      </DialogFrame>
+      <DialogFrame tr={tr} variant="tool" title={tr('dlg.queue.title' as MsgKey)} open={dialog === 'queue'} onOk={() => setDialog(null)} okLabel={tr('dlg.close' as MsgKey)}>
+        <QueueScreen
+          tr={tr}
+          items={queueItems}
+          setItems={setQueueItems}
+          deletePin={deletePin}
+          setDeletePin={setDeletePin}
+          onRefresh={() => void refresh()}
+          setMsg={setMsg}
+        />
+      </DialogFrame>
+      <DialogFrame tr={tr} variant="tool" title={tr('dlg.audit.title' as MsgKey)} open={dialog === 'audit'} onOk={() => setDialog(null)} okLabel={tr('dlg.close' as MsgKey)}>
+        <div lang={lang}>
+          <AuditScreen
+            tr={tr}
+            tz={tz}
+            fmtLocal={fmtLocal}
+            items={auditItems}
+            setItems={setAuditItems}
+            filter={auditFilter}
+            setFilter={setAuditFilter}
+            setMsg={setMsg}
+          />
+        </div>
+      </DialogFrame>
+      <DialogFrame tr={tr} variant="tool" title={tr('dlg.eventLog.title' as MsgKey)} open={dialog === 'eventLog'} onOk={() => setDialog(null)} okLabel={tr('dlg.close' as MsgKey)}>
+        {diagCurrentStatus.length > 0 ? (
+          <div className="flat-panel" style={{ marginBottom: 12 }}>
+            <p style={{ margin: '0 0 6px', fontWeight: 600 }}>{tr('journal.currentStatus' as MsgKey)}</p>
+            <ul style={{ margin: 0, paddingLeft: 18 }}>
+              {diagCurrentStatus.map((row, i) => (
+                <li key={`cur-${row.device ?? ''}-${row.kind ?? ''}-${i}`}>
+                  <strong>{row.device === 'ERA' ? tr('connection.eraLine' as MsgKey) : humanDeviceLabel(row.device) || row.device || '—'}</strong>
+                  {' · '}
+                  {journalKindLabel(String(row.kind || ''))}
+                  {row.summary ? ` — ${row.kind === 'era_unavailable' ? humanizeEraHint(row.summary) || row.summary : row.summary}` : ''}
+                  {row.at ? ` · ${fmtLocal(row.at, tz)}` : ''}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        {diagJournal.length === 0 ? (
+          <p className="muted">{tr('journalEmpty')}</p>
+        ) : (
+          <table className="grid">
+            <thead>
+              <tr>
+                <th>{tr('journalAt')}</th>
+                <th>{tr('journalDevice')}</th>
+                <th>{tr('journalKind')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {diagJournal.map((row, i) => {
+                const count = Number(row.count ?? 1) || 1;
+                const at = String(row.at || '');
+                const atEnd = String(row.atEnd || '');
+                let timeCell = at ? fmtLocal(at, tz) : '—';
+                if (count > 1 && atEnd && atEnd !== at) {
+                  timeCell = `${fmtLocal(at, tz)} – ${fmtLocal(atEnd, tz)} ×${count}`;
+                } else if (count > 1) {
+                  timeCell = `${at ? fmtLocal(at, tz) : '—'} ×${count}`;
+                }
+                const deviceRaw = String(row.device || '');
+                const deviceLabel =
+                  deviceRaw === 'ERA' || deviceRaw === 'session'
+                    ? deviceRaw === 'ERA'
+                      ? tr('connection.eraLine' as MsgKey)
+                      : tr('journal.device.session' as MsgKey)
+                    : humanDeviceLabel(deviceRaw) || deviceRaw || '—';
+                const kind = String(row.kind || '');
+                const summary = String(row.summary || '');
+                return (
+                  <tr key={`${at}-${deviceRaw}-${kind}-${i}`}>
+                    <td>{timeCell}</td>
+                    <td>{deviceLabel}</td>
+                    <td>
+                      {journalKindLabel(kind)}
+                      {summary ? ` — ${summary}` : ''}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
+      </DialogFrame>
+      <DialogFrame tr={tr} variant="tool" title={tr('dlg.packets.title' as MsgKey)} open={dialog === 'packets'} onOk={() => setDialog(null)} okLabel={tr('dlg.close' as MsgKey)}>
+        <p>{tr('rawPacketsCount').replace('{count}', String(packets.length))}</p>
+        <div className="row">
+          <Button type="button" onClick={() => void ConnectorService.ListPackets().then((p) => setPackets(p ?? []))}>{tr('refresh')}</Button>
+          <Button
+            type="button"
+            onClick={async () => {
+              try {
+                const dir = await ConnectorService.ExportCapture();
+                setMsg(`${tr('exportDone')}: ${dir}`);
+              } catch (e: any) {
+                setMsg(String(e?.message || e));
+              }
+            }}
+          >
+            {tr('menu.file.diagnostics' as MsgKey)}
+          </Button>
+        </div>
+        <pre className="mono" style={{ maxHeight: 280 }}>
+          {(packets || []).slice(0, 40).map((p: any) => `${p.receivedAt || ''} ${p.device || p.listener || ''} ${p.id || ''}`).join('\n') || '—'}
+        </pre>
+      </DialogFrame>
+      <DialogFrame tr={tr} variant="info" title={tr('dlg.about.title' as MsgKey)} open={dialog === 'help.about'} onOk={() => setDialog(null)} okLabel={tr('dlg.close' as MsgKey)}>
+        <dl className="about-dl">
+          <dt>{tr('appTitle')}</dt>
+          <dd>v{version}</dd>
+          <dt>{tr('about.org' as MsgKey)}</dt>
+          <dd>{session?.organizationName || session?.orgNo || '—'}</dd>
+          <dt>{tr('about.connectorId' as MsgKey)}</dt>
+          <dd>{session?.connectorId || '—'}</dd>
+          <dt>{tr('about.apiUrl' as MsgKey)}</dt>
+          <dd>{settings?.era?.apiUrl || session?.apiUrl || settings?.era?.cachedApiUrl || '—'}</dd>
+          <dt>{tr('about.dataRoot' as MsgKey)}</dt>
+          <dd className="mono-inline">{dataRootPath || '—'}</dd>
+        </dl>
+        <div className="row">
+          <Button type="button" onClick={() => void ConnectorService.OpenFolder('data')}>{tr('menu.file.openData' as MsgKey)}</Button>
+          <Button type="button" onClick={() => void ConnectorService.OpenFolder('logs')}>{tr('menu.file.openLogs' as MsgKey)}</Button>
+        </div>
+      </DialogFrame>
       <style>{`
         .pause-banner{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#FEF3C7;border:1px solid #F59E0B;color:#92400E;padding:8px 12px;border-radius:8px;margin-bottom:12px;}
         .queue-attention{margin-top:0;}
@@ -1588,10 +2058,12 @@ function App() {
         .filters input,.filters select,label input{height:36px;border:1px solid var(--era-border);border-radius:8px;padding:0 8px;}
         button{height:32px;border-radius:8px;border:1px solid var(--era-border);background:#fff;padding:0 12px;cursor:pointer;}
         button.primary{background:var(--era-primary);color:#fff;border-color:var(--era-primary);}
-        .grid{width:100%;border-collapse:collapse;}
-        .grid th{position:sticky;top:0;background:var(--era-thead-bg);color:var(--era-thead-text);font-size:12px;text-align:left;padding:8px;border-bottom:1px solid var(--era-border);}
-        .grid td{padding:8px;border-bottom:1px solid var(--era-border);background:#fff;}
-        .grid tr.patient:hover td,.grid tr.panel-row:hover td{background:var(--era-row-hover);}
+        .grid,.data-table{width:100%;border-collapse:collapse;}
+        .grid th,.data-table th{position:sticky;top:0;z-index:1;background:var(--era-thead-bg);color:var(--era-thead-text);font-size:12px;text-align:left;padding:8px;border-bottom:1px solid var(--era-border);}
+        .grid td,.data-table td{padding:8px;border-bottom:1px solid var(--era-border);background:#fff;}
+        .grid tr.patient:hover td,.grid tr.panel-row:hover td,.data-table tr.patient:hover td{background:var(--era-row-hover);}
+        .data-table tr.row-selectable{cursor:pointer;}
+        .data-table tr.row-active td{background:var(--era-row-hover,#eef2ff);box-shadow:inset 3px 0 0 var(--era-primary,#2563eb);}
         .panel-row td{background:var(--era-closed-row);}
         .panel-row:hover td{background:var(--era-closed-hover)!important;}
         .muted{color:var(--era-muted);font-size:12px;}
@@ -1600,7 +2072,7 @@ function App() {
         .tag{display:inline-block;margin-left:6px;background:#fee2e2;border-radius:6px;padding:0 6px;font-size:11px;}
         .pager{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--era-bg);padding-top:8px;margin-top:8px;}
         .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;}
-        .mono{font-family:ui-monospace,monospace;font-size:11px;max-height:240px;overflow:auto;background:#f8fafc;padding:8px;border-radius:8px;}
+                .mono{font-family:ui-monospace,monospace;font-size:11px;max-height:240px;overflow:auto;background:#f8fafc;padding:8px;border-radius:8px;}
         .log{max-height:320px;}
         .warn{background:#fff7ed;border:1px solid #fed7aa;padding:8px;border-radius:8px;}
         .modal-backdrop{position:fixed;inset:0;background:rgb(0 0 0 / .35);display:flex;align-items:center;justify-content:center;z-index:50;}

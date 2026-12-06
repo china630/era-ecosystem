@@ -1,4 +1,5 @@
 import { ConnectorService } from '../bindings/era/lab-connector/internal/app';
+import { parseBinding } from './lib/parseBinding';
 
 export async function fetchLabOrders(filter: {
   page?: number;
@@ -22,7 +23,7 @@ export async function fetchLabOrders(filter: {
     criticalOnly: !!filter.criticalOnly,
     status: filter.status === 'all' ? '' : (filter.status || ''),
   }));
-  const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+  const parsed = parseBinding<any>(raw);
   const data = Array.isArray(parsed?.data) ? parsed.data : [];
   const errText = parsed?.error ? String(parsed.error) : undefined;
   const offline = !!parsed?.offline;
@@ -52,8 +53,8 @@ export async function fetchLabOrders(filter: {
 
 export async function fetchLabs(): Promise<any[]> {
   const raw = await ConnectorService.ListLabs();
-  const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
-  return parsed?.connectors || parsed?.data || [];
+  const parsed = parseBinding<any>(raw);
+  return (parsed?.connectors || parsed?.data || []) as unknown[];
 }
 
 /** Until bindings are regenerated, rules list may be empty; unmapped always from Go. */
@@ -61,7 +62,7 @@ export async function loadTestMapBundle(): Promise<{ rules: any[]; unmapped: any
   const svc = ConnectorService as any;
   if (typeof svc.ListTestMapRulesJSON === 'function') {
     const raw = await svc.ListTestMapRulesJSON();
-    const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    const parsed = parseBinding<{ rules?: unknown[]; unmapped?: unknown[] }>(raw);
     return { rules: parsed?.rules || [], unmapped: parsed?.unmapped || [] };
   }
   const unmapped = (await ConnectorService.ListUnmappedTests()) || [];

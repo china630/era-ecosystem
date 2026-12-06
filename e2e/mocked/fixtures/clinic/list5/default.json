@@ -1,0 +1,10 @@
+{
+  "data": [
+    { "id": "1", "name": "Patient A", "status": "waiting" },
+    { "id": "2", "name": "Patient B", "status": "waiting" },
+    { "id": "3", "name": "Patient C", "status": "in_progress" },
+    { "id": "4", "name": "Patient D", "status": "done" },
+    { "id": "5", "name": "Patient E", "status": "waiting" }
+  ],
+  "total": 5
+}

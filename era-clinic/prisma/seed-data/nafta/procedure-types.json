@@ -175,7 +175,8 @@
   "code": "SVC-OZONTERAPIYA",
   "name": "Ozonterapiya",
   "price": 17,
-  "durationMin": 20
+  "durationMin": 20,
+  "openAttendance": true
  },
  {
   "code": "SVC-PARAFINOTERAPIYA-ASAGI-ETRAF",

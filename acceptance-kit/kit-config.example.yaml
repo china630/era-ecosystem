@@ -6,7 +6,7 @@ docs_roots:
   - docs
   - reports
 
-# Products: used to generate required SSOT paths and task-acceptance table rows
+# Products: used to generate required SSOT paths and 71-acceptance-docs table rows
 products:
   - id: product-a
     name: Product A

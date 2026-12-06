@@ -62,6 +62,7 @@ import {
   isReplaceableQuotaLine,
   parseTransferQuota,
   transferQuotaCode,
+  transferReturnCancelNeed,
 } from "@/domain/sanatorium/package-assign-quota";
 
 export {
@@ -70,6 +71,7 @@ export {
   bathTransferSku,
   isBathQuotaLine,
   isBathTransferQuota,
+  transferReturnCancelNeed,
 } from "@/domain/sanatorium/package-assign-quota";
 
 export class PackageAssignError extends Error {
@@ -1502,8 +1504,9 @@ async function abandonCreatedPackageOrders(ids: string[]) {
 
 /**
  * Package rows unseated for a refill that never received a new cabin.
- * Leaving them PROPOSED keeps the old clock on the plan and does not block
- * a second seat of the same code that day.
+ * Leaving them PROPOSED keeps the old clock on the plan — and PROPOSED *does*
+ * hold guest-day occupancy (same_day), so they must be released or parked off
+ * the working day before a second seat of the same code.
  */
 /** Package rows that never received a day. They go back to the remaining quota. */
 export async function releaseUnseatedPackageOrders(episodeId: string): Promise<number> {
@@ -2114,6 +2117,16 @@ export async function assignPackageProcedures(
     episodeId,
     opts?.confirmedByUserId,
   );
+  const { seatDaySeriesOrders, daySeriesProcedureCodes } = await import(
+    "@/domain/planning/bath-calendar.service"
+  );
+  const daySeriesCodes = await daySeriesProcedureCodes();
+  /**
+   * Day-series stubs must not stamp on Saxla «today». Create piles N PROPOSED
+   * on workStart, then pins only K of them — leftovers on today same_day-bite
+   * the pin we seat on today. Park creates on checkout (non-working for plan).
+   */
+  const seriesCreateAnchor = instance.endsOn ?? workStart;
   try {
   await dropUnseatedInPackageOrders(
     (
@@ -2145,8 +2158,9 @@ export async function assignPackageProcedures(
         : await resolveMasseurId(pt.id, line.preferredPractitionerId);
     const batchId = newBatchId();
     const duration = pt.durationMin ?? 30;
+    const createAnchor = daySeriesCodes.has(line.procedureCode) ? seriesCreateAnchor : workStart;
     for (let i = 0; i < line.qty; i++) {
-      const scheduledAt = new Date(workStart.getTime() + seq * 60_000);
+      const scheduledAt = new Date(createAnchor.getTime() + seq * 60_000);
       const order = await prisma.procedureOrder.create({
         data: {
           organizationId: orgId,
@@ -2195,10 +2209,6 @@ export async function assignPackageProcedures(
     }
   }
 
-  const { seatDaySeriesOrders, daySeriesProcedureCodes } = await import(
-    "@/domain/planning/bath-calendar.service"
-  );
-  const daySeriesCodes = await daySeriesProcedureCodes();
   const bathCodes = daySeriesCodes;
   const episodeCaps = await loadEpisodeDailyCaps(episodeId);
   // Adding sessions does not lift the seated quota tail. A new start hour,
@@ -2217,7 +2227,15 @@ export async function assignPackageProcedures(
   const holdStayMiss = (orderId: string, reason: string, hitAttemptCap?: boolean) => {
     // Budget/cap stop can surface as no_slot with empty blocks — not a stay-horizon miss.
     if (hitAttemptCap) return;
-    if (reason === "no_slot" || reason === "no_day") keepDespiteMiss.add(orderId);
+    // Keep PROPOSED for checkout-morning ask (same_day/day_full = tail exhausted).
+    if (
+      reason === "no_slot" ||
+      reason === "no_day" ||
+      reason === "same_day" ||
+      reason === "day_full"
+    ) {
+      keepDespiteMiss.add(orderId);
+    }
   };
   const misses: Array<{
     ymd: string;
@@ -2444,11 +2462,18 @@ export async function assignPackageProcedures(
   const leftover = createdIds.filter((id) => !kept.has(id) && !keepDespiteMiss.has(id));
   if (leftover.length > 0) await abandonCreatedPackageOrders(leftover);
   const placed = kept.size;
+  // Soft success when every miss is a checkout-morning hold (incl. same_day/day_full).
+  // OPEN drops are never soft-held — keep throwing PLACE_FAILED for those.
   const stayFull =
     misses.length > 0 &&
     misses.every(
       (row) =>
-        !row.hitAttemptCap && (row.reason === "no_slot" || row.reason === "no_day"),
+        !row.hitAttemptCap &&
+        row.schedulingMode !== "OPEN" &&
+        (row.reason === "no_slot" ||
+          row.reason === "no_day" ||
+          row.reason === "same_day" ||
+          row.reason === "day_full"),
     );
   if (placed < 1 && !stayFull && (misses.length > 0 || leftover.length > 0)) {
     const onlyMissingCabin = genericTried && genericCabinOnly && misses.every((row) => row.reason === "no_cabin");
@@ -2948,6 +2973,120 @@ export async function transferBathQuota(
   await syncQuotaUsed(instance.id, episodeId, input.fromCode);
   await syncQuotaUsed(instance.id, episodeId, quotaCode);
   return { transferred: qty, quotaCode, contraindicationId: contra.id };
+}
+
+/**
+ * Return unused transfer quota to the predecessor block (reassign baths / other SKUs).
+ * Only returns remaining (unburned) units — seated CHECKED_IN/COMPLETED stay on the XFER line.
+ */
+export async function returnTransferQuota(
+  episodeId: string,
+  input: { quotaCode: string; qty?: number },
+): Promise<{ returned: number; fromCode: string; quotaCode: string }> {
+  if (!isBathTransferQuota(input.quotaCode)) {
+    throw new PackageAssignError(
+      "Only transfer quota can be returned",
+      "NOT_TRANSFER",
+      400,
+    );
+  }
+  const parsed = parseTransferQuota(input.quotaCode);
+  const fromCode = parsed?.fromCode?.trim() ?? "";
+  if (!fromCode) {
+    throw new PackageAssignError(
+      "Legacy transfer without predecessor cannot be returned",
+      "NO_PREDECESSOR",
+      400,
+    );
+  }
+
+  const episode = await loadEpisodeForAssign(episodeId);
+  const instance = episode.programInstance!;
+  const xferLine = instance.procedureLines.find((l) => l.procedureCode === input.quotaCode);
+  if (!xferLine) {
+    throw new PackageAssignError(`No transfer line ${input.quotaCode}`, "NOT_IN_PACKAGE", 400);
+  }
+  const parentLine = instance.procedureLines.find((l) => l.procedureCode === fromCode);
+  if (!parentLine) {
+    throw new PackageAssignError(`No parent line ${fromCode}`, "NOT_IN_PACKAGE", 400);
+  }
+
+  const live = await prisma.procedureOrder.findMany({
+    where: {
+      clinicalEpisodeId: episodeId,
+      inPackage: true,
+      packageQuotaCode: input.quotaCode,
+      status: { in: ["PROPOSED", "SCHEDULED", "CHECKED_IN", "COMPLETED", "NO_SHOW"] },
+    },
+    select: { id: true, status: true },
+  });
+  const locked = live.filter(
+    (o) => o.status === "CHECKED_IN" || o.status === "COMPLETED" || o.status === "NO_SHOW",
+  ).length;
+  // SCHEDULED/PROPOSED are returnable (cancel on return); only locked seats block.
+  const remaining = Math.max(0, xferLine.quotaTotal - locked);
+  const qty = Math.min(input.qty ?? remaining, remaining);
+  if (qty < 1) {
+    throw new PackageAssignError("No unused transfer sessions to return", "INSUFFICIENT_UNUSED", 400);
+  }
+  const nextTotal = xferLine.quotaTotal - qty;
+  if (nextTotal < locked) {
+    throw new PackageAssignError(
+      "Cannot return below checked-in / completed transfer seats",
+      "INSUFFICIENT_UNUSED",
+      400,
+    );
+  }
+
+  const openOrders = live.filter((o) => o.status === "PROPOSED" || o.status === "SCHEDULED");
+  const cancelNeed = transferReturnCancelNeed(live.length, nextTotal);
+  const cancel = openOrders.slice(0, cancelNeed);
+
+  await prisma.$transaction(async (tx) => {
+    if (cancel.length > 0) {
+      await tx.procedureOrder.updateMany({
+        where: { id: { in: cancel.map((o) => o.id) } },
+        data: {
+          status: "CANCELLED",
+          cancelledAt: new Date(),
+          cancelReason: "bath_quota_transfer_return",
+        },
+      });
+    }
+    const nextXferTotal = xferLine.quotaTotal - qty;
+    if (nextXferTotal <= 0) {
+      await tx.programProcedureBalance.delete({ where: { id: xferLine.id } });
+    } else {
+      await tx.programProcedureBalance.update({
+        where: { id: xferLine.id },
+        data: { quotaTotal: nextXferTotal },
+      });
+    }
+    await tx.programProcedureBalance.update({
+      where: { id: parentLine.id },
+      data: { quotaTotal: parentLine.quotaTotal + qty },
+    });
+    await tx.programQuotaTransfer.create({
+      data: {
+        organizationId: instance.organizationId,
+        instanceId: instance.id,
+        episodeId,
+        fromCode: input.quotaCode,
+        toQuotaCode: fromCode,
+        qty,
+        reason: "return_unused_transfer",
+      },
+    });
+  });
+
+  if (cancel.length > 0) {
+    await releaseProcedureOccupancy(cancel.map((o) => o.id));
+  }
+  await syncQuotaUsed(instance.id, episodeId, fromCode);
+  if (xferLine.quotaTotal - qty > 0) {
+    await syncQuotaUsed(instance.id, episodeId, input.quotaCode);
+  }
+  return { returned: qty, fromCode, quotaCode: input.quotaCode };
 }
 
 const ADJUSTABLE = ["PROPOSED", "SCHEDULED"] as const;

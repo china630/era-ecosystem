@@ -51,6 +51,10 @@ jobs:
         run: npm run check:acceptance
       - name: Acceptance consistency unit tests
         run: npm run test:acceptance
+      - name: Cursor rules lint
+        run: npm run lint:cursor-rules
+      - name: Cursor rules unit tests
+        run: node --test scripts/__tests__/lint-cursor-rules.spec.mjs
 
   orchestrator:
     runs-on: ubuntu-latest

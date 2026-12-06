@@ -39,7 +39,11 @@ async function findLatestByInstall(organizationId: string, installId: string) {
 export async function registerLisConnector(
   input: RegisterLisConnectorInput,
 ): Promise<RegisterLisConnectorResult> {
-  const { organizationId, userId, installId } = input;
+  const { organizationId, installId } = input;
+  const userId = input.userId?.trim();
+  if (!userId) {
+    throw new LisConnectorServiceError("unauthorized", 401, "Missing staff user id");
+  }
   const existing = await findLatestByInstall(organizationId, installId);
 
   if (existing && (existing.status === "PENDING" || existing.status === "ACTIVE")) {

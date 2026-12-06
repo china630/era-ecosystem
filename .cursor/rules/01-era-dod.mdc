@@ -1,0 +1,45 @@
+---
+description: Definition of Done, gates and the final report format for every code change.
+alwaysApply: true
+---
+
+# Definition of Done
+
+A change is done only when **all** items apply-or-are-marked-N/A in the report.
+
+## 1. Build the evidence, in this order
+1. **Scope**: list files changed and the packages they belong to.
+2. **Static gates for the touched stack** (scoped, max 2 workers):
+   - TS/Next/Nest: `npx tsc --noEmit` in the package; package-local lint if present; `npx jest --ci --maxWorkers=2` on touched tests.
+   - Prisma touched: `npx prisma validate`, `npx prisma generate`; migration is create-only; no drift.
+   - Go (lab connector): `gofmt -l .` is empty, `go vet ./...`, `go test ./internal/... -p 2`.
+   - Repo guards when relevant: `npm run lint:baku-clock`, `npm run check:acceptance`, `npm run check:satellite-raw-sql`, `npm run lint:cursor-rules`.
+3. **Tests added or changed**: every bug fix has a test that fails without the fix. Device/bank/channel parsing bugs get a fixture from `testdata/` (see rule 60).
+4. **UI self-verification (mandatory if any `.tsx`, `.css` or i18n file changed)**:
+   - run the mocked-API Playwright suite for that app (`npm run qa:ui` with `--project`), or say `NOT RUN` with reason;
+   - it must pass the guards: no raw i18n keys, no console errors, no unmocked API calls, sticky regions stay in view (status bar bottom == viewport bottom), no horizontal overflow, Esc closes dialogs;
+   - attach the screenshot paths for the screens touched, in az and ru;
+   - every new menu item/button either does something or is disabled with a tooltip. No empty dialogs.
+5. **Docs**: update docs per rule 71 in the same change, or write `Docs: none needed` with the reason.
+
+## 2. Final report (exact format, Russian prose is fine, headings in English)
+
+    ## Summary
+    <3-5 lines: what is true now that was not>
+    ## Files
+    <path - one-line reason>
+    ## Gates
+    | Gate | Command | Result (PASS / FAIL / NOT RUN + reason) |
+    ## UI evidence
+    <screens checked, locales, guard results, screenshot paths>
+    ## Not verified / risks
+    <honest list; empty only if truly empty>
+    ## Docs updated
+    <paths or "none needed: reason">
+    ## Commits
+    none (unless the user asked)
+
+## 3. Stop conditions
+- A gate fails: fix and re-run it. Do not report done with a red gate.
+- A gate cannot run on this PC (needs Docker, too heavy): mark `NOT RUN`, name who/what must run it (CI workflow or the user).
+- Anything you did not look at yourself goes under "Not verified".

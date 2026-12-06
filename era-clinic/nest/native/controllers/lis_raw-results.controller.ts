@@ -9,8 +9,10 @@ import {
   closeRawResult,
   listRawResults,
   reassignRawResult,
+  restoreRawResult,
   storeRawResults,
 } from "@/domain/lab/lab-raw-results.service";
+import { prisma } from "@/lib/prisma";
 import { resolveConflict } from "@/domain/lab/lab-distributor.service";
 import { lisRawResultsRequestSchema } from "@era/contracts";
 import { mapRawResultsRequestToLines } from "@/domain/lab/lab-raw-results-mapper";
@@ -29,6 +31,9 @@ const patchSchema = z.discriminatedUnion("action", [
     action: z.literal("close"),
     reason: z.string().min(1),
     comment: z.string().optional(),
+  }),
+  z.object({
+    action: z.literal("restore"),
   }),
 ]);
 
@@ -69,7 +74,25 @@ export class LisRawResultsController {
         state,
         limit: Number(url.searchParams.get("limit") ?? "100"),
       });
-      return { items };
+      const conflictIds = [
+        ...new Set(items.map((row) => row.conflictLabResultId).filter((id): id is string => Boolean(id))),
+      ];
+      const conflictRows =
+        conflictIds.length > 0
+          ? await prisma.labResult.findMany({
+              where: { id: { in: conflictIds } },
+              select: { id: true, code: true, value: true, unit: true },
+            })
+          : [];
+      const conflictById = new Map(conflictRows.map((row) => [row.id, row]));
+      return {
+        items: items.map((row) => ({
+          ...row,
+          conflictExisting: row.conflictLabResultId
+            ? conflictById.get(row.conflictLabResultId) ?? null
+            : null,
+        })),
+      };
     });
   }
 
@@ -97,6 +120,10 @@ export class LisRawResultsController {
       }
       if (parsed.data.action === "resolveConflict") {
         await resolveConflict(id, session.organizationId, parsed.data.choice, session.userId ?? null);
+        return { ok: true };
+      }
+      if (parsed.data.action === "restore") {
+        await restoreRawResult(id, session.organizationId, session.userId ?? null);
         return { ok: true };
       }
       await closeRawResult(

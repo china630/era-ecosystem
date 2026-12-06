@@ -1,0 +1,15 @@
+---
+description: React UI laws - layout, pick-lists, dialogs, tabs
+globs: ["**/*.tsx", "**/*.css"]
+---
+
+# UI / React
+
+- App shell: header/menu fixed at the top, **status bar fixed at the bottom of the viewport**, only the content area scrolls. The page body never scrolls.
+- Pick-lists use Select/Multi/Chips/Autocomplete via `CatalogFieldKind` / `CatalogField`. No free text (`shortText`/`code`) for catalog values. No `<datalist>` for inventory codes.
+- Fields match their type: time zone = select, numbers/ports = numeric input, on/off = checkbox, durations = number + unit select.
+- Settings: group into a few windows (Application, Connectivity, Export/Import). Not one window per option.
+- Every menu item and button does something or is `disabled` with a tooltip. No empty dialogs. Esc closes any dialog.
+- Tabs use the classic bordered style (active tab merges with its panel).
+- Follow `docs/UI_PLAYBOOK_SATELLITES.md` and `@era/satellite-kit/ui`. Do not add one-off CSS where a kit component exists.
+- After any UI change, run the UI check from rule 01-era-dod via `npm run qa:ui`.

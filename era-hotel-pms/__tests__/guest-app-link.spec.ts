@@ -89,7 +89,7 @@ describe("guest-app-link", () => {
         checkIn: now,
         checkOut: now,
         paxGuests: [{ id: "pax-1", firstName: "A", lastName: "B", isPrimary: true }],
-        transferOrders: [
+        transfers: [
           {
             direction: "ARRIVAL",
             flightNo: "J2",

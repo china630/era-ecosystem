@@ -69,6 +69,7 @@ export async function updateLisDeviceRuntime(
     name?: string;
     sendMode?: LisSendMode;
     active?: boolean;
+    resultReleaseMode?: string;
     config?: DeviceRuntimeConfig;
   },
 ) {
@@ -112,12 +113,18 @@ export async function updateLisDeviceRuntime(
     name?: string;
     sendMode?: LisSendMode;
     active?: boolean;
+    resultReleaseMode?: string;
     config?: string;
     profileVersion?: number;
   } = {};
   if (input.name != null) data.name = input.name.trim().slice(0, 80);
   if (input.sendMode != null) data.sendMode = input.sendMode;
   if (input.active != null) data.active = input.active;
+  if (input.resultReleaseMode != null) {
+    const mode = input.resultReleaseMode.trim().toLowerCase();
+    if (mode !== "confirm" && mode !== "auto") throw new Error("invalid_result_release_mode");
+    data.resultReleaseMode = mode;
+  }
   if (input.config != null) {
     const merged = {
       ...(deviceConfig ? (JSON.parse(deviceConfig) as DeviceRuntimeConfig) : {}),

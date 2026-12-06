@@ -8,6 +8,7 @@ jest.mock('@/lib/prisma', () => ({
       findMany: jest.fn(),
     },
     transferOrder: { findMany: jest.fn().mockResolvedValue([]) },
+    transferOrderPassenger: { findMany: jest.fn().mockResolvedValue([]) },
     laundryTicket: { findMany: jest.fn().mockResolvedValue([]) },
     hotelProfile: {
       findFirst: jest.fn().mockResolvedValue(null),
@@ -20,6 +21,10 @@ jest.mock('@/lib/prisma', () => ({
 
 jest.mock('@/lib/request-organization', () => ({
   requestOrganizationId: jest.fn().mockReturnValue('test-org'),
+}));
+
+jest.mock('@/lib/services/guest-name-sync.service', () => ({
+  alignAllOpenStayNames: jest.fn().mockResolvedValue(undefined),
 }));
 
 describe('listReservationsForGrid pagination', () => {
@@ -293,5 +298,144 @@ describe('listReservationsForGrid pagination', () => {
     expect(rankSelect.stay).toEqual({
       select: { checkInBusinessDate: true, checkOutBusinessDate: true },
     });
+  });
+
+  it('returns guest segments with birth dates for party rows', async () => {
+    const { prisma } = await import('@/lib/prisma');
+    const ranked = [
+      {
+        id: 'party-bday',
+        checkInDate: new Date('2026-12-10T00:00:00.000Z'),
+        checkOutDate: new Date('2026-12-13T00:00:00.000Z'),
+        room: { roomNumber: '307', status: 'CLEAN', hkCondition: 'CLEAN' },
+        roomType: { code: 'SDBL' },
+        guest: { fullName: 'Galina Ivanova', birthDate: new Date('1980-03-03T00:00:00.000Z') },
+        agency: null,
+        company: null,
+        source: null,
+        notes: [],
+        adults: 2,
+        status: 'CONFIRMED',
+        paxGuests: [
+          {
+            id: 'pax-1',
+            guestId: 'guest-1',
+            firstName: 'Galina',
+            lastName: 'Ivanova',
+            birthDate: new Date('1980-03-03T00:00:00.000Z'),
+            sortOrder: 1,
+            departedAt: null,
+            guestState: null,
+          },
+          {
+            id: 'pax-2',
+            guestId: 'guest-2',
+            firstName: 'Olga',
+            lastName: 'Liuliankova',
+            birthDate: new Date('1982-12-11T00:00:00.000Z'),
+            sortOrder: 2,
+            departedAt: null,
+            guestState: null,
+          },
+        ],
+      },
+    ];
+    (prisma.reservation.findMany as jest.Mock).mockImplementation(
+      (args: { select?: unknown; where?: { id?: { in?: string[] } } }) => {
+        if (args.select) return Promise.resolve(ranked);
+        const ids = args.where?.id?.in ?? [];
+        return Promise.resolve(ranked.filter((row) => ids.includes(row.id)));
+      },
+    );
+
+    const { listReservationsForGrid } = await import(
+      '@/lib/services/reservation-full.service'
+    );
+    const result = await listReservationsForGrid({ page: 1, pageSize: 25, status: 'ALL' });
+
+    expect(result.items[0]?.guestSegments).toEqual([
+      {
+        name: 'Galina Ivanova',
+        departed: false,
+        birthDate: '1980-03-03',
+        reservationGuestId: 'pax-1',
+        guestId: 'guest-1',
+      },
+      {
+        name: 'Olga Liuliankova',
+        departed: false,
+        birthDate: '1982-12-11',
+        reservationGuestId: 'pax-2',
+        guestId: 'guest-2',
+      },
+    ]);
+  });
+
+  it('keeps primary guest id on fallback segment so guest-level transfer icons can match without pax rows', async () => {
+    const { prisma } = await import('@/lib/prisma');
+    const ranked = [
+      {
+        id: 'solo-transfer',
+        checkInDate: new Date('2026-12-10T00:00:00.000Z'),
+        checkOutDate: new Date('2026-12-13T00:00:00.000Z'),
+        room: { roomNumber: '307', status: 'CLEAN', hkCondition: 'CLEAN' },
+        roomType: { code: 'SGL' },
+        guest: {
+          id: 'guest-primary',
+          fullName: 'Galina Ivanova',
+          birthDate: new Date('1980-12-11T00:00:00.000Z'),
+        },
+        agency: null,
+        company: null,
+        source: null,
+        notes: [],
+        adults: 1,
+        status: 'CONFIRMED',
+        paxGuests: [],
+      },
+    ];
+    (prisma.reservation.findMany as jest.Mock).mockImplementation(
+      (args: { select?: unknown; where?: { id?: { in?: string[] } } }) => {
+        if (args.select) return Promise.resolve(ranked);
+        const ids = args.where?.id?.in ?? [];
+        return Promise.resolve(ranked.filter((row) => ids.includes(row.id)));
+      },
+    );
+    (prisma.transferOrderPassenger.findMany as jest.Mock).mockResolvedValue([
+      {
+        reservationId: 'solo-transfer',
+        reservationGuestId: null,
+        guestId: 'guest-primary',
+        reservationGuest: null,
+        transferOrder: {
+          direction: 'IN',
+          pickupAt: new Date('2026-12-11T08:00:00.000Z'),
+          vehicle: null,
+        },
+      },
+    ]);
+
+    const { listReservationsForGrid } = await import(
+      '@/lib/services/reservation-full.service'
+    );
+    const result = await listReservationsForGrid({ page: 1, pageSize: 25, status: 'ALL' });
+
+    expect(result.items[0]?.guestSegments).toEqual([
+      {
+        name: 'Galina Ivanova',
+        departed: false,
+        birthDate: '1980-12-11',
+        reservationGuestId: null,
+        guestId: 'guest-primary',
+      },
+    ]);
+    expect(result.items[0]?.guestTransfers).toEqual([
+      {
+        reservationGuestId: null,
+        guestId: 'guest-primary',
+        direction: 'IN',
+        pickupOn: '2026-12-11',
+      },
+    ]);
   });
 });

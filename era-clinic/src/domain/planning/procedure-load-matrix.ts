@@ -67,9 +67,22 @@ export function pctToLevel(pct: number, levels = PROCEDURE_LOAD_LEVELS): number 
   return Math.min(levels - 1, Math.floor(pct * levels));
 }
 
+/** Hours of lunch that fall inside the open window (short days often have zero). */
+export function lunchOverlapHours(
+  dayStartHour: number,
+  dayEndHour: number,
+  lunchStartHour: number,
+  lunchEndHour: number,
+): number {
+  const start = Math.max(dayStartHour, lunchStartHour);
+  const end = Math.min(dayEndHour, lunchEndHour);
+  return Math.max(0, end - start);
+}
+
 /**
  * Working-day seat capacity for one SKU:
  * floor(workMinutes / duration) × sum(resource.capacity).
+ * Lunch is subtracted only for the overlap with the open window (Sat short day OK).
  */
 export function estimateDayCapacity(input: {
   dayStartHour: number;
@@ -80,9 +93,15 @@ export function estimateDayCapacity(input: {
   resourceCapacitySum: number;
 }): number {
   const open = Math.max(0, input.dayEndHour - input.dayStartHour);
-  const lunch = Math.max(0, input.lunchEndHour - input.lunchStartHour);
+  const lunch = lunchOverlapHours(
+    input.dayStartHour,
+    input.dayEndHour,
+    input.lunchStartHour,
+    input.lunchEndHour,
+  );
   const workMin = Math.max(0, (open - lunch) * 60);
   const dur = Math.max(5, Math.floor(input.durationMin) || 30);
+  if (workMin < dur) return 0;
   const slots = Math.max(1, Math.floor(workMin / dur));
   const seats = Math.max(1, Math.floor(input.resourceCapacitySum) || 1);
   return slots * seats;
@@ -113,8 +132,10 @@ export function buildProcedureLoadMatrix(input: {
   /** Raw counts: code → ymd → n */
   counts: Map<string, Map<string, number>>;
   names: Map<string, string>;
-  /** Optional daily capacity per procedure code. */
+  /** Optional daily capacity per procedure code (weekday / typical). */
   dayCapacityByCode?: Map<string, number>;
+  /** Optional per-day capacity: code → ymd → n (short / closed days). */
+  dayCapacityByCodeYmd?: Map<string, Map<string, number>>;
   topN?: number;
   nowYmd?: string;
 }): ProcedureLoadMatrix {
@@ -125,6 +146,7 @@ export function buildProcedureLoadMatrix(input: {
   const days = ymdRangeInclusive(fromYmd, toYmd);
   const topN = input.topN ?? 10;
   const caps = input.dayCapacityByCode ?? new Map<string, number>();
+  const capsByYmd = input.dayCapacityByCodeYmd ?? new Map<string, Map<string, number>>();
 
   const totals: Array<{ code: string; total: number }> = [];
   for (const [code, byDay] of input.counts) {
@@ -145,25 +167,40 @@ export function buildProcedureLoadMatrix(input: {
   let capacityBased = false;
   const rows: ProcedureLoadRow[] = picked.map(({ code, total }) => {
     const byDay = input.counts.get(code) ?? new Map();
+    const byYmdCap = capsByYmd.get(code);
     const rawCap = caps.get(code);
-    const dayCapacity =
+    const typicalCapacity =
       rawCap != null && Number.isFinite(rawCap) && rawCap > 0 ? Math.floor(rawCap) : null;
-    if (dayCapacity != null) capacityBased = true;
+    if (typicalCapacity != null || (byYmdCap && byYmdCap.size > 0)) capacityBased = true;
     return {
       procedureCode: code,
       procedureName: input.names.get(code) || code,
       total,
-      dayCapacity,
+      dayCapacity: typicalCapacity,
       cells: days.map((ymd) => {
         const count = byDay.get(ymd) ?? 0;
-        if (dayCapacity != null) {
-          const pct = count / dayCapacity;
+        const ymdCapRaw = byYmdCap?.get(ymd);
+        const cellCap =
+          ymdCapRaw != null && Number.isFinite(ymdCapRaw)
+            ? Math.floor(ymdCapRaw)
+            : typicalCapacity;
+        if (cellCap != null && cellCap > 0) {
+          const pct = count / cellCap;
           return {
             ymd,
             count,
-            capacity: dayCapacity,
+            capacity: cellCap,
             pct,
             level: pctToLevel(pct),
+          };
+        }
+        if (cellCap === 0) {
+          return {
+            ymd,
+            count,
+            capacity: 0,
+            pct: count > 0 ? 1 : 0,
+            level: count > 0 ? PROCEDURE_LOAD_LEVELS - 1 : 0,
           };
         }
         return {

@@ -28,7 +28,7 @@ export function LabScreen({
         <p>
           {session.labName || session.connectorId}{' '}
           <Button type="button" onClick={() => void ConnectorService.Unpair(false).then(() => onRefresh())}>
-            {tr('unpair')}
+            {tr('act.disconnect')}
           </Button>
         </p>
       ) : session?.loggedIn && session?.awaitingApproval ? (

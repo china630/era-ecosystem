@@ -1,0 +1,13 @@
+---
+description: Test and fixture conventions (analyzer frames, bank files, channel payloads, Playwright)
+globs: ["**/__tests__/**", "**/testdata/**", "**/__fixtures__/**", "e2e/**"]
+---
+
+# Tests and fixtures
+
+- Real-world input (analyzer frames, bank statements, channel webhooks) is stored as an anonymised fixture next to a `*.expected.json`. A parser bug starts with a new fixture.
+- Layout: `<package>/testdata/<source>/<case>.<ext>` + `<case>.expected.json` (Go) or `<package>/__fixtures__/<source>/...` (TS). Folder-driven tests pick up new files without code changes.
+- Never commit real names, IDs, phones or card/IBAN numbers. Use `scripts/anonymize-fixture.mjs`.
+- Jest: `maxWorkers: 2` from `jest.base.cjs`. Go: `-p 2 -parallel 2`. Playwright mocked: `--workers=1`.
+- Playwright (mocked): API calls go through `e2e/mocked/fixtures/*.json`; any unmocked `/api/` call fails the test.
+- Design-regression auth helpers must use CI env secrets only — no hardcoded demo passwords.

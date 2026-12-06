@@ -125,6 +125,11 @@ type SeatPinnedOpts = {
   cabinBag?: CabinScanBag;
   clinicDays?: StayDay[];
   modes?: ReturnType<typeof parseBathDayModes>;
+  /**
+   * Day-series handled ids (pinned + leftover PROPOSED) omitted from guest-day
+   * occupancy while seating pins — leftovers must not same_day-bite their pin.
+   */
+  occupancyExcludeIds?: string[];
   /** orderId → series seating policy */
   seriesByOrderId?: Map<
     string,
@@ -234,6 +239,7 @@ async function seatPinnedOrders(
         scheduleBefore: scheduleBeforeForPins(afternoonPins),
         cabinBag: seatOpts.cabinBag,
         deadlineMs: pinDeadlineMs(),
+        occupancyExcludeIds: seatOpts.occupancyExcludeIds,
       }),
     );
     return failures.length === 0;
@@ -247,6 +253,7 @@ async function seatPinnedOrders(
       scheduleBefore: scheduleBeforeForPins(pinMap),
       cabinBag: seatOpts.cabinBag,
       deadlineMs: pinDeadlineMs(),
+      occupancyExcludeIds: seatOpts.occupancyExcludeIds,
     }),
   );
   const seatMisses: BathSeatMiss[] = failures.map((fail) => ({
@@ -390,6 +397,7 @@ async function seatPinnedOrders(
         scheduleBefore: scheduleBeforeForPins(shiftPins),
         cabinBag: seatOpts.cabinBag,
         deadlineMs: pinDeadlineMs(),
+        occupancyExcludeIds: seatOpts.occupancyExcludeIds,
       }),
     );
     if (failures.length > 0) await tryAfternoon(shiftPins);
@@ -1092,6 +1100,29 @@ export async function seatDaySeriesOrders(
       }
     }
   }
+  /**
+   * Plan pins K of N stubs. Unpinned leftovers still sit on create-stamp «today»
+   * (or an earlier pin day) and guestDayOccupancy includes PROPOSED — so they
+   * same_day-bite the pin we are about to seat. Park them on checkout first.
+   */
+  const pinnedIds = new Set(Object.keys(pins));
+  const parkAt = opts?.scheduleBefore ?? snapshot.stayEndsOn;
+  if (parkAt) {
+    for (const order of handled) {
+      if (pinnedIds.has(order.id)) continue;
+      const durationMs =
+        order.endsAt != null && order.scheduledAt != null
+          ? Math.max(30 * 60_000, order.endsAt.getTime() - order.scheduledAt.getTime())
+          : 30 * 60_000;
+      await prisma.procedureOrder.update({
+        where: { id: order.id },
+        data: {
+          scheduledAt: parkAt,
+          endsAt: new Date(parkAt.getTime() + durationMs),
+        },
+      });
+    }
+  }
   const seated = await seatPinnedOrders(pins, {
     startAt: opts?.startAt,
     scheduleBefore: opts?.scheduleBefore ?? snapshot.stayEndsOn,
@@ -1099,6 +1130,7 @@ export async function seatDaySeriesOrders(
     clinicDays: snapshot.days,
     modes: snapshot.modes,
     seriesByOrderId,
+    occupancyExcludeIds: handled.map((order) => order.id),
   });
   placedIds.push(...seated.placedIds);
   for (const fail of seated.failures) {

@@ -38,11 +38,13 @@ export class SanatoriumProcedureLoadController {
           const topRaw = query.get("top");
           const topN = topRaw ? Number(topRaw) : 10;
           const bypassCache = query.has("bust");
+          const locale = query.get("locale")?.trim() || "az";
           const matrix = await getProcedureLoadMatrix({
             fromYmd: fromYmd || undefined,
             toYmd: toYmd || undefined,
             topN: Number.isFinite(topN) ? topN : 10,
             bypassCache,
+            locale,
           });
           return { data: matrix };
         });

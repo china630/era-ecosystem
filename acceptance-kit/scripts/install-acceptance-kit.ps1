@@ -48,7 +48,7 @@ function Copy-KitItem {
 Copy-KitItem "cursor\hooks.json" ".cursor\hooks.json"
 Copy-KitItem "cursor\hooks\before-shell.mjs" ".cursor\hooks\before-shell.mjs"
 Copy-KitItem "cursor\hooks\stop-closeout.mjs" ".cursor\hooks\stop-closeout.mjs"
-Copy-KitItem "cursor\rules\task-acceptance.mdc" ".cursor\rules\task-acceptance.mdc"
+Copy-KitItem "cursor\rules\71-acceptance-docs.mdc" ".cursor\rules\71-acceptance-docs.mdc"
 Copy-KitItem "cursor\rules\quality-tooling.mdc" ".cursor\rules\quality-tooling.mdc"
 Copy-KitItem "cursor\skills\acceptance-closeout\SKILL.md" ".cursor\skills\acceptance-closeout\SKILL.md"
 Copy-KitItem "cursor\skills\quality-gates\SKILL.md" ".cursor\skills\quality-gates\SKILL.md"
@@ -86,7 +86,7 @@ if ($CopyTemplates) {
 
 Write-Host ""
 Write-Host "Next:"
-Write-Host "  1) Edit kit-config.yaml and .cursor/rules/task-acceptance.mdc product table"
+Write-Host "  1) Edit kit-config.yaml and .cursor/rules/71-acceptance-docs.mdc product table"
 Write-Host "  2) From docs/templates, create per-product Matrix / Acceptance-System files"
 Write-Host "  3) pwsh -File scripts/check-acceptance-consistency.ps1"
 Write-Host "  4) Ensure Node.js is on PATH; reopen the folder in Cursor"

@@ -26,6 +26,12 @@ type BlockStat = {
   paid: number;
   total: number;
   amount: number;
+  amountPaid?: number;
+  countPaidCash?: number;
+  amountCompleted?: number;
+  countCompleted?: number;
+  amountPending?: number;
+  countPending?: number;
   byStatusSplit?: StatusPackageSplitMaps;
 };
 
@@ -107,6 +113,25 @@ function emptySplit(rows: readonly string[]): StatusPackageSplitMaps {
   return { total: { ...zero }, package: { ...zero }, extra: { ...zero } };
 }
 
+function moneyOf(block: BlockStat): {
+  paid: number;
+  paidCount: number;
+  completed: number;
+  completedCount: number;
+  pending: number;
+  pendingCount: number;
+} {
+  const paid = block.amountPaid ?? block.amount ?? 0;
+  return {
+    paid,
+    paidCount: block.countPaidCash ?? 0,
+    completed: block.amountCompleted ?? 0,
+    completedCount: block.countCompleted ?? 0,
+    pending: block.amountPending ?? 0,
+    pendingCount: block.countPending ?? 0,
+  };
+}
+
 function StatusSplitMiniTable({
   split,
   rows,
@@ -174,6 +199,33 @@ function StatusSplitMiniTable({
   );
 }
 
+function KpiSkeleton() {
+  return (
+    <div className="grid gap-3 md:grid-cols-3" aria-busy="true">
+      {BLOCK_CARDS.map((card) => (
+        <section
+          key={card.key}
+          className={`animate-pulse rounded-xl border p-4 shadow-sm ${card.tint}`}
+        >
+          <div className="flex items-start gap-3">
+            <span className={`h-10 w-10 shrink-0 rounded-xl ${card.iconWrap}`} />
+            <div className="min-w-0 flex-1 space-y-2">
+              <div className="h-3 w-24 rounded bg-[#D5DADF]/80" />
+              <div className="h-7 w-32 rounded bg-[#D5DADF]/90" />
+              <div className="h-3 w-40 rounded bg-[#D5DADF]/70" />
+            </div>
+          </div>
+          <div className="mt-4 space-y-2">
+            <div className="h-3 w-full rounded bg-[#D5DADF]/60" />
+            <div className="h-3 w-4/5 rounded bg-[#D5DADF]/50" />
+            <div className="h-3 w-3/5 rounded bg-[#D5DADF]/40" />
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+}
+
 export function ExecutiveDashboard({
   from,
   to,
@@ -228,7 +280,12 @@ export function ExecutiveDashboard({
   }, [load, refreshKey]);
 
   if (loading && !summary) {
-    return <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{tc("loading")}</p>;
+    return (
+      <div className="space-y-3">
+        <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{tc("loading")}</p>
+        <KpiSkeleton />
+      </div>
+    );
   }
 
   if (!summary) return null;
@@ -250,7 +307,7 @@ export function ExecutiveDashboard({
   };
 
   return (
-    <div className="space-y-4">
+    <div className={`space-y-4 ${loading ? "opacity-80" : ""}`}>
       {embedded ? null : (
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="m-0 text-[14px] font-semibold text-[#34495E]">{t("moneySectionTitle")}</h2>
@@ -261,9 +318,8 @@ export function ExecutiveDashboard({
         {BLOCK_CARDS.map((card) => {
           const block = summary.blocks[card.key];
           const Icon = card.icon;
-          const split =
-            block.byStatusSplit ??
-            emptySplit(card.statusRows);
+          const money = moneyOf(block);
+          const split = block.byStatusSplit ?? emptySplit(card.statusRows);
           return (
             <section
               key={card.key}
@@ -280,13 +336,33 @@ export function ExecutiveDashboard({
                     {t(card.titleKey)}
                   </h3>
                   <p className="mb-0 mt-1 text-2xl font-semibold tabular-nums text-[#34495E]">
-                    {block.amount.toFixed(2)} AZN
+                    {money.paid.toFixed(2)} AZN
                   </p>
-                  <p className={`mb-0 text-[12px] ${TEXT_MUTED_CLASS}`}>{t("amountPaidOnly")}</p>
+                  <p className={`mb-0 text-[12px] ${TEXT_MUTED_CLASS}`}>
+                    {t("amountPaidHero", { count: money.paidCount })}
+                  </p>
                 </div>
               </div>
               <dl className="mt-3 space-y-1 text-[13px]">
                 <div className="flex items-center justify-between gap-3">
+                  <dt className={TEXT_MUTED_CLASS}>{t("amountCompletedLabel")}</dt>
+                  <dd className="m-0 tabular-nums font-medium">
+                    {money.completed.toFixed(2)} AZN
+                    <span className={`ml-1 text-[12px] font-normal ${TEXT_MUTED_CLASS}`}>
+                      ({money.completedCount})
+                    </span>
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <dt className={TEXT_MUTED_CLASS}>{t("amountPendingLabel")}</dt>
+                  <dd className="m-0 tabular-nums font-medium">
+                    {money.pending.toFixed(2)} AZN
+                    <span className={`ml-1 text-[12px] font-normal ${TEXT_MUTED_CLASS}`}>
+                      ({money.pendingCount})
+                    </span>
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-3 border-t border-[#D5DADF]/80 pt-1">
                   <dt className={TEXT_MUTED_CLASS}>{t("countPaid")}</dt>
                   <dd className="m-0 tabular-nums font-medium">{block.paid}</dd>
                 </div>

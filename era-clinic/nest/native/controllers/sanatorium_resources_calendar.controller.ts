@@ -26,8 +26,9 @@ export class SanatoriumResourcesCalendarController {
 
     const url = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
     const dateParam = url.searchParams.get("date") ?? todayBakuYmd();
+    const locale = url.searchParams.get("locale")?.trim() || "az";
     const { start: date } = bakuDayBounds(dateParam);
-    return await getResourceDayMatrix(date);
+    return await getResourceDayMatrix(date, locale);
   
         });
   }

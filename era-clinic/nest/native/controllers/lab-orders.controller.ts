@@ -16,6 +16,7 @@ import { labOrderVisibleToLabWhere } from "@/domain/lab/lab-order-pay-gate";
 import { labOrderLaneWhere } from "@/domain/lab/lab-order-lane";
 import { findDiagnosticServiceIdsByModality, loadDiagnosticLaneCodes, loadMenuSurfaceCodes } from "@/domain/lab/lab-order-lane.server";
 import { stampEpisodeOnCreate } from "@/domain/sanatorium/episode-stamp";
+import { bakuDayBounds } from "@era/satellite-kit/time";
 
 
 const createSchema = z.object({
@@ -153,17 +154,18 @@ export class LabOrdersController {
     if (query.status) conditions.push({ status: query.status });
     if (query.patientRefId) conditions.push({ patientRefId: query.patientRefId });
     if (query.dateFrom || query.dateTo) {
-      const dateFrom = query.dateFrom ? new Date(query.dateFrom) : undefined;
-      const dateTo = query.dateTo ? new Date(query.dateTo) : undefined;
-      if (dateFrom && Number.isNaN(dateFrom.getTime())) {
-        throw new HttpException({ error: "Invalid dateFrom" }, 400);
+      let dateFrom: Date | undefined;
+      let dateToExclusive: Date | undefined;
+      try {
+        if (query.dateFrom) dateFrom = bakuDayBounds(query.dateFrom).start;
+        if (query.dateTo) dateToExclusive = bakuDayBounds(query.dateTo).end;
+      } catch {
+        throw new HttpException({ error: "Invalid dateFrom/dateTo" }, 400);
       }
-      if (dateTo && Number.isNaN(dateTo.getTime())) {
-        throw new HttpException({ error: "Invalid dateTo" }, 400);
-      }
+      // Half-open Baku day bounds: [dateFrom start, dateTo end).
       const range = {
         ...(dateFrom ? { gte: dateFrom } : {}),
-        ...(dateTo ? { lte: dateTo } : {}),
+        ...(dateToExclusive ? { lt: dateToExclusive } : {}),
       };
       conditions.push({
         OR: [

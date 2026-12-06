@@ -43,6 +43,10 @@ model Tenant {
   procedureCheckInMode           ProcedureCheckInMode     @default(QR) @map("procedure_check_in_mode")
   /// Optional: auto-NO_SHOW a SCHEDULED order this many minutes past scheduledAt (null = end-of-day sweep only)
   autoNoShowAfterMin             Int?                     @map("auto_no_show_after_min")
+  /// When true, in-process Asia/Baku timer + HTTP procedure-no-show-sweep may close yesterday. Default off.
+  noShowNightSweepEnabled        Boolean                  @default(false) @map("no_show_night_sweep_enabled")
+  /// Asia/Baku hour (0–23) for the night sweep; runs at HH:30. Default 0 → 00:30.
+  noShowNightSweepHour           Int                      @default(0) @map("no_show_night_sweep_hour")
   /// Cutover: allow FIXED check-in any time during the clinic day (ADR clinic-open-attendance).
   procedureCheckInWindow         ProcedureCheckInWindowMode @default(STRICT) @map("procedure_check_in_window")
   /// Inclusive Asia/Baku calendar end date for SAME_DAY; after this day STRICT applies.
@@ -147,6 +151,14 @@ model Tenant {
   lisUnmatchedAutoArchiveDays    Int                      @default(7) @map("lis_unmatched_auto_archive_days")
   lisUnmatchedRetentionDays      Int                      @default(90) @map("lis_unmatched_retention_days")
   lisUnmatchedHighlightHours     Int                      @default(24) @map("lis_unmatched_highlight_hours")
+  /// Auto-archive unmatched rows with no ID/edits after N hours (connector journal; v0.4.1).
+  lisUnmatchedAutoArchiveHours   Int                      @default(72) @map("lis_unmatched_auto_archive_hours")
+  /// Local connector retention for archived incoming journal rows (days).
+  lisUnmatchedLocalRetentionDays Int                      @default(30) @map("lis_unmatched_local_retention_days")
+  /// Archive unmatched LIS rows when patient checks out.
+  lisUnmatchedArchiveOnCheckout  Boolean                  @default(true) @map("lis_unmatched_archive_on_checkout")
+  /// Hours to wait after patient departure before archiving open unmatched (v0.4.3).
+  lisUnmatchedCheckoutGraceHours Int                      @default(24) @map("lis_unmatched_checkout_grace_hours")
   /// When true, LIS connector may listen for Finecare UDP feeds (opt-in; stage 6).
   lisFinecareUdpEnabled          Boolean                  @default(false) @map("lis_finecare_udp_enabled")
   createdAt                      DateTime                 @default(now())
@@ -3348,6 +3360,8 @@ model LisDevice {
   profileVersion   Int                      @default(1) @map("profile_version")
   sendMode         LisSendMode              @default(AUTO_SEND) @map("send_mode")
   hostQueryEnabled Boolean                  @default(false) @map("host_query_enabled")
+  /// confirm = staff confirms each result; auto = strict match only (v0.4.1).
+  resultReleaseMode String                  @default("confirm") @map("result_release_mode")
   templateKey      String?                  @map("template_key")
   templateVersion  String?                  @map("template_version")
   profileStatus    LisProfileTemplateStatus @default(UNVERIFIED) @map("profile_status")
@@ -3602,6 +3616,14 @@ model LabRawResult {
   labDeviceResultId  String?   @map("lab_device_result_id")
   conflictLabResultId String?  @map("conflict_lab_result_id")
   supersededById     String?   @map("superseded_by_id")
+  supersedesId       String?   @map("supersedes_id")
+  originRawResultId  String?   @map("origin_raw_result_id")
+  editedByUserId     String?   @map("edited_by_user_id")
+  editedAt           DateTime? @map("edited_at")
+  editReason         String?   @map("edit_reason")
+  supersededAt       DateTime? @map("superseded_at")
+  /// Original HL7/ASTM/vendor frame (immutable once stored).
+  rawFrame           String?   @map("raw_frame") @db.Text
   closeReason        String?   @map("close_reason")
   closedByUserId     String?   @map("closed_by_user_id")
   dedupeKey          String    @unique @map("dedupe_key")
@@ -3610,6 +3632,8 @@ model LabRawResult {
   @@index([organizationId, patientRefId, distState], map: "lab_raw_result_org_patient_dist_idx")
   @@index([organizationId, patientIdRaw], map: "lab_raw_result_org_patient_raw_idx")
   @@index([organizationId, connectorId, receivedAt], map: "lab_raw_result_org_connector_received_idx")
+  @@index([originRawResultId], map: "lab_raw_result_origin_raw_result_id_idx")
+  @@index([organizationId, supersededAt], map: "lab_raw_result_org_superseded_at_idx")
   @@map("lab_raw_result")
 }
 
@@ -3671,6 +3695,22 @@ model LisUnmatchedEvent {
   @@index([itemId, at])
   @@index([organizationId])
   @@map("lis_unmatched_event")
+}
+
+/// Queued patient departure for LIS unmatched checkout archive (grace, then cron/hook).
+model LisPatientDeparted {
+  id             String    @id @default(cuid())
+  organizationId String    @map("organization_id")
+  patientRefId   String    @map("patient_ref_id")
+  source         String
+  departedAt     DateTime  @default(now()) @map("departed_at")
+  processAfter   DateTime  @map("process_after")
+  processedAt    DateTime? @map("processed_at")
+  archivedCount  Int?      @map("archived_count")
+
+  @@index([organizationId, processAfter, processedAt], map: "lis_patient_departed_due_idx")
+  @@index([organizationId, patientRefId], map: "lis_patient_departed_patient_idx")
+  @@map("lis_patient_departed")
 }
 
 model LisFileProfile {

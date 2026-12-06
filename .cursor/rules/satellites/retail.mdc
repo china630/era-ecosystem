@@ -1,0 +1,23 @@
+---
+description: retail satellite thin rule (port, env names, never-do)
+globs: ["era-retail-pos/**"]
+---
+
+# retail
+
+- Port: **3205** (`docs/ECOSYSTEM_URLS.md`).
+- Env names: `DATABASE_URL`, `CONTROL_PLANE_URL`, `SATELLITE_EVENT_SERVICE_TOKEN`, `ERA_SSO_SHARED_SECRET`.
+- Before editing matched paths, read `docs/module-maps/retail-pos.md`.
+- i18n: az / ru / en. Auth: local staff + SSO owner where applicable.
+
+## Never
+- organizationId on every tenant table.
+- Outlet!=topology.
+- Map: retail-pos.md.
+- CatalogField.
+- i18n az/ru/en.
+- Fiscal via kit.
+- jest maxWorkers 2.
+- No Docker local QA.
+- No .env reads.
+- Keep map in sync.

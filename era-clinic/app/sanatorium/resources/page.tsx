@@ -59,6 +59,7 @@ type OrderCard = {
   procedureName: string;
   procedureCode: string;
   status: string;
+  schedulingMode?: string;
   scheduledAt: string;
   endsAt: string | null;
   durationMinutes: number;
@@ -290,6 +291,101 @@ export default function SanatoriumResourcesPage() {
     }
   }
 
+  async function adminNoShowFromMatrix() {
+    if (!detailSlot?.procedureOrderId || checkInBusy) return;
+    if (auth?.isPlatformSuperAdmin !== true) return;
+    const confirmed =
+      typeof window !== "undefined" ? window.confirm(t("adminNoShowConfirm")) : true;
+    if (!confirmed) return;
+    setCheckInBusy(true);
+    try {
+      const res = await fetch(`/api/procedures/${detailSlot.procedureOrderId}/admin-no-show`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{}",
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const cabinMsg =
+          data?.code === "CABIN_REQUIRED" ? t("adminNoShowCabinRequired") : null;
+        showApiError(cabinMsg ? { ...data, error: cabinMsg } : data, t("adminNoShowFailed"));
+        return;
+      }
+      showSuccess(t("adminNoShowOk"));
+      setDetailSlot(null);
+      await load();
+    } finally {
+      setCheckInBusy(false);
+    }
+  }
+
+  async function adminRestoreFromMatrix() {
+    if (!detailSlot?.procedureOrderId || checkInBusy) return;
+    if (auth?.isPlatformSuperAdmin !== true) return;
+    const confirmed =
+      typeof window !== "undefined" ? window.confirm(t("adminRestoreConfirm")) : true;
+    if (!confirmed) return;
+    setCheckInBusy(true);
+    try {
+      const res = await fetch(`/api/procedures/${detailSlot.procedureOrderId}/admin-restore`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{}",
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const busyMsg = formatCheckInBusyMessage(data, t);
+        showApiError(busyMsg ? { ...data, error: busyMsg } : data, t("adminRestoreFailed"));
+        return;
+      }
+      showSuccess(
+        data?.folioPenaltyLeft ? t("adminRestoreOkPenaltyLeft") : t("adminRestoreOk"),
+      );
+      setDetailSlot(null);
+      await load();
+    } finally {
+      setCheckInBusy(false);
+    }
+  }
+
+  /** Stub — money path (virtual folio / settlement) not wired yet. */
+  function adminPayStubFromMatrix() {
+    if (auth?.isPlatformSuperAdmin !== true) return;
+    const confirmed =
+      typeof window !== "undefined" ? window.confirm(t("adminPayConfirm")) : true;
+    if (!confirmed) return;
+    showApiError({ error: t("adminPayNotWired") }, t("adminPayFailed"));
+  }
+
+  async function adminPastAttendFromMatrix(outcome: "WAS" | "WAS_NOT") {
+    if (!detailSlot?.procedureOrderId || checkInBusy) return;
+    if (auth?.isPlatformSuperAdmin !== true) return;
+    const confirmed =
+      typeof window !== "undefined"
+        ? window.confirm(outcome === "WAS" ? t("adminWasConfirm") : t("adminWasNotConfirm"))
+        : true;
+    if (!confirmed) return;
+    setCheckInBusy(true);
+    try {
+      const res = await fetch(`/api/procedures/${detailSlot.procedureOrderId}/admin-past-attend`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ outcome }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const busyMsg = formatCheckInBusyMessage(data, t);
+        showApiError(busyMsg ? { ...data, error: busyMsg } : data, t("adminPastAttendFailed"));
+        return;
+      }
+      showSuccess(outcome === "WAS" ? t("adminWasOk") : t("adminWasNotOk"));
+      setDetailSlot(null);
+      await load();
+    } finally {
+      setCheckInBusy(false);
+    }
+  }
+
   async function confirmCancel() {
     if (!cancelId) return;
     const res = await fetch(`/api/procedures/${cancelId}/cancel`, {
@@ -391,6 +487,7 @@ export default function SanatoriumResourcesPage() {
         legendScheduled: t("legendScheduled"),
         legendCompleted: t("legendCompleted"),
         legendBlocked: t("legendBlocked"),
+        legendCabinRest: t("legendCabinRest"),
         legendLunch: t("legendLunch"),
         legendOutside: t("legendOutside"),
         legendOpenQueue: t("legendOpenQueue"),
@@ -563,7 +660,7 @@ export default function SanatoriumResourcesPage() {
         }
         footer={
           detailSlot ? (
-            <div className="flex flex-wrap items-center justify-end gap-2">
+            <div className="flex w-full flex-col gap-2">
               {(() => {
                 const status = orderCard?.status ?? detailSlot.status;
                 const canMoveOrCancel =
@@ -576,74 +673,152 @@ export default function SanatoriumResourcesPage() {
                 // Setting gates reception; nurse/doctor check-in perm still sees the button.
                 const canOfferCheckIn =
                   hasNurseCheckIn || orderCard?.receptionProcedureCheckIn !== false;
+                const isSa = auth?.isPlatformSuperAdmin === true;
+                const hasCabin =
+                  orderCard != null
+                    ? Boolean(orderCard.cabinName?.trim() || orderCard.cabinCode?.trim())
+                    : true;
+                const schedulingMode =
+                  orderCard?.schedulingMode ?? detailSlot.schedulingMode ?? "FIXED";
+                const isOpenBucket = schedulingMode === "OPEN";
+                const showSaRow =
+                  isSa &&
+                  (status === "SCHEDULED" ||
+                    status === "PENDING_PAY" ||
+                    status === "CHECKED_IN" ||
+                    status === "NO_SHOW");
                 return (
                   <>
-                    {canMoveOrCancel ? (
-                      <>
+                    <div className="flex flex-wrap items-center justify-end gap-2">
+                      {canMoveOrCancel ? (
+                        <>
+                          <button
+                            type="button"
+                            className={`${DANGER_BUTTON_CLASS} !bg-white !text-[#E74C3C] !shadow-none border border-[#E74C3C] hover:!bg-[#E74C3C]/10`}
+                            onClick={() => {
+                              if (!detailSlot.procedureOrderId) return;
+                              setCancelId(detailSlot.procedureOrderId);
+                              setDetailSlot(null);
+                            }}
+                          >
+                            {t("cancel")}
+                          </button>
+                          <button
+                            type="button"
+                            className={SECONDARY_BUTTON_CLASS}
+                            onClick={() => beginPlace(detailSlot)}
+                          >
+                            {t("move")}
+                          </button>
+                        </>
+                      ) : null}
+                      {status === "PENDING_PAY" && canOfferCheckIn ? (
                         <button
                           type="button"
-                          className={`${DANGER_BUTTON_CLASS} !bg-white !text-[#E74C3C] !shadow-none border border-[#E74C3C] hover:!bg-[#E74C3C]/10`}
-                          onClick={() => {
-                            if (!detailSlot.procedureOrderId) return;
-                            setCancelId(detailSlot.procedureOrderId);
-                            setDetailSlot(null);
-                          }}
+                          className={DANGER_BUTTON_CLASS}
+                          disabled
+                          title={t("unpaidBlock")}
                         >
-                          {t("cancel")}
+                          {t("unpaidBlock")}
                         </button>
+                      ) : null}
+                      {status === "SCHEDULED" && canOfferCheckIn ? (
                         <button
                           type="button"
-                          className={SECONDARY_BUTTON_CLASS}
-                          onClick={() => beginPlace(detailSlot)}
+                          className={PRIMARY_BUTTON_CLASS}
+                          disabled={orderCard?.checkInOpen !== true || checkInBusy}
+                          title={
+                            orderCard?.checkInOpen === true
+                              ? undefined
+                              : t("checkInClosed")
+                          }
+                          onClick={() => void checkInFromMatrix()}
                         >
-                          {t("move")}
+                          {t("checkIn")}
                         </button>
-                      </>
-                    ) : null}
-                    {status === "PENDING_PAY" && canOfferCheckIn ? (
-                      <button
-                        type="button"
-                        className={DANGER_BUTTON_CLASS}
-                        disabled
-                        title={t("unpaidBlock")}
+                      ) : null}
+                    </div>
+                    {showSaRow ? (
+                      <div
+                        className="flex flex-wrap items-center justify-end gap-2 border-t border-[color:var(--era-border,#d0d7de)] pt-2"
+                        aria-label={t("adminActionsRow")}
                       >
-                        {t("unpaidBlock")}
-                      </button>
-                    ) : null}
-                    {status === "SCHEDULED" && auth?.isPlatformSuperAdmin === true ? (
-                      <button
-                        type="button"
-                        className={SUCCESS_BUTTON_CLASS}
-                        disabled={
-                          checkInBusy ||
-                          (orderCard != null &&
-                            !(orderCard.cabinName?.trim() || orderCard.cabinCode?.trim()))
-                        }
-                        title={
-                          orderCard != null &&
-                          !(orderCard.cabinName?.trim() || orderCard.cabinCode?.trim())
-                            ? t("adminPlanCheckInCabinRequired")
-                            : t("adminPlanCheckInHint")
-                        }
-                        onClick={() => void adminPlanCheckInFromMatrix()}
-                      >
-                        {t("adminPlanCheckIn")}
-                      </button>
-                    ) : null}
-                    {status === "SCHEDULED" && canOfferCheckIn ? (
-                      <button
-                        type="button"
-                        className={PRIMARY_BUTTON_CLASS}
-                        disabled={orderCard?.checkInOpen !== true || checkInBusy}
-                        title={
-                          orderCard?.checkInOpen === true
-                            ? undefined
-                            : t("checkInClosed")
-                        }
-                        onClick={() => void checkInFromMatrix()}
-                      >
-                        {t("checkIn")}
-                      </button>
+                        {status === "SCHEDULED" && !isOpenBucket ? (
+                          <button
+                            type="button"
+                            className={SUCCESS_BUTTON_CLASS}
+                            disabled={checkInBusy || !hasCabin}
+                            title={
+                              !hasCabin
+                                ? t("adminPlanCheckInCabinRequired")
+                                : t("adminPlanCheckInHint")
+                            }
+                            onClick={() => void adminPlanCheckInFromMatrix()}
+                          >
+                            {t("adminPlanCheckIn")}
+                          </button>
+                        ) : null}
+                        {status === "SCHEDULED" && !isOpenBucket ? (
+                          <button
+                            type="button"
+                            className={`${SECONDARY_BUTTON_CLASS} !bg-[#D68910] !text-white !border-[#D68910] hover:!bg-[#B9770E]`}
+                            disabled={checkInBusy || !hasCabin}
+                            title={
+                              !hasCabin
+                                ? t("adminNoShowCabinRequired")
+                                : t("adminNoShowHint")
+                            }
+                            onClick={() => void adminNoShowFromMatrix()}
+                          >
+                            {t("adminNoShow")}
+                          </button>
+                        ) : null}
+                        {status === "SCHEDULED" &&
+                        isOpenBucket &&
+                        orderCard?.checkInOpen !== true ? (
+                          <>
+                            <button
+                              type="button"
+                              className={SUCCESS_BUTTON_CLASS}
+                              disabled={checkInBusy}
+                              title={t("adminWasHint")}
+                              onClick={() => void adminPastAttendFromMatrix("WAS")}
+                            >
+                              {t("adminWas")}
+                            </button>
+                            <button
+                              type="button"
+                              className={`${SECONDARY_BUTTON_CLASS} !bg-[#D68910] !text-white !border-[#D68910] hover:!bg-[#B9770E]`}
+                              disabled={checkInBusy}
+                              title={t("adminWasNotHint")}
+                              onClick={() => void adminPastAttendFromMatrix("WAS_NOT")}
+                            >
+                              {t("adminWasNot")}
+                            </button>
+                          </>
+                        ) : null}
+                        {status === "PENDING_PAY" ? (
+                          <button
+                            type="button"
+                            className={`${SECONDARY_BUTTON_CLASS} !bg-[#6C3483] !text-white !border-[#6C3483] hover:!bg-[#5B2C6F]`}
+                            title={t("adminPayHint")}
+                            onClick={() => adminPayStubFromMatrix()}
+                          >
+                            {t("adminPay")}
+                          </button>
+                        ) : null}
+                        {status === "CHECKED_IN" || status === "NO_SHOW" ? (
+                          <button
+                            type="button"
+                            className={`${SECONDARY_BUTTON_CLASS} !bg-[#566573] !text-white !border-[#566573] hover:!bg-[#455A64]`}
+                            disabled={checkInBusy}
+                            title={t("adminRestoreHint")}
+                            onClick={() => void adminRestoreFromMatrix()}
+                          >
+                            {t("adminRestore")}
+                          </button>
+                        ) : null}
+                      </div>
                     ) : null}
                   </>
                 );

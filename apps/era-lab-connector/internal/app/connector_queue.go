@@ -289,23 +289,41 @@ func (s *ConnectorService) BindDevice(listenerName, eraDeviceID string) ActionRe
 
 func (s *ConnectorService) SetLocalSendMode(listenerName, mode string) ActionResult {
 	s.mu.Lock()
-	defer s.mu.Unlock()
+	var (
+		found  bool
+		server string
+		eff    string
+		want   rules.Mode
+	)
 	for i := range s.captureCfg.Listeners {
 		if s.captureCfg.Listeners[i].Name != listenerName {
 			continue
 		}
-		server := s.captureCfg.Listeners[i].ServerSendMode
-		eff := rules.EffectiveSendMode(server, mode)
-		s.captureCfg.Listeners[i].LocalSendMode = string(eff)
+		found = true
+		server = s.captureCfg.Listeners[i].ServerSendMode
+		want = rules.NormalizeSendMode(mode)
+		if !rules.ServerAllowsLocal(server, string(want)) {
+			msg := string(rules.EffectiveSendMode(server, ""))
+			s.mu.Unlock()
+			return ActionResult{OK: false, Code: "server_policy", Message: msg}
+		}
+		// Persist the requested local mode (not only effective); EffectiveSendMode applies at runtime.
+		s.captureCfg.Listeners[i].LocalSendMode = string(want)
 		path := filepath.Join(s.exeDir, "capture.yaml")
 		_ = appconfig.SaveCapture(path, s.captureCfg, !s.captureSaved)
 		s.captureSaved = true
-		go s.auditEvent("send_mode_changed", map[string]string{
-			"listener": listenerName, "mode": string(eff),
-		})
-		return ActionResult{OK: true, Message: string(eff)}
+		eff = string(rules.EffectiveSendMode(server, string(want)))
+		break
 	}
-	return ActionResult{OK: false, Code: "not_found"}
+	s.mu.Unlock()
+	if !found {
+		return ActionResult{OK: false, Code: "not_found"}
+	}
+	go s.auditEvent("send_mode_changed", map[string]string{
+		"listener": listenerName, "local": string(want), "effective": eff, "server": server,
+	})
+	s.appendDiag(time.Now().UTC(), listenerName, "send_mode_changed", eff, "")
+	return ActionResult{OK: true, Message: eff}
 }
 
 func (s *ConnectorService) RefreshEraConfig() ActionResult {

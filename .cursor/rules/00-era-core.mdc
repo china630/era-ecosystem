@@ -1,0 +1,32 @@
+---
+description: ERA core hard stops. Always read first.
+alwaysApply: true
+---
+
+# ERA core (hard stops)
+
+Chat with the user in Russian. Code, comments, commits, repo docs in English.
+
+## Never, unless the user explicitly asked in this chat
+- `git commit`, `git push`, `git stash`, `git reset`, `git checkout -- <path>`. The ship phrases ("шип + пуш", "полный коммит") count as explicit and go through the git-ship skill only.
+- Start Docker, `docker compose`, a database or a Next/Nest `dev`/`build` server for satellites on this PC. Local work is code + scoped tests only.
+- Run the whole monorepo test suite. Run only the package you touched.
+
+## Always
+1. Tests: scoped to the touched package, and **max 2 workers** (`--maxWorkers=2`; for Go `-p 2 -parallel 2`). Never raise it. Playwright `--workers=1`.
+2. Secrets: never open, print, copy or edit `.env*`. Use `.env.example` for names. Never put a secret or a real customer value in code, tests, logs or docs.
+3. Prisma: migrations are **create-only** (`prisma migrate dev --create-only`). Never `migrate reset`, `db push` or edit an applied migration. Details: rule 10-prisma.
+4. No client hard-coding: no customer names, org ids, tenant codes, emails or phone numbers in `src/`. Use org settings, config or seed data. "Nafta" must not appear in production code paths.
+5. i18n: every user-visible string goes through the dictionaries in az, ru and en. A new key exists in all three. A raw key (`menu.tools.techMode`) on screen is a bug. Details: rule 20-i18n.
+6. Time is `Asia/Baku` through `@era/satellite-kit/time`. No `new Date()` for business days (`npm run lint:baku-clock`).
+7. Tenancy: every tenant table has `organizationId`; PII lives only in MDM (`globalPersonId` in satellites).
+8. Boundaries: satellites never import each other. They talk through the orchestrator contract in `packages/era-contracts` and events. Rule 70.
+9. Do not reset or stash to get green. Fix it or split the PR (the hook enforces `reset --hard`).
+10. Files are UTF-8 without BOM, LF. If `graphify-out/graph.json` exists, orient with Graphify before broad search.
+
+## Done means done
+Follow rule 01-era-dod. You may not write "done", "ready" or "fixed" without the report in that rule, with real command output.
+If something could not be run on this machine, write `NOT RUN: <reason>`. Never write PASS for a command you did not run. **NOT RUN is not PASS**.
+
+## Where things are
+Ports and URLs: `docs/ECOSYSTEM_URLS.md`. Module maps: `docs/module-maps/<satellite>.md`. Full laws: `docs/ECOSYSTEM_LAWS.md`. Doc upkeep map: `docs/DOC_UPKEEP_MAP.md`.

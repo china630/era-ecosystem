@@ -64,7 +64,7 @@ import { stayWindowDays } from "@/domain/sanatorium/stay-day-axis";
 import type { StayPlan } from "@/domain/sanatorium/package-assign.service";
 import {
   canAddOneStaySeat,
-  maxStayGoalQty,
+  maxEditableStayGoalQty,
   remainingStayAddsWithDraft,
   resolveStaySeatMax,
 } from "@/domain/sanatorium/stay-seat-usage";
@@ -500,7 +500,9 @@ export function PackageAssignModal({
     if (Array.isArray(payload.daySeriesCodes)) {
       setDaySeriesCodes(payload.daySeriesCodes.map((row: unknown) => String(row)));
     }
-    void fetch(`/api/sanatorium/procedure-load?bust=${Date.now()}`)
+    void fetch(
+      `/api/sanatorium/procedure-load?locale=${encodeURIComponent(locale)}&bust=${Date.now()}`,
+    )
       .then((r) => r.json())
       .then((body) => {
         const data = body?.data ?? body;
@@ -1095,8 +1097,9 @@ export function PackageAssignModal({
     return true;
   }
 
+  /** Hard tail + optional soft checkout morning (anti-sticky still via refuseNoStayRoom). */
   function maxGoalForCode(code: string, assignedQty: number): number {
-    return maxStayGoalQty({
+    return maxEditableStayGoalQty({
       assignedQty,
       seatsInHorizon: seatsInHorizonForCode(code),
       stayWorkingDays: staySeatMax,
@@ -1180,11 +1183,28 @@ export function PackageAssignModal({
     return hit?.procedureCode ?? null;
   }
 
+  /** Sum remaining across all XFER-* lines targeting this SKU. */
+  function transferRemTotalForSku(sku: string): number {
+    let sum = 0;
+    for (const row of balances) {
+      const parsed = parseTransferQuota(row.procedureCode);
+      if (parsed?.sku !== sku) continue;
+      sum += draftRemaining.get(row.procedureCode) ?? row.remaining;
+    }
+    return sum;
+  }
+
   function quotaForCode(code: string): { rem: number; burnPool: string | null } {
     const xfer = openTransferForSku(code);
     const xferRem = xfer ? (draftRemaining.get(xfer) ?? 0) : 0;
     if (xfer && xferRem > 0) {
       return { rem: xferRem, burnPool: xfer };
+    }
+    // Any remaining transfer quota for this SKU (other parents) before Fizio / extras.
+    const xferTotal = transferRemTotalForSku(code);
+    if (xferTotal > 0) {
+      const next = openTransferForSku(code);
+      if (next) return { rem: draftRemaining.get(next) ?? 0, burnPool: next };
     }
     if (balances.some((b) => b.procedureCode === code && !b.isPool && !b.isQuotaAlias)) {
       return { rem: draftRemaining.get(code) ?? 0, burnPool: null };
@@ -1904,7 +1924,11 @@ export function PackageAssignModal({
         }
       }
       if (outcomeRequested.length > 0) {
-        publishAssignOutcome(outcomeRequested, outcomeMisses);
+        // Checkout-morning ask owns noon-hold / same_day / day_full leftovers — do not also red-toast them.
+        const missesForPanel = pendingCheckout
+          ? outcomeMisses.filter((row) => !isPackageAssignNoonHold(row))
+          : outcomeMisses;
+        publishAssignOutcome(outcomeRequested, missesForPanel);
       }
       // Soft checkout impossible (Sunday/closed): drop noon-hold PROPOSED like ask→No.
       if (!pendingCheckout && releasePackageHold) {
@@ -1975,10 +1999,18 @@ export function PackageAssignModal({
     }
     const fact = row.qty;
     const kept = keptOfAssigned(row);
-    const quota = menuQuotaForAssigned(row);
+    let quota = menuQuotaForAssigned(row);
     const existing = draft.find((d) => draftMatchesAssigned(d, row, quota));
     const currentDraft = existing?.qty ?? 0;
-    const rem = (draftRemaining.get(quota) ?? 0) + currentDraft;
+    let rem = (draftRemaining.get(quota) ?? 0) + currentDraft;
+    // Chain other parent→SKU transfers before falling through to extras.
+    if (target > fact && rem < 1) {
+      const nextXfer = openTransferForSku(row.procedureCode);
+      if (nextXfer) {
+        quota = nextXfer;
+        rem = (draftRemaining.get(nextXfer) ?? 0) + currentDraft;
+      }
+    }
     // Cap package goal at fact+rem; overflow is handled by unified stepper → extras.
     const capped =
       target > fact ? Math.min(target, fact + Math.max(0, rem)) : target;
@@ -2024,19 +2056,42 @@ export function PackageAssignModal({
   function packageRemForAssigned(row: PackageAssignedAgg): number {
     const quota = menuQuotaForAssigned(row);
     const existing = draft.find((d) => draftMatchesAssigned(d, row, quota));
-    return (draftRemaining.get(quota) ?? 0) + (existing?.qty ?? 0);
+    const own = (draftRemaining.get(quota) ?? 0) + (existing?.qty ?? 0);
+    const others = transferRemTotalForSku(row.procedureCode);
+    // own already includes the stamped XFER rem when quota is that XFER — avoid double count
+    if (isBathTransferQuota(quota)) {
+      const stampedRem = draftRemaining.get(quota) ?? 0;
+      return own + Math.max(0, others - stampedRem);
+    }
+    return own + others;
   }
 
   function bumpLeftoverGoalPlus(line: DraftLine) {
-    const quota = line.burnPoolCode || line.procedureCode;
-    const rem = draftRemaining.get(quota) ?? 0;
-    if (rem < 1) return false;
+    let quota = line.burnPoolCode || line.procedureCode;
+    let rem = draftRemaining.get(quota) ?? 0;
+    let nextBurn: string | null = line.burnPoolCode ?? null;
+    if (rem < 1) {
+      const nextXfer = openTransferForSku(line.procedureCode);
+      if (!nextXfer) return false;
+      quota = nextXfer;
+      rem = draftRemaining.get(nextXfer) ?? 0;
+      if (rem < 1) return false;
+      nextBurn = nextXfer;
+    }
     // free already subtracts this line's qty via unsavedStayAdds — need ≥1 bucket left.
     if (refuseNoStayRoom(line.procedureCode)) return true;
     const nextQty = line.qty + 1;
     setLaneTarget((prev) => ({ ...prev, [line.key]: nextQty }));
     setDraft((prev) =>
-      prev.map((d) => (d.key === line.key ? { ...d, qty: nextQty } : d)),
+      prev.map((d) =>
+        d.key === line.key
+          ? {
+              ...d,
+              qty: nextQty,
+              burnPoolCode: nextBurn !== line.procedureCode ? nextBurn : d.burnPoolCode,
+            }
+          : d,
+      ),
     );
     return true;
   }
@@ -2248,6 +2303,31 @@ export function PackageAssignModal({
     setReplaceQty((prev) => (cap < 1 ? 1 : Math.min(Math.max(1, prev), cap)));
   }
 
+  async function returnUnusedTransfer(quotaCode: string) {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch(
+        `/api/sanatorium/episodes/${episodeId}/package-assign/transfer-return`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ quotaCode }),
+        },
+      );
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showApiError({ error: assignSaveMessage(d) }, tc("failed"));
+        return;
+      }
+      showSuccess(tPhysio("replaceReturnOk"));
+      await load();
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function submitReplace() {
     if (!replaceFrom || !replaceTo || replaceQty < 1) return;
     const reason = replaceReason.trim();
@@ -2438,72 +2518,6 @@ export function PackageAssignModal({
         <div className="grid min-h-0 grid-cols-1 gap-3 overflow-hidden md:grid-cols-2">
         <div className="min-h-0 space-y-3 overflow-y-auto pr-1">
           <h4 className="text-sm font-medium">{tPhysio("packageBalanceTitle")}</h4>
-          {transferBalances.filter((b) => b.assignable !== false).length > 0 ? (
-            <div className="mb-3">
-              <h4 className="text-sm font-medium">{tPhysio("replacedProceduresTitle")}</h4>
-              <ul className="space-y-1">
-                {transferBalances
-                  .filter((b) => b.assignable !== false)
-                  .map((b) => {
-                    const rem = draftRemaining.get(b.procedureCode) ?? b.remaining;
-                    return (
-                      <li
-                        key={b.procedureCode}
-                        className="flex items-center justify-between gap-2 border-b border-slate-100 px-1 py-1.5 text-[13px]"
-                      >
-                        <div className="min-w-0">
-                          <div className="truncate font-medium leading-tight">{b.procedureName}</div>
-                          <p className={`text-[11px] leading-tight ${TEXT_MUTED_CLASS}`}>
-                            {labels.remaining}: {rem} / {b.quotaTotal}
-                          </p>
-                          {(b.transfers?.length ?? 0) > 0 && transferInfoCode === b.procedureCode ? (
-                            <ul className={`mt-1 space-y-0.5 text-[11px] ${TEXT_MUTED_CLASS}`}>
-                              {b.transfers!.map((row, index) => (
-                                <li key={`${row.createdAt}-${index}`}>
-                                  {bakuDateDisplay(row.createdAt)} · {row.qty} · {row.reason}
-                                </li>
-                              ))}
-                            </ul>
-                          ) : null}
-                        </div>
-                        <div className="flex shrink-0 gap-1">
-                          {(b.transfers?.length ?? 0) > 0 ? (
-                            <button
-                              type="button"
-                              className={TABLE_ROW_ICON_BTN_CLASS}
-                              aria-label={tPhysio("replaceInfo")}
-                              onClick={() =>
-                                setTransferInfoCode((cur) =>
-                                  cur === b.procedureCode ? null : b.procedureCode,
-                                )
-                              }
-                            >
-                              <Info className="h-3.5 w-3.5" aria-hidden />
-                            </button>
-                          ) : null}
-                          <button
-                            type="button"
-                            className={`${SECONDARY_BUTTON_CLASS} !px-2 !py-0.5 text-[12px]`}
-                            disabled={rem < 1 || busy}
-                            onClick={() => fillAll(b.procedureCode)}
-                          >
-                            {labels.all}
-                          </button>
-                          <button
-                            type="button"
-                            className={`${PRIMARY_BUTTON_CLASS} !px-2 !py-0.5 text-[12px]`}
-                            disabled={rem < 1 || busy}
-                            onClick={() => openForm(b.procedureCode)}
-                          >
-                            +
-                          </button>
-                        </div>
-                      </li>
-                    );
-                  })}
-              </ul>
-            </div>
-          ) : null}
           {menuBalances.length === 0 ? (
             <p className={TEXT_MUTED_CLASS}>{labels.emptyLeft}</p>
           ) : (
@@ -2512,15 +2526,26 @@ export function PackageAssignModal({
                 .map((b) => {
                 const rem = draftRemaining.get(b.procedureCode) ?? b.remaining;
                 const picker = needsPicker(b);
+                const childTransfers = transferBalances.filter((xfer) => {
+                  if (xfer.assignable === false) return false;
+                  const parsed = parseTransferQuota(xfer.procedureCode);
+                  return parsed?.fromCode === b.procedureCode;
+                });
+                const childSpent = childTransfers.reduce((n, x) => n + x.quotaTotal, 0);
+                const envelopeTotal = b.quotaTotal + childSpent;
                 return (
                   <li
                     key={b.procedureCode}
-                    className="flex items-center justify-between gap-2 border-b border-slate-100 px-1 py-1.5 text-[13px]"
+                    className="border-b border-slate-100 px-1 py-1.5 text-[13px]"
                   >
+                    <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0">
                       <div className="truncate font-medium leading-tight">{b.procedureName}</div>
                       <p className={`text-[11px] leading-tight ${TEXT_MUTED_CLASS}`}>
                         {labels.remaining}: {rem} / {b.quotaTotal}
+                        {childSpent > 0
+                          ? ` · ${tPhysio("replaceEnvelopeHint", { used: envelopeTotal - rem, max: envelopeTotal })}`
+                          : ""}
                         {b.isPool
                           ? ` · ${tPhysio("packageAssignPoolHint")}`
                           : b.isQuotaAlias
@@ -2559,11 +2584,136 @@ export function PackageAssignModal({
                         +
                       </button>
                     </div>
+                    </div>
+                    {childTransfers.length > 0 ? (
+                      <ul className="mt-1 space-y-1 border-l-2 border-amber-200 pl-2">
+                        {childTransfers.map((xfer) => {
+                          const xRem =
+                            draftRemaining.get(xfer.procedureCode) ?? xfer.remaining;
+                          const sku = bathTransferSku(xfer.procedureCode);
+                          return (
+                            <li
+                              key={xfer.procedureCode}
+                              className="flex items-center justify-between gap-2 py-1 text-[12px]"
+                            >
+                              <div className="min-w-0">
+                                <div className="truncate font-medium leading-tight">
+                                  {xfer.procedureName || sku}
+                                </div>
+                                <p className={`text-[11px] leading-tight ${TEXT_MUTED_CLASS}`}>
+                                  {labels.remaining}: {xRem} / {xfer.quotaTotal}
+                                </p>
+                                {(xfer.transfers?.length ?? 0) > 0 &&
+                                transferInfoCode === xfer.procedureCode ? (
+                                  <ul className={`mt-1 space-y-0.5 text-[11px] ${TEXT_MUTED_CLASS}`}>
+                                    {xfer.transfers!.map((row, index) => (
+                                      <li key={`${row.createdAt}-${index}`}>
+                                        {bakuDateDisplay(row.createdAt)} · {row.qty} · {row.reason}
+                                      </li>
+                                    ))}
+                                  </ul>
+                                ) : null}
+                              </div>
+                              <div className="flex shrink-0 gap-1">
+                                {(xfer.transfers?.length ?? 0) > 0 ? (
+                                  <button
+                                    type="button"
+                                    className={TABLE_ROW_ICON_BTN_CLASS}
+                                    aria-label={tPhysio("replaceInfo")}
+                                    onClick={() =>
+                                      setTransferInfoCode((cur) =>
+                                        cur === xfer.procedureCode ? null : xfer.procedureCode,
+                                      )
+                                    }
+                                  >
+                                    <Info className="h-3.5 w-3.5" aria-hidden />
+                                  </button>
+                                ) : null}
+                                <button
+                                  type="button"
+                                  className={`${SECONDARY_BUTTON_CLASS} !px-2 !py-0.5 text-[11px]`}
+                                  disabled={xRem < 1 || busy}
+                                  title={tPhysio("replaceReturnUnused")}
+                                  onClick={() => void returnUnusedTransfer(xfer.procedureCode)}
+                                >
+                                  {tPhysio("replaceReturn")}
+                                </button>
+                                <button
+                                  type="button"
+                                  className={`${SECONDARY_BUTTON_CLASS} !px-2 !py-0.5 text-[11px]`}
+                                  disabled={xRem < 1 || busy}
+                                  onClick={() => fillAll(xfer.procedureCode)}
+                                >
+                                  {labels.all}
+                                </button>
+                                <button
+                                  type="button"
+                                  className={`${PRIMARY_BUTTON_CLASS} !px-2 !py-0.5 text-[11px]`}
+                                  disabled={xRem < 1 || busy}
+                                  onClick={() => openForm(xfer.procedureCode)}
+                                >
+                                  +
+                                </button>
+                              </div>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    ) : null}
                   </li>
                 );
               })}
             </ul>
           )}
+          {transferBalances.some((xfer) => {
+            const parsed = parseTransferQuota(xfer.procedureCode);
+            return (
+              xfer.assignable !== false &&
+              (!parsed?.fromCode ||
+                !menuBalances.some((m) => m.procedureCode === parsed.fromCode))
+            );
+          }) ? (
+            <div className="mt-3">
+              <h4 className="text-sm font-medium">{tPhysio("replacedProceduresTitle")}</h4>
+              <ul className="space-y-1">
+                {transferBalances
+                  .filter((xfer) => {
+                    const parsed = parseTransferQuota(xfer.procedureCode);
+                    return (
+                      xfer.assignable !== false &&
+                      (!parsed?.fromCode ||
+                        !menuBalances.some((m) => m.procedureCode === parsed.fromCode))
+                    );
+                  })
+                  .map((b) => {
+                    const rem = draftRemaining.get(b.procedureCode) ?? b.remaining;
+                    return (
+                      <li
+                        key={b.procedureCode}
+                        className="flex items-center justify-between gap-2 border-b border-slate-100 px-1 py-1.5 text-[13px]"
+                      >
+                        <div className="min-w-0">
+                          <div className="truncate font-medium leading-tight">{b.procedureName}</div>
+                          <p className={`text-[11px] leading-tight ${TEXT_MUTED_CLASS}`}>
+                            {labels.remaining}: {rem} / {b.quotaTotal}
+                          </p>
+                        </div>
+                        <div className="flex shrink-0 gap-1">
+                          <button
+                            type="button"
+                            className={`${PRIMARY_BUTTON_CLASS} !px-2 !py-0.5 text-[12px]`}
+                            disabled={rem < 1 || busy}
+                            onClick={() => openForm(b.procedureCode)}
+                          >
+                            +
+                          </button>
+                        </div>
+                      </li>
+                    );
+                  })}
+              </ul>
+            </div>
+          ) : null}
           <div className="pt-3">
             <h4 className="mb-2 text-sm font-medium">{tPhysio("extraProceduresTitle")}</h4>
             <div className="mb-2">
@@ -3252,11 +3402,20 @@ export function PackageAssignModal({
               <div className="mb-3 max-w-xs">
                 <CatalogField
                   kind="FREE_TEXT"
-                  label={tPhysio("replaceBathsReason")}
+                  label={`${tPhysio("replaceBathsReason")} *`}
                   value={replaceReason}
                   onChange={(v) => setReplaceReason(String(v ?? ""))}
                   options={[]}
                 />
+                <p
+                  className={`mt-1 text-[11px] ${
+                    replaceReason.trim().length > 0 && replaceReason.trim().length < 7
+                      ? "text-red-600"
+                      : TEXT_MUTED_CLASS
+                  }`}
+                >
+                  {tPhysio("replaceBathsReasonHint")}
+                </p>
               </div>
               <div className="flex justify-end gap-2">
                 <button
@@ -3271,6 +3430,11 @@ export function PackageAssignModal({
                   type="button"
                   className={PRIMARY_BUTTON_CLASS}
                   disabled={busy || !replaceFrom || !replaceTo || replaceReason.trim().length < 7}
+                  title={
+                    replaceReason.trim().length < 7
+                      ? tPhysio("replaceBathsReasonHint")
+                      : undefined
+                  }
                   onClick={() => void submitReplace()}
                 >
                   {tPhysio("replaceBaths")}

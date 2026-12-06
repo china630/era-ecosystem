@@ -320,6 +320,15 @@ enum TransferOrderStatus {
   CANCELLED
 }
 
+enum TransferVehicleType {
+  SEDAN
+  SUV
+  MINIVAN
+  MINIBUS
+  BUS
+  OTHER
+}
+
 enum TourDepartureStatus {
   DRAFT
   OPEN
@@ -1168,6 +1177,7 @@ model Guest {
   familyOf           GuestFamily[]       @relation("GuestFamilyRelated")
   bookerReservations Reservation[]       @relation("ReservationBooker")
   partyMemberships   ReservationGuest[]
+  transferPassengers TransferOrderPassenger[]
   migrationRegistrations MigrationRegistration[]
   salesContracts       SalesContract[]     @relation("SalesContractCompany")
   banquetEventsAsCompany BanquetEvent[]    @relation("BanquetCompanyGuest")
@@ -1697,6 +1707,8 @@ model Reservation {
   posReservations   PosReservation[]
   procedureAppointments ProcedureAppointment[]
   transferOrders    TransferOrder[]
+  paidTransferOrders TransferOrder[] @relation("TransferPayerReservation")
+  transferPassengers TransferOrderPassenger[]
   tourBookings      TourBooking[]
   conciergeOrders   ConciergeOrder[]
   banquetEvents     BanquetEvent[]
@@ -1809,6 +1821,7 @@ model ReservationGuest {
   deposits      FolioDeposit[]
   guestAppChallenges GuestAppLinkChallenge[]
   guestAppSessions   GuestAppDeviceSession[]
+  transferPassengers TransferOrderPassenger[]
   familyGrantsGiven  GuestFamilyGrant[] @relation("FamilyGrantor")
   familyGrantsReceived GuestFamilyGrant[] @relation("FamilyGrantee")
   stayOrders         GuestStayOrder[]
@@ -3449,21 +3462,50 @@ model TransferOrder {
   organizationId String
   reservationId String
   reservation   Reservation         @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  payerReservationId String?
+  payerReservation Reservation?     @relation("TransferPayerReservation", fields: [payerReservationId], references: [id], onDelete: SetNull)
   direction     TransferDirection
   flightNo      String?
   pickupAt      DateTime
   vehicleId     String?
   vehicle       TransferVehicle?    @relation(fields: [vehicleId], references: [id])
+  vehicleType   TransferVehicleType?
   status        TransferOrderStatus @default(BOOKED)
   folioCharged  Boolean             @default(false)
   price         Decimal             @db.Decimal(12, 2)
   notes         String?
+  passengers    TransferOrderPassenger[]
   createdAt     DateTime            @default(now())
   updatedAt     DateTime            @updatedAt
 
   @@index([reservationId])
+  @@index([payerReservationId])
   @@index([pickupAt])
   @@index([status])
+  @@index([organizationId])
+}
+
+model TransferOrderPassenger {
+  id                 String            @id @default(uuid())
+  organizationId     String
+  transferOrderId    String
+  transferOrder      TransferOrder     @relation(fields: [transferOrderId], references: [id], onDelete: Cascade)
+  reservationId      String
+  reservation        Reservation       @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  reservationGuestId String?
+  reservationGuest   ReservationGuest? @relation(fields: [reservationGuestId], references: [id], onDelete: SetNull)
+  guestId            String?
+  guest              Guest?            @relation(fields: [guestId], references: [id], onDelete: SetNull)
+  guestName          String
+  cancelledAt        DateTime?
+  cancelReason       String?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  @@index([transferOrderId])
+  @@index([reservationId])
+  @@index([reservationGuestId])
+  @@index([guestId])
   @@index([organizationId])
 }
 

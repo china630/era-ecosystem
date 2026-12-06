@@ -1,0 +1,12 @@
+---
+description: i18n dictionaries az/ru/en, glossary, raw-key ban
+globs: ["**/messages/*.json", "**/i18n/**", "**/*.tsx"]
+---
+
+# i18n
+
+- No hard-coded user-visible text in components. Use the dictionary.
+- A new key is added to az, ru and en in the same change; `node tools/sync-i18n-parity.mjs` must report parity.
+- Terms come from the domain glossary (clinic/LIS: `apps/era-lab-connector/frontend/src/i18n/lis-glossary.guard.spec.ts` lists the banned/required terms). Do not invent synonyms.
+- A raw key on screen (`menu.x.y`, `common.save`) is a bug. The Playwright raw-key guard fails the build.
+- Dates and numbers are formatted by locale and `Asia/Baku`; units come from the data (`mm/h`, `10^9/L`), not from string concatenation.

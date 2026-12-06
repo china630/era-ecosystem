@@ -11,7 +11,7 @@ export interface ERASettings {
     "cachedApiUrl"?: string;
 
     /**
-     * ControlPlaneURL: orchestrator base for launch-url resolution (optional).
+     * ControlPlaneURL: orchestrator base for GET /v1/connector/resolve (optional; platform default applied when empty).
      */
     "controlPlaneUrl"?: string;
     "orgNo": string;

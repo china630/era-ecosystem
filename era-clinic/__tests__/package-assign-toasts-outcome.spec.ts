@@ -135,9 +135,11 @@ describe("buildPackageAssignMissToastLines horizon collapse", () => {
 });
 
 describe("isPackageAssignNoonHold", () => {
-  it("treats stay-horizon no_slot/no_day as noon hold", () => {
+  it("treats stay-horizon no_slot/no_day/same_day/day_full as noon hold", () => {
     expect(isPackageAssignNoonHold({ reason: "no_slot" })).toBe(true);
     expect(isPackageAssignNoonHold({ reason: "no_day" })).toBe(true);
+    expect(isPackageAssignNoonHold({ reason: "same_day" })).toBe(true);
+    expect(isPackageAssignNoonHold({ reason: "day_full" })).toBe(true);
   });
 
   it("never treats budget/attempt-cap stops as noon hold", () => {
@@ -145,9 +147,9 @@ describe("isPackageAssignNoonHold", () => {
     expect(isPackageAssignNoonHold({ reason: "no_day", hitAttemptCap: true })).toBe(false);
   });
 
-  it("ignores other miss reasons", () => {
+  it("ignores hard miss reasons", () => {
     expect(isPackageAssignNoonHold({ reason: "cabin_busy" })).toBe(false);
-    expect(isPackageAssignNoonHold({ reason: "day_full" })).toBe(false);
+    expect(isPackageAssignNoonHold({ reason: "no_staff" })).toBe(false);
   });
 
   it("never treats OPEN drops as noon hold", () => {

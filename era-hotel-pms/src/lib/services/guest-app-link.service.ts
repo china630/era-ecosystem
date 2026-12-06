@@ -107,7 +107,7 @@ export function buildTripPack(args: {
       lastName: string | null;
       isPrimary: boolean;
     }>;
-    transferOrders: Array<{
+    transfers: Array<{
       direction: string;
       flightNo: string | null;
       pickupAt: Date;
@@ -134,7 +134,7 @@ export function buildTripPack(args: {
       isPrimary: p.isPrimary,
     })),
     hotel: args.hotel,
-    transfers: args.reservation.transferOrders
+    transfers: args.reservation.transfers
       .filter((t) => t.status === 'BOOKED' || t.status === 'CONFIRMED')
       .map((t) => ({
         direction: t.direction,

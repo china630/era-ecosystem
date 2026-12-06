@@ -6,7 +6,7 @@ import {
 } from "@era/contracts";
 import { z } from "zod";
 import { ClinicApiGuard, readClinicSession } from "../clinic-api.guard";
-import { withClinicStaff } from "../../bridge";
+import { clinicBody, withClinicStaff } from "../../bridge";
 import { requireClinicPermission } from "@/lib/api-utils";
 import { CLINIC_PERMISSION, type ClinicPermission } from "@/lib/auth/clinic-permissions";
 import { sessionHasAnyClinicPermission } from "@/lib/auth/clinic-permission-check";
@@ -34,13 +34,13 @@ export class LisConnectorsSessionController {
     const session = readClinicSession(httpReq);
     return withClinicStaff(httpReq, session, async () => {
       const denied = await requireClinicPermission(session, CLINIC_PERMISSION.API_LAB_ORDERS);
-      if (denied) return denied;
+      if (denied) return clinicBody(denied);
       const parsed = lisConnectorRegisterRequestSchema.safeParse(body ?? {});
       if (!parsed.success) throw new HttpException({ error: "Invalid body" }, 400);
       try {
         return await registerLisConnector({
           organizationId: session.organizationId,
-          userId: session.userId,
+          userId: session.sub,
           installId: parsed.data.installId,
           machineFingerprint: parsed.data.machineFingerprint,
           hostname: parsed.data.hostname,
@@ -59,7 +59,7 @@ export class LisConnectorsSessionController {
     const session = readClinicSession(httpReq);
     return withClinicStaff(httpReq, session, async () => {
       const denied = await requireClinicPermission(session, CLINIC_PERMISSION.API_LAB_ORDERS);
-      if (denied) return denied;
+      if (denied) return clinicBody(denied);
       const parsed = meQuerySchema.safeParse({
         installId: typeof httpReq.query?.installId === "string" ? httpReq.query.installId : undefined,
       });
@@ -110,7 +110,7 @@ export class LisConnectorsSessionController {
       try {
         return await upsertLisCodeMap({
           organizationId: session.organizationId,
-          actorUserId: session.userId,
+          actorUserId: session.sub,
           ...parsed.data,
         });
       } catch (e) {

@@ -1,13 +1,29 @@
 import type { Page } from '@playwright/test';
 
-export const DEFAULT_LOGIN =
-  process.env.PLAYWRIGHT_LOGIN ?? process.env.ECOSYSTEM_DEMO_LOGIN ?? 'shirinov.chingiz@gmail.com';
-export const DEFAULT_PASSWORD =
-  process.env.PLAYWRIGHT_PASSWORD ?? process.env.ECOSYSTEM_DEMO_PASSWORD ?? '12345678';
-export const CLINIC_LOGIN = process.env.PLAYWRIGHT_CLINIC_LOGIN ?? process.env.ECOSYSTEM_DEMO_LOGIN ?? 'shirinov.chingiz@gmail.com';
-export const CLINIC_PASSWORD = process.env.PLAYWRIGHT_CLINIC_PASSWORD ?? process.env.ECOSYSTEM_DEMO_PASSWORD ?? '12345678';
+function requireCred(name: string, ...keys: string[]): string {
+  for (const key of keys) {
+    const v = process.env[key];
+    if (v && v.trim()) return v.trim();
+  }
+  throw new Error(
+    `${name} missing: set one of ${keys.join(', ')} (CI secrets only; no demo fallbacks in source)`
+  );
+}
 
-export async function loginHotelPms(page: Page, login = DEFAULT_LOGIN, password = DEFAULT_PASSWORD) {
+export const DEFAULT_LOGIN = () =>
+  requireCred('hotel login', 'PLAYWRIGHT_LOGIN', 'ECOSYSTEM_DEMO_LOGIN');
+export const DEFAULT_PASSWORD = () =>
+  requireCred('hotel password', 'PLAYWRIGHT_PASSWORD', 'ECOSYSTEM_DEMO_PASSWORD');
+export const CLINIC_LOGIN = () =>
+  requireCred('clinic login', 'PLAYWRIGHT_CLINIC_LOGIN', 'ECOSYSTEM_DEMO_LOGIN');
+export const CLINIC_PASSWORD = () =>
+  requireCred('clinic password', 'PLAYWRIGHT_CLINIC_PASSWORD', 'ECOSYSTEM_DEMO_PASSWORD');
+
+export async function loginHotelPms(
+  page: Page,
+  login = DEFAULT_LOGIN(),
+  password = DEFAULT_PASSWORD()
+) {
   await page.context().addCookies([{ name: 'NEXT_LOCALE', value: 'en', domain: '127.0.0.1', path: '/' }]);
   await page.goto('/login');
   await page.getByRole('textbox', { name: /username|email|phone|login|istifadəçi|логин/i }).fill(login);
@@ -16,7 +32,11 @@ export async function loginHotelPms(page: Page, login = DEFAULT_LOGIN, password 
   await page.waitForURL((url) => !url.pathname.includes('/login'), { timeout: 30000 });
 }
 
-export async function loginClinic(page: Page, login = CLINIC_LOGIN, password = CLINIC_PASSWORD) {
+export async function loginClinic(
+  page: Page,
+  login = CLINIC_LOGIN(),
+  password = CLINIC_PASSWORD()
+) {
   await page.context().addCookies([{ name: 'NEXT_LOCALE', value: 'en', domain: '127.0.0.1', path: '/' }]);
   await page.goto('/login');
   await page.getByRole('textbox', { name: /username|email|phone|login|istifadəçi|логин/i }).fill(login);

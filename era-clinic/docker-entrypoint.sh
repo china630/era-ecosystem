@@ -10,7 +10,7 @@ fi
 
 if [ -f prisma/schema.prisma ]; then
   if [ ! -d node_modules/.prisma ]; then
-    npx prisma generate 2>/dev/null || true
+    npx prisma generate
   fi
   if command -v psql >/dev/null 2>&1 && [ -f ./scripts/docker-migrate-deploy.mjs ]; then
     node ./scripts/docker-migrate-deploy.mjs

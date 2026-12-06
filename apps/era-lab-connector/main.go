@@ -78,14 +78,56 @@ func main() {
 	var current *application.WebviewWindow
 	var wailsApp *application.App
 
+	tryFocusWindow := func(w *application.WebviewWindow) (ok bool) {
+		defer func() {
+			if recover() != nil {
+				ok = false
+			}
+		}()
+		w.UnMinimise()
+		w.Restore()
+		w.Show()
+		w.Focus()
+		return true
+	}
+
+	attachWindow := func(w *application.WebviewWindow) {
+		w.RegisterHook(events.Common.WindowClosing, func(ev *application.WindowEvent) {
+			quitting := svc.IsQuitting()
+			working := svc.Session().LoggedIn || svc.IsUiCaptureOnly()
+			if app.ShouldHideToTray(quitting, working) {
+				w.Hide()
+				ev.Cancel()
+				return
+			}
+			if !quitting && !working {
+				// Login screen: confirm quit instead of hiding to tray.
+				svc.RequestQuitConfirm()
+				ev.Cancel()
+				return
+			}
+			// Confirmed quit/restart: allow the window to close so Quit completes.
+		})
+		w.OnWindowEvent(events.Common.WindowClosing, func(ev *application.WindowEvent) {
+			if ev.IsCancelled() {
+				return
+			}
+			winMu.Lock()
+			if current == w {
+				current = nil
+			}
+			winMu.Unlock()
+		})
+	}
+
 	openWindow := func() {
+		slog.Info("tray", "action", "open-window")
 		winMu.Lock()
 		defer winMu.Unlock()
-		if current != nil {
-			current.Show()
-			current.Focus()
+		if current != nil && tryFocusWindow(current) {
 			return
 		}
+		current = nil
 		if wailsApp == nil {
 			return
 		}
@@ -96,11 +138,9 @@ func main() {
 			BackgroundColour: application.NewRGB(235, 237, 240),
 			URL:              "/",
 		})
-		w.OnWindowEvent(events.Common.WindowClosing, func(ev *application.WindowEvent) {
-			ev.Cancel()
-			w.Hide()
-		})
+		attachWindow(w)
 		current = w
+		tryFocusWindow(w)
 	}
 
 	svc.SetWindowHooks(openWindow, func() {
@@ -134,13 +174,24 @@ func main() {
 	wailsApp = application.New(appOpts)
 
 	if tray := wailsApp.SystemTray.New(); tray != nil {
-		tray.SetTooltip("ERA Lab Connector 0.4.0")
-		tray.OnClick(func() { openWindow() })
+		tray.SetTooltip("ERA Lab Connector 0.4.5")
+		tray.OnClick(func() {
+			slog.Info("tray", "action", "icon-click")
+			openWindow()
+		})
+		tray.OnDoubleClick(func() {
+			slog.Info("tray", "action", "icon-double-click")
+			openWindow()
+		})
 		var rebuildTray func()
 		rebuildTray = func() {
+			// TODO: refresh tray menu on main thread via Wails Invoke when available from background ticker.
 			lang := svc.GetLanguage()
 			menu := wailsApp.NewMenu()
-			menu.Add(trayLabel(lang, "open")).OnClick(func(*application.Context) { openWindow() })
+			menu.Add(trayLabel(lang, "openWindow")).OnClick(func(*application.Context) {
+				slog.Info("tray", "action", "menu-open")
+				openWindow()
+			})
 			st := menu.AddSubmenu(trayLabel(lang, "devices"))
 			for _, d := range svc.ListDevices() {
 				label := fmt.Sprintf("● %s — %s (%s)", d.Name, d.Status, d.Addr)
@@ -151,20 +202,22 @@ func main() {
 				pauseLabel = trayLabel(lang, "resume")
 			}
 			menu.Add(pauseLabel).OnClick(func(*application.Context) {
+				slog.Info("tray", "action", "pause-toggle")
 				if svc.IsPaused() {
 					_ = svc.ResumeReceiving()
 				} else {
-					// Show window; in-app dialog confirms before PauseReceiving.
 					svc.RequestPauseConfirm()
 				}
 				rebuildTray()
 			})
 			menu.Add(trayLabel(lang, "checkUpdates")).OnClick(func(*application.Context) {
+				slog.Info("tray", "action", "check-updates")
 				_ = svc.CheckForUpdates()
 				openWindow()
 			})
 			menu.Add(trayLabel(lang, "quit")).OnClick(func(*application.Context) {
-				svc.Quit()
+				slog.Info("tray", "action", "quit-request")
+				svc.RequestQuitConfirm()
 			})
 			tray.SetMenu(menu)
 			sum := svc.GetStatusSummary()
@@ -227,9 +280,18 @@ func main() {
 }
 
 func trayLabel(lang, key string) string {
-	az := map[string]string{"open": "Aç", "devices": "Cihaz statusu", "pause": "Qəbulu dayandır", "resume": "Qəbulu davam et", "checkUpdates": "Yeniləmələri yoxla", "quit": "Çıxış", "unmatched": "Uyğunsuz"}
-	ru := map[string]string{"open": "Открыть", "devices": "Статус приборов", "pause": "Пауза приёма", "resume": "Возобновить приём", "checkUpdates": "Проверить обновления", "quit": "Выход", "unmatched": "Несопост."}
-	en := map[string]string{"open": "Open", "devices": "Device status", "pause": "Pause receiving", "resume": "Resume receiving", "checkUpdates": "Check for updates", "quit": "Quit", "unmatched": "Unmatched"}
+	az := map[string]string{
+		"openWindow": "Pəncərəni aç", "devices": "Cihaz statusu", "pause": "Qəbulu dayandır", "resume": "Qəbulu davam et",
+		"checkUpdates": "Yeniləmələri yoxla", "quit": "Proqramdan çıx", "unmatched": "Uyğunsuz",
+	}
+	ru := map[string]string{
+		"openWindow": "Открыть окно", "devices": "Статус приборов", "pause": "Пауза приёма", "resume": "Возобновить приём",
+		"checkUpdates": "Проверить обновления", "quit": "Выйти", "unmatched": "Несопост.",
+	}
+	en := map[string]string{
+		"openWindow": "Open window", "devices": "Device status", "pause": "Pause receiving", "resume": "Resume receiving",
+		"checkUpdates": "Check for updates", "quit": "Quit", "unmatched": "Unmatched",
+	}
 	switch lang {
 	case "ru":
 		if v, ok := ru[key]; ok {

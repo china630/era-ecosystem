@@ -86,6 +86,8 @@ func (s *ConnectorService) registerAfterLogin() {
 	})
 	if err != nil {
 		slog.Warn("connector register", "err", err)
+		// Do not keep a fake PENDING banner when the server never created the row.
+		s.applyConnectorRegistration("", "", "", host, "")
 		return
 	}
 	s.applyConnectorRegistration(res.ConnectorID, res.Status, res.StatusReason, host, "")
@@ -143,6 +145,10 @@ func (s *ConnectorService) pollConnectorStatusOnce() {
 	if err != nil {
 		if err == eraapi.ErrUnauthorized {
 			_ = s.secretsStore().ClearSession()
+		}
+		// Stale local PENDING after failed register / wiped server row — clear banner.
+		if err == eraapi.ErrNotFound || strings.Contains(err.Error(), "not_registered") {
+			s.applyConnectorRegistration("", "", "", "", "")
 		}
 		slog.Warn("connector me", "err", err)
 		return

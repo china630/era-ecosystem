@@ -92,6 +92,16 @@ func (s *ConnectorService) UnmatchedSummary() UnmatchedSummary {
 	return UnmatchedSummary(sum)
 }
 
+// UnmatchedPolicyJSON returns active local unmatched archive/retention policy (no secrets).
+func (s *ConnectorService) UnmatchedPolicyJSON() json.RawMessage {
+	p := s.umPolicy().Normalized()
+	b, err := json.Marshal(p)
+	if err != nil {
+		return json.RawMessage(`{}`)
+	}
+	return b
+}
+
 func (s *ConnectorService) ListArchive(query string, autoOnly bool) UnmatchedArchivePage {
 	repo := s.umRepo()
 	if repo == nil {
@@ -113,15 +123,7 @@ func (s *ConnectorService) ListArchive(query string, autoOnly bool) UnmatchedArc
 }
 
 func (s *ConnectorService) ListDiagnosticJournalJSON() json.RawMessage {
-	if err := s.ensureStore(); err != nil || s.db == nil {
-		return json.RawMessage(`[]`)
-	}
-	list, err := unmatched.ListDiagnosticJournal(context.Background(), s.db.SQL(), 200)
-	if err != nil {
-		return json.RawMessage(`[]`)
-	}
-	b, _ := json.Marshal(list)
-	return b
+	return s.listDiagnosticJournalPayload()
 }
 
 func itemToRow(it unmatched.Item, pol unmatched.Policy, now time.Time) capture.UnmatchedRow {
@@ -484,14 +486,11 @@ func (s *ConnectorService) refreshUnmatchedPolicyFromERA() {
 		}
 		return
 	}
-	var pol unmatched.Policy
-	if json.Unmarshal(raw, &pol) != nil {
-		return
-	}
+	pol := unmatched.PolicyFromJSON(raw)
 	if s.umPolicyStore == nil {
 		s.umPolicyStore = unmatched.NewPolicyStore(s.dataRoot)
 	}
-	_ = s.umPolicyStore.Save(pol.Normalized())
+	_ = s.umPolicyStore.Save(pol)
 }
 
 func (s *ConnectorService) runUnmatchedMaintenance() {
@@ -501,9 +500,17 @@ func (s *ConnectorService) runUnmatchedMaintenance() {
 	}
 	pol := s.umPolicy()
 	ctx := context.Background()
-	cutoff := time.Now().UTC().Add(-time.Duration(pol.AutoArchiveDays) * 24 * time.Hour)
+	hours := pol.AutoArchiveHours
+	if hours <= 0 {
+		hours = 72
+	}
+	cutoff := time.Now().UTC().Add(-time.Duration(hours) * time.Hour)
 	_, _ = repo.AutoArchive(ctx, cutoff)
-	retain := time.Now().UTC().Add(-time.Duration(pol.RetentionDays) * 24 * time.Hour)
+	retainDays := pol.LocalRetentionDays
+	if retainDays <= 0 {
+		retainDays = 30
+	}
+	retain := time.Now().UTC().Add(-time.Duration(retainDays) * 24 * time.Hour)
 	_, _ = repo.PurgeRetention(ctx, retain)
 	s.refreshUnmatchedPolicyFromERA()
 }

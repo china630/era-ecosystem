@@ -225,18 +225,12 @@ func ExtractResults(meta PacketMeta, wireOrPayload []byte, enc Encoding, mapper 
 	}
 	obx := msg.SegmentsOf("OBX")
 	for i := range obx {
-		name := msg.GetN("OBX", i, "OBX-4")
-		code := msg.GetN("OBX", i, "OBX-3")
-		if code == "" {
-			code = msg.GetN("OBX", i, "OBX-3.1")
-		}
-		val := msg.GetN("OBX", i, "OBX-5")
-		units := msg.GetN("OBX", i, "OBX-6")
-		ref := msg.GetN("OBX", i, "OBX-7")
-		out := mapper.Map(dev, name, code)
+		testName, testCode, val, units, ref := hl7ObxFields(msg, i)
+		mapName, mapCode := hl7MapperArgs(testName, testCode)
+		out := mapper.Map(dev, mapName, mapCode)
 		rl := base
-		rl.RawName, rl.RawCode = name, code
-		rl.Value = strings.TrimSpace(val)
+		rl.RawName, rl.RawCode = testName, testCode
+		rl.Value = val
 		rl.Units = units
 		if out.Ignored {
 			rl.Ignored = true
@@ -284,10 +278,129 @@ func ExtractResults(meta PacketMeta, wireOrPayload []byte, enc Encoding, mapper 
 	return lines
 }
 
+// hl7MapperArgs prefers the human test identifier (OBX-3.2 / OBX-4) over LOINC codes in OBX-3.1.
+func hl7MapperArgs(testName, testCode string) (string, string) {
+	testName = strings.TrimSpace(testName)
+	testCode = strings.TrimSpace(testCode)
+	if testName != "" {
+		return testName, testName
+	}
+	return "", testCode
+}
+
+// hl7ObxFields reads OBX value/units/ref and fixes Mindray-style field shift when the
+// reference range lands in OBX-5 or OBX-6 and the numeric result is in OBX-13/OBX-14.
+func hl7ObxFields(msg *parser.Message, i int) (testName, testCode, val, units, ref string) {
+	testName = strings.TrimSpace(msg.GetN("OBX", i, "OBX-3.2"))
+	if testName == "" {
+		testName = strings.TrimSpace(msg.GetN("OBX", i, "OBX-4"))
+	}
+	testCode = strings.TrimSpace(msg.GetN("OBX", i, "OBX-3.1"))
+	if testCode == "" {
+		testCode = testName
+	}
+	if testCode == "" {
+		testCode = strings.TrimSpace(msg.GetN("OBX", i, "OBX-3"))
+	}
+
+	val = strings.TrimSpace(msg.GetN("OBX", i, "OBX-5"))
+	units = strings.TrimSpace(msg.GetN("OBX", i, "OBX-6"))
+	ref = strings.TrimSpace(msg.GetN("OBX", i, "OBX-7"))
+	alt := obxAlternateObservationValue(msg, i)
+
+	if val == "" && looksNumericRange(units) {
+		// Mindray shift: range in OBX-6, unit symbol often parked in OBX-7 (#).
+		rangeText := units
+		unitSym := ref
+		if unitSym == "" || unitSym == "-" || looksNumericRange(unitSym) {
+			unitSym = ""
+		}
+		ref = rangeText
+		units = unitSym
+		val = alt
+	} else if looksNumericRange(val) {
+		if alt != "" {
+			if ref == "" || ref == "-" || looksNumericRange(ref) {
+				ref = val
+			}
+			// When OBX-6 is the unit symbol (#) keep it; do not treat as empty.
+			val = alt
+		} else {
+			if ref == "" || ref == "-" {
+				ref = val
+			}
+			val = ""
+		}
+	} else if val == "" && alt != "" {
+		val = alt
+	}
+	if ref == "-" {
+		ref = ""
+	}
+	return testName, testCode, val, units, ref
+}
+
+func obxAlternateObservationValue(msg *parser.Message, i int) string {
+	// Mindray BC: numeric result often lands in OBX-12 when OBX-5 holds the range.
+	for _, sel := range []string{"OBX-12", "OBX-13", "OBX-14"} {
+		v := strings.TrimSpace(msg.GetN("OBX", i, sel))
+		if v == "" || looksNumericRange(v) {
+			continue
+		}
+		// HL7 observation date/time (YYYYMMDDHHMMSS) parses as a huge number — skip.
+		if looksHL7DateTime(v) {
+			continue
+		}
+		if _, ok := labnorms.ParseNum(v); ok {
+			return v
+		}
+	}
+	return ""
+}
+
+func looksHL7DateTime(s string) bool {
+	if len(s) < 8 || len(s) > 14 {
+		return false
+	}
+	for _, c := range s {
+		if c < '0' || c > '9' {
+			return false
+		}
+	}
+	return true
+}
+
 var reRange = regexp.MustCompile(`^\s*([0-9]+(?:[.,][0-9]+)?)\s*[-–—]\s*([0-9]+(?:[.,][0-9]+)?)\s*$`)
 
+// stripTrailingUnitForRange drops a trailing unit token (e.g. "#", "g/L") so
+// values like "0.9-5.0 #" still count as a numeric range (Mindray OBX-5+units).
+func stripTrailingUnitForRange(s string) string {
+	s = strings.TrimSpace(s)
+	if s == "" {
+		return s
+	}
+	// Cut at first whitespace or standalone # after the range body.
+	for i, r := range s {
+		if r == '#' && i > 0 {
+			return strings.TrimSpace(s[:i])
+		}
+	}
+	parts := strings.Fields(s)
+	if len(parts) >= 2 && reRange.MatchString(parts[0]) {
+		return parts[0]
+	}
+	// "0.9-5.0#" without space
+	if i := strings.IndexByte(s, '#'); i > 0 {
+		cand := strings.TrimSpace(s[:i])
+		if reRange.MatchString(cand) {
+			return cand
+		}
+	}
+	return s
+}
+
 func looksNumericRange(s string) bool {
-	return reRange.MatchString(strings.TrimSpace(s))
+	return reRange.MatchString(stripTrailingUnitForRange(s))
 }
 
 func splitRange(s string) (string, string) {

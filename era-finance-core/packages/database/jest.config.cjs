@@ -1,5 +1,8 @@
 /** @type {import('jest').Config} */
+const eraJestBase = require("../../../jest.base.cjs");
+
 module.exports = {
+  ...eraJestBase,
   rootDir: ".",
   testEnvironment: "node",
   testRegex: ".*\\.(spec|test)\\.ts$",

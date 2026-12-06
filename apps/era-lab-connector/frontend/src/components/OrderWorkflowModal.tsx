@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ConnectorService } from '../../bindings/era/lab-connector/internal/app';
 import type { MsgKey } from '../i18n';
+import { parseBinding } from '../lib/parseBinding';
 import { Button } from '../ui/Button';
 
 type LineEdit = {
@@ -48,7 +49,7 @@ export function OrderWorkflowModal({ orderId, deviceLines, permissions, tr, onCl
     setErr('');
     try {
       const raw = await ConnectorService.GetLabOrderJSON(orderId);
-      const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      const parsed = parseBinding<any>(raw);
       if (parsed?.error) {
         setErr(String(parsed.error));
         return;
@@ -59,7 +60,7 @@ export function OrderWorkflowModal({ orderId, deviceLines, permissions, tr, onCl
       if (ref) {
         try {
           const dlRaw = await ConnectorService.LocalDeviceLinesJSON(ref);
-          const dl = typeof dlRaw === 'string' ? JSON.parse(dlRaw) : dlRaw;
+          const dl = parseBinding<Array<{ code: string; value: string; unit?: string; flag?: string; rawName?: string }>>(dlRaw);
           if (Array.isArray(dl) && dl.length) {
             fromDeviceList = dl;
             setLocalDevice(dl);
@@ -68,7 +69,7 @@ export function OrderWorkflowModal({ orderId, deviceLines, permissions, tr, onCl
       }
       try {
         const spRaw = await ConnectorService.ListSpecimensJSON(orderId);
-        const sp = typeof spRaw === 'string' ? JSON.parse(spRaw) : spRaw;
+        const sp = parseBinding<Record<string, unknown>>(spRaw);
         const list = sp?.specimens || sp?.data || (Array.isArray(sp) ? sp : []);
         setSpecimens(Array.isArray(list) ? list : []);
       } catch {

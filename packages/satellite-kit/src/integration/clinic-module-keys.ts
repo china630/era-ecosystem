@@ -40,7 +40,7 @@ export const CLINIC_MODULE_BY_ROUTE: Record<string, string> = {
   "/api/lab": "clinic_lab",
   "/api/lis": "clinic_lab",
   "/api/admin/lis-profiles": "clinic_lab",
-  "/admin/lis-profiles": "clinic_lab",
+  "/lis/panel-templates": "clinic_lab",
   "/print/lab-order": "clinic_lab",
   "/nurse": "clinic_nurse_roster",
   "/api/nurse": "clinic_nurse_roster",

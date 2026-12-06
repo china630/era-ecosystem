@@ -13,6 +13,7 @@ import {
   statusForLinkError,
   type TripPack,
 } from "@/lib/services/guest-app-link.service";
+import { listTransferOrders } from '@/lib/services/transfer.service';
 
 export class GuestAppHttpError extends Error {
   constructor(
@@ -186,10 +187,6 @@ export async function loadTripPack(args: {
         select: { id: true, firstName: true, lastName: true, isPrimary: true },
         orderBy: { sortOrder: "asc" },
       },
-      transferOrders: {
-        include: { vehicle: { select: { code: true } } },
-        orderBy: { pickupAt: "asc" },
-      },
     },
   });
   if (!reservation) throw new GuestAppHttpError(404, "RES_NOT_FOUND");
@@ -213,7 +210,7 @@ export async function loadTripPack(args: {
       checkIn: reservation.checkInDate,
       checkOut: reservation.checkOutDate,
       paxGuests: reservation.paxGuests,
-      transferOrders: reservation.transferOrders,
+      transfers: await listTransferOrders({ reservationId: reservation.id }),
     },
   });
 }

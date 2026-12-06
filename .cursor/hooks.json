@@ -7,6 +7,12 @@
         "failClosed": true
       }
     ],
+    "beforeReadFile": [
+      {
+        "command": "node .cursor/hooks/before-read.mjs",
+        "failClosed": true
+      }
+    ],
     "beforeSubmitPrompt": [
       {
         "command": "node .cursor/hooks/stop-closeout.mjs --baseline"

@@ -104,6 +104,10 @@ SatAdmin procedure type card shows three numbers: duration, resource gap, patien
 4. `validatePatientConsecutiveGap` / patient cursor: preceding type `patientRestMinutes`.
 5. Unit tests: `__tests__/scheduling-time-layers.spec.ts`.
 
+### Amendment (2026-12-05) — matrix cabin-rest paint
+
+`/sanatorium/resources` calendar marks occupying-tail slots with `cabinRest` (`allocationCabinPhase`). The guest bar is procedure occupancy only; the gap paints as dashed cabin-rest cells (held, not free emerald). Day-board rows sort by `Resource.name` then `code`. Gap=5 on a 5-min grid is one rest cell between packed neighbours.
+
 Tenant `defaultProcedureGapMinutes = 5` remains the create default for new types. Do not set it to 0 for gel.
 
 ### Honest coverage

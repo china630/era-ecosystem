@@ -85,6 +85,10 @@ func (s *ConnectorService) buildRawResultsPayload(
 	if observedAt == "" {
 		observedAt = meta.ReceivedAt
 	}
+	packetDeviceName := strings.TrimSpace(meta.Listener)
+	if packetDeviceName == "" {
+		packetDeviceName = strings.TrimSpace(meta.Device)
+	}
 	rawLines := make([]map[string]any, 0, len(lines))
 	for _, ln := range lines {
 		code := ln.RawCode
@@ -102,13 +106,17 @@ func (s *ConnectorService) buildRawResultsPayload(
 		if unitRaw == "" {
 			unitRaw = ln.Units
 		}
+		deviceName := packetDeviceName
+		if deviceName == "" {
+			deviceName = strings.TrimSpace(ln.RawName)
+		}
 		row := map[string]any{
 			"deviceCode":    code,
 			"valueRaw":      valueRaw,
 			"unitConverted": false,
 			"unitRaw":       unitRaw,
 			"observedAt":    observedAt,
-			"deviceName":    ln.RawName,
+			"deviceName":    deviceName,
 			"analyteCode":   ln.ERACode,
 		}
 		if ln.Flag != "" && ln.FlagSource == "device" {

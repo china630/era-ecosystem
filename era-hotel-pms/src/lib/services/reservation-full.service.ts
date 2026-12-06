@@ -1321,8 +1321,11 @@ export async function listReservationsForGrid(
       },
       paxGuests: {
         select: {
+          id: true,
+          guestId: true,
           firstName: true,
           lastName: true,
+          birthDate: true,
           sortOrder: true,
           departedAt: true,
           guestState: true,
@@ -1406,8 +1409,11 @@ export async function listReservationsForGrid(
             },
             paxGuests: {
               select: {
+                id: true,
+                guestId: true,
                 firstName: true,
                 lastName: true,
+                birthDate: true,
                 sortOrder: true,
                 departedAt: true,
                 guestState: true,
@@ -1435,6 +1441,10 @@ export async function listReservationsForGrid(
             select: { reservationId: true },
           }),
         ]);
+  const transferPassengers =
+    pageIds.length === 0
+      ? []
+      : await (await import('@/lib/services/transfer.service')).listActiveTransferPassengersForStays(pageIds);
   const { stayTransferHints } = await import('@/lib/stay-alert-icons');
   const transfersByStay = new Map<string, Array<{ direction: string; pickupAt: Date; status: string }>>();
   for (const order of transferRows) {
@@ -1445,6 +1455,25 @@ export async function listReservationsForGrid(
   const laundryStays = new Set(
     laundryRows.map((row) => row.reservationId).filter((id): id is string => Boolean(id)),
   );
+  const guestTransfersByStay = new Map<
+    string,
+    Array<{
+      reservationGuestId: string | null;
+      guestId: string | null;
+      direction: 'IN' | 'OUT';
+      pickupOn: string;
+    }>
+  >();
+  for (const row of transferPassengers) {
+    const list = guestTransfersByStay.get(row.reservationId) ?? [];
+    list.push({
+      reservationGuestId: row.reservationGuestId ?? null,
+      guestId: row.guestId ?? row.reservationGuest?.guestId ?? null,
+      direction: row.transferOrder.direction === 'OUT' ? 'OUT' : 'IN',
+      pickupOn: hotelDateKey(row.transferOrder.pickupAt),
+    });
+    guestTransfersByStay.set(row.reservationId, list);
+  }
 
   const items = rows.map((r) => {
     const filled = r.notes.filter((n) => (n.text ?? '').trim().length > 0);
@@ -1459,7 +1488,8 @@ export async function listReservationsForGrid(
       checkInBusinessDate,
       checkOutBusinessDate,
       guestLabel: partyGuestLabel(r.guest.fullName, r.paxGuests),
-      guestSegments: partyGuestSegments(r.guest.fullName, r.paxGuests),
+      guestSegments: partyGuestSegments(r.guest.fullName, r.guest.id ?? null, r.guest.birthDate, r.paxGuests),
+      guestTransfers: guestTransfersByStay.get(r.id) ?? [],
       hasNotes: filled.length > 0,
       notePreview: preview,
       noteText: filled.map((n) => n.text.trim()).join(' / '),

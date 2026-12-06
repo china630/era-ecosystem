@@ -4,8 +4,16 @@ const prismaMock = {
   patientRef: { findFirst: jest.fn() },
   labSpecimen: { findFirst: jest.fn() },
   labOrder: { findFirst: jest.fn() },
-  labRawResult: { createMany: jest.fn(), findMany: jest.fn() },
+  labRawResult: {
+    createMany: jest.fn(),
+    findMany: jest.fn(),
+    findFirst: jest.fn(),
+    findUnique: jest.fn(),
+    create: jest.fn(),
+    update: jest.fn(),
+  },
   labDistributionJob: { create: jest.fn() },
+  $transaction: jest.fn(),
 };
 
 jest.mock("@/lib/prisma", () => ({ prisma: prismaMock }));

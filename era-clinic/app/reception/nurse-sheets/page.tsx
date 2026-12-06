@@ -18,10 +18,25 @@ import {
   PageHeader,
   PRIMARY_BUTTON_CLASS,
   SECONDARY_BUTTON_CLASS,
+  TEXT_DANGER_CLASS,
   TEXT_MUTED_CLASS,
+  TEXT_SUCCESS_CLASS,
   showApiError,
 } from "@era/satellite-kit/ui";
 import { todayBakuYmd } from "@/lib/baku-day";
+
+const ACCENT_SURFACE_CLASS = "bg-[#2980B9]/10 text-[#2980B9]";
+
+const STATUS_CHIP: Record<string, string> = {
+  SCHEDULED: ACCENT_SURFACE_CLASS,
+  CHECKED_IN: `bg-[#27AE60]/10 ${TEXT_SUCCESS_CLASS}`,
+  IN_PROGRESS: "bg-sky-500/10 text-sky-700",
+  COMPLETED: "bg-slate-500/10 text-slate-700",
+  NO_SHOW: "bg-amber-500/10 text-amber-800",
+  CANCELLED: `bg-[#E74C3C]/10 ${TEXT_DANGER_CLASS}`,
+  PENDING_PAY: "bg-amber-500/10 text-amber-800",
+  PROPOSED: "bg-slate-500/10 text-slate-700",
+};
 
 type HomeCabin = { id: string; code: string; name: string };
 type StaffRow = {
@@ -457,11 +472,11 @@ export default function ReceptionNurseSheetsPage() {
                   {filtered.map((row) => {
                     const checked = selected.has(row.practitionerId);
                     const procs = row.procedures ?? [];
-                    const procCodes =
-                      procs.map((p) => p.code).filter(Boolean).join(", ") || "—";
+                    const procNames =
+                      procs.map((p) => p.name || p.code).filter(Boolean).join(", ") || "—";
                     const procTitle =
                       procs
-                        .map((p) => p.name || p.code)
+                        .map((p) => `${p.name || p.code}${p.code ? ` (${p.code})` : ""}`)
                         .filter(Boolean)
                         .join(", ") || undefined;
                     return (
@@ -485,7 +500,7 @@ export default function ReceptionNurseSheetsPage() {
                           </span>
                         </td>
                         <td className={DATA_TABLE_TD_CLASS} title={procTitle}>
-                          <span className="line-clamp-2">{procCodes}</span>
+                          <span className="line-clamp-2">{procNames}</span>
                         </td>
                         <td className={DATA_TABLE_TD_CLASS}>{row.sessionCount}</td>
                         <td className={DATA_TABLE_TD_CLASS} onClick={(e) => e.stopPropagation()}>
@@ -553,7 +568,11 @@ export default function ReceptionNurseSheetsPage() {
                   <td className={DATA_TABLE_TD_CLASS}>{row.time}</td>
                   <td className={DATA_TABLE_TD_CLASS}>{row.procedureName}</td>
                   <td className={DATA_TABLE_TD_CLASS}>
-                    {procedureStatusLabel(t, row.status)}
+                    <span
+                      className={`inline-flex rounded-md px-2 py-0.5 text-[12px] ${STATUS_CHIP[row.status] ?? "bg-slate-500/10 text-slate-700"}`}
+                    >
+                      {procedureStatusLabel(t, row.status)}
+                    </span>
                   </td>
                   <td className={DATA_TABLE_TD_CLASS}>{row.patient}</td>
                   <td className={DATA_TABLE_TD_CLASS}>{row.hotelRoom}</td>

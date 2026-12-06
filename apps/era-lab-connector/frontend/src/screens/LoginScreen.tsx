@@ -1,3 +1,4 @@
+import { useCallback, useState, type KeyboardEvent } from 'react';
 import type { MsgKey } from '../i18n';
 import { Button } from '../ui/Button';
 
@@ -11,6 +12,9 @@ type Props = {
   onLogin: () => void;
   onClearOrg: () => void;
   onCaptureOnly: () => void;
+  /** Resolve clinic API URL from control plane when org code is complete. */
+  onResolveOrg?: (orgNo: string) => void | Promise<void>;
+  resolveHint?: string;
 };
 
 export function LoginScreen({
@@ -23,7 +27,36 @@ export function LoginScreen({
   onLogin,
   onClearOrg,
   onCaptureOnly,
+  onResolveOrg,
+  resolveHint,
 }: Props) {
+  const [showPassword, setShowPassword] = useState(false);
+  const [capsLockOn, setCapsLockOn] = useState(false);
+
+  const maybeResolveOrg = useCallback(
+    (orgNo: string) => {
+      if (orgNo.length === 6 && onResolveOrg) void onResolveOrg(orgNo);
+    },
+    [onResolveOrg],
+  );
+
+  const syncCapsLock = useCallback((e: KeyboardEvent<HTMLInputElement>) => {
+    if (typeof e.getModifierState === 'function') {
+      setCapsLockOn(e.getModifierState('CapsLock'));
+    }
+  }, []);
+
+  const handleEnterSubmit = useCallback(
+    (e: KeyboardEvent<HTMLInputElement>) => {
+      syncCapsLock(e);
+      if (e.key === 'Enter' && !loading) {
+        e.preventDefault();
+        onLogin();
+      }
+    },
+    [loading, onLogin, syncCapsLock],
+  );
+
   return (
     <div className="login-shell">
       <section className="login-card">
@@ -38,17 +71,34 @@ export function LoginScreen({
             autoComplete="username"
             disabled={!!loading}
             onChange={(e) => setLoginForm({ ...loginForm, login: e.target.value })}
+            onKeyDown={handleEnterSubmit}
           />
         </label>
         <label>
           {tr('password')}
-          <input
-            type="password"
-            autoComplete="current-password"
-            value={loginForm.password}
-            disabled={!!loading}
-            onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
-          />
+          <span className="password-row">
+            <input
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="current-password"
+              value={loginForm.password}
+              disabled={!!loading}
+              onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
+              onKeyDown={handleEnterSubmit}
+              onKeyUp={syncCapsLock}
+            />
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="password-toggle"
+              disabled={!!loading}
+              aria-pressed={showPassword}
+              onClick={() => setShowPassword((v) => !v)}
+            >
+              {showPassword ? tr('eyeHide') : tr('eyeShow')}
+            </Button>
+          </span>
+          {capsLockOn ? <span className="caps-hint">{tr('capsLockOn')}</span> : null}
         </label>
         <label>
           {tr('orgId')}
@@ -57,24 +107,28 @@ export function LoginScreen({
             inputMode="numeric"
             maxLength={6}
             disabled={!!loading}
-            onChange={(e) => setLoginForm({ ...loginForm, orgNo: e.target.value.replace(/\D/g, '').slice(0, 6) })}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') onLogin();
+            onChange={(e) => {
+              const orgNo = e.target.value.replace(/\D/g, '').slice(0, 6);
+              setLoginForm({ ...loginForm, orgNo });
+              if (orgNo.length === 6) maybeResolveOrg(orgNo);
             }}
+            onBlur={() => maybeResolveOrg(loginForm.orgNo)}
+            onKeyDown={handleEnterSubmit}
           />
         </label>
-        <div className="row login-actions">
-          <Button type="button" disabled={!!loading} onClick={onClearOrg}>
-            {tr('changeOrg')}
-          </Button>
-          <Button type="button" variant="primary" disabled={!!loading} onClick={onLogin}>
+        {resolveHint ? <p className="muted login-resolve-hint">{resolveHint}</p> : null}
+        {msg ? <p className="warn login-error" role="status">{msg}</p> : null}
+        <div className="login-actions-stack">
+          <Button type="button" variant="primary" className="login-sign-in" disabled={!!loading} onClick={onLogin}>
             {tr('signInBtn')}
           </Button>
+          <Button type="button" variant="ghost" className="login-change-org" disabled={!!loading} onClick={onClearOrg}>
+            {tr('changeOrg')}
+          </Button>
         </div>
-        <Button type="button" variant="ghost" className="linkish" disabled={!!loading} onClick={onCaptureOnly}>
+        <Button type="button" variant="ghost" className="capture-only-link" disabled={!!loading} onClick={onCaptureOnly}>
           {tr('captureOnlyLink')}
         </Button>
-        {msg ? <p className="warn">{msg}</p> : null}
       </section>
       <style>{`
         .login-shell{
@@ -90,15 +144,28 @@ export function LoginScreen({
         .login-brand{font-size:28px;font-weight:800;color:#2980b9;letter-spacing:.04em;}
         .login-card h1{margin:8px 0 4px;font-size:22px;color:#34495e;}
         .login-card label{display:flex;flex-direction:column;gap:4px;margin:10px 0;color:#34495e;font-weight:600;}
-        .login-card input{height:40px;border:1px solid #d5dadf;border-radius:8px;padding:0 10px;font-size:14px;font-weight:400;}
-        .login-card button{height:36px;border-radius:8px;border:1px solid #d5dadf;background:#fff;padding:0 14px;cursor:pointer;}
-        .login-card button.primary{background:#2980b9;color:#fff;border-color:#2980b9;font-weight:600;}
-        .login-card button:disabled{opacity:.6;cursor:default;}
-        .login-card .row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;}
-        .login-card .login-actions{justify-content:flex-end;}
-        .login-card .linkish{margin-top:8px;border:0;background:transparent;color:#7f8c8d;text-decoration:underline;height:auto;padding:4px 0;}
+        .login-card input{height:40px;border:1px solid #d5dadf;border-radius:8px;padding:0 10px;font-size:14px;font-weight:400;box-sizing:border-box;width:100%;}
+        .password-row{display:flex;gap:6px;align-items:stretch;}
+        .password-row input{flex:1;min-width:0;}
+        .password-toggle{
+          flex:0 0 auto;height:40px;padding:0 10px;border:1px solid #d5dadf;border-radius:8px;
+          background:#f4f6f8;color:#34495e;font-size:12px;font-weight:600;cursor:pointer;
+        }
+        .password-toggle:disabled{opacity:.6;cursor:default;}
+        .caps-hint{font-size:12px;font-weight:500;color:#9a3412;margin-top:2px;}
+        .login-actions-stack{display:flex;flex-direction:column;gap:8px;margin:12px 0;}
+        .login-change-org{
+          align-self:flex-start;font-weight:500;text-decoration:underline;color:#7f8c8d;
+          min-height:auto;padding:0.25rem 0;
+        }
+        .login-sign-in{width:100%;min-height:40px;font-weight:600;}
+        .capture-only-link{
+          margin-top:8px;width:100%;justify-content:flex-start;
+          color:#7f8c8d;text-decoration:underline;min-height:auto;padding:4px 0;font-weight:500;
+        }
         .muted{color:#7f8c8d;font-size:12px;margin:0 0 8px;}
         .warn{background:#fff7ed;border:1px solid #fed7aa;padding:8px;border-radius:8px;color:#9a3412;}
+        .login-error{margin:4px 0 0;font-size:13px;font-weight:500;}
       `}</style>
     </div>
   );

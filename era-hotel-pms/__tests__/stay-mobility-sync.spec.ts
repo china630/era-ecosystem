@@ -14,6 +14,8 @@ jest.mock('@/lib/prisma', () => ({
 
 jest.mock('@/lib/services/transfer.service', () => ({
   cancelTransfer: jest.fn(async (id: string) => ({ id, status: 'CANCELLED' })),
+  detachStayFromTransfer: jest.fn(async (id: string) => ({ orderId: id, removedCount: 1, cancelledOrder: false })),
+  listActiveTransferOrdersForStay: jest.fn(async (_reservationId: string) => []),
 }));
 
 jest.mock('@/lib/services/tour.service', () => ({
@@ -23,7 +25,11 @@ jest.mock('@/lib/services/tour.service', () => ({
 }));
 
 import { prisma } from '@/lib/prisma';
-import { cancelTransfer } from '@/lib/services/transfer.service';
+import {
+  cancelTransfer,
+  detachStayFromTransfer,
+  listActiveTransferOrdersForStay,
+} from '@/lib/services/transfer.service';
 import {
   assertTransferDateDecisionsOrThrow,
   assertTransferOutDecisionsOrThrow,
@@ -40,6 +46,9 @@ const db = prisma as unknown as {
 describe('stay mobility sync', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    (listActiveTransferOrdersForStay as jest.Mock).mockImplementation(async () =>
+      db.transferOrder.findMany(),
+    );
   });
 
   it('shifts pickup to a new Baku day keeping wall-clock time', () => {
@@ -54,7 +63,7 @@ describe('stay mobility sync', () => {
     db.tourBooking.findMany.mockResolvedValue([{ id: 'b1' }]);
     db.tourBooking.update.mockResolvedValue({});
     const result = await syncMobilityOnStayCancel('r1', 'Stay cancelled');
-    expect(cancelTransfer).toHaveBeenCalledWith('t1', 'Stay cancelled');
+    expect(detachStayFromTransfer).toHaveBeenCalledWith('t1', 'r1', 'Stay cancelled');
     expect(result.tours.cancelledCount).toBe(1);
   });
 

@@ -21,7 +21,7 @@ export function boardOccupancyDisplay(order: {
     order.schedulingMode === "OPEN" &&
     !order.resourceId &&
     !order.hasResource &&
-    order.status === "SCHEDULED";
+    (order.status === "SCHEDULED" || order.status === "PENDING_PAY");
   if (openUnseated) {
     return {
       openUnseated: true,

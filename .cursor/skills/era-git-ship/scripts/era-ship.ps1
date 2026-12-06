@@ -245,6 +245,21 @@ function Get-ShipBucket {
     $norm = ($Path -replace '\\', '/').TrimStart('./')
     $parts = $norm -split '/'
     if ($parts[0] -eq 'packages' -and $parts.Length -gt 1) { return "packages/$($parts[1])" }
+    # Product acceptance / product ADR: own bucket so clinic ship ignores dirty Hotel-* docs.
+    if ($parts[0] -eq 'docs' -and $parts.Length -gt 2 -and $parts[1] -eq 'acceptance') {
+        if ($parts[2] -match '^(Hotel|Clinic|Finance|Bank-DBO|Bank|Platform|Fnb|Retail|Crm|Logistics|Wholesale|Construction|Auto|Data-Hub)-') {
+            return "docs/acceptance/$($Matches[1].ToLower())"
+        }
+    }
+    if ($parts[0] -eq 'docs' -and $parts.Length -gt 2 -and $parts[1] -eq 'adr') {
+        if ($parts[2] -eq 'clinic' -or $parts[2] -match '^clinic[-_]') { return 'docs/adr/clinic' }
+        if ($parts[2] -match '^hotel[-_]') { return 'docs/adr/hotel' }
+        if ($parts[2] -match '^finance[-_]') { return 'docs/adr/finance' }
+        if ($parts[2] -match '^bank[-_]') { return 'docs/adr/bank' }
+    }
+    if ($parts[0] -eq 'docs' -and $parts.Length -gt 2 -and $parts[1] -eq 'editions') {
+        return "docs/editions/$($parts[2])"
+    }
     return $parts[0]
 }
 
@@ -507,7 +522,19 @@ function ConvertTo-UtcFromGhTime {
         ).UtcDateTime
     }
     catch {
-        return [datetimeoffset]::Parse($text).UtcDateTime
+        # PS 5.1 may stringify [datetime] as locale dd.MM.yyyy; try current culture next.
+        try {
+            return [datetime]::Parse(
+                $text,
+                [System.Globalization.CultureInfo]::CurrentCulture,
+                [System.Globalization.DateTimeStyles]::AssumeLocal
+            ).ToUniversalTime()
+        }
+        catch {
+            $parsed = [datetime]::MinValue
+            if ([datetime]::TryParse($text, [ref]$parsed)) { return $parsed.ToUniversalTime() }
+            throw ("ConvertTo-UtcFromGhTime: cannot parse createdAt '{0}'" -f $text)
+        }
     }
 }
 

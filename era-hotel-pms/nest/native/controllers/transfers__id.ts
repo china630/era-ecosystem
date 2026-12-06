@@ -3,7 +3,7 @@ import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@
 import type { Request, Response } from "express";
 import { z } from 'zod';
 import { serialize } from '@/lib/serialize';
-import { assignVehicle, cancelTransfer, completeTransfer } from '@/lib/services/transfer.service';
+import { assignVehicle, cancelTransfer, completeTransfer, updateTransferOrder } from '@/lib/services/transfer.service';
 import { assertPermission } from '@/lib/auth/require';
 import { PERMISSIONS } from '@/lib/auth/permissions';
 import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
@@ -19,6 +19,25 @@ const patchSchema = z.discriminatedUnion('action', [
   z.object({
     action: z.literal('cancel'),
     reason: z.string().max(200).optional(),
+  }),
+  z.object({
+    action: z.literal('update'),
+    reservationId: z.string().uuid(),
+    payerReservationId: z.string().uuid().optional(),
+    direction: z.enum(['IN', 'OUT']),
+    flightNo: z.string().optional(),
+    pickupAt: z.string().datetime(),
+    vehicleType: z.enum(['SEDAN', 'SUV', 'MINIVAN', 'MINIBUS', 'BUS', 'OTHER']).optional(),
+    passengers: z.array(
+      z.object({
+        reservationId: z.string().uuid(),
+        reservationGuestId: z.string().uuid().optional(),
+        guestId: z.string().uuid().optional(),
+        guestName: z.string().optional(),
+      }),
+    ),
+    price: z.number().nonnegative(),
+    notes: z.string().optional(),
   }),
 ]);
 
@@ -43,7 +62,12 @@ export class TransfersIdController {
         ? await assignVehicle(id, body.vehicleId)
         : body.action === 'complete'
           ? await completeTransfer(id)
-          : await cancelTransfer(id, body.reason);
+          : body.action === 'cancel'
+            ? await cancelTransfer(id, body.reason)
+            : await updateTransferOrder(id, {
+                ...body,
+                pickupAt: new Date(body.pickupAt),
+              });
 
     return sendJson(httpRes, serialize(result));
   

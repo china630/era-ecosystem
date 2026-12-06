@@ -170,12 +170,17 @@ export const lisDeviceRuntimeConfigSchema = z.object({
 });
 export type LisDeviceRuntimeConfig = z.infer<typeof lisDeviceRuntimeConfigSchema>;
 
+export const lisResultReleaseModeSchema = z.enum(["confirm", "auto"]);
+export type LisResultReleaseMode = z.infer<typeof lisResultReleaseModeSchema>;
+
 export const lisDeviceConfigSchema = z.object({
   id: z.string(),
   name: z.string(),
   profileVersion: z.number().int().positive(),
   profileJson: z.unknown(),
   sendMode: lisSendModeSchema,
+  /** v0.4.1: hold for tech confirm vs strict auto-send to buffer. */
+  resultReleaseMode: lisResultReleaseModeSchema.default("confirm"),
   hostQueryEnabled: z.boolean().default(false),
   templateKey: z.string().optional(),
   templateVersion: z.string().optional(),
@@ -195,6 +200,7 @@ export const lisDeviceConfigSchema = z.object({
     )
     .default([]),
 });
+export type LisDeviceConfig = z.infer<typeof lisDeviceConfigSchema>;
 
 export const lisConfigSchema = z.object({
   configVersion: z.string(),
@@ -217,9 +223,18 @@ export const lisConfigSchema = z.object({
     .optional(),
   policy: z
     .object({
+      /** Legacy v0.3.2 — ignore when unmatchedAutoArchiveHours is set. */
       unmatchedAutoArchiveDays: z.number().int().min(1).max(365),
+      /** Legacy v0.3.2 — ignore when unmatchedLocalRetentionDays is set. */
       unmatchedRetentionDays: z.number().int().min(1).max(365),
       highlightHours: z.number().int().min(1).max(720),
+      /** v0.4.1 active: auto-archive open unmatched without ID after N hours (default 72). */
+      unmatchedAutoArchiveHours: z.number().int().min(1).max(720),
+      /** v0.4.1 active: local connector archive/journal purge days (default 30). */
+      unmatchedLocalRetentionDays: z.number().int().min(1).max(365),
+      unmatchedArchiveOnCheckout: z.boolean(),
+      /** v0.4.3: hours after departure before checkout archive (default 24). */
+      unmatchedCheckoutGraceHours: z.number().int().min(0).max(168),
     })
     .partial()
     .optional(),
@@ -484,9 +499,16 @@ export const lisUnmatchedSummarySchema = z.object({
 export type LisUnmatchedSummary = z.infer<typeof lisUnmatchedSummarySchema>;
 
 export const lisPolicySchema = z.object({
+  /** Legacy — kept for older agents; active threshold is unmatchedAutoArchiveHours. */
   unmatchedAutoArchiveDays: z.number().int().min(1).max(365),
+  /** Legacy — kept for older agents; active local purge is unmatchedLocalRetentionDays. */
   unmatchedRetentionDays: z.number().int().min(1).max(365),
   highlightHours: z.number().int().min(1).max(720),
+  unmatchedAutoArchiveHours: z.number().int().min(1).max(720),
+  unmatchedLocalRetentionDays: z.number().int().min(1).max(365),
+  unmatchedArchiveOnCheckout: z.boolean(),
+  /** v0.4.3: delay after visit/discharge/checkout before archive. */
+  unmatchedCheckoutGraceHours: z.number().int().min(0).max(168),
   labStabilityDefaultHours: z.number().int().min(0).max(720),
   labAutoPublishDefault: z.boolean(),
   labUnreleasedArchiveDays: z.number().int().min(1).max(365),

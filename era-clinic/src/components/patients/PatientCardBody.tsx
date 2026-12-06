@@ -768,7 +768,6 @@ export function PatientCardBody({
               readOnly={episodeReadOnly}
               onTeamChange={onCareTeamChange}
             />
-            {canViewLabUnreleased ? <PatientCardLabUnreleased patientId={patientId} /> : null}
           </div>
         ) : null}
 
@@ -834,17 +833,22 @@ export function PatientCardBody({
 
         {selectedEpisode &&
         (cardTab === "diagnostics" || cardTab === "plan" || cardTab === "package") ? (
-          <PatientCardClinicalSections
-            patientRefId={patient.id}
-            episodeId={selectedEpisodeId}
-            patientOrigin={selectedEpisode.patientOrigin}
-            readOnly={episodeReadOnly}
-            studiesUnlocked={studiesUnlocked}
-            labsUnlocked={labsUnlocked}
-            refreshKey={clinicalRefreshKey}
-            section={cardTab}
-            episodeClosed={selectedEpisode.status === "CLOSED"}
-          />
+          <div className="space-y-4">
+            <PatientCardClinicalSections
+              patientRefId={patient.id}
+              episodeId={selectedEpisodeId}
+              patientOrigin={selectedEpisode.patientOrigin}
+              readOnly={episodeReadOnly}
+              studiesUnlocked={studiesUnlocked}
+              labsUnlocked={labsUnlocked}
+              refreshKey={clinicalRefreshKey}
+              section={cardTab}
+              episodeClosed={selectedEpisode.status === "CLOSED"}
+            />
+            {cardTab === "diagnostics" && canViewLabUnreleased ? (
+              <PatientCardLabUnreleased patientId={patientId} />
+            ) : null}
+          </div>
         ) : null}
           </div>
         </div>

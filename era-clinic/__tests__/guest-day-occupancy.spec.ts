@@ -1,4 +1,7 @@
-import { guestDayOccupancyStatusOr } from "@/domain/planning/guest-day-occupancy";
+import {
+  guestDayOccupancyStatusOr,
+  occupancyNotInIds,
+} from "@/domain/planning/guest-day-occupancy";
 import { unpaidExtraVisibleOnPlanWhere } from "@/domain/sanatorium/extra-procedure-route";
 
 describe("guestDayOccupancyStatusOr", () => {
@@ -11,6 +14,16 @@ describe("guestDayOccupancyStatusOr", () => {
       ]),
     );
     expect(or.some((row) => "resourceId" in row)).toBe(false);
+  });
+});
+
+describe("occupancyNotInIds", () => {
+  it("merges pin batch ids with leftover day-series stubs so leftovers cannot same_day-bite", () => {
+    expect(occupancyNotInIds(["pin-a"], ["leftover-b", "pin-a"])).toEqual([
+      "pin-a",
+      "leftover-b",
+    ]);
+    expect(occupancyNotInIds(["only-pin"])).toEqual(["only-pin"]);
   });
 });
 

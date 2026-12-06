@@ -93,6 +93,14 @@ export class ProcedureAttendanceError extends Error {
 
 /** Audit / overrideReason stamp for SA plan-fact check-in (matrix A check-in). */
 export const SA_PLAN_FACT_CHECK_IN_REASON = "SA_PLAN_FACT_CHECK_IN";
+/** Matrix SA A NO_SHOW. */
+export const SA_ADMIN_NO_SHOW_REASON = "SA_ADMIN_NO_SHOW";
+/** Matrix SA A Restore (undo mistaken check-in / no-show). */
+export const SA_ADMIN_RESTORE_REASON = "SA_ADMIN_RESTORE";
+/** SA past OPEN day attended (no cabin / no live window). */
+export const SA_OPEN_DAY_ATTENDED_REASON = "SA_OPEN_DAY_ATTENDED";
+/** SA past OPEN day missed — cancel without FIXED NO_SHOW burn. */
+export const SA_OPEN_MISSED_REASON = "SA_OPEN_MISSED";
 
 /** Nest / BFF body for attendance errors (includes RESOURCE_BUSY details). */
 export function attendanceErrorBody(err: ProcedureAttendanceError): {
@@ -843,6 +851,364 @@ export async function adminPlanCheckInProcedureOrder(
       "RESOURCE_BUSY",
     );
   }
+}
+
+/**
+ * Platform SuperAdmin — past-day attendance outcome (nurse Late / list / matrix).
+ * WAS: OPEN day-fact → COMPLETED (cabin optional); FIXED seated → A check-in.
+ * WAS_NOT: OPEN → CANCELLED (no NO_SHOW burn); FIXED seated → A NO_SHOW.
+ * Refuses while ordinary check-in window is still open.
+ */
+export async function adminPastAttendProcedureOrder(
+  orderId: string,
+  actor: AttendanceActor & { isPlatformSuperAdmin: boolean },
+  input: { outcome: "WAS" | "WAS_NOT" },
+) {
+  if (!actor.isPlatformSuperAdmin) {
+    throw new ProcedureAttendanceError(
+      "Past attend requires platform super-admin",
+      "OVERRIDE_FORBIDDEN",
+    );
+  }
+  const outcome = input.outcome;
+  if (outcome !== "WAS" && outcome !== "WAS_NOT") {
+    throw new ProcedureAttendanceError("outcome must be WAS or WAS_NOT", "INVALID_TRANSITION");
+  }
+
+  const order = await prisma.procedureOrder.findUnique({
+    where: { id: orderId },
+    include: {
+      procedureType: {
+        select: {
+          durationMin: true,
+          resourceKind: true,
+          requirements: { select: { role: true } },
+        },
+      },
+      allocations: {
+        where: { role: "STAFF", practitionerId: { not: null } },
+        select: { practitionerId: true },
+        take: 1,
+      },
+    },
+  });
+  if (!order) throw new ProcedureAttendanceError("Procedure not found", "NOT_FOUND");
+  if (order.status !== "SCHEDULED") {
+    throw new ProcedureAttendanceError(
+      `Cannot past-attend from status ${order.status}`,
+      "INVALID_TRANSITION",
+    );
+  }
+
+  const windowState = await getCheckInOpenState(order);
+  if (windowState.open) {
+    throw new ProcedureAttendanceError(
+      "Ordinary check-in is still open — use Check-in / A check-in",
+      "NOT_IN_CHECKIN_WINDOW",
+    );
+  }
+
+  const isOpen = order.schedulingMode === "OPEN";
+
+  if (outcome === "WAS_NOT") {
+    if (isOpen) {
+      const updated = await cancelProcedureOrder(orderId, actor, SA_OPEN_MISSED_REASON);
+      await recordClinicAudit(
+        { userId: actor.userId },
+        "ProcedureOrder",
+        orderId,
+        "PROCEDURE_ADMIN_OPEN_MISSED",
+        {
+          before: { status: "SCHEDULED", schedulingMode: "OPEN" },
+          after: { status: "CANCELLED", reason: SA_OPEN_MISSED_REASON },
+        },
+      );
+      return updated;
+    }
+    return adminNoShowProcedureOrder(orderId, actor);
+  }
+
+  // WAS
+  if (!isOpen) {
+    if (!order.resourceId) {
+      throw new ProcedureAttendanceError(
+        "FIXED past attend requires a seated cabin — use matrix seat then A check-in",
+        "CABIN_REQUIRED",
+      );
+    }
+    return adminPlanCheckInProcedureOrder(orderId, actor);
+  }
+
+  await clearFailedCheckInResidue(orderId);
+
+  const charge = await resolveProcedureCharge(order, { burnQuota: false });
+  if (
+    extraNeedsPaperTicket({
+      amountNet: charge.amountNet,
+      inPackage: order.inPackage === true,
+      packageIncluded: order.inPackage === true,
+    }) &&
+    !order.extraTicketIssuedAt
+  ) {
+    throw new ProcedureAttendanceError(
+      "Extra procedure requires an issued ticket (3 copies) before check-in",
+      "TICKET_REQUIRED",
+    );
+  }
+
+  const planEnds = await resolveOrderEndsAt(order);
+  const now = new Date();
+  const checkedIn = await prisma.procedureOrder.update({
+    where: { id: orderId },
+    data: {
+      status: "CHECKED_IN",
+      checkedInAt: now,
+      checkedInByUserId: actor.userId,
+      checkInChannel: "OVERRIDE",
+      checkInOverrideReason: SA_OPEN_DAY_ATTENDED_REASON,
+      actualStartsAt: order.scheduledAt,
+      actualEndsAt: planEnds,
+      endsAt: order.endsAt ?? planEnds,
+    },
+    include: { patientRef: true },
+  });
+
+  if (order.reservationId && order.extraTicketId) {
+    await stampHotelFolioReceived(order.extraTicketId);
+  }
+
+  await recordClinicAudit(
+    { userId: actor.userId },
+    "ProcedureOrder",
+    orderId,
+    "PROCEDURE_ADMIN_OPEN_DAY_ATTENDED",
+    {
+      before: { status: "SCHEDULED", schedulingMode: "OPEN" },
+      after: {
+        status: "CHECKED_IN",
+        checkInChannel: "OVERRIDE",
+        checkInOverrideReason: SA_OPEN_DAY_ATTENDED_REASON,
+        actualStartsAt: order.scheduledAt.toISOString(),
+        actualEndsAt: planEnds.toISOString(),
+        resourceId: order.resourceId,
+      },
+    },
+  );
+
+  const { completeProcedureOrder } = await import(
+    "@/domain/procedure/procedure-completion.service"
+  );
+  return completeProcedureOrder(orderId, actor, {});
+}
+
+/**
+ * Platform SuperAdmin — matrix A NO_SHOW.
+ * FIXED + seated only (OPEN day-buckets stay on EOD / cancel paths).
+ */
+export async function adminNoShowProcedureOrder(
+  orderId: string,
+  actor: AttendanceActor & { isPlatformSuperAdmin: boolean },
+) {
+  if (!actor.isPlatformSuperAdmin) {
+    throw new ProcedureAttendanceError(
+      "Admin no-show requires platform super-admin",
+      "OVERRIDE_FORBIDDEN",
+    );
+  }
+  const order = await prisma.procedureOrder.findUnique({
+    where: { id: orderId },
+    select: {
+      id: true,
+      status: true,
+      schedulingMode: true,
+      resourceId: true,
+    },
+  });
+  if (!order) throw new ProcedureAttendanceError("Procedure not found", "NOT_FOUND");
+  if (order.status !== "SCHEDULED") {
+    throw new ProcedureAttendanceError(
+      `Cannot mark no-show from status ${order.status}`,
+      "INVALID_TRANSITION",
+    );
+  }
+  if (order.schedulingMode === "OPEN") {
+    throw new ProcedureAttendanceError(
+      "A NO_SHOW applies to FIXED seated procedures only",
+      "INVALID_TRANSITION",
+    );
+  }
+  if (!order.resourceId) {
+    throw new ProcedureAttendanceError(
+      "A NO_SHOW requires a seated cabin on the plan",
+      "CABIN_REQUIRED",
+    );
+  }
+
+  const updated = await markProcedureNoShow(orderId, actor);
+  await recordClinicAudit(
+    { userId: actor.userId },
+    "ProcedureOrder",
+    orderId,
+    "PROCEDURE_ADMIN_NO_SHOW",
+    {
+      before: { status: "SCHEDULED" },
+      after: {
+        status: "NO_SHOW",
+        reason: SA_ADMIN_NO_SHOW_REASON,
+        overQuota: updated.overQuota,
+        folioCharged: updated.folioCharged,
+      },
+    },
+  );
+  return updated;
+}
+
+/**
+ * Platform SuperAdmin — matrix A Restore.
+ * CHECKED_IN | NO_SHOW → SCHEDULED. COMPLETED refused in v1.
+ * Folio no-show penalty (if any) is left in place; response flags warning.
+ */
+export async function adminRestoreProcedureOrder(
+  orderId: string,
+  actor: AttendanceActor & { isPlatformSuperAdmin: boolean },
+) {
+  if (!actor.isPlatformSuperAdmin) {
+    throw new ProcedureAttendanceError(
+      "Admin restore requires platform super-admin",
+      "OVERRIDE_FORBIDDEN",
+    );
+  }
+
+  const order = await prisma.procedureOrder.findUnique({
+    where: { id: orderId },
+    include: {
+      procedureType: {
+        select: {
+          durationMin: true,
+          resourceKind: true,
+          requirements: { select: { role: true } },
+        },
+      },
+      allocations: {
+        where: { role: "STAFF", practitionerId: { not: null } },
+        select: { practitionerId: true },
+        take: 1,
+      },
+    },
+  });
+  if (!order) throw new ProcedureAttendanceError("Procedure not found", "NOT_FOUND");
+  if (order.status === "COMPLETED") {
+    throw new ProcedureAttendanceError(
+      "A Restore cannot undo COMPLETED in this version",
+      "INVALID_TRANSITION",
+    );
+  }
+  if (order.status !== "CHECKED_IN" && order.status !== "NO_SHOW") {
+    throw new ProcedureAttendanceError(
+      `Cannot restore from status ${order.status}`,
+      "INVALID_TRANSITION",
+    );
+  }
+
+  const fromStatus = order.status;
+  const planEnds = await resolveOrderEndsAt(order);
+  const folioPenaltyLeft =
+    fromStatus === "NO_SHOW" &&
+    Boolean(order.reservationId) &&
+    (Boolean(order.extraTicketIssuedAt) || Number(order.amountNet) > 0);
+
+  if (order.resourceId) {
+    await assertCabinFreeForCheckIn(order.resourceId, orderId);
+  }
+
+  const { replaceProcedureAllocations } = await import(
+    "@/domain/procedure/procedure-allocation.service"
+  );
+  const physicalReq = order.procedureType?.requirements?.find(
+    (req) => req.role === "LOCATION" || req.role === "EQUIPMENT",
+  );
+  const physicalRole: "LOCATION" | "EQUIPMENT" =
+    physicalReq?.role === "LOCATION"
+      ? "LOCATION"
+      : physicalReq?.role === "EQUIPMENT"
+        ? "EQUIPMENT"
+        : order.procedureType?.resourceKind === "ROOM"
+          ? "LOCATION"
+          : "EQUIPMENT";
+  const staffId = order.allocations[0]?.practitionerId ?? null;
+
+  if (order.resourceId) {
+    await replaceProcedureAllocations(orderId, [
+      {
+        role: physicalRole,
+        resourceId: order.resourceId,
+        startsAt: order.scheduledAt,
+        endsAt: planEnds,
+      },
+      ...(staffId
+        ? [
+            {
+              role: "STAFF" as const,
+              practitionerId: staffId,
+              startsAt: order.scheduledAt,
+              endsAt: planEnds,
+            },
+          ]
+        : []),
+    ]);
+    await assertCabinFreeForCheckIn(order.resourceId, orderId);
+  }
+
+  const restored = await prisma.procedureOrder.update({
+    where: { id: orderId },
+    data: {
+      status: "SCHEDULED",
+      checkedInAt: null,
+      checkedInByUserId: null,
+      checkInChannel: null,
+      checkInOverrideReason: null,
+      actualStartsAt: null,
+      actualEndsAt: null,
+      noShowAt: null,
+      noShowByUserId: null,
+      endsAt: order.endsAt ?? planEnds,
+    },
+    include: { patientRef: true, resourceBooking: true },
+  });
+
+  // Recount package quota after leaving NO_SHOW / CHECKED_IN counted set.
+  if (order.clinicalEpisodeId) {
+    const { resolveEntitlementInstance, syncEntitlementUsage } = await import(
+      "@/domain/sanatorium/entitlement-usage.service"
+    );
+    const program = await resolveEntitlementInstance(order.clinicalEpisodeId);
+    if (program) {
+      const quotaCode =
+        order.packageQuotaCode?.trim() || order.procedureCode;
+      await syncEntitlementUsage({
+        instanceId: program.id,
+        episodeId: order.clinicalEpisodeId,
+        quotaCode,
+      });
+    }
+  }
+
+  await recordClinicAudit(
+    { userId: actor.userId },
+    "ProcedureOrder",
+    orderId,
+    "PROCEDURE_ADMIN_RESTORE",
+    {
+      before: { status: fromStatus },
+      after: {
+        status: "SCHEDULED",
+        reason: SA_ADMIN_RESTORE_REASON,
+        folioPenaltyLeft,
+      },
+    },
+  );
+
+  return { ...restored, folioPenaltyLeft, restoredFrom: fromStatus };
 }
 
 export async function markProcedureNoShow(orderId: string, actor: AttendanceActor) {

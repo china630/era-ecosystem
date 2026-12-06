@@ -4,7 +4,7 @@
 **Status:** Active  
 **Portable upstream:** [`acceptance-kit/`](../../acceptance-kit/)  
 **Consistency check:** `npm run check:acceptance` (`scripts/check-acceptance-consistency.mjs`)  
-**Agent rule:** [`.cursor/rules/task-acceptance.mdc`](../../.cursor/rules/task-acceptance.mdc)
+**Agent rule:** [`.cursor/rules/71-acceptance-docs.mdc`](../../.cursor/rules/71-acceptance-docs.mdc)
 
 ---
 
@@ -216,7 +216,7 @@ Index: [`docs/acceptance/README.md`](../acceptance/README.md). Config: [`kit-con
 
 | Layer | Artifact |
 |-------|----------|
-| Rule | `.cursor/rules/task-acceptance.mdc` |
+| Rule | `.cursor/rules/71-acceptance-docs.mdc` |
 | Hooks | `.cursor/hooks.json` |
 | Skills | `acceptance-closeout`, `quality-gates` |
 | Consistency | `npm run check:acceptance` |

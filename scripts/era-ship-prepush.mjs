@@ -57,11 +57,30 @@ function isNeverCommitPath(p) {
   return false;
 }
 
-/** First path bucket: `era-clinic`, `packages/satellite-kit`, `docs`, … */
+/**
+ * First path bucket: `era-clinic`, `packages/satellite-kit`, `docs`, …
+ * Product acceptance / product ADR files get their own bucket so a clinic ship
+ * does not treat dirty Hotel-* docs as in-scope (and the reverse).
+ */
 function shipBucket(file) {
   const n = file.replace(/\\/g, "/").replace(/^\.\//, "");
   const parts = n.split("/");
   if (parts[0] === "packages" && parts[1]) return `packages/${parts[1]}`;
+  if (parts[0] === "docs" && parts[1] === "acceptance" && parts[2]) {
+    const m = parts[2].match(
+      /^(Hotel|Clinic|Finance|Bank-DBO|Bank|Platform|Fnb|Retail|Crm|Logistics|Wholesale|Construction|Auto|Data-Hub)-/i,
+    );
+    if (m) return `docs/acceptance/${m[1].toLowerCase()}`;
+  }
+  if (parts[0] === "docs" && parts[1] === "adr" && parts[2]) {
+    if (parts[2] === "clinic" || /^clinic[-_]/.test(parts[2])) return "docs/adr/clinic";
+    if (/^hotel[-_]/.test(parts[2])) return "docs/adr/hotel";
+    if (/^finance[-_]/.test(parts[2])) return "docs/adr/finance";
+    if (/^bank[-_]/.test(parts[2])) return "docs/adr/bank";
+  }
+  if (parts[0] === "docs" && parts[1] === "editions" && parts[2]) {
+    return `docs/editions/${parts[2]}`;
+  }
   return parts[0] || n;
 }
 

@@ -123,7 +123,14 @@ func Migrate(db *sql.DB) error {
 	if err != nil {
 		return err
 	}
-	return migrateToV4(db, ver)
+	if err := migrateToV4(db, ver); err != nil {
+		return err
+	}
+	ver, err = currentVersion(db)
+	if err != nil {
+		return err
+	}
+	return migrateToV5(db, ver)
 }
 
 func applyPragmas(db *sql.DB) error {

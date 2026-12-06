@@ -219,7 +219,7 @@ export const CLINIC_NAV: ClinicNavEntry[] = [
   {
     href: "/lab-orders?lane=lab",
     labelKey: "labOrders",
-    icon: FlaskConical,
+    icon: Beaker,
     group: "lis",
     permission: CLINIC_PERMISSION.SCREEN_LAB_ORDERS,
   },
@@ -229,6 +229,20 @@ export const CLINIC_NAV: ClinicNavEntry[] = [
     icon: Activity,
     group: "lis",
     permission: CLINIC_PERMISSION.SCREEN_LAB_ORDERS,
+  },
+  {
+    href: "/lis/patient-board",
+    labelKey: "lisPatientBoard",
+    icon: FlaskConical,
+    group: "lis",
+    permission: CLINIC_PERMISSION.SCREEN_LAB_ORDERS,
+  },
+  {
+    href: "/lis/panel-templates",
+    labelKey: "lisPanelTemplates",
+    icon: ScrollText,
+    group: "lis",
+    permission: CLINIC_PERMISSION.SCREEN_ADMIN_LIS_PROFILES,
   },
   {
     href: "/lis/connectors",

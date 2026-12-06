@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -21,13 +22,54 @@ import (
 	"era/lab-connector/internal/core/unmatched"
 )
 
-func (s *ConnectorService) Version() string { return "0.4.0" }
+func (s *ConnectorService) Version() string { return "0.4.5" }
 
 func (s *ConnectorService) GetStatusSummary() capture.StatusSummary {
 	if e := s.eng(); e != nil {
 		return e.StatusSummary()
 	}
 	return capture.StatusSummary{State: "stopped"}
+}
+
+// EraLinkStatusJSON reports ERA link for the status bar (heartbeat-aware).
+func (s *ConnectorService) EraLinkStatusJSON() json.RawMessage {
+	sess := s.Session()
+	s.mu.RLock()
+	okAt := s.lastHeartbeatOKAt
+	hbErr := s.lastHeartbeatErr
+	hbErrAt := s.lastHeartbeatErrAt
+	connStatus := s.connectorStatus
+	s.mu.RUnlock()
+
+	state := "offline"
+	if sess.LoggedIn && sess.Paired {
+		state = "connected"
+		if hbErr != "" {
+			state = "serverError"
+		}
+	} else if sess.LoggedIn && sess.AwaitingApproval {
+		state = "pending"
+	} else if sess.LoggedIn && (connStatus == "REJECTED" || connStatus == "REVOKED") {
+		state = "unpaired"
+	} else if sess.LoggedIn && !sess.Paired {
+		state = "pending"
+	}
+
+	out := map[string]any{
+		"state":           state,
+		"lastOkAt":        nil,
+		"lastError":       hbErr,
+		"lastErrorAt":     nil,
+		"connectorStatus": connStatus,
+	}
+	if !okAt.IsZero() {
+		out["lastOkAt"] = okAt.Format(time.RFC3339)
+	}
+	if !hbErrAt.IsZero() {
+		out["lastErrorAt"] = hbErrAt.Format(time.RFC3339Nano)
+	}
+	b, _ := json.Marshal(out)
+	return b
 }
 
 func (s *ConnectorService) PauseReceiving() {
@@ -64,6 +106,37 @@ func (s *ConnectorService) ResolvePauseConfirm(confirmed bool) {
 	s.pauseGate.Resolve(confirmed, s.PauseReceiving)
 }
 
+// RequestQuitConfirm shows the main window and asks the UI to confirm exit.
+func (s *ConnectorService) RequestQuitConfirm() {
+	slog.Info("quit-request")
+	if s.quitGate != nil {
+		s.quitGate.RequestConfirm()
+	}
+	s.ShowMainWindow()
+}
+
+// QuitConfirmPending reports whether the in-window quit dialog should open.
+func (s *ConnectorService) QuitConfirmPending() bool {
+	if s.quitGate == nil {
+		return false
+	}
+	return s.quitGate.Pending()
+}
+
+// ResolveQuitConfirm quits the app or cancels a pending quit request.
+func (s *ConnectorService) ResolveQuitConfirm(confirmed bool) {
+	if !confirmed {
+		slog.Info("quit-cancel")
+	}
+	if s.quitGate == nil {
+		if confirmed {
+			s.Quit()
+		}
+		return
+	}
+	s.quitGate.Resolve(confirmed, s.Quit)
+}
+
 // RestartApp launches a new process with the same args then quits (after listeners stop).
 func (s *ConnectorService) RestartApp() error {
 	exe, err := os.Executable()
@@ -78,6 +151,7 @@ func (s *ConnectorService) RestartApp() error {
 	}
 	go func() {
 		time.Sleep(400 * time.Millisecond)
+		s.BeginQuit()
 		s.Quit()
 	}()
 	return nil
@@ -249,6 +323,7 @@ type SaveSettingsResult struct {
 }
 
 func (s *ConnectorService) SaveSettings(settings appconfig.Settings, cfg capture.Config) SaveSettingsResult {
+	appconfig.Normalize(&settings)
 	errs := appconfig.Validate(settings, cfg)
 	if len(errs) > 0 {
 		return SaveSettingsResult{OK: false, Errors: errs}

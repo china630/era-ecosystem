@@ -42,12 +42,20 @@ export async function buildConnectorConfig(
         runtimeConfig = undefined;
       }
     }
+    const releaseModeRaw = String(
+      (d as { resultReleaseMode?: string }).resultReleaseMode ?? "confirm",
+    )
+      .trim()
+      .toLowerCase();
+    const resultReleaseMode: "confirm" | "auto" =
+      releaseModeRaw === "auto" ? "auto" : "confirm";
     mapped.push({
       id: d.id,
       name: d.name,
       profileVersion: d.profileVersion,
       profileJson: profile,
       sendMode,
+      resultReleaseMode,
       hostQueryEnabled: d.hostQueryEnabled,
       templateKey: d.templateKey ?? undefined,
       templateVersion: d.templateVersion ?? undefined,
@@ -81,6 +89,10 @@ export async function buildConnectorConfig(
       unmatchedAutoArchiveDays: policy.unmatchedAutoArchiveDays,
       unmatchedRetentionDays: policy.unmatchedRetentionDays,
       highlightHours: policy.highlightHours,
+      unmatchedAutoArchiveHours: policy.unmatchedAutoArchiveHours,
+      unmatchedLocalRetentionDays: policy.unmatchedLocalRetentionDays,
+      unmatchedArchiveOnCheckout: policy.unmatchedArchiveOnCheckout,
+      unmatchedCheckoutGraceHours: policy.unmatchedCheckoutGraceHours,
     },
   };
   const etag = createHash("sha256").update(JSON.stringify(config)).digest("hex").slice(0, 16);
