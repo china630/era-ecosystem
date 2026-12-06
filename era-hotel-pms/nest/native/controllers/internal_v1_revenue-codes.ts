@@ -6,10 +6,6 @@ import { listActiveRevenueCodeSummaries } from "@/lib/services/master-data.servi
 import { assertEnvServiceToken } from "@era/satellite-kit";
 import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
-function unauthorized(message: string) {
-  return Response.json({ error: message }, { status: 401 });
-}
-
 /**
  * Active hotel revenue codes for department satellites.
  * Bearer SATELLITE_EVENT_SERVICE_TOKEN. organizationId selects the tenant.
@@ -32,7 +28,7 @@ export class InternalV1RevenueCodesController {
       authorization: nestHeader(httpReq, "authorization"),
       xServiceToken: nestHeader(httpReq, "x-service-token"),
     });
-    if (!gate.ok) return unauthorized(gate.error);
+    if (!gate.ok) return sendJson(httpRes, { error: gate.error }, 401);
 
     const url = requestUrl;
     const organizationId = url.searchParams.get("organizationId")?.trim() ?? "";

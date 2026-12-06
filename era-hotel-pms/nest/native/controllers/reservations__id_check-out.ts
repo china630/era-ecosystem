@@ -53,8 +53,11 @@ export class ReservationsIdCheckOutController {
   
     assertPermission(session, PERMISSIONS.RESERVATIONS_CHECKOUT);
     const { id } = httpReq.params;
-    const rawText = (typeof httpReq.body === "string" ? httpReq.body : JSON.stringify(httpReq.body ?? ""));
-    const parsed = rawText.trim() ? bodySchema.parse(JSON.parse(rawText)) : undefined;
+    const rawBody = httpReq.body;
+    const parsed =
+      rawBody == null || rawBody === ''
+        ? undefined
+        : bodySchema.parse(typeof rawBody === 'string' ? JSON.parse(rawBody) : rawBody);
     const result = await checkoutReservation(id, {
       ...(parsed ?? {}),
       createdByUserId: session?.sub,

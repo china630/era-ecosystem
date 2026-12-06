@@ -4,13 +4,8 @@ import { bootHotelHttp, normalizeRoutePath, routeKey, type HttpRoute } from "./b
  * Unauthenticated probes must finish. These still fail for a named finding.
  * Remove a row in the PR that fixes it.
  */
-const KNOWN_FAILURES: Record<string, string> = {
-  "GET /api/auth/login": "F4 describeLoginHostBinding is not defined",
-  "POST /api/internal/v1/consumption": "F5 handler returns Response and never writes",
-  "GET /api/internal/v1/guests/by-identity": "F5 handler returns Response and never writes",
-  "GET /api/internal/v1/revenue-codes": "F5 handler returns Response and never writes",
-  "GET /api/internal/v1/stays/by-external-ref": "F5 handler returns Response and never writes",
-};
+/** Named findings that still hang or 500. Empty after F1–F7. */
+const KNOWN_FAILURES: Record<string, string> = {};
 
 /**
  * 2xx without a credential is the real contract for these routes:
@@ -21,6 +16,7 @@ const KNOWN_FAILURES: Record<string, string> = {
 const PUBLIC_SUCCESS = new Set([
   "GET /api/health",
   "GET /api/public/platform-links",
+  "GET /api/auth/login",
   "POST /api/auth/logout",
   "GET /api/internal/v1/placement/preflight",
   "POST /api/internal/v1/placement/preflight",

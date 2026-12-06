@@ -1,6 +1,5 @@
 TS18048 nest/native/controllers/integration_erp_inbound.ts 'request.headers.get' is possibly 'undefined'.
 TS18048 nest/native/controllers/integration_erp_inbound.ts 'request.headers.get' is possibly 'undefined'.
-TS2304 nest/native/controllers/auth_login.ts Cannot find name 'describeLoginHostBinding'.
 TS2322 nest/native/controllers/admin_allotment-blocks__id_pickup.ts Type 'string | string[]' is not assignable to type 'string'. Type 'string[]' is not assignable to type 'string'.
 TS2322 nest/native/controllers/admin_contracts__id_allotments.ts Type 'string | string[]' is not assignable to type 'string'. Type 'string[]' is not assignable to type 'string'.
 TS2322 nest/native/controllers/admin_pricing-components__code_versions.ts Type 'string | string[]' is not assignable to type 'string'. Type 'string[]' is not assignable to type 'string'.
@@ -32,7 +31,6 @@ TS2322 nest/native/controllers/reservations__id_stay-split.ts Type 'string | str
 TS2322 nest/native/controllers/settlement_pending__id_closed-actions.ts Type 'string | string[]' is not assignable to type 'string | StringFilter<"SettlementPendingCharge"> | undefined'. Type 'string[]' is not assignable to type 'string | StringFilter<"SettlementPendingCharge"> | undefined'.
 TS2322 nest/native/controllers/settlement_pending__id_pay.ts Type 'string | string[]' is not assignable to type 'string'. Type 'string[]' is not assignable to type 'string'.
 TS2322 nest/native/controllers/tours_departures__id_bookings.ts Type 'string | string[]' is not assignable to type 'string'. Type 'string[]' is not assignable to type 'string'.
-TS2339 nest/native/controllers/public_v1_availability.ts Property 'status' does not exist on type '{ headers: HeadersInit; }'.
 TS2345 nest/native/controllers/admin_allotment-blocks__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
 TS2345 nest/native/controllers/admin_allotment-blocks__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
 TS2345 nest/native/controllers/admin_allotment-blocks__id.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
@@ -76,6 +74,7 @@ TS2345 nest/native/controllers/companies__id_city-ledger-snapshot.ts Argument of
 TS2345 nest/native/controllers/companies__id_city-ledger-snapshot.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
 TS2345 nest/native/controllers/companies__id_ledger.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
 TS2345 nest/native/controllers/companies__id_settlement.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
+TS2345 nest/native/controllers/counterparties_voen-preview.ts Argument of type 'Request<ParamsDictionary, any, any, ParsedQs, Record<string, any>>' is not assignable to parameter of type 'Request'. Type 'Request<ParamsDictionary, any, any, ParsedQs, Record<string, any>>' is missing the following properties from type 'Request': cache, credentials, destination, integrity, and 14 more.
 TS2345 nest/native/controllers/distribution_agency-commission_batches__id_submit.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
 TS2345 nest/native/controllers/distribution_agency-commission_lines__id_dispute.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
 TS2345 nest/native/controllers/distribution_agency-commission_lines__id_hold.ts Argument of type 'string | string[]' is not assignable to parameter of type 'string'. Type 'string[]' is not assignable to type 'string'.
@@ -276,6 +275,7 @@ TS2349 nest/native/controllers/internal_v1_placement_export-slice.ts This expres
 TS2349 nest/native/controllers/internal_v1_placement_import-slice.ts This expression is not callable. No constituent of type 'string | string[]' is callable.
 TS2349 nest/native/controllers/internal_v1_reservations_checked-out.ts This expression is not callable. No constituent of type 'string | string[]' is callable.
 TS2349 nest/native/controllers/internal_v1_reservations_clinic-sync.ts This expression is not callable. No constituent of type 'string | string[]' is callable.
+TS2352 nest/native/controllers/counterparties_voen-preview.ts Conversion of type '{ url: string; headers: { get: (name: string) => string | null; }; }' to type 'Request<ParamsDictionary, any, any, ParsedQs, Record<string, any>>' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first. Type '{ url: string; headers: { get: (name: string) => string | null; }; }' is missing the following properties from type 'Request<ParamsDictionary, any, any, ParsedQs, Record<string, any>>': get, header, accepts, acceptsCharsets, and 95 more.
 TS2353 nest/native/controllers/integrations_elektraweb-bridge.ts Object literal may only specify known properties, and 'url' does not exist in type '{ headers: { get(name: string): string | null; }; }'.
 TS2353 nest/native/controllers/integrations_elektraweb-bridge_health.ts Object literal may only specify known properties, and 'url' does not exist in type '{ headers: { get(name: string): string | null; }; }'.
 TS2353 nest/native/controllers/integrations_elektraweb-bridge_outbox.ts Object literal may only specify known properties, and 'url' does not exist in type '{ headers: { get(name: string): string | null; }; }'.
@@ -292,9 +292,6 @@ TS2353 nest/native/controllers/pms_room-charges.ts Object literal may only speci
 TS2353 nest/native/controllers/pos_room-charge.ts Object literal may only specify known properties, and 'url' does not exist in type '{ headers: { get(name: string): string | null; }; }'.
 TS2353 nest/native/controllers/settlement_pending.ts Object literal may only specify known properties, and 'url' does not exist in type '{ headers: { get(name: string): string | null; }; }'.
 TS2353 nest/native/controllers/settlement_pending.ts Object literal may only specify known properties, and 'url' does not exist in type '{ headers: { get(name: string): string | null; }; }'.
-TS2552 nest/native/controllers/counterparties_voen-preview.ts Cannot find name 'req'. Did you mean 'Req'?
-TS2552 nest/native/controllers/folios_charges__chargeId_pay.ts Cannot find name 'req'. Did you mean 'Req'?
-TS2552 nest/native/controllers/tours_bookings__id_pay.ts Cannot find name 'req'. Did you mean 'Req'?
 TS2722 nest/native/controllers/integration_erp_inbound.ts Cannot invoke an object which is possibly 'undefined'.
 TS2722 nest/native/controllers/integration_erp_inbound.ts Cannot invoke an object which is possibly 'undefined'.
 TS2722 nest/native/controllers/integrations_minibar-sensor.ts Cannot invoke an object which is possibly 'undefined'.

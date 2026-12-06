@@ -13,8 +13,10 @@ export type HotelImportAccess = {
  * Elektraweb bulk import - grant api:import.elektraweb + hotel_migration_pro (SA bypass).
  * The single session read for import routes.
  */
-export async function assertHotelImportAccess(): Promise<HotelImportAccess> {
-  const session = await getSatelliteSession();
+export async function assertHotelImportAccess(
+  explicit?: Awaited<ReturnType<typeof getSatelliteSession>>,
+): Promise<HotelImportAccess> {
+  const session = explicit === undefined ? await getSatelliteSession() : explicit;
   if (!session) throw new Error('Unauthorized');
 
   if (isPlatformSuperAdminUser({ email: session.email ?? null, login: session.login })) {

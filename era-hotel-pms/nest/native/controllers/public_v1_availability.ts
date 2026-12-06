@@ -24,21 +24,25 @@ export class PublicV1AvailabilityController {
       const web = await (async () => {
         return runWithStaffTenantIfPresent(httpReq, async () => {
 
+  let origins: string[] = [];
   try {
-    const { origins, organizationId } = await resolveIbeTenant({ headers: { get: (name: string) => nestHeader(httpReq, name) } });
-    await requireHotelModule('hotel_distribution', organizationId);
+    const tenant = await resolveIbeTenant({ headers: { get: (name: string) => nestHeader(httpReq, name) } });
+    origins = tenant.origins;
+    await requireHotelModule('hotel_distribution', tenant.organizationId);
     const url = requestUrl;
     const from = url.searchParams.get('from') ?? todayBakuYmd();
     const nights = Number(url.searchParams.get('nights') ?? '1');
     const adults = Number(url.searchParams.get('adults') ?? '1');
     const children = Number(url.searchParams.get('children') ?? '0');
     const result = await searchIbeAvailability({ from, nights, adults, children });
-    return sendJson(httpRes, result, ( {
-      headers: ibeCorsHeaders(origins, nestHeader(httpReq, 'origin')),
-    }).status ?? 200);
+    const cors = ibeCorsHeaders(origins, nestHeader(httpReq, 'origin'));
+    for (const [key, value] of Object.entries(cors)) httpRes.setHeader(key, String(value));
+    return sendJson(httpRes, result);
   } catch (err) {
     const message = err instanceof Error ? err.message : 'IBE availability failed';
-    return sendJson(httpRes, { error: message }, ( { status: ibeErrorStatus(err) }).status ?? 200);
+    const cors = ibeCorsHeaders(origins, nestHeader(httpReq, 'origin'));
+    for (const [key, value] of Object.entries(cors)) httpRes.setHeader(key, String(value));
+    return sendJson(httpRes, { error: message }, ibeErrorStatus(err));
   }
 
         });

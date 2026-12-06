@@ -44,7 +44,7 @@ export class LoyaltyBalanceController {
       },
     );
     if (!res.ok) throw new Error('Balance lookup failed');
-    const data = (httpReq.body) as { balance?: number };
+    const data = (await res.json()) as { balance?: number };
     const points = data.balance ?? 0;
     const pointsPerAzn = Number(process.env.LOYALTY_POINTS_PER_AZN ?? '100');
     return sendJson(httpRes, {

@@ -3,7 +3,7 @@ import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@
 import type { Request, Response } from "express";
 import { z } from 'zod';
 import { serialize } from '@/lib/serialize';
-import { requireAgencyPortalSession } from '@/lib/auth/agency-session';
+import { agencyReadersFromHeaderMap, requireAgencyPortalSession } from '@/lib/auth/agency-session';
 import { agencyQuoteAvailability, createAgencyPortalReservation, listAgencyContracts, listAgencyOwnReservations } from '@/lib/services/agency-portal.service';
 import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
@@ -35,7 +35,10 @@ export class AgencyReservationsController {
         return runWithStaffTenantIfPresent(httpReq, async () => {
 
   
-    const session = await requireAgencyPortalSession();
+    const session = await requireAgencyPortalSession(agencyReadersFromHeaderMap({
+      cookieHeader: typeof httpReq.headers.cookie === 'string' ? httpReq.headers.cookie : null,
+      getHeader: (name) => nestHeader(httpReq, name),
+    }));
     const [contracts, reservations] = await Promise.all([
       listAgencyContracts(session.agencyId),
       listAgencyOwnReservations(session.agencyId),
@@ -67,7 +70,10 @@ export class AgencyReservationsController {
         return runWithStaffTenantIfPresent(httpReq, async () => {
 
   
-    const session = await requireAgencyPortalSession();
+    const session = await requireAgencyPortalSession(agencyReadersFromHeaderMap({
+      cookieHeader: typeof httpReq.headers.cookie === 'string' ? httpReq.headers.cookie : null,
+      getHeader: (name) => nestHeader(httpReq, name),
+    }));
     const url = requestUrl;
     const action = url.searchParams.get('action') ?? 'create';
     const body = httpReq.body;

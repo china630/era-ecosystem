@@ -81,6 +81,21 @@ describe('ensureOpenCashShift', () => {
     });
   });
 
+  it('stores an explicit cashier without asking the session', async () => {
+    const { getSatelliteSession } = await import('@/lib/auth/session');
+    (prisma.cashShift.findFirst as jest.Mock)
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce(null);
+    (prisma.cashShift.create as jest.Mock).mockResolvedValue({ id: 's4' });
+
+    await ensureOpenCashShift({ cashier: 'desk@example.test' });
+
+    expect(getSatelliteSession).not.toHaveBeenCalled();
+    expect(prisma.cashShift.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ cashier: 'desk@example.test' }),
+    });
+  });
+
   it('reuses a raced OPEN shift when create fails', async () => {
     const raced = { id: 's3', status: 'OPEN', isPrimary: true, registerId: 'FO-01' };
     (prisma.cashShift.findFirst as jest.Mock)

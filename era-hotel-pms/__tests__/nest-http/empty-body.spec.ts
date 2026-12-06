@@ -7,10 +7,7 @@ const controllerDir = path.join(__dirname, "../../nest/native/controllers");
  * Express leaves req.body undefined on an empty POST. JSON.stringify(undefined ?? "")
  * is '""', which is not the empty object Next used. F7.
  */
-const KNOWN_EMPTY_STRINGIFY = [
-  "nest/native/controllers/pms_buffet-guest-nights.ts",
-  "nest/native/controllers/reservations__id_check-out.ts",
-];
+const KNOWN_EMPTY_STRINGIFY: string[] = [];
 
 describe("empty POST body class", () => {
   it("lists every handler that stringifies a missing body as an empty string", () => {

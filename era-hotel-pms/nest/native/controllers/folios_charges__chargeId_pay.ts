@@ -33,9 +33,15 @@ export class FoliosChargesChargeIdPayController {
     if (body.paymentMethod === 'DEPOSIT') {
       return sendJson(httpRes, { error: 'DEPOSIT_INTAKE_CLOSED' }, 400);
     }
+    const auditRequest = { headers: { get: (name: string) => nestHeader(httpReq, name) } };
+    const cashier = session.email?.trim() || session.login?.trim();
+    if (cashier) {
+      const { ensureOpenCashShift } = await import('@/lib/services/cash-shift.service');
+      await ensureOpenCashShift({ cashier });
+    }
     return sendJson(httpRes, 
       serialize(
-        await payFolioCharge(chargeId, body.paymentMethod, body.bankTerminalId, session.sub, req),
+        await payFolioCharge(chargeId, body.paymentMethod, body.bankTerminalId, session.sub, auditRequest as never),
       ),
     );
   

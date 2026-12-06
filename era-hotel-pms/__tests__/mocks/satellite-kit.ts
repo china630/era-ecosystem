@@ -176,6 +176,33 @@ export async function listCronOrganizationIds(): Promise<string[]> {
   throw new SatelliteOrganizationUnboundError();
 }
 
+export async function verifyAgencySession(token: string): Promise<{
+  agencyId: string;
+  organizationId: string;
+  email: string;
+  agencyCode: string;
+}> {
+  if (token !== "agency-token") throw new Error("Invalid agency session");
+  return {
+    agencyId: "agency-1",
+    organizationId: "11111111-1111-4111-8111-111111111111",
+    email: "agency@example.test",
+    agencyCode: "AG",
+  };
+}
+
+export async function requireSatelliteModule(): Promise<void> {
+  return undefined;
+}
+
+export async function assertHotelModuleActive(): Promise<void> {
+  return undefined;
+}
+
+export function isPlatformSuperAdminUser(): boolean {
+  return false;
+}
+
 export function expressKitHeaders(req: { get?: (name: string) => string | undefined }) {
   return { get: (name: string) => req.get?.(name) ?? null };
 }
@@ -196,6 +223,17 @@ export function createOrganizationBindHandlers() {
 
 export function readPlatformLinks() {
   return { status: 200, body: { links: [] } };
+}
+
+export function describeLoginHostBinding(source: {
+  get?: (name: string) => string | null;
+}): { hostBound: boolean; orgNo?: string } {
+  const host = source?.get?.("x-forwarded-host") || source?.get?.("host") || "";
+  return host ? { hostBound: true, orgNo: "from-header" } : { hostBound: false };
+}
+
+export async function fetchVoenPreviewFromRequest(req: { url: string }): Promise<{ voen: string }> {
+  return { voen: new URL(req.url).searchParams.get("voen") ?? "" };
 }
 
 export function personPhoneDedupDigits(raw: string) {

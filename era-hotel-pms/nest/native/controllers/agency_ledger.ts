@@ -3,7 +3,7 @@ import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@
 import type { Request, Response } from "express";
 import { todayBakuYmd } from '@era/satellite-kit/time';
 import { serialize } from '@/lib/serialize';
-import { requireAgencyPortalSession } from '@/lib/auth/agency-session';
+import { agencyReadersFromHeaderMap, requireAgencyPortalSession } from '@/lib/auth/agency-session';
 import { getAgencyLedger } from '@/lib/services/agency-ledger.service';
 import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
@@ -25,7 +25,10 @@ export class AgencyLedgerController {
         return runWithStaffTenantIfPresent(httpReq, async () => {
 
   
-    const session = await requireAgencyPortalSession();
+    const session = await requireAgencyPortalSession(agencyReadersFromHeaderMap({
+      cookieHeader: typeof httpReq.headers.cookie === 'string' ? httpReq.headers.cookie : null,
+      getHeader: (name) => nestHeader(httpReq, name),
+    }));
     const url = requestUrl;
     const fromStr = url.searchParams.get('from') ?? todayBakuYmd();
     const toStr = url.searchParams.get('to') ?? fromStr;

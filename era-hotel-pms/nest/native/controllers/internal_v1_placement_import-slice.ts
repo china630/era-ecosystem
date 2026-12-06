@@ -39,9 +39,6 @@ const bodySchema = z.object({
   }),
 });
 
-function unauthorized() {
-  return Response.json({ error: "Unauthorized" }, { status: 401 });
-}
 
 function assertServiceToken(request: Request): boolean {
   const token = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim();
@@ -64,7 +61,7 @@ export class InternalV1PlacementImportSliceController {
         return runWithStaffTenantIfPresent(httpReq, async () => {
 
   
-    if (!assertServiceToken({ headers: { get: (name: string) => nestHeader(httpReq, name) }, url: new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1").toString() })) return unauthorized();
+    if (!assertServiceToken({ headers: { get: (name: string) => nestHeader(httpReq, name) }, url: new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1").toString() })) return sendJson(httpRes, { error: "Unauthorized" }, 401);
     const body = bodySchema.parse(httpReq.body);
     const result = await importHotelOrgSlice({
       organizationId: body.organizationId,

@@ -18,7 +18,7 @@ export class ImportController {
         return runWithStaffTenantIfPresent(httpReq, async () => {
 
   
-    await assertHotelImportAccess();
+    await assertHotelImportAccess(await hotelNestSession(httpReq));
     return sendJson(httpRes, listImportEntities());
   
         });

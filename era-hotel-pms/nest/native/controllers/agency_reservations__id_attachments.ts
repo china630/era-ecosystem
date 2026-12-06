@@ -2,7 +2,7 @@
 import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { serialize } from '@/lib/serialize';
-import { requireAgencyPortalSession } from '@/lib/auth/agency-session';
+import { agencyReadersFromHeaderMap, requireAgencyPortalSession } from '@/lib/auth/agency-session';
 import { findAgencyOwnedReservation } from '@/lib/services/agency-portal.service';
 import { uploadReservationAttachmentFile } from '@/lib/services/reservation-attachments.service';
 import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
@@ -24,7 +24,10 @@ export class AgencyReservationsIdAttachmentsController {
         return runWithStaffTenantIfPresent(httpReq, async () => {
 
   
-    const session = await requireAgencyPortalSession();
+    const session = await requireAgencyPortalSession(agencyReadersFromHeaderMap({
+      cookieHeader: typeof httpReq.headers.cookie === 'string' ? httpReq.headers.cookie : null,
+      getHeader: (name) => nestHeader(httpReq, name),
+    }));
     const { id } = httpReq.params;
     const reservation = await findAgencyOwnedReservation(session.agencyId, id);
     if (!reservation) {

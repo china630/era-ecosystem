@@ -17,10 +17,6 @@ const bodySchema = z.object({
   sourceRef: z.string().min(1),
 });
 
-function unauthorized(message: string) {
-  return Response.json({ error: message }, { status: 401 });
-}
-
 /** Clinic consumables for the night-audit quantity lines. Bearer SATELLITE_EVENT_SERVICE_TOKEN. */
 
 
@@ -39,7 +35,7 @@ export class InternalV1ConsumptionController {
       authorization: nestHeader(httpReq, 'authorization'),
       xServiceToken: nestHeader(httpReq, 'x-service-token'),
     });
-    if (!gate.ok) return unauthorized(gate.error);
+    if (!gate.ok) return sendJson(httpRes, { error: gate.error }, 401);
     const body = bodySchema.parse(httpReq.body);
     enterRequestTenant(body.organizationId);
     const row = await recordInternalConsumption(body);

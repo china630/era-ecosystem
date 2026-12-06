@@ -14,10 +14,6 @@ const querySchema = z.object({
   folioPerson: z.coerce.number().int().positive().optional(),
 });
 
-function unauthorized(message: string) {
-  return Response.json({ error: message }, { status: 401 });
-}
-
 /**
  * Clinic #21 cutover: resolve hotel stay by Elektraweb RESID / RESNAMEID → MDM person.
  * Bearer SATELLITE_EVENT_SERVICE_TOKEN.
@@ -40,7 +36,7 @@ export class InternalV1StaysByExternalRefController {
       authorization: nestHeader(httpReq, "authorization"),
       xServiceToken: nestHeader(httpReq, "x-service-token"),
     });
-    if (!gate.ok) return unauthorized(gate.error);
+    if (!gate.ok) return sendJson(httpRes, { error: gate.error }, 401);
 
     const url = requestUrl;
     const parsed = querySchema.safeParse({

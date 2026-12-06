@@ -14,8 +14,8 @@ const confirmSchema = z.object({
   ops: z.array(z.string()).optional(),
 });
 
-async function superAdminSession() {
-  const session = await getSatelliteSession();
+async function superAdminSession(explicit?: Awaited<ReturnType<typeof getSatelliteSession>>) {
+  const session = explicit === undefined ? await getSatelliteSession() : explicit;
   if (!session) throw Object.assign(new Error('Unauthorized'), { status: 401 });
   if (!isPlatformSuperAdminUser({ email: session.email ?? null, login: session.login })) {
     throw Object.assign(new Error('Forbidden: platform super admin only'), { status: 403 });
@@ -34,7 +34,7 @@ export class AdminOpsWipeController {
         return runWithStaffTenantIfPresent(httpReq, async () => {
 
   
-    const session = await superAdminSession();
+    const session = await superAdminSession(await hotelNestSession(httpReq));
     return sendJson(httpRes, {
       organizationId: session.organizationId,
       counts: await countOpsWipe(session.organizationId),
@@ -55,7 +55,7 @@ export class AdminOpsWipeController {
         return runWithStaffTenantIfPresent(httpReq, async () => {
 
   
-    const session = await superAdminSession();
+    const session = await superAdminSession(await hotelNestSession(httpReq));
     const body = confirmSchema.parse(httpReq.body);
     if (body.organizationId !== session.organizationId) {
       throw Object.assign(new Error('Organization changed since counts were loaded — reload the page'), {

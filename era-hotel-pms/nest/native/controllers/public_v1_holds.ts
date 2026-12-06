@@ -34,18 +34,21 @@ export class PublicV1HoldsController {
       const web = await (async () => {
         return runWithStaffTenantIfPresent(httpReq, async () => {
 
+  let origins: string[] = [];
   try {
-    const { origins, organizationId } = await resolveIbeTenant({ headers: { get: (name: string) => nestHeader(httpReq, name) } });
-    await requireHotelModule('hotel_distribution', organizationId);
+    const tenant = await resolveIbeTenant({ headers: { get: (name: string) => nestHeader(httpReq, name) } });
+    origins = tenant.origins;
+    await requireHotelModule('hotel_distribution', tenant.organizationId);
     const body = bodySchema.parse(httpReq.body);
     const hold = await createIbeHold(body);
-    return sendJson(httpRes, serialize(hold), ( {
-      status: 201,
-      headers: ibeCorsHeaders(origins, nestHeader(httpReq, 'origin')),
-    }).status ?? 200);
+    const cors = ibeCorsHeaders(origins, nestHeader(httpReq, 'origin'));
+    for (const [key, value] of Object.entries(cors)) httpRes.setHeader(key, String(value));
+    return sendJson(httpRes, serialize(hold), 201);
   } catch (err) {
     const message = err instanceof Error ? err.message : 'IBE hold failed';
-    return sendJson(httpRes, { error: message }, ( { status: ibeErrorStatus(err) }).status ?? 200);
+    const cors = ibeCorsHeaders(origins, nestHeader(httpReq, 'origin'));
+    for (const [key, value] of Object.entries(cors)) httpRes.setHeader(key, String(value));
+    return sendJson(httpRes, { error: message }, ibeErrorStatus(err));
   }
 
         });

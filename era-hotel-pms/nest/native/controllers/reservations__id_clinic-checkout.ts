@@ -48,7 +48,7 @@ export class ReservationsIdClinicCheckoutController {
     if (!res.ok) {
       return sendJson(httpRes, { medical: true, unavailable: true, paid: [], packageSessions: [], blocksCheckout: false });
     }
-    const body = (httpReq.body) as { data?: Record<string, unknown> };
+    const body = (await res.json()) as { data?: Record<string, unknown> };
     const data = body.data ?? body;
     return sendJson(httpRes, { medical: true, unavailable: false, ...data });
   

@@ -27,7 +27,7 @@ export class ImportEntityController {
       return sendJson(httpRes, { error: `Unknown import entity: ${entity}` }, 404);
     }
 
-    const access = await assertHotelImportAccess();
+    const access = await assertHotelImportAccess(await hotelNestSession(httpReq));
 
     const url = requestUrl;
     const dryRun = url.searchParams.get('dryRun') === '1';

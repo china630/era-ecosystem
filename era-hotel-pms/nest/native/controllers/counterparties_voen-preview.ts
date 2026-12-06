@@ -19,7 +19,10 @@ export class CounterpartiesVoenPreviewController {
 
   
     if (!(session)) return sendJson(httpRes, { error: "Unauthorized" }, 401);
-    const result = await fetchVoenPreviewFromRequest(req);
+    const result = await fetchVoenPreviewFromRequest({
+      url: new URL(httpReq.originalUrl ?? httpReq.url ?? '/', 'http://127.0.0.1').toString(),
+      headers: { get: (name: string) => nestHeader(httpReq, name) },
+    } as Request);
     return sendJson(httpRes, result);
   
       });

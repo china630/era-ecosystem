@@ -30,9 +30,15 @@ export class ToursBookingsIdPayController {
     await requireHotelModule('hotel_transfers', session.organizationId);
     const { id } = httpReq.params;
     const body = bodySchema.parse(httpReq.body);
+    const auditRequest = { headers: { get: (name: string) => nestHeader(httpReq, name) } };
+    const cashier = session.email?.trim() || session.login?.trim();
+    if (cashier) {
+      const { ensureOpenCashShift } = await import('@/lib/services/cash-shift.service');
+      await ensureOpenCashShift({ cashier });
+    }
     return sendJson(httpRes, 
       serialize(
-        await payTourBooking(id, body.paymentMethod, session.sub, req, body.bankTerminalId),
+        await payTourBooking(id, body.paymentMethod, session.sub, auditRequest as never, body.bankTerminalId),
       ),
     );
   

@@ -24,7 +24,7 @@ export class PmsBuffetGuestNightsController {
       nextUrl: requestUrl,
       headers: { get: (name: string) => nestHeader(httpReq, name) },
       json: async () => httpReq.body,
-      text: async () => (typeof httpReq.body === "string" ? httpReq.body : JSON.stringify(httpReq.body ?? "")),
+      text: async () => (typeof httpReq.body === "string" ? httpReq.body : JSON.stringify(httpReq.body ?? {})),
     };
     try {
       const web = await (async () => {

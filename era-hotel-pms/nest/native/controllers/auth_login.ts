@@ -1,7 +1,7 @@
 /** Lifted from era-hotel-pms/nest/generated/auth_login.ts. Domain body unchanged. */
 import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { jsonLoginHostBinding, signSatelliteSession } from "@era/satellite-kit";
+import { describeLoginHostBinding, signSatelliteSession } from "@era/satellite-kit";
 import { remapPermissionList } from "@/lib/auth/hotel-permission-rename";
 import { recordUserLogin, userPermissions } from "@/lib/services/user.service";
 import { authenticateStaffLogin, completeStaffLoginAfterAuth } from "@/lib/services/hotel-auth.service";
