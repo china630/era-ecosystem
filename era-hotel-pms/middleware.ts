@@ -68,6 +68,9 @@ const staffGate = createSatelliteStaffMiddleware<NextRequest>({
       role: session.role,
       permissions: session.permissions,
       isOwner: session.isOwner,
+      sso: session.sso,
+      ssoSource: session.ssoSource,
+      financeRole: session.financeRole,
     };
     if (required && required.some((p) => sessionHasHotelPermission(sessionView, p))) {
       return null;

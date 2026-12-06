@@ -192,17 +192,40 @@ describe("readSatelliteStaffSession", () => {
       assert.deepEqual(calls, []);
     });
 
-    it("skips the gate for a platform super-admin", async () => {
-      process.env.PLATFORM_SUPER_ADMIN_EMAILS = "root@era.az";
+    it("does not skip the gate for a local session with an allow-listed e-mail", async () => {
+      process.env.PLATFORM_SUPER_ADMIN_EMAILS = "admin@example.test";
+      try {
+        const { gate, calls } = recordingGate();
+        const localToken = await signSatelliteSession({
+          sub: "user-1",
+          login: "admin@example.test",
+          role: "ADMIN",
+          fullName: "Local",
+          email: "admin@example.test",
+          organizationId: ORG_TOKEN,
+        });
+        const result = await run({ token: localToken, row: activeRow, billingGate: gate });
+        assert.ok(result);
+        assert.equal(calls.length, 1);
+      } finally {
+        delete process.env.PLATFORM_SUPER_ADMIN_EMAILS;
+      }
+    });
+
+    it("skips the gate for an orchestrator SSO platform super-admin", async () => {
+      process.env.PLATFORM_SUPER_ADMIN_EMAILS = "admin@example.test";
       try {
         const { gate, calls } = recordingGate();
         const superToken = await signSatelliteSession({
           sub: "user-1",
-          login: "root",
-          role: "ADMIN",
+          login: "sso_admin",
+          role: "BUSINESS_OWNER",
           fullName: "Root",
-          email: "root@era.az",
+          email: "admin@example.test",
           organizationId: ORG_TOKEN,
+          sso: true,
+          ssoSource: "orchestrator",
+          financeRole: "OWNER",
         });
         const result = await run({ token: superToken, row: activeRow, billingGate: gate });
         assert.ok(result);

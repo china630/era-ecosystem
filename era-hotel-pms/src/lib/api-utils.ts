@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { ZodError } from 'zod';
 import { IndustryModuleInactiveError } from '@era/satellite-kit';
+import { isReservedIdentityError } from '@era/satellite-kit/auth/platform-super-admin';
 import { isSatelliteBillingBlockedError } from '@era/satellite-kit/billing/gate';
 import { GuestMdmRequiredError } from '@/lib/guest-identity';
 import {
@@ -23,6 +24,9 @@ export function jsonError(message: string, status = 400) {
 export type RouteErrorResult = { status: number; body: Record<string, unknown> };
 
 export function describeRouteError(err: unknown): RouteErrorResult {
+  if (isReservedIdentityError(err)) {
+    return { status: 409, body: { error: "RESERVED_IDENTITY", code: "RESERVED_IDENTITY" } };
+  }
   if (err instanceof Error) {
     const bridgeMeta = err as Error & { code?: unknown; status?: unknown };
     if (

@@ -2,7 +2,7 @@ import { Controller, HttpCode, HttpException, Post, Req, UseGuards } from "@nest
 import type { Request } from "express";
 import { ClinicApiGuard, readClinicSession } from "../clinic-api.guard";
 import { withClinicStaff, clinicBody } from "../../bridge";
-import { isPlatformSuperAdminUser } from "@/lib/auth/platform-super-admin";
+import { sessionIsPlatformSuperAdmin } from "@/lib/auth/platform-super-admin";
 import { handleRouteError } from "@/lib/api-utils";
 import {
   adminPlanCheckInProcedureOrder,
@@ -25,10 +25,7 @@ export class ProceduresIdAdminPlanCheckInController {
     return withClinicStaff(httpReq, session, async () => {
       try {
         if (!session) throw new HttpException({ error: "Unauthorized" }, 401);
-        const isSa = isPlatformSuperAdminUser({
-          email: session.email ?? null,
-          login: session.login,
-        });
+        const isSa = sessionIsPlatformSuperAdmin(session);
         if (!isSa) {
           throw new HttpException({ error: "Forbidden" }, 403);
         }

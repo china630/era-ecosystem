@@ -1,7 +1,7 @@
 /** Lifted from era-hotel-pms/nest/generated/auth_session_refresh-permissions.ts. Domain body unchanged. */
 import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { signSatelliteSession } from "@era/satellite-kit";
+import { signSatelliteSession , readOrchestratorSsoSessionClaims} from "@era/satellite-kit";
 import { remapPermissionList } from "@/lib/auth/hotel-permission-rename";
 import { loadUserWithRole } from "@/lib/services/hotel-auth.service";
 import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, cookieSeconds, sendRouteError } from "../../bridge";
@@ -39,6 +39,7 @@ export class AuthSessionRefreshPermissionsController {
       organizationId: session.organizationId,
       permissions: permissions.length ? remapPermissionList(permissions) : undefined,
       isOwner: isOwner || undefined,
+      ...readOrchestratorSsoSessionClaims(session),
     });
 
     cookieSeconds(httpRes, COOKIE_NAME, token, 60 * 60 * 8);

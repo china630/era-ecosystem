@@ -7,6 +7,9 @@ export type ClinicAdminSession = {
   isOwner?: boolean;
   login: string;
   email?: string;
+  sso?: boolean;
+  ssoSource?: string | null;
+  financeRole?: string | null;
 };
 
 /**
@@ -17,10 +20,7 @@ export function hasClinicPermissionBypass(session: ClinicAdminSession): boolean 
   if (session.isOwner === true) return true;
   if (session.role === "BUSINESS_OWNER") return true;
   if (session.roles?.includes("BUSINESS_OWNER")) return true;
-  return isPlatformSuperAdminEdge({
-    email: session.email,
-    login: session.login,
-  });
+  return isPlatformSuperAdminEdge(session);
 }
 
 /**

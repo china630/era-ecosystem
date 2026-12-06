@@ -8,6 +8,7 @@ import {
   resolveStaffSecret,
   StaffPinRequiredError,
 } from "@era/satellite-kit";
+import { assertNotReservedIdentity } from "@era/satellite-kit/auth/platform-super-admin";
 import { prisma } from "@/lib/prisma";
 import { requestOrganizationId } from "@/lib/request-organization";
 import {
@@ -87,6 +88,11 @@ export async function handleStaffProvisionEvent(event: unknown) {
       login,
       organizationId,
     });
+    const previousLogin =
+      resolved.mode === "update" ? resolved.existing?.login : undefined;
+    if (previousLogin?.trim().toLowerCase() !== login.trim().toLowerCase()) {
+      assertNotReservedIdentity({ login });
+    }
 
     let passwordHash: string | undefined;
     try {

@@ -10,6 +10,7 @@ import {
 } from "@era/satellite-kit";
 import { nestHttpFrame } from "@/lib/nest-http-context";
 import { isSatelliteBillingBlockedError } from "@era/satellite-kit/billing/gate";
+import { isReservedIdentityError } from "@era/satellite-kit/auth/platform-super-admin";
 import {
   hasClinicAdminAccess,
   hasClinicPermissionBypass,
@@ -75,6 +76,9 @@ function clinicJsonFromHttpException(err: unknown): ClinicJson | null {
 }
 
 export function handleRouteError(err: unknown) {
+  if (isReservedIdentityError(err)) {
+    return jsonError("RESERVED_IDENTITY", 409, { code: "RESERVED_IDENTITY" });
+  }
   const fromHttp = clinicJsonFromHttpException(err);
   if (fromHttp) return fromHttp;
   if (isSatelliteBillingBlockedError(err)) {

@@ -11,13 +11,16 @@ export type PermissionSession = {
   permissions?: readonly string[];
   isOwner?: boolean;
   pin?: boolean;
+  sso?: boolean;
+  ssoSource?: string | null;
+  financeRole?: string | null;
 };
 
 /** Platform super-admin and OrgOwner only. The access-manager role does not bypass. */
 export function hasPermissionBypass(session: PermissionSession | null | undefined): boolean {
   if (!session || session.pin === true) return false;
   if (session.isOwner === true || session.role === OWNER_ROLE_CODE) return true;
-  return isPlatformSuperAdminEdge({ login: session.login, email: session.email });
+  return isPlatformSuperAdminEdge(session);
 }
 
 /** A missing `permissions` claim is an empty list (fail-closed). */

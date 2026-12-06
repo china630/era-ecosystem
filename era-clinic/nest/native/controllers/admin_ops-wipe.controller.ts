@@ -7,7 +7,7 @@ import {
 import { ClinicApiGuard, readClinicSession } from "../clinic-api.guard";
 import { z } from "zod";
 import { jsonError, handleRouteError, getSatelliteSession } from "@/lib/api-utils";
-import { isPlatformSuperAdminUser } from "@/lib/auth/platform-super-admin";
+import { sessionIsPlatformSuperAdmin } from "@/lib/auth/platform-super-admin";
 import { expressKitHeaders } from "../../express-kit-headers";
 import { recordClinicAudit } from "@/lib/satellite-audit";
 import { countClinicOpsWipe, runClinicOpsWipe } from "@/domain/ops/ops-wipe.service";
@@ -23,7 +23,7 @@ const confirmSchema = z.object({
 async function superAdminSession() {
   const session = await getSatelliteSession();
   if (!session) throw Object.assign(new Error("Unauthorized"), { status: 401 });
-  if (!isPlatformSuperAdminUser({ email: session.email ?? null, login: session.login })) {
+  if (!sessionIsPlatformSuperAdmin(session)) {
     throw Object.assign(new Error("Forbidden: platform super admin only"), {
       status: 403,
     });

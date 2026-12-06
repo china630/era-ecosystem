@@ -5,7 +5,7 @@ import {
   sendJson,
   withClinicStaff,
 } from "../../bridge";
-import { authCookieName, signSatelliteSession } from "@era/satellite-kit";
+import { authCookieName, signSatelliteSession , readOrchestratorSsoSessionClaims} from "@era/satellite-kit";
 import { jsonOk } from "@/lib/api-utils";
 
 
@@ -39,6 +39,7 @@ export class AuthSessionRefreshPermissionsController {
       roles: session.roles,
       isOwner: session.isOwner,
       financeRole: session.financeRole,
+      ...readOrchestratorSsoSessionClaims(session),
       permissions,
     });
 

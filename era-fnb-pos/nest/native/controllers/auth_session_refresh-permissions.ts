@@ -1,7 +1,7 @@
 /** Lifted from nest/generated/auth_session_refresh-permissions.ts. Domain body unchanged. */
 import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { authCookieName, signSatelliteSession } from "@era/satellite-kit";
+import { authCookieName, signSatelliteSession , readOrchestratorSsoSessionClaims} from "@era/satellite-kit";
 import { ensureFnbSystemRoles, findUserWithRoleById } from "@/lib/fnb-auth.service";
 import { resolveFnbEdition } from "@/lib/auth/ensure-system-fnb-roles";
 import { getFnbOrgProfile } from "@/lib/fnb-org-profile";
@@ -59,10 +59,14 @@ export class AuthSessionRefreshPermissionsController {
     const isOwner =
       session.isOwner === true || user.role.code === "BUSINESS_OWNER";
     const bypass = hasFnbPermissionBypass({
-      login: user.login,
-      email: user.email ?? undefined,
+      login: session.login,
+      email: session.email,
       role: user.role.code,
       isOwner,
+      pin: session.pin,
+      sso: session.sso,
+      ssoSource: session.ssoSource,
+      financeRole: session.financeRole,
     });
     const permissions = bypass
       ? [...ALL_PERMISSIONS]
@@ -82,6 +86,7 @@ export class AuthSessionRefreshPermissionsController {
       permissions,
       isOwner,
       financeRole: session.financeRole,
+      ...readOrchestratorSsoSessionClaims(session),
       roles: session.roles,
     });
 

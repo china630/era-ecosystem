@@ -1,7 +1,7 @@
 /** Lifted from nest/generated/auth_sso_exchange.ts. Domain body unchanged. */
 import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { authCookieName, consumeSsoSignatureOnce, enterSatelliteTenant, executeSatelliteSsoExchange, resolveVerifiedSsoFinanceRole, signSatelliteSession, ssoExchangeBodySchema } from "@era/satellite-kit";
+import { authCookieName, consumeSsoSignatureOnce, enterSatelliteTenant, executeSatelliteSsoExchange, resolveVerifiedSsoFinanceRole, signSatelliteSession, ssoExchangeBodySchema, orchestratorSsoSessionClaims, } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
 import { ensureSystemRoles } from "@/lib/auth/ensure-system-retail-roles";
 import { OWNER_ROLE_CODE } from "@/lib/auth/permission-check";
@@ -58,6 +58,9 @@ export class AuthSsoExchangeController {
       email: body.email,
       role: dbUser.role,
       isOwner,
+      sso: true,
+      ssoSource: "orchestrator",
+      financeRole: user.financeRole,
     });
     const token = await signSatelliteSession({
       sub: user.id,
@@ -69,6 +72,7 @@ export class AuthSsoExchangeController {
       organizationId: body.organizationId,
       isOwner,
       financeRole: user.financeRole,
+      ...orchestratorSsoSessionClaims(user.financeRole),
       permissions,
     });
 

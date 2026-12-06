@@ -1,4 +1,4 @@
-import { authCookieName, consumeSsoSignatureOnce, enterSatelliteTenant, mapFinanceRoleToSatellite, resolveVerifiedSsoFinanceRole, SATELLITE_ROLE, signSatelliteSession, ssoExchangeBodySchema } from "@era/satellite-kit";
+import { authCookieName, consumeSsoSignatureOnce, enterSatelliteTenant, mapFinanceRoleToSatellite, resolveVerifiedSsoFinanceRole, SATELLITE_ROLE, signSatelliteSession, ssoExchangeBodySchema, orchestratorSsoSessionClaims, } from "@era/satellite-kit";
 import { jsonOk } from "@/lib/api-utils";
 import { prisma } from "@/lib/prisma";
 import { provisionSsoOpsUser } from "@/lib/bank-ops.service";
@@ -74,6 +74,9 @@ export function register(http: { get: Function; post: Function; put: Function; p
       email: body.email,
       role: user.opsRole.code,
       isOwner,
+      sso: true,
+      ssoSource: "orchestrator",
+      financeRole,
     });
     const permissions = bypass
       ? [...ALL_PERMISSIONS]
@@ -91,7 +94,7 @@ export function register(http: { get: Function; post: Function; put: Function; p
       isOwner,
       organizationId: body.organizationId,
       permissions,
-      financeRole,
+      ...orchestratorSsoSessionClaims(financeRole),
     });
 
     const res = jsonOk({

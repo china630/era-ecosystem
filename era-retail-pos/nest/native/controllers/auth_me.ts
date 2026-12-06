@@ -35,7 +35,7 @@ export class AuthMeController {
       organizationName: null,
       permissions: session.permissions,
       isOwner: session.isOwner === true || session.role === OWNER_ROLE_CODE,
-      isPlatformSuperAdmin: isPlatformSuperAdminEdge(user),
+      isPlatformSuperAdmin: isPlatformSuperAdminEdge(session),
     });
   
       });

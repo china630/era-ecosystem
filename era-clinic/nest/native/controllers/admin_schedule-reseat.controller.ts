@@ -5,7 +5,7 @@ import {
   withClinicStaff,
 } from "../../bridge";
 import { z } from "zod";
-import { isPlatformSuperAdminUser } from "@/lib/auth/platform-super-admin";
+import { sessionIsPlatformSuperAdmin } from "@/lib/auth/platform-super-admin";
 import { applyReseatFuturePlan, previewReseatFuturePlan } from "@/domain/planning/reseat-schedule";
 
 
@@ -32,7 +32,7 @@ export class AdminScheduleReseatController {
     const session = readClinicSession(httpReq);
     return withClinicStaff(httpReq, session, async () => {
       if (!session) throw new HttpException({ error: "Unauthorized" }, 401);
-    if (!isPlatformSuperAdminUser({ email: session.email, login: session.login })) {
+    if (!sessionIsPlatformSuperAdmin(session)) {
       throw new HttpException({ error: "Forbidden" }, 403);
     }
     const body = bodySchema.parse(httpReq.body);

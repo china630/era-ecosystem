@@ -275,4 +275,22 @@ describe("clinic staff-provision", () => {
       data: { active: false },
     });
   });
+
+  it("rejects RESERVED_IDENTITY when login matches the platform super-admin allow-list", async () => {
+    const prev = process.env.PLATFORM_SUPER_ADMIN_EMAILS;
+    process.env.PLATFORM_SUPER_ADMIN_EMAILS = "admin@example.test";
+    try {
+      const { prisma } = jest.requireMock("@/lib/prisma");
+      await expect(
+        handleStaffProvisionEvent({
+          ...provisionEvent,
+          payload: { ...provisionEvent.payload, login: "Admin@Example.Test" },
+        }),
+      ).rejects.toMatchObject({ code: "RESERVED_IDENTITY", status: 409 });
+      expect(prisma.user.create).not.toHaveBeenCalled();
+    } finally {
+      if (prev === undefined) delete process.env.PLATFORM_SUPER_ADMIN_EMAILS;
+      else process.env.PLATFORM_SUPER_ADMIN_EMAILS = prev;
+    }
+  });
 });

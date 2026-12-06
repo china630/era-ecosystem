@@ -4,7 +4,7 @@ import { PERMISSIONS } from "@/lib/auth/permissions";
 import { hasPermissionBypass } from "@/lib/auth/permission-check";
 import { normalizeRoleCode, roleAssignDenied } from "@/lib/auth/wholesale-role-admin";
 import { recordAudit } from "@/lib/satellite-audit";
-import { assignUserRole, findRoleByOrganizationAndCode, findUserForRoleAssign, listUsersForOrganization } from "@/lib/wholesale-admin-users.service";
+import { assignUserRole, findRoleByOrganizationAndCode, findUserForRoleAssign, listUsersForOrganization, rejectReservedTenantIdentity } from "@/lib/wholesale-admin-users.service";
 import { enterWholesaleStaff, wholesaleNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithWholesaleTenant, runWithNestHttp, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError, sendWebResponse } from "../bridge";
 
 const patchSchema = z.object({
@@ -67,6 +67,10 @@ export function register(http: { get: Function; post: Function; put: Function; p
 
   
     assertPermission(session, PERMISSIONS.ACCESS_MANAGE);
+    rejectReservedTenantIdentity({
+      login: typeof httpReq.body?.login === "string" ? httpReq.body.login : undefined,
+      email: typeof httpReq.body?.email === "string" ? httpReq.body.email : undefined,
+    });
     const organizationId = session.organizationId;
     const body = patchSchema.parse(httpReq.body);
     const roleCode = normalizeRoleCode(body.roleCode);

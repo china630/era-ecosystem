@@ -20,7 +20,7 @@ import {
   satelliteRuntimeConfig,
   signSatelliteSession,
   ssoExchangeBodySchema,
-} from "@era/satellite-kit";
+orchestratorSsoSessionClaims, readOrchestratorSsoSessionClaims} from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
 import { ensureSystemRoles } from "@/lib/auth/ensure-system-construction-roles";
 import { OWNER_ROLE_CODE } from "@/lib/auth/permission-check";
@@ -143,6 +143,9 @@ export class AuthController {
         email: parsed.email,
         role: dbUser.role,
         isOwner,
+        sso: true,
+        ssoSource: "orchestrator",
+        financeRole: user.financeRole,
       });
       const token = await signSatelliteSession({
         sub: user.id,
@@ -154,6 +157,7 @@ export class AuthController {
         organizationId: parsed.organizationId,
         isOwner,
         financeRole: user.financeRole,
+      ...orchestratorSsoSessionClaims(user.financeRole),
         permissions,
       });
       setStaffAuthCookie(res, token);
@@ -176,7 +180,7 @@ export class AuthController {
         organizationName: null,
         permissions: session.permissions,
         isOwner: session.isOwner === true || session.role === OWNER_ROLE_CODE,
-        isPlatformSuperAdmin: isPlatformSuperAdminEdge(user),
+        isPlatformSuperAdmin: isPlatformSuperAdminEdge(session),
       };
     });
   }
@@ -200,6 +204,7 @@ export class AuthController {
         organizationId: session.organizationId,
         isOwner: session.isOwner === true || session.role === OWNER_ROLE_CODE,
         financeRole: session.financeRole,
+      ...readOrchestratorSsoSessionClaims(session),
         permissions: session.permissions,
       });
       setStaffAuthCookie(res, token);

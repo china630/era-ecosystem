@@ -2,7 +2,7 @@ import { Controller, Get, HttpCode, HttpException, Req, UseGuards } from "@nestj
 import type { Request } from "express";
 import { ClinicApiGuard, readClinicSession } from "../clinic-api.guard";
 import { withClinicStaff } from "../../bridge";
-import { isPlatformSuperAdminUser } from "@/lib/auth/platform-super-admin";
+import { sessionIsPlatformSuperAdmin } from "@/lib/auth/platform-super-admin";
 import { getProcedureOrderTrace } from "@/domain/procedure/procedure-order-trace.service";
 
 /** Platform SuperAdmin only — procedure provenance / seat outcome / lifecycle. */
@@ -16,10 +16,7 @@ export class ProceduresIdTraceController {
     return withClinicStaff(httpReq, session, async () => {
       if (!session) throw new HttpException({ error: "Unauthorized" }, 401);
       if (
-        !isPlatformSuperAdminUser({
-          email: session.email ?? null,
-          login: session.login,
-        })
+        !sessionIsPlatformSuperAdmin(session)
       ) {
         throw new HttpException({ error: "Forbidden" }, 403);
       }

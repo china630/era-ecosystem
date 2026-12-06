@@ -1,7 +1,7 @@
 /** Lifted from nest/generated/auth_sso_exchange.ts. Domain body unchanged. */
 import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { authCookieName, consumeSsoSignatureOnce, enterSatelliteTenant, resolveVerifiedSsoFinanceRole, signSatelliteSession, ssoExchangeBodySchema } from "@era/satellite-kit";
+import { authCookieName, consumeSsoSignatureOnce, enterSatelliteTenant, resolveVerifiedSsoFinanceRole, signSatelliteSession, ssoExchangeBodySchema, orchestratorSsoSessionClaims, } from "@era/satellite-kit";
 import { ensureFnbSystemRoles, executeFnbSsoExchange, findUserWithRoleById } from "@/lib/fnb-auth.service";
 import { resolveFnbEdition } from "@/lib/auth/ensure-system-fnb-roles";
 import { getFnbOrgProfile } from "@/lib/fnb-org-profile";
@@ -65,6 +65,9 @@ export class AuthSsoExchangeController {
       email: body.email,
       role: user.role,
       isOwner,
+      sso: true,
+      ssoSource: "orchestrator",
+      financeRole: user.financeRole,
     });
     const permissions = bypass
       ? [...ALL_PERMISSIONS]
@@ -84,6 +87,7 @@ export class AuthSsoExchangeController {
       organizationId: body.organizationId,
       isOwner,
       financeRole: user.financeRole,
+      ...orchestratorSsoSessionClaims(user.financeRole),
       permissions,
     });
 

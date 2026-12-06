@@ -4,7 +4,14 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
-import { platformSuperAdminEmails } from "./platform-super-admin";
+import {
+  assertNotReservedIdentity,
+  isAllowListedPlatformSuperAdminEmail,
+  isPlatformSuperAdminUser,
+  platformSuperAdminEmails,
+  ReservedIdentityError,
+  sessionIsPlatformSuperAdmin,
+} from "./platform-super-admin";
 import {
   ecosystemDemoPassword,
   platformSuperAdminBootstrapPassword,
@@ -93,5 +100,127 @@ describe("platformSuperAdminBootstrapPassword", () => {
     process.env.NODE_ENV = "production";
     delete process.env.PLATFORM_SUPER_ADMIN_EMAILS;
     assert.deepEqual(platformSuperAdminEmails(), []);
+  });
+
+  for (const nodeEnv of ["staging", "development", "test"]) {
+    it(`has no default allow-list when NODE_ENV=${nodeEnv}`, () => {
+      process.env.NODE_ENV = nodeEnv;
+      delete process.env.ERA_ENV;
+      delete process.env.PLATFORM_SUPER_ADMIN_EMAILS;
+      assert.deepEqual(platformSuperAdminEmails(), []);
+      assert.equal(
+        sessionIsPlatformSuperAdmin({
+          sso: true,
+          ssoSource: "orchestrator",
+          financeRole: "OWNER",
+          email: "admin@example.test",
+        }),
+        false,
+      );
+    });
+  }
+});
+
+describe("sessionIsPlatformSuperAdmin", () => {
+  const prevEmails = process.env.PLATFORM_SUPER_ADMIN_EMAILS;
+
+  beforeEach(() => {
+    process.env.PLATFORM_SUPER_ADMIN_EMAILS = "admin@example.test";
+  });
+
+  afterEach(() => {
+    if (prevEmails === undefined) delete process.env.PLATFORM_SUPER_ADMIN_EMAILS;
+    else process.env.PLATFORM_SUPER_ADMIN_EMAILS = prevEmails;
+  });
+
+  const sso = {
+    sso: true as const,
+    ssoSource: "orchestrator" as const,
+    financeRole: "OWNER",
+  };
+
+  it("rejects a local session whose login or e-mail is allow-listed", () => {
+    assert.equal(
+      sessionIsPlatformSuperAdmin({
+        login: "admin@example.test",
+        email: "admin@example.test",
+      }),
+      false,
+    );
+    assert.equal(
+      isPlatformSuperAdminUser({
+        login: "admin@example.test",
+        email: "Admin@Example.Test",
+      }),
+      false,
+    );
+  });
+
+  it("accepts an orchestrator SSO session with the verified ticket e-mail", () => {
+    assert.equal(
+      sessionIsPlatformSuperAdmin({
+        ...sso,
+        login: "sso_admin",
+        email: "Admin@Example.Test",
+      }),
+      true,
+    );
+  });
+
+  it("does not treat login as the allow-list identity", () => {
+    assert.equal(
+      sessionIsPlatformSuperAdmin({
+        ...sso,
+        login: "admin@example.test",
+        email: "person@example.test",
+      }),
+      false,
+    );
+  });
+
+  it("rejects SSO when financeRole or ssoSource is missing", () => {
+    assert.equal(
+      sessionIsPlatformSuperAdmin({
+        sso: true,
+        ssoSource: "orchestrator",
+        email: "admin@example.test",
+      }),
+      false,
+    );
+    assert.equal(
+      sessionIsPlatformSuperAdmin({
+        sso: true,
+        ssoSource: "local",
+        financeRole: "OWNER",
+        email: "admin@example.test",
+      }),
+      false,
+    );
+  });
+
+  it("matches nobody when the allow-list is empty", () => {
+    delete process.env.PLATFORM_SUPER_ADMIN_EMAILS;
+    assert.equal(isAllowListedPlatformSuperAdminEmail("admin@example.test"), false);
+    assert.equal(
+      sessionIsPlatformSuperAdmin({ ...sso, email: "admin@example.test" }),
+      false,
+    );
+  });
+
+  it("rejects a reserved login or e-mail on tenant user create", () => {
+    assert.throws(
+      () => assertNotReservedIdentity({ login: "Admin@Example.Test" }),
+      (err: unknown) =>
+        err instanceof ReservedIdentityError &&
+        err.status === 409 &&
+        err.code === "RESERVED_IDENTITY",
+    );
+    assert.throws(
+      () => assertNotReservedIdentity({ email: "admin@example.test" }),
+      ReservedIdentityError,
+    );
+    assert.doesNotThrow(() =>
+      assertNotReservedIdentity({ login: "reception", email: "desk@example.test" }),
+    );
   });
 });

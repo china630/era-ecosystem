@@ -98,7 +98,7 @@ const credMap = readCredFile(outPath);
 const emails =
   process.env.PLATFORM_SUPER_ADMIN_EMAILS?.trim() ||
   envMap.get("PLATFORM_SUPER_ADMIN_EMAILS")?.trim() ||
-  "shirinov.chingiz@gmail.com";
+  "admin@example.test";
 
 const password = resolveSecret(
   "PLATFORM_SUPER_ADMIN_BOOTSTRAP_PASSWORD",
@@ -248,6 +248,7 @@ try {
 }
 
 const envUpdates = {
+  PLATFORM_SUPER_ADMIN_EMAILS: emails,
   PLATFORM_SUPER_ADMIN_BOOTSTRAP_PASSWORD: password,
   ECOSYSTEM_DEMO_PASSWORD: ecosystemPassword,
   LAB_DEMO_OWNER_PASSWORD: labOwnerPassword,

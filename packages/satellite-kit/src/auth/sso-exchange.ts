@@ -1,5 +1,8 @@
 import { SATELLITE_ROLE, mapFinanceRoleToSatellite } from "./roles";
-import { isPlatformSuperAdminUser } from "./platform-super-admin";
+import {
+  isAllowListedPlatformSuperAdminEmail,
+  orchestratorSsoSessionClaims,
+} from "./platform-super-admin";
 import { signSatelliteSession } from "./session";
 import type { SsoExchangeBody } from "./sso-exchange-schema";
 
@@ -80,12 +83,9 @@ export async function executeSatelliteSsoExchange(
 ): Promise<SsoExchangeResult> {
   const financeRole = body.financeRole ?? "USER";
   const organizationId = body.organizationId;
-  // Platform super-admins get full satellite access everywhere (BUSINESS_OWNER),
-  // regardless of their finance membership role.
-  const isPlatformSuperAdmin = isPlatformSuperAdminUser({
-    email: body.email,
-    login: body.email,
-  });
+  // Ticket e-mail only (already verified by the caller). Login is never consulted.
+  const ticketEmail = body.email.trim().toLowerCase();
+  const isPlatformSuperAdmin = isAllowListedPlatformSuperAdminEmail(ticketEmail);
   const satelliteRole = isPlatformSuperAdmin
     ? SATELLITE_ROLE.BUSINESS_OWNER
     : mapFinanceRoleToSatellite(financeRole);
@@ -125,7 +125,7 @@ export async function executeSatelliteSsoExchange(
       data: {
         organizationId,
         login,
-        email: body.email,
+        email: ticketEmail,
         fullName: body.fullName,
         passwordHash: "sso:no-password",
         roleId: role.id,
@@ -148,13 +148,13 @@ export async function executeSatelliteSsoExchange(
   const token = await signSatelliteSession({
     sub: user.id,
     login: user.login,
-    email: body.email,
+    email: ticketEmail,
     role: satelliteRole,
     roles: roleCodes,
     fullName: user.fullName,
     organizationId,
     isOwner,
-    financeRole,
+    ...orchestratorSsoSessionClaims(financeRole),
   });
 
   return {

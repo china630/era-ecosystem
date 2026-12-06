@@ -6,6 +6,7 @@ import {
   type SatelliteStaffSessionPayload,
 } from "@era/satellite-kit";
 import { isSatelliteBillingBlockedError } from "@era/satellite-kit/billing/gate";
+import { isReservedIdentityError } from "@era/satellite-kit/auth/platform-super-admin";
 import { requireCrmSatellite, IndustryModuleInactiveError } from "@/lib/crm-module-gate";
 import { prisma } from "@/lib/prisma";
 import { assertApiRouteGrant } from "@/lib/auth/require";
@@ -24,6 +25,12 @@ export function jsonError(message: string, status: number) {
 }
 
 export function handleRouteError(err: unknown) {
+  if (isReservedIdentityError(err)) {
+    return NextResponse.json(
+      { error: "RESERVED_IDENTITY", code: "RESERVED_IDENTITY" },
+      { status: 409 },
+    );
+  }
   if (isSatelliteBillingBlockedError(err)) {
     return NextResponse.json(
       { error: err.message, code: err.code, billingStatus: err.billingStatus },

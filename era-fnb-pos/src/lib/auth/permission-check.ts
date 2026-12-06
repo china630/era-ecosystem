@@ -13,6 +13,9 @@ export type FnbPermissionSession = {
   isOwner?: boolean;
   /** PIN sessions never get owner bypass. */
   pin?: boolean;
+  sso?: boolean;
+  ssoSource?: string | null;
+  financeRole?: string | null;
 };
 
 /**
@@ -24,10 +27,7 @@ export function hasFnbPermissionBypass(session: FnbPermissionSession): boolean {
   if (session.pin === true) return false;
   if (session.isOwner === true) return true;
   if (session.role === "BUSINESS_OWNER") return true;
-  return isPlatformSuperAdminEdge({
-    login: session.login,
-    email: session.email,
-  });
+  return isPlatformSuperAdminEdge(session);
 }
 
 export function resolveSessionPermissions(

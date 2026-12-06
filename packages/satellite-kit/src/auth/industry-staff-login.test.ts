@@ -89,6 +89,52 @@ describe("industry staff login prefix", () => {
     }
   });
 
+  it("warns when a local login matches the allow-list and does not echo the address", async () => {
+    const prev = process.env.PLATFORM_SUPER_ADMIN_EMAILS;
+    process.env.PLATFORM_SUPER_ADMIN_EMAILS = "admin@example.test";
+    const warnings: string[] = [];
+    const original = console.warn;
+    console.warn = (...args: unknown[]) => {
+      warnings.push(args.map(String).join(" "));
+    };
+    try {
+      const passwordHash = await hashPassword("secret");
+      const prisma = {
+        user: {
+          findFirst: async () => ({
+            id: "user-reserved",
+            login: "admin@example.test",
+            email: "admin@example.test",
+            phone: null,
+            fullName: "Reserved",
+            passwordHash,
+            status: "ACTIVE",
+            organizationId: ORG,
+            role: { code: "Receptionist" },
+          }),
+        },
+      };
+      const result = await authenticateIndustryStaffLogin({
+        request: post({
+          login: "admin@example.test",
+          password: "secret",
+          orgNo: "178260",
+        }),
+        prisma,
+        isShared: false,
+      });
+      assert.equal(result.ok, true);
+      assert.equal(warnings.length, 1);
+      assert.match(warnings[0] ?? "", /RESERVED_IDENTITY_LOCAL_LOGIN/);
+      assert.match(warnings[0] ?? "", /userId=user-reserved/);
+      assert.equal((warnings[0] ?? "").includes("admin@example.test"), false);
+    } finally {
+      console.warn = original;
+      if (prev === undefined) delete process.env.PLATFORM_SUPER_ADMIN_EMAILS;
+      else process.env.PLATFORM_SUPER_ADMIN_EMAILS = prev;
+    }
+  });
+
   it("openStaffLogin returns the org and leaves the tenant bind to the caller", async () => {
     const opened = await openStaffLogin({
       request: post({ login: "teller", password: "secret", orgNo: "178260" }),

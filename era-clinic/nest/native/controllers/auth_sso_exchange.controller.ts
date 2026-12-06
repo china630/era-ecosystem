@@ -4,7 +4,7 @@ import {
   sendJson,
   withClinicHttp,
 } from "../../bridge";
-import { authCookieName, consumeSsoSignatureOnce, enterSatelliteTenant, executeSatelliteSsoExchange, resolveVerifiedSsoFinanceRole, signSatelliteSession, ssoExchangeBodySchema } from "@era/satellite-kit";
+import { authCookieName, consumeSsoSignatureOnce, enterSatelliteTenant, executeSatelliteSsoExchange, resolveVerifiedSsoFinanceRole, signSatelliteSession, ssoExchangeBodySchema, orchestratorSsoSessionClaims, } from "@era/satellite-kit";
 import { expressKitHeaders } from "../../express-kit-headers";
 import { jsonOk } from "@/lib/api-utils";
 import { permissionsForUser } from "@/lib/auth/clinic-permission.service";
@@ -76,6 +76,7 @@ export class AuthSsoExchangeController {
       roles: user.roles,
       isOwner: user.isOwner,
       financeRole: user.financeRole,
+      ...orchestratorSsoSessionClaims(user.financeRole),
       permissions,
     });
 

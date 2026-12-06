@@ -1,6 +1,6 @@
 import { assertHotelModuleActive } from '@era/satellite-kit';
 import { getSatelliteSession } from '@/lib/auth/session';
-import { isPlatformSuperAdminUser } from '@/lib/auth/platform-super-admin';
+import { sessionIsPlatformSuperAdmin } from '@/lib/auth/platform-super-admin';
 import { sessionHasHotelPermission } from '@/lib/auth/permission-check';
 import { PERMISSIONS } from '@/lib/auth/permissions';
 
@@ -17,7 +17,7 @@ export async function assertHotelImportAccess(): Promise<HotelImportAccess> {
   const session = await getSatelliteSession();
   if (!session) throw new Error('Unauthorized');
 
-  if (isPlatformSuperAdminUser({ email: session.email ?? null, login: session.login })) {
+  if (sessionIsPlatformSuperAdmin(session)) {
     return { userId: session.sub, via: 'platform_super_admin' };
   }
 
@@ -47,8 +47,21 @@ export async function canRunHotelImport(user: {
   roleCode: string;
   permissions?: string[];
   isOwner?: boolean;
+  sso?: boolean;
+  ssoSource?: string | null;
+  financeRole?: string | null;
 }): Promise<boolean> {
-  if (isPlatformSuperAdminUser({ email: user.email, login: user.login })) return true;
+  if (
+    sessionIsPlatformSuperAdmin({
+      email: user.email,
+      login: user.login,
+      sso: user.sso,
+      ssoSource: user.ssoSource,
+      financeRole: user.financeRole,
+    })
+  ) {
+    return true;
+  }
   if (
     !sessionHasHotelPermission(
       {

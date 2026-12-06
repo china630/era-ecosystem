@@ -46,8 +46,10 @@ export class IntegrationController {
               ? "TARGET_AMBIGUOUS"
               : err instanceof UnknownSatelliteRoleError
                 ? "UNKNOWN_SATELLITE_ROLE"
-                : undefined;
-        const status = code === "LOGIN_TAKEN" || code === "TARGET_AMBIGUOUS" ? 409 : 400;
+                : prismaCode === "RESERVED_IDENTITY"
+                  ? "RESERVED_IDENTITY"
+                  : undefined;
+        const status = code === "LOGIN_TAKEN" || code === "TARGET_AMBIGUOUS" || code === "RESERVED_IDENTITY" ? 409 : 400;
         throw new HttpException({ error: message, ...(code ? { code } : {}) }, status);
       }
   }

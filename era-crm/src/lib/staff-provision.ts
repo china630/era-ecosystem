@@ -1,3 +1,4 @@
+import { assertNotReservedIdentity } from "@era/satellite-kit/auth/platform-super-admin";
 import {
   isSatelliteStaffDeactivated,
   isSatelliteStaffProvisioned,
@@ -123,6 +124,11 @@ export async function handleStaffProvisionEvent(event: unknown) {
       login,
       organizationId,
     });
+    const previousLogin =
+      resolved.mode === "update" ? resolved.existing?.login : undefined;
+    if (previousLogin?.trim().toLowerCase() !== login.trim().toLowerCase()) {
+      assertNotReservedIdentity({ login });
+    }
     let passwordHash: string | undefined;
     try {
       ({ passwordHash } = await resolveStaffSecret(p));
