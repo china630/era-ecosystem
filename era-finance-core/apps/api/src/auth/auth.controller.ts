@@ -20,6 +20,7 @@ import {
 import { Throttle } from "@nestjs/throttler";
 import type { JwtPayload } from "jsonwebtoken";
 import type { Request, Response } from "express";
+import { clientIpFromRequest } from "@era/satellite-kit/auth/client-ip";
 import { JwtService } from "@nestjs/jwt";
 import { CurrentUser } from "./decorators/current-user.decorator";
 import { Public } from "./decorators/public.decorator";
@@ -97,9 +98,10 @@ export class AuthController {
   @ApiOperation({ summary: "Вход, access token в теле, refresh в HttpOnly cookie" })
   async login(
     @Body() dto: LoginDto,
+    @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const out = await this.auth.login(dto);
+    const out = await this.auth.login(dto, clientIpFromRequest(req));
     this.auth.setRefreshCookie(res, out.refreshToken);
     const { refreshToken: _r, ...body } = out;
     return body;

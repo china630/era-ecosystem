@@ -1,6 +1,7 @@
 /** Lifted from era-hotel-pms/nest/generated/integrations_elektraweb-bridge_login.ts. Domain body unchanged. */
 import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
+import { staffLoginFailureBody } from "@era/satellite-kit";
 import { signBridgeToken } from "@/lib/integration/elektraweb-bridge/auth";
 import { authenticateElektrawebBridgeStaff, loadActiveUserWithRole } from "@/lib/integration/elektraweb-bridge/login.service";
 import { enterBridgeTenant, getElektrawebBridgePolicy, isElektrawebBridgeEnabled, isPolicyInboundEnabled, requirePolicyHotelId } from "@/lib/integration/elektraweb-bridge/config";
@@ -29,7 +30,9 @@ export class IntegrationsElektrawebBridgeLoginController {
 
     const auth = await authenticateElektrawebBridgeStaff({ headers: { get: (name: string) => nestHeader(httpReq, name) }, body: httpReq.body });
     if (!auth.ok) {
-      return sendJson(httpRes, { error: auth.error }, auth.status);
+      const failure = staffLoginFailureBody(auth);
+      if (failure.retryAfterSec) httpRes.setHeader("Retry-After", String(failure.retryAfterSec));
+      return sendJson(httpRes, failure.body, auth.status);
     }
     const user = await loadActiveUserWithRole(auth.user.id);
     if (!user || user.status !== "ACTIVE") {

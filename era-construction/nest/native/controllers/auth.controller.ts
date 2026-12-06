@@ -11,6 +11,7 @@ import {
 import type { Response } from "express";
 import {
   authenticateIndustryStaffLogin,
+  staffLoginFailureBody,
   describeLoginHostBinding,
   enterSatelliteTenant,
   executeSatelliteSsoExchange,
@@ -22,6 +23,7 @@ import {
   ssoExchangeBodySchema,
 } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
+import { writeSatelliteAudit } from "@/lib/satellite-audit";
 import { ensureSystemRoles } from "@/lib/auth/ensure-system-construction-roles";
 import { OWNER_ROLE_CODE } from "@/lib/auth/permission-check";
 import { grantsForUser } from "@/lib/auth/construction-permission.service";
@@ -52,9 +54,12 @@ export class AuthController {
       body: req.body,
       prisma,
         isShared: satelliteRuntimeConfig().deploymentTopology === "SHARED",
+        audit: writeSatelliteAudit,
       });
       if (!auth.ok) {
-        res.status(auth.status).json({ error: auth.error });
+        const failure = staffLoginFailureBody(auth);
+        if (failure.retryAfterSec) res.setHeader("Retry-After", String(failure.retryAfterSec));
+        res.status(auth.status).json(failure.body);
         return;
       }
       const found = auth.user;

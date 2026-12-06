@@ -1,5 +1,6 @@
 import { authenticateIndustryStaffLogin, satelliteRuntimeConfig } from '@era/satellite-kit';
 import { prisma } from '@/lib/prisma';
+import { writeSatelliteAudit } from '@/lib/satellite-audit';
 
 export async function authenticateElektrawebBridgeStaff(input: {
   headers: { get(name: string): string | null };
@@ -10,6 +11,7 @@ export async function authenticateElektrawebBridgeStaff(input: {
     body: input.body,
     prisma,
     isShared: satelliteRuntimeConfig().deploymentTopology === 'SHARED',
+    audit: writeSatelliteAudit,
   });
 }
 

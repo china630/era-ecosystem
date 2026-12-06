@@ -1,3 +1,5 @@
+import { clientIpFromRequest } from "./client-ip";
+import { AUTH_RATE_LIMITED_CODE, AUTH_RATE_LIMITED_ERROR } from "./limiter/policy";
 import { burnPasswordVerifyCost } from "./password";
 import {
   assertLoginOrgRateLimit,
@@ -20,18 +22,17 @@ import {
 } from "../tenancy/login-hostname-memory";
 import { kitHeadersOf, type KitHeaderSource } from "../http/kit-call";
 
-export function clientIpFromRequest(source: Request | KitHeaderSource): string {
-  const headers = kitHeadersOf(source);
-  return (
-    headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    headers.get("x-real-ip") ||
-    "unknown"
-  );
-}
+export { clientIpFromRequest };
 
 export type StaffLoginTenantResult =
   | { ok: true; organizationId?: string; orgNo?: string }
-  | { ok: false; status: 400 | 401 | 429; error: string };
+  | {
+      ok: false;
+      status: 400 | 401 | 429;
+      error: string;
+      code?: typeof AUTH_RATE_LIMITED_CODE;
+      retryAfterSec?: number;
+    };
 
 /**
  * Resolve public org number to tenant UUID for local staff login.
@@ -68,7 +69,13 @@ export async function resolveStaffLoginTenant(input: {
       orgNo: `host:${customHost.organizationId}`,
     });
     if (!rate.ok) {
-      return { ok: false, status: 429, error: "Too many login attempts" };
+      return {
+        ok: false,
+        status: 429,
+        error: AUTH_RATE_LIMITED_ERROR,
+        code: AUTH_RATE_LIMITED_CODE,
+        retryAfterSec: 60,
+      };
     }
     const sent = input.orgNo?.trim();
     if (sent) {
@@ -105,7 +112,13 @@ export async function resolveStaffLoginTenant(input: {
     orgNo,
   });
   if (!rate.ok) {
-    return { ok: false, status: 429, error: "Too many login attempts" };
+    return {
+      ok: false,
+      status: 429,
+      error: AUTH_RATE_LIMITED_ERROR,
+      code: AUTH_RATE_LIMITED_CODE,
+      retryAfterSec: 60,
+    };
   }
 
   const resolved = await resolveLoginOrganizationId(orgNo);

@@ -114,15 +114,29 @@ export class ControlPlaneClient {
     }
   }
 
-  /** Verify email+password against Orchestrator so SSO users can use the Finance login form. */
+  /**
+   * Verify email+password against Orchestrator so SSO users can use the Finance login form.
+   * The end-user address is forwarded only together with the internal service token.
+   * Orchestrator ignores `x-era-client-ip` when that token is absent.
+   */
   async loginWithPassword(
     email: string,
     password: string,
+    clientIp?: string,
   ): Promise<string | null> {
     try {
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+      };
+      const token = this.serviceToken();
+      const forwarded = clientIp?.trim();
+      if (token) {
+        headers["x-service-token"] = token;
+        if (forwarded) headers["x-era-client-ip"] = forwarded;
+      }
       const res = await fetch(`${this.baseUrl()}/auth/login`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({ email, password }),
       });
       if (!res.ok) return null;

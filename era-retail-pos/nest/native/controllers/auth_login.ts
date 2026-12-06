@@ -1,7 +1,8 @@
 /** Lifted from nest/generated/auth_login.ts. Domain body unchanged. */
 import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { authCookieName, authenticateIndustryStaffLogin, describeLoginHostBinding, jsonLoginHostBinding, satelliteRuntimeConfig, signSatelliteSession } from "@era/satellite-kit";
+import { authCookieName, authenticateIndustryStaffLogin, describeLoginHostBinding, jsonLoginHostBinding, satelliteRuntimeConfig, signSatelliteSession, staffLoginFailureBody } from "@era/satellite-kit";
+import { writeSatelliteAudit } from "@/lib/satellite-audit";
 import { prisma } from "@/lib/prisma";
 import { ensureSystemRoles } from "@/lib/auth/ensure-system-retail-roles";
 import { OWNER_ROLE_CODE } from "@/lib/auth/permission-check";
@@ -27,9 +28,12 @@ export class AuthLoginController {
       body: httpReq.body,
       prisma,
       isShared: satelliteRuntimeConfig().deploymentTopology === "SHARED",
+      audit: writeSatelliteAudit,
     });
     if (!auth.ok) {
-      return sendJson(httpRes, { error: auth.error }, auth.status);
+      const failure = staffLoginFailureBody(auth);
+      if (failure.retryAfterSec) httpRes.setHeader("Retry-After", String(failure.retryAfterSec));
+      return sendJson(httpRes, failure.body, auth.status);
     }
     const found = auth.user;
     const organizationId = auth.organizationId;

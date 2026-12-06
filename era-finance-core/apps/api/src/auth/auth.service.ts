@@ -873,7 +873,7 @@ export class AuthService {
     }
   }
 
-  async login(dto: LoginDto) {
+  async login(dto: LoginDto, clientIp?: string) {
     const email = dto.email.toLowerCase();
     const user = await this.prisma.user.findUnique({
       where: { email },
@@ -889,6 +889,7 @@ export class AuthService {
       const orchToken = await this.controlPlane.loginWithPassword(
         email,
         dto.password,
+        clientIp,
       );
       if (!orchToken) {
         throw new UnauthorizedException("Invalid credentials");

@@ -6,11 +6,27 @@ api:
   dashboard: true
   insecure: true
 
+# Trust X-Forwarded-* only from private/docker sources. Public clients are
+# untrusted, so Traefik replaces a spoofed X-Forwarded-For with the connection
+# address. If a public load balancer sits in front of this process, add its
+# CIDR here (see docs/adr/auth-trusted-client-ip.md).
 entryPoints:
   web:
     address: ":80"
+    forwardedHeaders:
+      trustedIPs:
+        - "127.0.0.1/32"
+        - "10.0.0.0/8"
+        - "172.16.0.0/12"
+        - "192.168.0.0/16"
   websecure:
     address: ":443"
+    forwardedHeaders:
+      trustedIPs:
+        - "127.0.0.1/32"
+        - "10.0.0.0/8"
+        - "172.16.0.0/12"
+        - "192.168.0.0/16"
 
 certificatesResolvers:
   letsencrypt:

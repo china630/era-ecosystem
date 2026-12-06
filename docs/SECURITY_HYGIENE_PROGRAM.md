@@ -364,6 +364,13 @@ Not a global refactor. Format = **one defect class × 1–2 apps × PR stack × 
 | SEC-KIT-01 | P2 | kit | Half-exported UI / contamination | managed-lists lesson | R4 | open | — |
 | SEC-SAT-02 | P1 | kit / satellites | Client `x-era-organization-id` on public paths reaches handlers; session and module gates read the header | Kit middleware strips identity headers on every path (only `serviceApiPrefixes` keep the caller org); kit session takes the org from the token only; gates take the org as an argument; guard `check:satellite-session` ([ADR saas-request-tenant §2](adr/saas-request-tenant-and-vendor-bridges.md)) | R1 | closed ✓ | — |
 | SEC-SAT-03 | P1 | kit / satellites | Deactivated staff keeps a working session until token expiry; bank inactive `OpsUser` got an empty-permission session | Kit `readSatelliteStaffSession` loads the staff row in the token tenant; missing / inactive / other-org row → no session (401) | R1 | closed ✓ | — |
+<!-- T23 PR-3 -->
+| SEC-AUTH-05 | P1 | kit / fnb | Leftmost `X-Forwarded-For` is the client address | `clientIpFromRequest` takes the n-th hop from the right (`TRUST_PROXY_HOPS`, default 1); F&B PIN uses it | B03 | implemented, pending merge | — |
+| SEC-AUTH-10 | P1 | orch | Per-email counter locks the owner out from every address | Known-IP set skips the global identity bucket; `login:ip+identity` still applies | B03 | implemented, pending merge | — |
+| SEC-AUTH-20 | P1 | kit | Staff login has no failure/success audit | `AUTH_LOGIN_FAILED` / `AUTH_LOGIN_SUCCESS` with hashed identity, hashed address, reason class, `newIp` | B03 | implemented, pending merge | — |
+| SEC-AUTH-23 | P1 | kit | Password failures are not limited; spoofed XFF skips the org counter | Scopes `sat:<key>:ip`, `ip+org+login`, `org+login` checked before verify | B03 | implemented, pending merge | — |
+| SEC-AUTH-24 | P1 | finance / orch | Finance SSO password proxy hides the end-user address | `x-era-client-ip` honoured only with the internal service token | B03 | implemented, pending merge | — |
+<!-- /T23 PR-3 -->
 
 ---
 
@@ -408,6 +415,7 @@ Policy: no permanent suppressions without rationale and expiry. Prefer fixing co
 | 2026-08-04 | R2 finance atomic claim: cash/payroll/advance/invoice FOR UPDATE + updateMany (SEC-FIN-02/03/04/07/10) |
 | 2026-08-04 | R1/R3 closeout: SSO replay/jti, PSA/prod tokens, CP AuthZ, CLI-02 booking harden, HOT-03/CLI-04 admin guards, FIN-08 DTO; SAST tune-in non-blocking |
 | 2026-10-04 | Staff session standard: SEC-SAT-02 (org header only from the token; S2S service prefixes) and SEC-SAT-03 (inactive staff → no session) closed; `check:satellite-session` in `run:quality-gates` |
+| 2026-12-06 | T23 PR-3: trusted client IP, kit limiter v2, satellite login limits, finance forwarded IP (SEC-AUTH-05/10/20/23/24) — pending merge |
 
 ---
 

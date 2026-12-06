@@ -6,6 +6,10 @@
 #   COMPOSE_FILE=docker-compose.prod.yml ./docker/scripts/migrate-all.sh
 #   docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env up -d
 # Local dev with build: docker-compose.yml only
+# Auth limiter: each API service inherits REDIS_URL and TRUST_PROXY_HOPS from
+# docker-compose.yml. Overrides below repeat them so a prod-only read still
+# shows the shared Redis and the trusted proxy hop count. Traefik
+# forwardedHeaders.trustedIPs live in traefik/traefik.yml.
 
 x-ghcr-image: &ghcr-image
   pull_policy: always
@@ -53,36 +57,56 @@ services:
       # Tokens / CONTROL_PLANE_URL only in base docker-compose.yml — never overlay
       # *_SERVICE_TOKEN here (empty ${…:-} blanks the base value).
       RUN_SEED: ${CLINIC_RUN_SEED:-false}
+      REDIS_URL: ${CLINIC_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/12}
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
 
   retail-pos:
     <<: *ghcr-image
     build: !reset null
     image: ${GHCR_IMAGE_PREFIX}/retail-pos:${IMAGE_TAG}
+    environment:
+      REDIS_URL: ${RETAIL_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/6}
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
 
   logistics:
     <<: *ghcr-image
     build: !reset null
     image: ${GHCR_IMAGE_PREFIX}/logistics:${IMAGE_TAG}
+    environment:
+      REDIS_URL: ${LOGISTICS_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/7}
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
 
   construction:
     <<: *ghcr-image
     build: !reset null
     image: ${GHCR_IMAGE_PREFIX}/construction:${IMAGE_TAG}
+    environment:
+      REDIS_URL: ${CONSTRUCTION_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/8}
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
 
   crm:
     <<: *ghcr-image
     build: !reset null
     image: ${GHCR_IMAGE_PREFIX}/crm:${IMAGE_TAG}
+    environment:
+      REDIS_URL: ${CRM_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/9}
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
 
   auto-service:
     <<: *ghcr-image
     build: !reset null
     image: ${GHCR_IMAGE_PREFIX}/auto-service:${IMAGE_TAG}
+    environment:
+      REDIS_URL: ${AUTO_SERVICE_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/10}
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
 
   wholesale:
     <<: *ghcr-image
     build: !reset null
     image: ${GHCR_IMAGE_PREFIX}/wholesale:${IMAGE_TAG}
+    environment:
+      REDIS_URL: ${WHOLESALE_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/11}
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
 
   bank-core:
     <<: *ghcr-image
@@ -93,8 +117,14 @@ services:
     <<: *ghcr-image
     build: !reset null
     image: ${GHCR_IMAGE_PREFIX}/bank:${IMAGE_TAG}
+    environment:
+      REDIS_URL: ${BANK_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/13}
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
 
   bank-dbo:
     <<: *ghcr-image
     build: !reset null
     image: ${GHCR_IMAGE_PREFIX}/bank-dbo:${IMAGE_TAG}
+    environment:
+      REDIS_URL: ${BANK_DBO_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/14}
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}

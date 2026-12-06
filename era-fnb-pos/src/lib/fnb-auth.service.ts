@@ -5,6 +5,7 @@ import {
 } from "@era/satellite-kit";
 import type { SsoExchangeBody } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
+import { writeSatelliteAudit } from "@/lib/satellite-audit";
 import { ensureSystemFnbRoles, resolveFnbEdition } from "@/lib/auth/ensure-system-fnb-roles";
 import type { FnbEdition } from "@/lib/auth/permissions";
 
@@ -17,6 +18,7 @@ export async function authenticateFnbStaffLogin(input: {
     body: input.body,
     prisma,
     isShared: satelliteRuntimeConfig().deploymentTopology === "SHARED",
+    audit: writeSatelliteAudit,
   });
 }
 

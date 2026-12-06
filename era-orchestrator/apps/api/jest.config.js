@@ -17,6 +17,10 @@ module.exports = {
   },
   testEnvironment: "node",
   moduleNameMapper: {
+    "^@era/satellite-kit/auth/client-ip$":
+      "<rootDir>/../../../../packages/satellite-kit/src/auth/client-ip.ts",
+    "^@era/satellite-kit/auth/limiter$":
+      "<rootDir>/../../../../packages/satellite-kit/src/auth/limiter/index.ts",
     "^@era/satellite-kit/integration/person-name$":
       "<rootDir>/../../../../packages/satellite-kit/src/integration/person-name.ts",
     "^@era/satellite-kit$":

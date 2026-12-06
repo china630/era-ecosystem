@@ -1,7 +1,7 @@
 import { auditMutation, type SatelliteAuditWriter } from '@era/satellite-kit';
 import { prisma } from '@/lib/prisma';
 
-const writeAudit: SatelliteAuditWriter = async (row) => {
+export const writeSatelliteAudit: SatelliteAuditWriter = async (row) => {
   await prisma.satelliteAuditLog.create({ data: row });
 };
 
@@ -18,7 +18,7 @@ export async function recordHotelAudit(
   action: string,
   changes?: Record<string, unknown>,
 ): Promise<void> {
-  await auditMutation(writeAudit, {
+  await auditMutation(writeSatelliteAudit, {
     userId: ctx.userId,
     ipAddress: ctx.request ? clientIp(ctx.request) : null,
   }, entityType, entityId, action, changes);

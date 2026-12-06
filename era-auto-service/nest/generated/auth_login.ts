@@ -1,4 +1,5 @@
-import { authCookieName, authenticateIndustryStaffLogin, jsonLoginHostBinding, satelliteRuntimeConfig, signSatelliteSession } from "@era/satellite-kit";
+import { authCookieName, authenticateIndustryStaffLogin, jsonLoginHostBinding, satelliteRuntimeConfig, signSatelliteSession, staffLoginFailureBody } from "@era/satellite-kit";
+import { writeSatelliteAudit } from "@/lib/satellite-audit";
 import { jsonOk } from "@/lib/api-utils";
 import { prisma } from "@/lib/prisma";
 import { ensureSystemRoles } from "@/lib/auth/ensure-system-auto-roles";
@@ -29,9 +30,12 @@ export function register(http: { get: Function; post: Function; put: Function; p
       request,
       prisma,
       isShared: satelliteRuntimeConfig().deploymentTopology === "SHARED",
+      audit: writeSatelliteAudit,
     });
     if (!auth.ok) {
-      return sendJson(httpRes, { error: auth.error }, auth.status);
+      const failure = staffLoginFailureBody(auth);
+      if (failure.retryAfterSec) httpRes.setHeader("Retry-After", String(failure.retryAfterSec));
+      return sendJson(httpRes, failure.body, auth.status);
     }
     const found = auth.user;
     const organizationId = auth.organizationId;

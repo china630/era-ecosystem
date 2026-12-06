@@ -5,12 +5,14 @@ import {
 } from "@era/satellite-kit";
 import type { SsoExchangeBody } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
+import { writeSatelliteAudit } from "@/lib/satellite-audit";
 
 export async function authenticateLogisticsStaffLogin(request: Request) {
   return authenticateIndustryStaffLogin({
     request,
     prisma,
     isShared: satelliteRuntimeConfig().deploymentTopology === "SHARED",
+    audit: writeSatelliteAudit,
   });
 }
 

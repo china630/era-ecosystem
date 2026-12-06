@@ -4,7 +4,8 @@ import {
   sendJson,
   withClinicHttp,
 } from "../../bridge";
-import { authCookieName, authenticateIndustryStaffLogin, describeLoginHostBinding, runWithSatelliteTenant, satelliteRuntimeConfig, signSatelliteSession } from "@era/satellite-kit";
+import { authCookieName, authenticateIndustryStaffLogin, describeLoginHostBinding, runWithSatelliteTenant, satelliteRuntimeConfig, signSatelliteSession, staffLoginFailureBody } from "@era/satellite-kit";
+import { writeSatelliteAudit } from "@/lib/satellite-audit";
 import { expressKitHeaders } from "../../express-kit-headers";
 import { jsonOk } from "@/lib/api-utils";
 import { permissionsForUser } from "@/lib/auth/clinic-permission.service";
@@ -30,9 +31,12 @@ export class AuthLoginController {
       body: httpReq.body,
       prisma,
       isShared: satelliteRuntimeConfig().deploymentTopology === "SHARED",
+      audit: writeSatelliteAudit,
     });
     if (!auth.ok) {
-      sendJson(httpRes, { error: auth.error }, auth.status); return;
+      const failure = staffLoginFailureBody(auth);
+      if (failure.retryAfterSec) httpRes.setHeader("Retry-After", String(failure.retryAfterSec));
+      sendJson(httpRes, failure.body, auth.status); return;
     }
     const user = auth.user;
     const organizationId = auth.organizationId;

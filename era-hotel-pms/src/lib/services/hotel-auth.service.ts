@@ -5,6 +5,7 @@ import {
   satelliteRuntimeConfig,
 } from '@era/satellite-kit';
 import { prisma } from '@/lib/prisma';
+import { writeSatelliteAudit } from '@/lib/satellite-audit';
 import { ensureSystemHotelRoles } from '@/lib/auth/ensure-system-hotel-roles';
 import { ROLE_CODES } from '@/lib/auth/permissions';
 import { isPlatformSuperAdminUser } from '@/lib/auth/platform-super-admin';
@@ -18,6 +19,7 @@ export async function authenticateStaffLogin(input: {
     body: input.body,
     prisma,
     isShared: satelliteRuntimeConfig().deploymentTopology === 'SHARED',
+    audit: writeSatelliteAudit,
   });
 }
 

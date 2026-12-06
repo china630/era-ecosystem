@@ -1,5 +1,7 @@
+import { randomBytes } from "node:crypto";
 import { HttpException, HttpStatus, UnauthorizedException } from "@nestjs/common";
 import { of, throwError, lastValueFrom } from "rxjs";
+import { effectiveAuthLimit } from "@era/satellite-kit/auth/limiter";
 import {
   AUTH_RATE_LIMIT,
   AUTH_RATE_LIMIT_KIND_KEY,
@@ -68,19 +70,21 @@ describe("AuthRateLimitService", () => {
       ip: "198.51.100.20",
     };
 
-    for (let i = 0; i < AUTH_RATE_LIMIT.login.emailIp; i++) {
+    const pairLimit = effectiveAuthLimit(AUTH_RATE_LIMIT.login.emailIp, true);
+    for (let i = 0; i < pairLimit; i++) {
       await svc.recordFailure(identity);
     }
     await svc.clearPairOnSuccess(identity);
 
     // Pair cleared → allowed again for this email+IP.
+    // Memory fallback divides thresholds; stay under the email bucket.
     await expect(
       svc.assertAllowedWithHeaders(identity),
     ).resolves.toBeUndefined();
 
-    // IP counter still has emailIp failures; burn remaining IP budget to IP limit.
+    // IP counter still has the pair failures; burn the remaining IP budget.
     const remainingIp =
-      AUTH_RATE_LIMIT.login.ip - AUTH_RATE_LIMIT.login.emailIp;
+      effectiveAuthLimit(AUTH_RATE_LIMIT.login.ip, true) - pairLimit;
     for (let i = 0; i < remainingIp; i++) {
       await svc.recordFailure({
         kind: "login",
@@ -156,19 +160,95 @@ describe("AuthRateLimitService", () => {
     expect(serialized.toLowerCase()).not.toContain("password");
   });
 
-  it("clientIpFromRequest prefers req.ip then X-Forwarded-For", () => {
-    expect(
-      AuthRateLimitService.clientIpFromRequest({
-        ip: "10.0.0.5",
-        headers: { "x-forwarded-for": "203.0.113.1, 10.0.0.5" },
-      }),
-    ).toBe("10.0.0.5");
+  it("clientIpFromRequest uses the trusted hop, not the leftmost X-Forwarded-For", () => {
+    const prev = process.env.TRUST_PROXY_HOPS;
+    process.env.TRUST_PROXY_HOPS = "1";
+    try {
+      expect(
+        AuthRateLimitService.clientIpFromRequest({
+          ip: "10.0.0.5",
+          headers: { "x-forwarded-for": "203.0.113.1, 10.0.0.5" },
+        }),
+      ).toBe("10.0.0.5");
 
-    expect(
-      AuthRateLimitService.clientIpFromRequest({
-        headers: { "x-forwarded-for": "203.0.113.8, 10.1.1.1" },
+      expect(
+        AuthRateLimitService.clientIpFromRequest({
+          headers: { "x-forwarded-for": "203.0.113.8, 10.1.1.1" },
+        }),
+      ).toBe("10.1.1.1");
+    } finally {
+      if (prev === undefined) delete process.env.TRUST_PROXY_HOPS;
+      else process.env.TRUST_PROXY_HOPS = prev;
+    }
+  });
+
+  it("ignores x-era-client-ip unless the internal service token matches", () => {
+    const token = randomBytes(16).toString("hex");
+    const prevInternal = process.env.ORCHESTRATOR_INTERNAL_SERVICE_TOKEN;
+    const prevHops = process.env.TRUST_PROXY_HOPS;
+    process.env.ORCHESTRATOR_INTERNAL_SERVICE_TOKEN = token;
+    process.env.TRUST_PROXY_HOPS = "1";
+    try {
+      expect(
+        AuthRateLimitService.clientIpFromRequest({
+          headers: {
+            "x-era-client-ip": "203.0.113.50",
+            "x-forwarded-for": "198.51.100.9",
+          },
+          socket: { remoteAddress: "10.0.0.8" },
+        }),
+      ).toBe("198.51.100.9");
+
+      expect(
+        AuthRateLimitService.clientIpFromRequest({
+          headers: {
+            "x-era-client-ip": "203.0.113.50",
+            "x-service-token": "not-the-configured-token",
+            "x-forwarded-for": "198.51.100.9",
+          },
+        }),
+      ).toBe("198.51.100.9");
+
+      expect(
+        AuthRateLimitService.clientIpFromRequest({
+          headers: {
+            "x-era-client-ip": "203.0.113.50",
+            "x-service-token": token,
+            "x-forwarded-for": "198.51.100.9",
+          },
+        }),
+      ).toBe("203.0.113.50");
+    } finally {
+      if (prevInternal === undefined) delete process.env.ORCHESTRATOR_INTERNAL_SERVICE_TOKEN;
+      else process.env.ORCHESTRATOR_INTERNAL_SERVICE_TOKEN = prevInternal;
+      if (prevHops === undefined) delete process.env.TRUST_PROXY_HOPS;
+      else process.env.TRUST_PROXY_HOPS = prevHops;
+    }
+  });
+
+  it("does not apply the global email counter to an address used successfully", async () => {
+    const { svc } = await makeService();
+    const email = "owner@example.com";
+    const knownIp = "203.0.113.10";
+    await svc.clearPairOnSuccess({ kind: "login", email, ip: knownIp });
+    const identityLimit = effectiveAuthLimit(AUTH_RATE_LIMIT.login.email, true);
+    for (let i = 0; i < identityLimit; i++) {
+      await svc.recordFailure({
+        kind: "login",
+        email,
+        ip: `198.51.100.${i + 1}`,
+      });
+    }
+    await expect(
+      svc.assertAllowedWithHeaders({
+        kind: "login",
+        email,
+        ip: "198.51.100.200",
       }),
-    ).toBe("203.0.113.8");
+    ).rejects.toBeInstanceOf(HttpException);
+    await expect(
+      svc.assertAllowedWithHeaders({ kind: "login", email, ip: knownIp }),
+    ).resolves.toBeUndefined();
   });
 });
 
@@ -256,9 +336,10 @@ describe("AuthRateLimitInterceptor", () => {
       svc.assertAllowedWithHeaders({ kind: "login", email, ip }),
     ).rejects.toBeInstanceOf(HttpException);
 
-    // Success path clears pair
+    // Success path clears pair. Stay under the divided email bucket.
     await svc.resetForTests();
-    for (let i = 0; i < AUTH_RATE_LIMIT.login.emailIp; i++) {
+    const pairLimit = effectiveAuthLimit(AUTH_RATE_LIMIT.login.emailIp, true);
+    for (let i = 0; i < pairLimit; i++) {
       await svc.recordFailure({ kind: "login", email, ip });
     }
     await lastValueFrom(

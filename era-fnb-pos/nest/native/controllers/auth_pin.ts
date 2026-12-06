@@ -1,7 +1,7 @@
 /** Lifted from nest/generated/auth_pin.ts. Domain body unchanged. */
 import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { authCookieName, enterSatelliteTenant, signSatelliteSession } from "@era/satellite-kit";
+import { authCookieName, clientIpFromRequest, enterSatelliteTenant, signSatelliteSession } from "@era/satellite-kit";
 import { z } from "zod";
 import {
   clearStaffPinFailures,
@@ -45,10 +45,10 @@ export class AuthPinController {
     if (!terminal) return sendJson(httpRes, { error: "TERMINAL_REQUIRED" }, 401);
 
     const body = schema.parse(httpReq.body);
-    const ip =
-      nestHeader(httpReq, "x-forwarded-for")?.split(",")[0]?.trim() ||
-      nestHeader(httpReq, "x-real-ip") ||
-      "unknown";
+    const ip = clientIpFromRequest({
+      get: (name: string) => nestHeader(httpReq, name),
+      socket: { remoteAddress: httpReq.socket?.remoteAddress },
+    });
     assertPinLoginQuota(ip);
 
     enterSatelliteTenant({ organizationId: terminal.organizationId });

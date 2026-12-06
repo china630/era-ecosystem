@@ -12,6 +12,8 @@ x-satellite-control-plane-env: &satellite-control-plane-env
   SATELLITE_EVENT_SERVICE_TOKEN: ${SATELLITE_EVENT_SERVICE_TOKEN:-dev-satellite-event-token}
   # Bootstrap until Sync pushes orchestratorPublicBaseUrl (browser app, not API).
   ERA_APP_ORIGIN: ${ERA_APP_ORIGIN:-http://127.0.0.1:3000}
+  # Reverse proxies that append X-Forwarded-For. 1 = Traefik only. See docs/adr/auth-trusted-client-ip.md.
+  TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
 
 services:
   postgres:
@@ -138,6 +140,7 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:-era_dev_password}@postgres:5432/${ORCHESTRATOR_DB:-era_orchestrator}?schema=public
       MDM_DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:-era_dev_password}@postgres:5432/${MDM_DB:-era_mdm}?schema=public
       REDIS_URL: ${ORCHESTRATOR_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
       API_PORT: "4000"
       WEB_PORT: "3000"
       PLATFORM_WEB_PORT: "3001"
@@ -257,6 +260,7 @@ services:
       ERA_DATA_HUB_URL: http://data-hub:4200
       DATA_HUB_SERVICE_TOKEN: ${DATA_HUB_SERVICE_TOKEN:-dev-data-hub-service-token}
       REDIS_URL: ${FINANCE_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/1}
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
       API_PORT: "4100"
       CONTROL_PLANE_URL: http://orchestrator:4000
       CONTROL_PLANE_SERVICE_TOKEN: ${CONTROL_PLANE_SERVICE_TOKEN:-dev-control-plane-token}
@@ -422,6 +426,7 @@ services:
       <<: *satellite-control-plane-env
       NODE_ENV: production
       DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:-era_dev_password}@postgres:5432/${RETAIL_POS_DB:-era_retail_pos}?schema=public
+      REDIS_URL: ${RETAIL_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/6}
       PORT: "3204"
       HOSTNAME: 0.0.0.0
       ERA_SATELLITE_ORGANIZATION_ID: ${ERA_RETAIL_ORGANIZATION_ID:-${ERA_SATELLITE_ORGANIZATION_ID:-}}
@@ -433,6 +438,8 @@ services:
       - "3204:3204"
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
       orchestrator:
         condition: service_started
@@ -452,6 +459,7 @@ services:
       <<: *satellite-control-plane-env
       NODE_ENV: production
       DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:-era_dev_password}@postgres:5432/${LOGISTICS_DB:-era_logistics}?schema=public
+      REDIS_URL: ${LOGISTICS_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/7}
       PORT: "3205"
       HOSTNAME: 0.0.0.0
       ERA_SATELLITE_ORGANIZATION_ID: ${ERA_SATELLITE_ORGANIZATION_ID:-}
@@ -461,6 +469,8 @@ services:
       - "3205:3205"
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
       orchestrator:
         condition: service_started
@@ -480,6 +490,7 @@ services:
       <<: *satellite-control-plane-env
       NODE_ENV: production
       DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:-era_dev_password}@postgres:5432/${CONSTRUCTION_DB:-era_construction}?schema=public
+      REDIS_URL: ${CONSTRUCTION_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/8}
       PORT: "3206"
       HOSTNAME: 0.0.0.0
       ERA_SATELLITE_ORGANIZATION_ID: ${ERA_SATELLITE_ORGANIZATION_ID:-}
@@ -489,6 +500,8 @@ services:
       - "3206:3206"
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
       orchestrator:
         condition: service_started
@@ -508,6 +521,7 @@ services:
       <<: *satellite-control-plane-env
       NODE_ENV: production
       DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:-era_dev_password}@postgres:5432/${CRM_DB:-era_crm}?schema=public
+      REDIS_URL: ${CRM_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/9}
       PORT: "3207"
       HOSTNAME: 0.0.0.0
       ERA_SATELLITE_ORGANIZATION_ID: ${ERA_SATELLITE_ORGANIZATION_ID:-}
@@ -517,6 +531,8 @@ services:
       - "3207:3207"
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
       orchestrator:
         condition: service_started
@@ -536,6 +552,7 @@ services:
       <<: *satellite-control-plane-env
       NODE_ENV: production
       DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:-era_dev_password}@postgres:5432/${AUTO_SERVICE_DB:-era_auto_service}?schema=public
+      REDIS_URL: ${AUTO_SERVICE_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/10}
       PORT: "3208"
       HOSTNAME: 0.0.0.0
       ERA_SATELLITE_ORGANIZATION_ID: ${ERA_SATELLITE_ORGANIZATION_ID:-}
@@ -545,6 +562,8 @@ services:
       - "3208:3208"
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
       orchestrator:
         condition: service_started
@@ -564,6 +583,7 @@ services:
       <<: *satellite-control-plane-env
       NODE_ENV: production
       DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:-era_dev_password}@postgres:5432/${WHOLESALE_DB:-era_wholesale}?schema=public
+      REDIS_URL: ${WHOLESALE_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/11}
       PORT: "3209"
       HOSTNAME: 0.0.0.0
       ERA_SATELLITE_ORGANIZATION_ID: ${ERA_SATELLITE_ORGANIZATION_ID:-}
@@ -573,6 +593,8 @@ services:
       - "3209:3209"
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
       orchestrator:
         condition: service_started
@@ -592,6 +614,7 @@ services:
       <<: *satellite-control-plane-env
       NODE_ENV: production
       DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:-era_dev_password}@postgres:5432/${CLINIC_DB:-era_clinic}?schema=public
+      REDIS_URL: ${CLINIC_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/12}
       PORT: "3203"
       HOSTNAME: 0.0.0.0
       # DEPRECATED SoR — prefer SatelliteEndpoint; kept as peer URL bootstrap
@@ -617,6 +640,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      redis:
+        condition: service_healthy
       orchestrator:
         condition: service_started
     networks:
@@ -634,6 +659,7 @@ services:
       API_PORT: "4300"
       DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:-era_dev_password}@postgres:5432/${BANK_CORE_DB:-era_bank_core}?schema=public
       REDIS_URL: ${BANK_CORE_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/5}
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
       # Set after orch bind — never default demo-bank-org-001 (ghost tenant)
       ERA_BANK_ORGANIZATION_ID: ${ERA_BANK_ORGANIZATION_ID:-}
       BANK_CORE_SERVICE_TOKEN: ${BANK_CORE_SERVICE_TOKEN:-dev-bank-core-service-token}
@@ -671,6 +697,7 @@ services:
       <<: *satellite-control-plane-env
       NODE_ENV: production
       DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:-era_dev_password}@postgres:5432/${BANK_SATELLITE_DB:-era_bank}?schema=public
+      REDIS_URL: ${BANK_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/13}
       PORT: "3210"
       HOSTNAME: 0.0.0.0
       ERA_BANK_CORE_URL: http://bank-core:4300
@@ -689,6 +716,8 @@ services:
       - "${BANK_SATELLITE_PUBLISH_PORT:-3210}:3210"
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
       bank-core:
         condition: service_started
@@ -710,6 +739,8 @@ services:
       NODE_ENV: production
       ERA_IN_DOCKER: "1"
       DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:-era_dev_password}@postgres:5432/${BANK_DBO_DB:-era_bank_dbo}?schema=public
+      REDIS_URL: ${BANK_DBO_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/14}
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
       PORT: "3211"
       HOSTNAME: 0.0.0.0
       ERA_BANK_CORE_URL: http://bank-core:4300
@@ -725,6 +756,8 @@ services:
       - "${BANK_DBO_PUBLISH_PORT:-3211}:3211"
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
       bank-core:
         condition: service_started

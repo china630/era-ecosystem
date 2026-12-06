@@ -1,4 +1,4 @@
-import { authCookieName, jsonLoginHostBinding, signSatelliteSession } from "@era/satellite-kit";
+import { authCookieName, jsonLoginHostBinding, signSatelliteSession, staffLoginFailureBody } from "@era/satellite-kit";
 import { jsonOk } from "@/lib/api-utils";
 import { prisma } from "@/lib/prisma";
 import { ensureSystemRoles } from "@/lib/auth/ensure-system-logistics-roles";
@@ -27,7 +27,9 @@ export function register(http: { get: Function; post: Function; put: Function; p
   
     const auth = await authenticateLogisticsStaffLogin(request);
     if (!auth.ok) {
-      return sendJson(httpRes, { error: auth.error }, auth.status);
+      const failure = staffLoginFailureBody(auth);
+      if (failure.retryAfterSec) httpRes.setHeader("Retry-After", String(failure.retryAfterSec));
+      return sendJson(httpRes, failure.body, auth.status);
     }
     const found = auth.user;
     const organizationId = auth.organizationId;

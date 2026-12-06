@@ -251,8 +251,10 @@ export {
 export {
   authenticateIndustryStaffLogin,
   openStaffLogin,
+  staffLoginFailureBody,
   type IndustryStaffLoginResult,
   type OpenedStaffLogin,
+  type StaffLoginFailure,
 } from "./auth/industry-staff-login";
 export {
   ORG_NO_RE,
@@ -267,8 +269,37 @@ export {
   type LoginOrgResolveResult,
 } from "./auth/resolve-login-org";
 export {
-  LOGIN_ORG_NO_STORAGE_KEY,
+  ERA_FORWARDED_CLIENT_IP_HEADER,
   clientIpFromRequest,
+  normalizeClientIp,
+  presentedForwardedClientIp,
+  trustedProxyHopsFromEnv,
+} from "./auth/client-ip";
+export {
+  AUTH_RATE_LIMITED_CODE,
+  AUTH_RATE_LIMITED_ERROR,
+  CAPTCHA_REQUIRED_CODE,
+  KNOWN_IP_TTL_SEC,
+  SATELLITE_AUTH_LIMITS,
+  SATELLITE_AUTH_LIMIT_WINDOW_SEC,
+  assertStaffLoginAllowed,
+  captchaEnforceMode,
+  createMemoryAuthLimiter,
+  createRedisAuthLimiter,
+  effectiveAuthLimit,
+  getProcessAuthLimiter,
+  needsCaptcha,
+  recordPinFailureAtomic,
+  recordStaffLoginFailure,
+  recordStaffLoginSuccess,
+  resetProcessAuthLimiterForTests,
+  setProcessAuthLimiterForTests,
+  type AuthLimiter,
+  type AuthLimiterRedis,
+  type KnownIpStore,
+} from "./auth/limiter";
+export {
+  LOGIN_ORG_NO_STORAGE_KEY,
   resolveStaffLoginTenant,
   readLoginOrgNoPrefill,
   persistLoginOrgNo,

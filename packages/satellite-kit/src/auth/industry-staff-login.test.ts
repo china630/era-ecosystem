@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it, beforeEach } from "node:test";
 import { authenticateIndustryStaffLogin, openStaffLogin } from "./industry-staff-login";
+import { resetProcessAuthLimiterForTests } from "./limiter/process";
 import { hashPassword } from "./password";
 import { clearLoginOrgNoCacheForTests, upsertLoginOrgNo } from "./resolve-login-org";
 import { getSatelliteTenantContext } from "../tenancy/satellite-tenant-context";
@@ -19,6 +20,8 @@ describe("industry staff login prefix", () => {
   beforeEach(() => {
     clearLoginOrgNoCacheForTests();
     upsertLoginOrgNo("178260", ORG);
+    resetProcessAuthLimiterForTests();
+    delete process.env.CAPTCHA_ENFORCE;
   });
 
   it("enters the tenant before the user lookup", async () => {

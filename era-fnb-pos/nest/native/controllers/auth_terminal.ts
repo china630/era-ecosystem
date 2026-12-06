@@ -1,7 +1,7 @@
 /** Lifted from nest/generated/auth_terminal.ts. Domain body unchanged. */
 import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { authCookieName, enterSatelliteTenant, isSatelliteUserLoginAllowed } from "@era/satellite-kit";
+import { authCookieName, enterSatelliteTenant, isSatelliteUserLoginAllowed, staffLoginFailureBody } from "@era/satellite-kit";
 import { authenticateFnbStaffLogin, ensureFnbSystemRoles, findLiveTerminalOutlet, findOutletForTerminalBind, findUserWithRoleById, listTillCapableOutlets } from "@/lib/fnb-auth.service";
 import { resolveFnbEdition } from "@/lib/auth/ensure-system-fnb-roles";
 import { getFnbOrgProfile } from "@/lib/fnb-org-profile";
@@ -77,7 +77,11 @@ export class AuthTerminalController {
       headers: { get: (name) => nestHeader(httpReq, name) },
       body: raw,
     });
-    if (!auth.ok) return sendJson(httpRes, { error: auth.error }, auth.status);
+    if (!auth.ok) {
+      const failure = staffLoginFailureBody(auth);
+      if (failure.retryAfterSec) httpRes.setHeader("Retry-After", String(failure.retryAfterSec));
+      return sendJson(httpRes, failure.body, auth.status);
+    }
     const user = auth.user;
     const organizationId = auth.organizationId;
     const profile = await getFnbOrgProfile(organizationId);
