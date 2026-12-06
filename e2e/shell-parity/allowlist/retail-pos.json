@@ -1,0 +1,362 @@
+{
+  "h1.lineHeight|1440|/|az": {
+    "assertionId": "h1.lineHeight",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1440|/|az": {
+    "assertionId": "body.fontSize",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1440|/|az": {
+    "assertionId": "body.fontFamily",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1440|/|az": {
+    "assertionId": "header.order",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1440|/|az": {
+    "assertionId": "bell.aria",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "Bildirişlər",
+    "actual": "Notifications",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.top|1440|/stock-check|az": {
+    "assertionId": "h1.top",
+    "route": "/stock-check",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 80,
+    "actual": 98,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1440|/stock-check|az": {
+    "assertionId": "body.fontSize",
+    "route": "/stock-check",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1440|/stock-check|az": {
+    "assertionId": "body.fontFamily",
+    "route": "/stock-check",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1440|/stock-check|az": {
+    "assertionId": "header.order",
+    "route": "/stock-check",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1440|/stock-check|az": {
+    "assertionId": "bell.aria",
+    "route": "/stock-check",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "Bildirişlər",
+    "actual": "Notifications",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1024|/|az": {
+    "assertionId": "h1.lineHeight",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1024|/|az": {
+    "assertionId": "body.fontSize",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1024|/|az": {
+    "assertionId": "body.fontFamily",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1024|/|az": {
+    "assertionId": "header.order",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1024|/|az": {
+    "assertionId": "bell.aria",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "Bildirişlər",
+    "actual": "Notifications",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.top|1024|/stock-check|az": {
+    "assertionId": "h1.top",
+    "route": "/stock-check",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 80,
+    "actual": 98,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1024|/stock-check|az": {
+    "assertionId": "body.fontSize",
+    "route": "/stock-check",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1024|/stock-check|az": {
+    "assertionId": "body.fontFamily",
+    "route": "/stock-check",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1024|/stock-check|az": {
+    "assertionId": "header.order",
+    "route": "/stock-check",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1024|/stock-check|az": {
+    "assertionId": "bell.aria",
+    "route": "/stock-check",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "Bildirişlər",
+    "actual": "Notifications",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1440|/|ru": {
+    "assertionId": "h1.lineHeight",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1440|/|ru": {
+    "assertionId": "body.fontSize",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1440|/|ru": {
+    "assertionId": "body.fontFamily",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1440|/|ru": {
+    "assertionId": "header.order",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1440|/|ru": {
+    "assertionId": "bell.aria",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "Bildirişlər",
+    "actual": "Notifications",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.top|1440|/stock-check|ru": {
+    "assertionId": "h1.top",
+    "route": "/stock-check",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 80,
+    "actual": 98,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1440|/stock-check|ru": {
+    "assertionId": "body.fontSize",
+    "route": "/stock-check",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1440|/stock-check|ru": {
+    "assertionId": "body.fontFamily",
+    "route": "/stock-check",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1440|/stock-check|ru": {
+    "assertionId": "header.order",
+    "route": "/stock-check",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1440|/stock-check|ru": {
+    "assertionId": "bell.aria",
+    "route": "/stock-check",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "Bildirişlər",
+    "actual": "Notifications",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1024|/|ru": {
+    "assertionId": "h1.lineHeight",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1024|/|ru": {
+    "assertionId": "body.fontSize",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1024|/|ru": {
+    "assertionId": "body.fontFamily",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1024|/|ru": {
+    "assertionId": "header.order",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1024|/|ru": {
+    "assertionId": "bell.aria",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "Bildirişlər",
+    "actual": "Notifications",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.top|1024|/stock-check|ru": {
+    "assertionId": "h1.top",
+    "route": "/stock-check",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 80,
+    "actual": 98,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1024|/stock-check|ru": {
+    "assertionId": "body.fontSize",
+    "route": "/stock-check",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1024|/stock-check|ru": {
+    "assertionId": "body.fontFamily",
+    "route": "/stock-check",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1024|/stock-check|ru": {
+    "assertionId": "header.order",
+    "route": "/stock-check",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1024|/stock-check|ru": {
+    "assertionId": "bell.aria",
+    "route": "/stock-check",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "Bildirişlər",
+    "actual": "Notifications",
+    "reason": "Recorded on dev before shell unification."
+  }
+}

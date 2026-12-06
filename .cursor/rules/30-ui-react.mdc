@@ -13,3 +13,4 @@ globs: ["**/*.tsx", "**/*.css"]
 - Tabs use the classic bordered style (active tab merges with its panel).
 - Follow `docs/UI_PLAYBOOK_SATELLITES.md` and `@era/satellite-kit/ui`. Do not add one-off CSS where a kit component exists.
 - After any UI change, run the UI check from rule 01-era-dod via `npm run qa:ui`.
+- For a shell file (`*OpsShell`, `app/page.tsx`, `globals.css`, kit shell), run `npm run qa:shell`.

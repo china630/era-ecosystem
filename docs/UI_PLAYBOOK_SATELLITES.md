@@ -54,14 +54,15 @@ Reference implementations:
 
 ### Header right cluster (ERA / legacy ElektraWeb: read **right → left** = Profile → Organization → Bell → Locale)
 
-DOM order (LTR): **Locale → Bell → Organization → Profile → TierBar** (`EraAppHeader` in `@era/satellite-kit`).
+Canonical order, left to right, is the code order: **status → plan → language → bell → organization → profile**. Plan is the tier slot. Language is AZ / RU / EN. Page title is 20px. Every satellite home is `/`. Finance `/admin/data` uses the same shell. See [UI_SHELL_CONTRACT.md](./UI_SHELL_CONTRACT.md) and `npm run qa:shell`.
 
 ```mermaid
 flowchart LR
-  L[Locale AZ/RU/EN] --> N[Notifications]
+  S[Status] --> PL[Plan]
+  PL --> L[Language AZ/RU/EN]
+  L --> N[Bell]
   N --> O[Organization]
-  O --> P[Profile icon]
-  P --> T[TierUsageBar]
+  O --> P[Profile]
 ```
 
 | Slot | Finance | Satellites |

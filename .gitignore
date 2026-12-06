@@ -110,5 +110,9 @@ apps/clinic-nurse-cover/app/build/
 e2e/mocked/artifacts/
 e2e/mocked/playwright-report/
 e2e/mocked/test-results/
+e2e/shell-parity/artifacts/
+e2e/shell-parity/metrics/
+e2e/shell-parity/playwright-report/
+e2e/shell-parity/test-results/
 test-results/
 

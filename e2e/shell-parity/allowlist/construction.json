@@ -1,0 +1,434 @@
+{
+  "h1.lineHeight|1440|/|az": {
+    "assertionId": "h1.lineHeight",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1440|/|az": {
+    "assertionId": "body.fontSize",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1440|/|az": {
+    "assertionId": "body.fontFamily",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1440|/|az": {
+    "assertionId": "header.order",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1440|/|az": {
+    "assertionId": "bell.aria",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "Bildirişlər",
+    "actual": "Notifications",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "console.errors|1440|/|az": {
+    "assertionId": "console.errors",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "",
+    "actual": "IntlError: MISSING_MESSAGE: Could not resolve `nav.logout` in messages for locale `az`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/./node_modules | IntlError: MISSING_MESSAGE: Could not resolve `nav.logout` in messages for locale `az`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/./node_modules | IntlError: MISSING_MESSAGE: Could not resolve `nav.logout` in messages for locale `az`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/./node_modules",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1440|/projects|az": {
+    "assertionId": "h1.lineHeight",
+    "route": "/projects",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1440|/projects|az": {
+    "assertionId": "body.fontSize",
+    "route": "/projects",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1440|/projects|az": {
+    "assertionId": "body.fontFamily",
+    "route": "/projects",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1440|/projects|az": {
+    "assertionId": "header.order",
+    "route": "/projects",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1440|/projects|az": {
+    "assertionId": "bell.aria",
+    "route": "/projects",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "Bildirişlər",
+    "actual": "Notifications",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "console.errors|1440|/projects|az": {
+    "assertionId": "console.errors",
+    "route": "/projects",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "",
+    "actual": "IntlError: MISSING_MESSAGE: Could not resolve `nav.logout` in messages for locale `az`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/./node_modules | IntlError: MISSING_MESSAGE: Could not resolve `nav.logout` in messages for locale `az`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/./node_modules | IntlError: MISSING_MESSAGE: Could not resolve `nav.logout` in messages for locale `az`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/./node_modules",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1024|/|az": {
+    "assertionId": "h1.lineHeight",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1024|/|az": {
+    "assertionId": "body.fontSize",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1024|/|az": {
+    "assertionId": "body.fontFamily",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1024|/|az": {
+    "assertionId": "header.order",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1024|/|az": {
+    "assertionId": "bell.aria",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "Bildirişlər",
+    "actual": "Notifications",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "console.errors|1024|/|az": {
+    "assertionId": "console.errors",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "",
+    "actual": "IntlError: MISSING_MESSAGE: Could not resolve `nav.logout` in messages for locale `az`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/./node_modules | IntlError: MISSING_MESSAGE: Could not resolve `nav.logout` in messages for locale `az`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/./node_modules | IntlError: MISSING_MESSAGE: Could not resolve `nav.logout` in messages for locale `az`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/./node_modules",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1024|/projects|az": {
+    "assertionId": "h1.lineHeight",
+    "route": "/projects",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1024|/projects|az": {
+    "assertionId": "body.fontSize",
+    "route": "/projects",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1024|/projects|az": {
+    "assertionId": "body.fontFamily",
+    "route": "/projects",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1024|/projects|az": {
+    "assertionId": "header.order",
+    "route": "/projects",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1024|/projects|az": {
+    "assertionId": "bell.aria",
+    "route": "/projects",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "Bildirişlər",
+    "actual": "Notifications",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "console.errors|1024|/projects|az": {
+    "assertionId": "console.errors",
+    "route": "/projects",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "",
+    "actual": "IntlError: MISSING_MESSAGE: Could not resolve `nav.logout` in messages for locale `az`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/./node_modules | IntlError: MISSING_MESSAGE: Could not resolve `nav.logout` in messages for locale `az`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/./node_modules | IntlError: MISSING_MESSAGE: Could not resolve `nav.logout` in messages for locale `az`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/./node_modules",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1440|/|ru": {
+    "assertionId": "h1.lineHeight",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1440|/|ru": {
+    "assertionId": "body.fontSize",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1440|/|ru": {
+    "assertionId": "body.fontFamily",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1440|/|ru": {
+    "assertionId": "header.order",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1440|/|ru": {
+    "assertionId": "bell.aria",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "Bildirişlər",
+    "actual": "Notifications",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "console.errors|1440|/|ru": {
+    "assertionId": "console.errors",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "",
+    "actual": "IntlError: MISSING_MESSAGE: Could not resolve `nav.logout` in messages for locale `ru`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/./node_modules | IntlError: MISSING_MESSAGE: Could not resolve `nav.logout` in messages for locale `ru`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/./node_modules | IntlError: MISSING_MESSAGE: Could not resolve `nav.logout` in messages for locale `ru`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/./node_modules",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1440|/projects|ru": {
+    "assertionId": "h1.lineHeight",
+    "route": "/projects",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1440|/projects|ru": {
+    "assertionId": "body.fontSize",
+    "route": "/projects",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1440|/projects|ru": {
+    "assertionId": "body.fontFamily",
+    "route": "/projects",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1440|/projects|ru": {
+    "assertionId": "header.order",
+    "route": "/projects",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1440|/projects|ru": {
+    "assertionId": "bell.aria",
+    "route": "/projects",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "Bildirişlər",
+    "actual": "Notifications",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "console.errors|1440|/projects|ru": {
+    "assertionId": "console.errors",
+    "route": "/projects",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "",
+    "actual": "IntlError: MISSING_MESSAGE: Could not resolve `nav.logout` in messages for locale `ru`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/./node_modules | IntlError: MISSING_MESSAGE: Could not resolve `nav.logout` in messages for locale `ru`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/./node_modules | IntlError: MISSING_MESSAGE: Could not resolve `nav.logout` in messages for locale `ru`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/./node_modules",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1024|/|ru": {
+    "assertionId": "h1.lineHeight",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1024|/|ru": {
+    "assertionId": "body.fontSize",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1024|/|ru": {
+    "assertionId": "body.fontFamily",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1024|/|ru": {
+    "assertionId": "header.order",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1024|/|ru": {
+    "assertionId": "bell.aria",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "Bildirişlər",
+    "actual": "Notifications",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "console.errors|1024|/|ru": {
+    "assertionId": "console.errors",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "",
+    "actual": "IntlError: MISSING_MESSAGE: Could not resolve `nav.logout` in messages for locale `ru`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/./node_modules | IntlError: MISSING_MESSAGE: Could not resolve `nav.logout` in messages for locale `ru`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/./node_modules | IntlError: MISSING_MESSAGE: Could not resolve `nav.logout` in messages for locale `ru`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/./node_modules",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1024|/projects|ru": {
+    "assertionId": "h1.lineHeight",
+    "route": "/projects",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1024|/projects|ru": {
+    "assertionId": "body.fontSize",
+    "route": "/projects",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1024|/projects|ru": {
+    "assertionId": "body.fontFamily",
+    "route": "/projects",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1024|/projects|ru": {
+    "assertionId": "header.order",
+    "route": "/projects",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1024|/projects|ru": {
+    "assertionId": "bell.aria",
+    "route": "/projects",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "Bildirişlər",
+    "actual": "Notifications",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "console.errors|1024|/projects|ru": {
+    "assertionId": "console.errors",
+    "route": "/projects",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "",
+    "actual": "IntlError: MISSING_MESSAGE: Could not resolve `nav.logout` in messages for locale `ru`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/./node_modules | IntlError: MISSING_MESSAGE: Could not resolve `nav.logout` in messages for locale `ru`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/./node_modules | IntlError: MISSING_MESSAGE: Could not resolve `nav.logout` in messages for locale `ru`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/./node_modules",
+    "reason": "Recorded on dev before shell unification."
+  }
+}

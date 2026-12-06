@@ -71,6 +71,8 @@
     "lint:agent-cards": "node scripts/lint-agent-cards.mjs",
     "qa:ui": "playwright test -c e2e/mocked/playwright.config.ts --workers=1",
     "qa:ui:list": "playwright test -c e2e/mocked/playwright.config.ts --workers=1 --list",
+    "qa:shell": "node e2e/shell-parity/run.mjs",
+    "qa:shell:list": "node e2e/shell-parity/run.mjs --list",
     "ship:prepush": "node scripts/era-ship-prepush.mjs",
     "ship:prepush:strict": "node scripts/era-ship-prepush.mjs --strict",
     "ship:prepush:all": "node scripts/era-ship-prepush.mjs --keep-going",

@@ -1,0 +1,434 @@
+{
+  "h1.top|1440|/|az": {
+    "assertionId": "h1.top",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 80,
+    "actual": 96,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1440|/|az": {
+    "assertionId": "h1.lineHeight",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1440|/|az": {
+    "assertionId": "body.fontSize",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1440|/|az": {
+    "assertionId": "body.fontFamily",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1440|/|az": {
+    "assertionId": "header.order",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "console.errors|1440|/|az": {
+    "assertionId": "console.errors",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "",
+    "actual": "The script resource is behind a redirect, which is disallowed. | EventSource's response has a MIME type (\"application/json\") that is not \"text/event-stream\". Aborting the connection.",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1440|/leads|az": {
+    "assertionId": "h1.lineHeight",
+    "route": "/leads",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1440|/leads|az": {
+    "assertionId": "body.fontSize",
+    "route": "/leads",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1440|/leads|az": {
+    "assertionId": "body.fontFamily",
+    "route": "/leads",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1440|/leads|az": {
+    "assertionId": "header.order",
+    "route": "/leads",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "console.errors|1440|/leads|az": {
+    "assertionId": "console.errors",
+    "route": "/leads",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "",
+    "actual": "The script resource is behind a redirect, which is disallowed. | EventSource's response has a MIME type (\"application/json\") that is not \"text/event-stream\". Aborting the connection.",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.top|1024|/|az": {
+    "assertionId": "h1.top",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 80,
+    "actual": 96,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1024|/|az": {
+    "assertionId": "h1.lineHeight",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1024|/|az": {
+    "assertionId": "body.fontSize",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1024|/|az": {
+    "assertionId": "body.fontFamily",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1024|/|az": {
+    "assertionId": "header.order",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "console.errors|1024|/|az": {
+    "assertionId": "console.errors",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "",
+    "actual": "The script resource is behind a redirect, which is disallowed. | EventSource's response has a MIME type (\"application/json\") that is not \"text/event-stream\". Aborting the connection.",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1024|/leads|az": {
+    "assertionId": "h1.lineHeight",
+    "route": "/leads",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1024|/leads|az": {
+    "assertionId": "body.fontSize",
+    "route": "/leads",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1024|/leads|az": {
+    "assertionId": "body.fontFamily",
+    "route": "/leads",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1024|/leads|az": {
+    "assertionId": "header.order",
+    "route": "/leads",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "console.errors|1024|/leads|az": {
+    "assertionId": "console.errors",
+    "route": "/leads",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "",
+    "actual": "The script resource is behind a redirect, which is disallowed. | EventSource's response has a MIME type (\"application/json\") that is not \"text/event-stream\". Aborting the connection.",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.top|1440|/|ru": {
+    "assertionId": "h1.top",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 80,
+    "actual": 96,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1440|/|ru": {
+    "assertionId": "h1.lineHeight",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1440|/|ru": {
+    "assertionId": "body.fontSize",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1440|/|ru": {
+    "assertionId": "body.fontFamily",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1440|/|ru": {
+    "assertionId": "header.order",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1440|/|ru": {
+    "assertionId": "bell.aria",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "Bildirişlər",
+    "actual": "Уведомления",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "console.errors|1440|/|ru": {
+    "assertionId": "console.errors",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "",
+    "actual": "The script resource is behind a redirect, which is disallowed. | EventSource's response has a MIME type (\"application/json\") that is not \"text/event-stream\". Aborting the connection.",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1440|/leads|ru": {
+    "assertionId": "h1.lineHeight",
+    "route": "/leads",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1440|/leads|ru": {
+    "assertionId": "body.fontSize",
+    "route": "/leads",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1440|/leads|ru": {
+    "assertionId": "body.fontFamily",
+    "route": "/leads",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1440|/leads|ru": {
+    "assertionId": "header.order",
+    "route": "/leads",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1440|/leads|ru": {
+    "assertionId": "bell.aria",
+    "route": "/leads",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "Bildirişlər",
+    "actual": "Уведомления",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "console.errors|1440|/leads|ru": {
+    "assertionId": "console.errors",
+    "route": "/leads",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "",
+    "actual": "The script resource is behind a redirect, which is disallowed. | EventSource's response has a MIME type (\"application/json\") that is not \"text/event-stream\". Aborting the connection.",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.top|1024|/|ru": {
+    "assertionId": "h1.top",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 80,
+    "actual": 96,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1024|/|ru": {
+    "assertionId": "h1.lineHeight",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1024|/|ru": {
+    "assertionId": "body.fontSize",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1024|/|ru": {
+    "assertionId": "body.fontFamily",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1024|/|ru": {
+    "assertionId": "header.order",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1024|/|ru": {
+    "assertionId": "bell.aria",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "Bildirişlər",
+    "actual": "Уведомления",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "console.errors|1024|/|ru": {
+    "assertionId": "console.errors",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "",
+    "actual": "The script resource is behind a redirect, which is disallowed. | EventSource's response has a MIME type (\"application/json\") that is not \"text/event-stream\". Aborting the connection.",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1024|/leads|ru": {
+    "assertionId": "h1.lineHeight",
+    "route": "/leads",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1024|/leads|ru": {
+    "assertionId": "body.fontSize",
+    "route": "/leads",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1024|/leads|ru": {
+    "assertionId": "body.fontFamily",
+    "route": "/leads",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1024|/leads|ru": {
+    "assertionId": "header.order",
+    "route": "/leads",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1024|/leads|ru": {
+    "assertionId": "bell.aria",
+    "route": "/leads",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "Bildirişlər",
+    "actual": "Уведомления",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "console.errors|1024|/leads|ru": {
+    "assertionId": "console.errors",
+    "route": "/leads",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "",
+    "actual": "The script resource is behind a redirect, which is disallowed. | EventSource's response has a MIME type (\"application/json\") that is not \"text/event-stream\". Aborting the connection.",
+    "reason": "Recorded on dev before shell unification."
+  }
+}

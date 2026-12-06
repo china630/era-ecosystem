@@ -1,0 +1,120 @@
+[
+  {
+    "id": "logistics",
+    "cwd": "era-logistics",
+    "installCwd": "era-logistics",
+    "port": 3205,
+    "auth": "satellite",
+    "summaryHome": true,
+    "routes": ["/", "/trips"]
+  },
+  {
+    "id": "wholesale",
+    "cwd": "era-wholesale",
+    "installCwd": "era-wholesale",
+    "port": 3209,
+    "auth": "satellite",
+    "summaryHome": true,
+    "routes": ["/", "/orders"]
+  },
+  {
+    "id": "auto-service",
+    "cwd": "era-auto-service",
+    "installCwd": "era-auto-service",
+    "port": 3208,
+    "auth": "satellite",
+    "summaryHome": true,
+    "routes": ["/", "/work-orders"]
+  },
+  {
+    "id": "construction",
+    "cwd": "era-construction",
+    "installCwd": "era-construction",
+    "port": 3206,
+    "auth": "satellite",
+    "summaryHome": true,
+    "routes": ["/", "/projects"]
+  },
+  {
+    "id": "retail-pos",
+    "cwd": "era-retail-pos",
+    "installCwd": "era-retail-pos",
+    "port": 3204,
+    "auth": "satellite",
+    "summaryHome": true,
+    "routes": ["/", "/stock-check"]
+  },
+  {
+    "id": "crm",
+    "cwd": "era-crm",
+    "installCwd": "era-crm",
+    "port": 3207,
+    "auth": "satellite",
+    "summaryHome": true,
+    "routes": ["/", "/leads"]
+  },
+  {
+    "id": "bank",
+    "cwd": "era-bank",
+    "installCwd": "era-bank",
+    "port": 3210,
+    "auth": "satellite",
+    "summaryHome": true,
+    "routes": ["/", "/dashboard", "/accounts"]
+  },
+  {
+    "id": "clinic",
+    "cwd": "era-clinic",
+    "installCwd": "era-clinic",
+    "port": 3203,
+    "auth": "satellite",
+    "summaryHome": true,
+    "routes": ["/", "/patients"]
+  },
+  {
+    "id": "fnb-pos",
+    "cwd": "era-fnb-pos",
+    "installCwd": "era-fnb-pos",
+    "port": 3202,
+    "auth": "satellite",
+    "outletCookie": true,
+    "summaryHome": true,
+    "routes": ["/", "/orders"]
+  },
+  {
+    "id": "hotel-pms",
+    "cwd": "era-hotel-pms",
+    "installCwd": "era-hotel-pms",
+    "port": 3201,
+    "auth": "satellite",
+    "summaryHome": true,
+    "routes": ["/", "/guests", "/fo/room-plan"]
+  },
+  {
+    "id": "finance",
+    "cwd": "era-finance-core/apps/web",
+    "installCwd": "era-finance-core",
+    "port": 3100,
+    "auth": "finance",
+    "summaryHome": false,
+    "routes": ["/home", "/sales/invoices", "/admin/data"]
+  },
+  {
+    "id": "platform",
+    "cwd": "era-orchestrator/apps/platform-web",
+    "installCwd": "era-orchestrator",
+    "port": 3001,
+    "auth": "platform",
+    "summaryHome": false,
+    "routes": ["/billing/pricing", "/orgs"]
+  },
+  {
+    "id": "orch-web",
+    "cwd": "era-orchestrator/apps/web",
+    "installCwd": "era-orchestrator",
+    "port": 3000,
+    "auth": "orch",
+    "summaryHome": false,
+    "routes": ["/holdings"]
+  }
+]

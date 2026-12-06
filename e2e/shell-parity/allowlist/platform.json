@@ -1,0 +1,470 @@
+{
+  "header.order|1440|/billing/pricing|az": {
+    "assertionId": "header.order",
+    "route": "/billing/pricing",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1440|/billing/pricing|az": {
+    "assertionId": "bell.aria",
+    "route": "/billing/pricing",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "Bildirişlər",
+    "actual": null,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.height|1440|/billing/pricing|az": {
+    "assertionId": "sidebar.link.height",
+    "route": "/billing/pricing",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 35.5,
+    "actual": 32,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.fontSize|1440|/billing/pricing|az": {
+    "assertionId": "sidebar.link.fontSize",
+    "route": "/billing/pricing",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 13,
+    "actual": 14,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.weight|1440|/billing/pricing|az": {
+    "assertionId": "sidebar.link.weight",
+    "route": "/billing/pricing",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "600",
+    "actual": "400",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "i18n.rawKeys|1440|/billing/pricing|az": {
+    "assertionId": "i18n.rawKeys",
+    "route": "/billing/pricing",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "",
+    "actual": "common.paginationPageOf",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "console.errors|1440|/billing/pricing|az": {
+    "assertionId": "console.errors",
+    "route": "/billing/pricing",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "",
+    "actual": "IntlError: FORMATTING_ERROR: The intl string context variable \"page\" was not provided to the string \"Səhifə {page} / {pages} ({total})\"\n    at getFallbackFromErrorAndNotify (webpac | IntlError: FORMATTING_ERROR: The intl string context variable \"page\" was not provided to the string \"Səhifə {page} / {pages} ({total})\"\n    at getFallbackFromErrorAndNotify (webpac | IntlError: FORMATTING_ERROR: The intl string context variable \"page\" was not provided to the string \"Səhifə {page} / {pages} ({total})\"\n    at getFallbackFromErrorAndNotify (webpac",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1440|/orgs|az": {
+    "assertionId": "h1.lineHeight",
+    "route": "/orgs",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1440|/orgs|az": {
+    "assertionId": "header.order",
+    "route": "/orgs",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1440|/orgs|az": {
+    "assertionId": "bell.aria",
+    "route": "/orgs",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "Bildirişlər",
+    "actual": null,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.weight|1440|/orgs|az": {
+    "assertionId": "sidebar.link.weight",
+    "route": "/orgs",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "600",
+    "actual": "400",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "i18n.rawKeys|1440|/orgs|az": {
+    "assertionId": "i18n.rawKeys",
+    "route": "/orgs",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "",
+    "actual": "common.paginationPageOf",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "console.errors|1440|/orgs|az": {
+    "assertionId": "console.errors",
+    "route": "/orgs",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "",
+    "actual": "IntlError: FORMATTING_ERROR: The intl string context variable \"page\" was not provided to the string \"Səhifə {page} / {pages} ({total})\"\n    at getFallbackFromErrorAndNotify (webpac | IntlError: FORMATTING_ERROR: The intl string context variable \"page\" was not provided to the string \"Səhifə {page} / {pages} ({total})\"\n    at getFallbackFromErrorAndNotify (webpac | IntlError: FORMATTING_ERROR: The intl string context variable \"page\" was not provided to the string \"Səhifə {page} / {pages} ({total})\"\n    at getFallbackFromErrorAndNotify (webpac",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1024|/billing/pricing|az": {
+    "assertionId": "header.order",
+    "route": "/billing/pricing",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1024|/billing/pricing|az": {
+    "assertionId": "bell.aria",
+    "route": "/billing/pricing",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "Bildirişlər",
+    "actual": null,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.height|1024|/billing/pricing|az": {
+    "assertionId": "sidebar.link.height",
+    "route": "/billing/pricing",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 35.5,
+    "actual": 32,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.fontSize|1024|/billing/pricing|az": {
+    "assertionId": "sidebar.link.fontSize",
+    "route": "/billing/pricing",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 13,
+    "actual": 14,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.weight|1024|/billing/pricing|az": {
+    "assertionId": "sidebar.link.weight",
+    "route": "/billing/pricing",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "600",
+    "actual": "400",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "i18n.rawKeys|1024|/billing/pricing|az": {
+    "assertionId": "i18n.rawKeys",
+    "route": "/billing/pricing",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "",
+    "actual": "common.paginationPageOf",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "console.errors|1024|/billing/pricing|az": {
+    "assertionId": "console.errors",
+    "route": "/billing/pricing",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "",
+    "actual": "IntlError: FORMATTING_ERROR: The intl string context variable \"page\" was not provided to the string \"Səhifə {page} / {pages} ({total})\"\n    at getFallbackFromErrorAndNotify (webpac | IntlError: FORMATTING_ERROR: The intl string context variable \"page\" was not provided to the string \"Səhifə {page} / {pages} ({total})\"\n    at getFallbackFromErrorAndNotify (webpac | IntlError: FORMATTING_ERROR: The intl string context variable \"page\" was not provided to the string \"Səhifə {page} / {pages} ({total})\"\n    at getFallbackFromErrorAndNotify (webpac",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1024|/orgs|az": {
+    "assertionId": "h1.lineHeight",
+    "route": "/orgs",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1024|/orgs|az": {
+    "assertionId": "header.order",
+    "route": "/orgs",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1024|/orgs|az": {
+    "assertionId": "bell.aria",
+    "route": "/orgs",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "Bildirişlər",
+    "actual": null,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.weight|1024|/orgs|az": {
+    "assertionId": "sidebar.link.weight",
+    "route": "/orgs",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "600",
+    "actual": "400",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "i18n.rawKeys|1024|/orgs|az": {
+    "assertionId": "i18n.rawKeys",
+    "route": "/orgs",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "",
+    "actual": "common.paginationPageOf",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "console.errors|1024|/orgs|az": {
+    "assertionId": "console.errors",
+    "route": "/orgs",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "",
+    "actual": "IntlError: FORMATTING_ERROR: The intl string context variable \"page\" was not provided to the string \"Səhifə {page} / {pages} ({total})\"\n    at getFallbackFromErrorAndNotify (webpac | IntlError: FORMATTING_ERROR: The intl string context variable \"page\" was not provided to the string \"Səhifə {page} / {pages} ({total})\"\n    at getFallbackFromErrorAndNotify (webpac | IntlError: FORMATTING_ERROR: The intl string context variable \"page\" was not provided to the string \"Səhifə {page} / {pages} ({total})\"\n    at getFallbackFromErrorAndNotify (webpac",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1440|/billing/pricing|ru": {
+    "assertionId": "header.order",
+    "route": "/billing/pricing",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1440|/billing/pricing|ru": {
+    "assertionId": "bell.aria",
+    "route": "/billing/pricing",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "Bildirişlər",
+    "actual": null,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.height|1440|/billing/pricing|ru": {
+    "assertionId": "sidebar.link.height",
+    "route": "/billing/pricing",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 35.5,
+    "actual": 32,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.fontSize|1440|/billing/pricing|ru": {
+    "assertionId": "sidebar.link.fontSize",
+    "route": "/billing/pricing",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 13,
+    "actual": 14,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.weight|1440|/billing/pricing|ru": {
+    "assertionId": "sidebar.link.weight",
+    "route": "/billing/pricing",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "600",
+    "actual": "400",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "i18n.rawKeys|1440|/billing/pricing|ru": {
+    "assertionId": "i18n.rawKeys",
+    "route": "/billing/pricing",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "",
+    "actual": "common.paginationPageOf",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "console.errors|1440|/billing/pricing|ru": {
+    "assertionId": "console.errors",
+    "route": "/billing/pricing",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "",
+    "actual": "IntlError: FORMATTING_ERROR: The intl string context variable \"page\" was not provided to the string \"Стр. {page} из {pages} ({total})\"\n    at getFallbackFromErrorAndNotify (webpack | IntlError: FORMATTING_ERROR: The intl string context variable \"page\" was not provided to the string \"Стр. {page} из {pages} ({total})\"\n    at getFallbackFromErrorAndNotify (webpack | IntlError: FORMATTING_ERROR: The intl string context variable \"page\" was not provided to the string \"Стр. {page} из {pages} ({total})\"\n    at getFallbackFromErrorAndNotify (webpack",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1440|/orgs|ru": {
+    "assertionId": "h1.lineHeight",
+    "route": "/orgs",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1440|/orgs|ru": {
+    "assertionId": "header.order",
+    "route": "/orgs",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1440|/orgs|ru": {
+    "assertionId": "bell.aria",
+    "route": "/orgs",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "Bildirişlər",
+    "actual": null,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.weight|1440|/orgs|ru": {
+    "assertionId": "sidebar.link.weight",
+    "route": "/orgs",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "600",
+    "actual": "400",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "i18n.rawKeys|1440|/orgs|ru": {
+    "assertionId": "i18n.rawKeys",
+    "route": "/orgs",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "",
+    "actual": "common.paginationPageOf",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "console.errors|1440|/orgs|ru": {
+    "assertionId": "console.errors",
+    "route": "/orgs",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "",
+    "actual": "IntlError: FORMATTING_ERROR: The intl string context variable \"page\" was not provided to the string \"Стр. {page} из {pages} ({total})\"\n    at getFallbackFromErrorAndNotify (webpack | IntlError: FORMATTING_ERROR: The intl string context variable \"page\" was not provided to the string \"Стр. {page} из {pages} ({total})\"\n    at getFallbackFromErrorAndNotify (webpack | IntlError: FORMATTING_ERROR: The intl string context variable \"page\" was not provided to the string \"Стр. {page} из {pages} ({total})\"\n    at getFallbackFromErrorAndNotify (webpack",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1024|/billing/pricing|ru": {
+    "assertionId": "header.order",
+    "route": "/billing/pricing",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1024|/billing/pricing|ru": {
+    "assertionId": "bell.aria",
+    "route": "/billing/pricing",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "Bildirişlər",
+    "actual": null,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.height|1024|/billing/pricing|ru": {
+    "assertionId": "sidebar.link.height",
+    "route": "/billing/pricing",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 35.5,
+    "actual": 32,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.fontSize|1024|/billing/pricing|ru": {
+    "assertionId": "sidebar.link.fontSize",
+    "route": "/billing/pricing",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 13,
+    "actual": 14,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.weight|1024|/billing/pricing|ru": {
+    "assertionId": "sidebar.link.weight",
+    "route": "/billing/pricing",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "600",
+    "actual": "400",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "i18n.rawKeys|1024|/billing/pricing|ru": {
+    "assertionId": "i18n.rawKeys",
+    "route": "/billing/pricing",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "",
+    "actual": "common.paginationPageOf",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "console.errors|1024|/billing/pricing|ru": {
+    "assertionId": "console.errors",
+    "route": "/billing/pricing",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "",
+    "actual": "IntlError: FORMATTING_ERROR: The intl string context variable \"page\" was not provided to the string \"Стр. {page} из {pages} ({total})\"\n    at getFallbackFromErrorAndNotify (webpack | IntlError: FORMATTING_ERROR: The intl string context variable \"page\" was not provided to the string \"Стр. {page} из {pages} ({total})\"\n    at getFallbackFromErrorAndNotify (webpack | IntlError: FORMATTING_ERROR: The intl string context variable \"page\" was not provided to the string \"Стр. {page} из {pages} ({total})\"\n    at getFallbackFromErrorAndNotify (webpack",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1024|/orgs|ru": {
+    "assertionId": "h1.lineHeight",
+    "route": "/orgs",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1024|/orgs|ru": {
+    "assertionId": "header.order",
+    "route": "/orgs",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1024|/orgs|ru": {
+    "assertionId": "bell.aria",
+    "route": "/orgs",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "Bildirişlər",
+    "actual": null,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.weight|1024|/orgs|ru": {
+    "assertionId": "sidebar.link.weight",
+    "route": "/orgs",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "600",
+    "actual": "400",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "i18n.rawKeys|1024|/orgs|ru": {
+    "assertionId": "i18n.rawKeys",
+    "route": "/orgs",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "",
+    "actual": "common.paginationPageOf",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "console.errors|1024|/orgs|ru": {
+    "assertionId": "console.errors",
+    "route": "/orgs",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "",
+    "actual": "IntlError: FORMATTING_ERROR: The intl string context variable \"page\" was not provided to the string \"Стр. {page} из {pages} ({total})\"\n    at getFallbackFromErrorAndNotify (webpack | IntlError: FORMATTING_ERROR: The intl string context variable \"page\" was not provided to the string \"Стр. {page} из {pages} ({total})\"\n    at getFallbackFromErrorAndNotify (webpack | IntlError: FORMATTING_ERROR: The intl string context variable \"page\" was not provided to the string \"Стр. {page} из {pages} ({total})\"\n    at getFallbackFromErrorAndNotify (webpack",
+    "reason": "Recorded on dev before shell unification."
+  }
+}

@@ -1,0 +1,1010 @@
+{
+  "h1.fontSize|1440|/home|az": {
+    "assertionId": "h1.fontSize",
+    "route": "/home",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 20,
+    "actual": 24,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1440|/home|az": {
+    "assertionId": "h1.lineHeight",
+    "route": "/home",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 28,
+    "actual": 32,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1440|/home|az": {
+    "assertionId": "body.fontFamily",
+    "route": "/home",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "\"Segoe UI\"",
+    "actual": "system-ui",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.color|1440|/home|az": {
+    "assertionId": "body.color",
+    "route": "/home",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "rgb(52, 73, 94)",
+    "actual": "rgb(17, 24, 39)",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1440|/home|az": {
+    "assertionId": "header.order",
+    "route": "/home",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "plan>language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.weight|1440|/home|az": {
+    "assertionId": "sidebar.link.weight",
+    "route": "/home",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "600",
+    "actual": "400",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.fontSize|1440|/sales/invoices|az": {
+    "assertionId": "h1.fontSize",
+    "route": "/sales/invoices",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 20,
+    "actual": 24,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1440|/sales/invoices|az": {
+    "assertionId": "h1.lineHeight",
+    "route": "/sales/invoices",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 28,
+    "actual": 32,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1440|/sales/invoices|az": {
+    "assertionId": "body.fontFamily",
+    "route": "/sales/invoices",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "\"Segoe UI\"",
+    "actual": "system-ui",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.color|1440|/sales/invoices|az": {
+    "assertionId": "body.color",
+    "route": "/sales/invoices",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "rgb(52, 73, 94)",
+    "actual": "rgb(17, 24, 39)",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1440|/sales/invoices|az": {
+    "assertionId": "header.order",
+    "route": "/sales/invoices",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "plan>language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.weight|1440|/sales/invoices|az": {
+    "assertionId": "sidebar.link.weight",
+    "route": "/sales/invoices",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "600",
+    "actual": "400",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.height|1440|/admin/data|az": {
+    "assertionId": "header.height",
+    "route": "/admin/data",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 64,
+    "actual": 51,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.x|1440|/admin/data|az": {
+    "assertionId": "header.x",
+    "route": "/admin/data",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 280,
+    "actual": 0,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.width|1440|/admin/data|az": {
+    "assertionId": "sidebar.width",
+    "route": "/admin/data",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 280,
+    "actual": null,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "main.pad.top|1440|/admin/data|az": {
+    "assertionId": "main.pad.top",
+    "route": "/admin/data",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 16,
+    "actual": 24,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "main.pad.right|1440|/admin/data|az": {
+    "assertionId": "main.pad.right",
+    "route": "/admin/data",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 32,
+    "actual": 24,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "main.pad.bottom|1440|/admin/data|az": {
+    "assertionId": "main.pad.bottom",
+    "route": "/admin/data",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 32,
+    "actual": 24,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "main.pad.left|1440|/admin/data|az": {
+    "assertionId": "main.pad.left",
+    "route": "/admin/data",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 32,
+    "actual": 24,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.top|1440|/admin/data|az": {
+    "assertionId": "h1.top",
+    "route": "/admin/data",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 80,
+    "actual": 126.5,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.fontSize|1440|/admin/data|az": {
+    "assertionId": "h1.fontSize",
+    "route": "/admin/data",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 20,
+    "actual": 24,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1440|/admin/data|az": {
+    "assertionId": "h1.lineHeight",
+    "route": "/admin/data",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 28,
+    "actual": 32,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1440|/admin/data|az": {
+    "assertionId": "body.fontFamily",
+    "route": "/admin/data",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "\"Segoe UI\"",
+    "actual": "system-ui",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.color|1440|/admin/data|az": {
+    "assertionId": "body.color",
+    "route": "/admin/data",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "rgb(52, 73, 94)",
+    "actual": "rgb(17, 24, 39)",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "main.scrolls|1440|/admin/data|az": {
+    "assertionId": "main.scrolls",
+    "route": "/admin/data",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": true,
+    "actual": "visible",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1440|/admin/data|az": {
+    "assertionId": "header.order",
+    "route": "/admin/data",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1440|/admin/data|az": {
+    "assertionId": "bell.aria",
+    "route": "/admin/data",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "Bildirişlər",
+    "actual": null,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.present|1440|/admin/data|az": {
+    "assertionId": "sidebar.link.present",
+    "route": "/admin/data",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": true,
+    "actual": false,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.fontSize|1024|/home|az": {
+    "assertionId": "h1.fontSize",
+    "route": "/home",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 20,
+    "actual": 24,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1024|/home|az": {
+    "assertionId": "h1.lineHeight",
+    "route": "/home",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 28,
+    "actual": 32,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1024|/home|az": {
+    "assertionId": "body.fontFamily",
+    "route": "/home",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "\"Segoe UI\"",
+    "actual": "system-ui",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.color|1024|/home|az": {
+    "assertionId": "body.color",
+    "route": "/home",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "rgb(52, 73, 94)",
+    "actual": "rgb(17, 24, 39)",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1024|/home|az": {
+    "assertionId": "header.order",
+    "route": "/home",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "plan>language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.weight|1024|/home|az": {
+    "assertionId": "sidebar.link.weight",
+    "route": "/home",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "600",
+    "actual": "400",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.fontSize|1024|/sales/invoices|az": {
+    "assertionId": "h1.fontSize",
+    "route": "/sales/invoices",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 20,
+    "actual": 24,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1024|/sales/invoices|az": {
+    "assertionId": "h1.lineHeight",
+    "route": "/sales/invoices",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 28,
+    "actual": 32,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1024|/sales/invoices|az": {
+    "assertionId": "body.fontFamily",
+    "route": "/sales/invoices",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "\"Segoe UI\"",
+    "actual": "system-ui",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.color|1024|/sales/invoices|az": {
+    "assertionId": "body.color",
+    "route": "/sales/invoices",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "rgb(52, 73, 94)",
+    "actual": "rgb(17, 24, 39)",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1024|/sales/invoices|az": {
+    "assertionId": "header.order",
+    "route": "/sales/invoices",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "plan>language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.weight|1024|/sales/invoices|az": {
+    "assertionId": "sidebar.link.weight",
+    "route": "/sales/invoices",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "600",
+    "actual": "400",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.height|1024|/admin/data|az": {
+    "assertionId": "header.height",
+    "route": "/admin/data",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 64,
+    "actual": 51,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.x|1024|/admin/data|az": {
+    "assertionId": "header.x",
+    "route": "/admin/data",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 280,
+    "actual": 0,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.width|1024|/admin/data|az": {
+    "assertionId": "sidebar.width",
+    "route": "/admin/data",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 280,
+    "actual": null,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "main.pad.top|1024|/admin/data|az": {
+    "assertionId": "main.pad.top",
+    "route": "/admin/data",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 16,
+    "actual": 24,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "main.pad.right|1024|/admin/data|az": {
+    "assertionId": "main.pad.right",
+    "route": "/admin/data",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 32,
+    "actual": 24,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "main.pad.bottom|1024|/admin/data|az": {
+    "assertionId": "main.pad.bottom",
+    "route": "/admin/data",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 32,
+    "actual": 24,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "main.pad.left|1024|/admin/data|az": {
+    "assertionId": "main.pad.left",
+    "route": "/admin/data",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 32,
+    "actual": 24,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.top|1024|/admin/data|az": {
+    "assertionId": "h1.top",
+    "route": "/admin/data",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 80,
+    "actual": 126.5,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.fontSize|1024|/admin/data|az": {
+    "assertionId": "h1.fontSize",
+    "route": "/admin/data",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 20,
+    "actual": 24,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1024|/admin/data|az": {
+    "assertionId": "h1.lineHeight",
+    "route": "/admin/data",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 28,
+    "actual": 32,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1024|/admin/data|az": {
+    "assertionId": "body.fontFamily",
+    "route": "/admin/data",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "\"Segoe UI\"",
+    "actual": "system-ui",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.color|1024|/admin/data|az": {
+    "assertionId": "body.color",
+    "route": "/admin/data",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "rgb(52, 73, 94)",
+    "actual": "rgb(17, 24, 39)",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "main.scrolls|1024|/admin/data|az": {
+    "assertionId": "main.scrolls",
+    "route": "/admin/data",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": true,
+    "actual": "visible",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1024|/admin/data|az": {
+    "assertionId": "header.order",
+    "route": "/admin/data",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1024|/admin/data|az": {
+    "assertionId": "bell.aria",
+    "route": "/admin/data",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "Bildirişlər",
+    "actual": null,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.present|1024|/admin/data|az": {
+    "assertionId": "sidebar.link.present",
+    "route": "/admin/data",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": true,
+    "actual": false,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.fontSize|1440|/home|ru": {
+    "assertionId": "h1.fontSize",
+    "route": "/home",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 20,
+    "actual": 24,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1440|/home|ru": {
+    "assertionId": "h1.lineHeight",
+    "route": "/home",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 28,
+    "actual": 32,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1440|/home|ru": {
+    "assertionId": "body.fontFamily",
+    "route": "/home",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "\"Segoe UI\"",
+    "actual": "system-ui",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.color|1440|/home|ru": {
+    "assertionId": "body.color",
+    "route": "/home",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "rgb(52, 73, 94)",
+    "actual": "rgb(17, 24, 39)",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1440|/home|ru": {
+    "assertionId": "header.order",
+    "route": "/home",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "plan>language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.weight|1440|/home|ru": {
+    "assertionId": "sidebar.link.weight",
+    "route": "/home",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "600",
+    "actual": "400",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.fontSize|1440|/sales/invoices|ru": {
+    "assertionId": "h1.fontSize",
+    "route": "/sales/invoices",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 20,
+    "actual": 24,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1440|/sales/invoices|ru": {
+    "assertionId": "h1.lineHeight",
+    "route": "/sales/invoices",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 28,
+    "actual": 32,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1440|/sales/invoices|ru": {
+    "assertionId": "body.fontFamily",
+    "route": "/sales/invoices",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "\"Segoe UI\"",
+    "actual": "system-ui",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.color|1440|/sales/invoices|ru": {
+    "assertionId": "body.color",
+    "route": "/sales/invoices",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "rgb(52, 73, 94)",
+    "actual": "rgb(17, 24, 39)",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1440|/sales/invoices|ru": {
+    "assertionId": "header.order",
+    "route": "/sales/invoices",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "plan>language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.weight|1440|/sales/invoices|ru": {
+    "assertionId": "sidebar.link.weight",
+    "route": "/sales/invoices",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "600",
+    "actual": "400",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.height|1440|/admin/data|ru": {
+    "assertionId": "header.height",
+    "route": "/admin/data",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 64,
+    "actual": 51,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.x|1440|/admin/data|ru": {
+    "assertionId": "header.x",
+    "route": "/admin/data",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 280,
+    "actual": 0,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.width|1440|/admin/data|ru": {
+    "assertionId": "sidebar.width",
+    "route": "/admin/data",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 280,
+    "actual": null,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "main.pad.top|1440|/admin/data|ru": {
+    "assertionId": "main.pad.top",
+    "route": "/admin/data",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 16,
+    "actual": 24,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "main.pad.right|1440|/admin/data|ru": {
+    "assertionId": "main.pad.right",
+    "route": "/admin/data",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 32,
+    "actual": 24,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "main.pad.bottom|1440|/admin/data|ru": {
+    "assertionId": "main.pad.bottom",
+    "route": "/admin/data",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 32,
+    "actual": 24,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "main.pad.left|1440|/admin/data|ru": {
+    "assertionId": "main.pad.left",
+    "route": "/admin/data",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 32,
+    "actual": 24,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.top|1440|/admin/data|ru": {
+    "assertionId": "h1.top",
+    "route": "/admin/data",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 80,
+    "actual": 126.5,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.fontSize|1440|/admin/data|ru": {
+    "assertionId": "h1.fontSize",
+    "route": "/admin/data",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 20,
+    "actual": 24,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1440|/admin/data|ru": {
+    "assertionId": "h1.lineHeight",
+    "route": "/admin/data",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 28,
+    "actual": 32,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1440|/admin/data|ru": {
+    "assertionId": "body.fontFamily",
+    "route": "/admin/data",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "\"Segoe UI\"",
+    "actual": "system-ui",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.color|1440|/admin/data|ru": {
+    "assertionId": "body.color",
+    "route": "/admin/data",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "rgb(52, 73, 94)",
+    "actual": "rgb(17, 24, 39)",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "main.scrolls|1440|/admin/data|ru": {
+    "assertionId": "main.scrolls",
+    "route": "/admin/data",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": true,
+    "actual": "visible",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1440|/admin/data|ru": {
+    "assertionId": "header.order",
+    "route": "/admin/data",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1440|/admin/data|ru": {
+    "assertionId": "bell.aria",
+    "route": "/admin/data",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "Bildirişlər",
+    "actual": null,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.present|1440|/admin/data|ru": {
+    "assertionId": "sidebar.link.present",
+    "route": "/admin/data",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": true,
+    "actual": false,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.fontSize|1024|/home|ru": {
+    "assertionId": "h1.fontSize",
+    "route": "/home",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 20,
+    "actual": 24,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1024|/home|ru": {
+    "assertionId": "h1.lineHeight",
+    "route": "/home",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 28,
+    "actual": 32,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1024|/home|ru": {
+    "assertionId": "body.fontFamily",
+    "route": "/home",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "\"Segoe UI\"",
+    "actual": "system-ui",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.color|1024|/home|ru": {
+    "assertionId": "body.color",
+    "route": "/home",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "rgb(52, 73, 94)",
+    "actual": "rgb(17, 24, 39)",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1024|/home|ru": {
+    "assertionId": "header.order",
+    "route": "/home",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "plan>language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.weight|1024|/home|ru": {
+    "assertionId": "sidebar.link.weight",
+    "route": "/home",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "600",
+    "actual": "400",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.fontSize|1024|/sales/invoices|ru": {
+    "assertionId": "h1.fontSize",
+    "route": "/sales/invoices",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 20,
+    "actual": 24,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1024|/sales/invoices|ru": {
+    "assertionId": "h1.lineHeight",
+    "route": "/sales/invoices",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 28,
+    "actual": 32,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1024|/sales/invoices|ru": {
+    "assertionId": "body.fontFamily",
+    "route": "/sales/invoices",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "\"Segoe UI\"",
+    "actual": "system-ui",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.color|1024|/sales/invoices|ru": {
+    "assertionId": "body.color",
+    "route": "/sales/invoices",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "rgb(52, 73, 94)",
+    "actual": "rgb(17, 24, 39)",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1024|/sales/invoices|ru": {
+    "assertionId": "header.order",
+    "route": "/sales/invoices",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "plan>language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.weight|1024|/sales/invoices|ru": {
+    "assertionId": "sidebar.link.weight",
+    "route": "/sales/invoices",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "600",
+    "actual": "400",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.height|1024|/admin/data|ru": {
+    "assertionId": "header.height",
+    "route": "/admin/data",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 64,
+    "actual": 51,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.x|1024|/admin/data|ru": {
+    "assertionId": "header.x",
+    "route": "/admin/data",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 280,
+    "actual": 0,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.width|1024|/admin/data|ru": {
+    "assertionId": "sidebar.width",
+    "route": "/admin/data",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 280,
+    "actual": null,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "main.pad.top|1024|/admin/data|ru": {
+    "assertionId": "main.pad.top",
+    "route": "/admin/data",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 16,
+    "actual": 24,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "main.pad.right|1024|/admin/data|ru": {
+    "assertionId": "main.pad.right",
+    "route": "/admin/data",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 32,
+    "actual": 24,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "main.pad.bottom|1024|/admin/data|ru": {
+    "assertionId": "main.pad.bottom",
+    "route": "/admin/data",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 32,
+    "actual": 24,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "main.pad.left|1024|/admin/data|ru": {
+    "assertionId": "main.pad.left",
+    "route": "/admin/data",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 32,
+    "actual": 24,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.top|1024|/admin/data|ru": {
+    "assertionId": "h1.top",
+    "route": "/admin/data",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 80,
+    "actual": 126.5,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.fontSize|1024|/admin/data|ru": {
+    "assertionId": "h1.fontSize",
+    "route": "/admin/data",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 20,
+    "actual": 24,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1024|/admin/data|ru": {
+    "assertionId": "h1.lineHeight",
+    "route": "/admin/data",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 28,
+    "actual": 32,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1024|/admin/data|ru": {
+    "assertionId": "body.fontFamily",
+    "route": "/admin/data",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "\"Segoe UI\"",
+    "actual": "system-ui",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.color|1024|/admin/data|ru": {
+    "assertionId": "body.color",
+    "route": "/admin/data",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "rgb(52, 73, 94)",
+    "actual": "rgb(17, 24, 39)",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "main.scrolls|1024|/admin/data|ru": {
+    "assertionId": "main.scrolls",
+    "route": "/admin/data",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": true,
+    "actual": "visible",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1024|/admin/data|ru": {
+    "assertionId": "header.order",
+    "route": "/admin/data",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1024|/admin/data|ru": {
+    "assertionId": "bell.aria",
+    "route": "/admin/data",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "Bildirişlər",
+    "actual": null,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.present|1024|/admin/data|ru": {
+    "assertionId": "sidebar.link.present",
+    "route": "/admin/data",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": true,
+    "actual": false,
+    "reason": "Recorded on dev before shell unification."
+  }
+}

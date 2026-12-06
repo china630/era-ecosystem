@@ -1,0 +1,272 @@
+{
+  "h1.lineHeight|1440|/holdings|az": {
+    "assertionId": "h1.lineHeight",
+    "route": "/holdings",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1440|/holdings|az": {
+    "assertionId": "body.fontSize",
+    "route": "/holdings",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1440|/holdings|az": {
+    "assertionId": "header.order",
+    "route": "/holdings",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.height|1440|/holdings|az": {
+    "assertionId": "sidebar.link.height",
+    "route": "/holdings",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 35.5,
+    "actual": 32,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.fontSize|1440|/holdings|az": {
+    "assertionId": "sidebar.link.fontSize",
+    "route": "/holdings",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 13,
+    "actual": 14,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.weight|1440|/holdings|az": {
+    "assertionId": "sidebar.link.weight",
+    "route": "/holdings",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "600",
+    "actual": "400",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "console.errors|1440|/holdings|az": {
+    "assertionId": "console.errors",
+    "route": "/holdings",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "",
+    "actual": "IntlError: MISSING_MESSAGE: Could not resolve `nav.access` in messages for locale `az`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/../../node_mod | IntlError: MISSING_MESSAGE: Could not resolve `nav.access` in messages for locale `az`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/../../node_mod | IntlError: MISSING_MESSAGE: Could not resolve `nav.access` in messages for locale `az`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/../../node_mod",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1024|/holdings|az": {
+    "assertionId": "h1.lineHeight",
+    "route": "/holdings",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1024|/holdings|az": {
+    "assertionId": "body.fontSize",
+    "route": "/holdings",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1024|/holdings|az": {
+    "assertionId": "header.order",
+    "route": "/holdings",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.height|1024|/holdings|az": {
+    "assertionId": "sidebar.link.height",
+    "route": "/holdings",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 35.5,
+    "actual": 32,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.fontSize|1024|/holdings|az": {
+    "assertionId": "sidebar.link.fontSize",
+    "route": "/holdings",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 13,
+    "actual": 14,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.weight|1024|/holdings|az": {
+    "assertionId": "sidebar.link.weight",
+    "route": "/holdings",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "600",
+    "actual": "400",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "console.errors|1024|/holdings|az": {
+    "assertionId": "console.errors",
+    "route": "/holdings",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "",
+    "actual": "IntlError: MISSING_MESSAGE: Could not resolve `nav.access` in messages for locale `az`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/../../node_mod | IntlError: MISSING_MESSAGE: Could not resolve `nav.access` in messages for locale `az`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/../../node_mod | IntlError: MISSING_MESSAGE: Could not resolve `nav.access` in messages for locale `az`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/../../node_mod",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1440|/holdings|ru": {
+    "assertionId": "h1.lineHeight",
+    "route": "/holdings",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1440|/holdings|ru": {
+    "assertionId": "body.fontSize",
+    "route": "/holdings",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1440|/holdings|ru": {
+    "assertionId": "header.order",
+    "route": "/holdings",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1440|/holdings|ru": {
+    "assertionId": "bell.aria",
+    "route": "/holdings",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "Bildirişlər",
+    "actual": "Уведомления",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.height|1440|/holdings|ru": {
+    "assertionId": "sidebar.link.height",
+    "route": "/holdings",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 35.5,
+    "actual": 32,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.fontSize|1440|/holdings|ru": {
+    "assertionId": "sidebar.link.fontSize",
+    "route": "/holdings",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 13,
+    "actual": 14,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.weight|1440|/holdings|ru": {
+    "assertionId": "sidebar.link.weight",
+    "route": "/holdings",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "600",
+    "actual": "400",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "console.errors|1440|/holdings|ru": {
+    "assertionId": "console.errors",
+    "route": "/holdings",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "",
+    "actual": "IntlError: MISSING_MESSAGE: Could not resolve `nav.access` in messages for locale `ru`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/../../node_mod | IntlError: MISSING_MESSAGE: Could not resolve `nav.access` in messages for locale `ru`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/../../node_mod | IntlError: MISSING_MESSAGE: Could not resolve `nav.access` in messages for locale `ru`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/../../node_mod",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1024|/holdings|ru": {
+    "assertionId": "h1.lineHeight",
+    "route": "/holdings",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1024|/holdings|ru": {
+    "assertionId": "body.fontSize",
+    "route": "/holdings",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1024|/holdings|ru": {
+    "assertionId": "header.order",
+    "route": "/holdings",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1024|/holdings|ru": {
+    "assertionId": "bell.aria",
+    "route": "/holdings",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "Bildirişlər",
+    "actual": "Уведомления",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.height|1024|/holdings|ru": {
+    "assertionId": "sidebar.link.height",
+    "route": "/holdings",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 35.5,
+    "actual": 32,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.fontSize|1024|/holdings|ru": {
+    "assertionId": "sidebar.link.fontSize",
+    "route": "/holdings",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 13,
+    "actual": 14,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "sidebar.link.weight|1024|/holdings|ru": {
+    "assertionId": "sidebar.link.weight",
+    "route": "/holdings",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "600",
+    "actual": "400",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "console.errors|1024|/holdings|ru": {
+    "assertionId": "console.errors",
+    "route": "/holdings",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "",
+    "actual": "IntlError: MISSING_MESSAGE: Could not resolve `nav.access` in messages for locale `ru`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/../../node_mod | IntlError: MISSING_MESSAGE: Could not resolve `nav.access` in messages for locale `ru`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/../../node_mod | IntlError: MISSING_MESSAGE: Could not resolve `nav.access` in messages for locale `ru`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/../../node_mod",
+    "reason": "Recorded on dev before shell unification."
+  }
+}

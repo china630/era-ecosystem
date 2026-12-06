@@ -345,3 +345,31 @@ jobs:
           else
             echo "no .next output under ${{ matrix.dir }}; skip bundle scan"
           fi
+
+  # Blocking shell contract. Allowlists keep today's known misses green; a new miss or a stale entry fails the run.
+  shell-parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build shared packages
+        run: chmod +x scripts/ci-build-packages.sh && ./scripts/ci-build-packages.sh
+      - name: Install root QA tooling
+        run: npm install --no-package-lock --no-audit --no-fund
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Allowlist semantics
+        run: node --test --test-concurrency=2 e2e/shell-parity/allowlist-eval.test.mjs
+      - name: Shell parity gate
+        run: node e2e/shell-parity/run.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shell-parity
+          path: |
+            e2e/shell-parity/artifacts
+            e2e/shell-parity/playwright-report
+          if-no-files-found: ignore

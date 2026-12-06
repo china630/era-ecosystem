@@ -1,0 +1,794 @@
+{
+  "route.reached|1440|/|az": {
+    "assertionId": "route.reached",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "/",
+    "actual": "/fo/room-plan",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "home.summary|1440|/|az": {
+    "assertionId": "home.summary",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "/",
+    "actual": "/fo/room-plan",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.top|1440|/|az": {
+    "assertionId": "h1.top",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 80,
+    "actual": 83.5,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1440|/|az": {
+    "assertionId": "h1.lineHeight",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1440|/|az": {
+    "assertionId": "body.fontSize",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1440|/|az": {
+    "assertionId": "body.fontFamily",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1440|/|az": {
+    "assertionId": "header.order",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1440|/|az": {
+    "assertionId": "bell.aria",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "Bildirişlər",
+    "actual": "Notifications",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.top|1440|/guests|az": {
+    "assertionId": "h1.top",
+    "route": "/guests",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 80,
+    "actual": 83.5,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1440|/guests|az": {
+    "assertionId": "h1.lineHeight",
+    "route": "/guests",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1440|/guests|az": {
+    "assertionId": "body.fontSize",
+    "route": "/guests",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1440|/guests|az": {
+    "assertionId": "body.fontFamily",
+    "route": "/guests",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1440|/guests|az": {
+    "assertionId": "header.order",
+    "route": "/guests",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1440|/guests|az": {
+    "assertionId": "bell.aria",
+    "route": "/guests",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "Bildirişlər",
+    "actual": "Notifications",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "i18n.rawKeys|1440|/guests|az": {
+    "assertionId": "i18n.rawKeys",
+    "route": "/guests",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "",
+    "actual": "common.pageOf",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "console.errors|1440|/guests|az": {
+    "assertionId": "console.errors",
+    "route": "/guests",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "",
+    "actual": "IntlError: FORMATTING_ERROR: The intl string context variable \"page\" was not provided to the string \"Səhifə {page} / {pages} ({total})\"\n    at getFallbackFromErrorAndNotify (webpac | IntlError: FORMATTING_ERROR: The intl string context variable \"page\" was not provided to the string \"Səhifə {page} / {pages} ({total})\"\n    at getFallbackFromErrorAndNotify (webpac | IntlError: FORMATTING_ERROR: The intl string context variable \"page\" was not provided to the string \"Səhifə {page} / {pages} ({total})\"\n    at getFallbackFromErrorAndNotify (webpac",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.top|1440|/fo/room-plan|az": {
+    "assertionId": "h1.top",
+    "route": "/fo/room-plan",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 80,
+    "actual": 83.5,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1440|/fo/room-plan|az": {
+    "assertionId": "h1.lineHeight",
+    "route": "/fo/room-plan",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1440|/fo/room-plan|az": {
+    "assertionId": "body.fontSize",
+    "route": "/fo/room-plan",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1440|/fo/room-plan|az": {
+    "assertionId": "body.fontFamily",
+    "route": "/fo/room-plan",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1440|/fo/room-plan|az": {
+    "assertionId": "header.order",
+    "route": "/fo/room-plan",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1440|/fo/room-plan|az": {
+    "assertionId": "bell.aria",
+    "route": "/fo/room-plan",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "Bildirişlər",
+    "actual": "Notifications",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "route.reached|1024|/|az": {
+    "assertionId": "route.reached",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "/",
+    "actual": "/fo/room-plan",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "home.summary|1024|/|az": {
+    "assertionId": "home.summary",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "/",
+    "actual": "/fo/room-plan",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1024|/|az": {
+    "assertionId": "h1.lineHeight",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1024|/|az": {
+    "assertionId": "body.fontSize",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1024|/|az": {
+    "assertionId": "body.fontFamily",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1024|/|az": {
+    "assertionId": "header.order",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1024|/|az": {
+    "assertionId": "bell.aria",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "Bildirişlər",
+    "actual": "Notifications",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.top|1024|/guests|az": {
+    "assertionId": "h1.top",
+    "route": "/guests",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 80,
+    "actual": 83.5,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1024|/guests|az": {
+    "assertionId": "h1.lineHeight",
+    "route": "/guests",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1024|/guests|az": {
+    "assertionId": "body.fontSize",
+    "route": "/guests",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1024|/guests|az": {
+    "assertionId": "body.fontFamily",
+    "route": "/guests",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1024|/guests|az": {
+    "assertionId": "header.order",
+    "route": "/guests",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1024|/guests|az": {
+    "assertionId": "bell.aria",
+    "route": "/guests",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "Bildirişlər",
+    "actual": "Notifications",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "i18n.rawKeys|1024|/guests|az": {
+    "assertionId": "i18n.rawKeys",
+    "route": "/guests",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "",
+    "actual": "common.pageOf",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "console.errors|1024|/guests|az": {
+    "assertionId": "console.errors",
+    "route": "/guests",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "",
+    "actual": "IntlError: FORMATTING_ERROR: The intl string context variable \"page\" was not provided to the string \"Səhifə {page} / {pages} ({total})\"\n    at getFallbackFromErrorAndNotify (webpac | IntlError: FORMATTING_ERROR: The intl string context variable \"page\" was not provided to the string \"Səhifə {page} / {pages} ({total})\"\n    at getFallbackFromErrorAndNotify (webpac | IntlError: FORMATTING_ERROR: The intl string context variable \"page\" was not provided to the string \"Səhifə {page} / {pages} ({total})\"\n    at getFallbackFromErrorAndNotify (webpac",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1024|/fo/room-plan|az": {
+    "assertionId": "h1.lineHeight",
+    "route": "/fo/room-plan",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1024|/fo/room-plan|az": {
+    "assertionId": "body.fontSize",
+    "route": "/fo/room-plan",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1024|/fo/room-plan|az": {
+    "assertionId": "body.fontFamily",
+    "route": "/fo/room-plan",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1024|/fo/room-plan|az": {
+    "assertionId": "header.order",
+    "route": "/fo/room-plan",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1024|/fo/room-plan|az": {
+    "assertionId": "bell.aria",
+    "route": "/fo/room-plan",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "Bildirişlər",
+    "actual": "Notifications",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "route.reached|390|/|az": {
+    "assertionId": "route.reached",
+    "route": "/",
+    "viewport": 390,
+    "locale": "az",
+    "expected": "/",
+    "actual": "/fo/room-plan",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "home.summary|390|/|az": {
+    "assertionId": "home.summary",
+    "route": "/",
+    "viewport": 390,
+    "locale": "az",
+    "expected": "/",
+    "actual": "/fo/room-plan",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "route.reached|1440|/|ru": {
+    "assertionId": "route.reached",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "/",
+    "actual": "/fo/room-plan",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "home.summary|1440|/|ru": {
+    "assertionId": "home.summary",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "/",
+    "actual": "/fo/room-plan",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.top|1440|/|ru": {
+    "assertionId": "h1.top",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 80,
+    "actual": 83.5,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1440|/|ru": {
+    "assertionId": "h1.lineHeight",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1440|/|ru": {
+    "assertionId": "body.fontSize",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1440|/|ru": {
+    "assertionId": "body.fontFamily",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1440|/|ru": {
+    "assertionId": "header.order",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1440|/|ru": {
+    "assertionId": "bell.aria",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "Bildirişlər",
+    "actual": "Notifications",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.top|1440|/guests|ru": {
+    "assertionId": "h1.top",
+    "route": "/guests",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 80,
+    "actual": 83.5,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1440|/guests|ru": {
+    "assertionId": "h1.lineHeight",
+    "route": "/guests",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1440|/guests|ru": {
+    "assertionId": "body.fontSize",
+    "route": "/guests",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1440|/guests|ru": {
+    "assertionId": "body.fontFamily",
+    "route": "/guests",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1440|/guests|ru": {
+    "assertionId": "header.order",
+    "route": "/guests",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1440|/guests|ru": {
+    "assertionId": "bell.aria",
+    "route": "/guests",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "Bildirişlər",
+    "actual": "Notifications",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "i18n.rawKeys|1440|/guests|ru": {
+    "assertionId": "i18n.rawKeys",
+    "route": "/guests",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "",
+    "actual": "common.pageOf",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "console.errors|1440|/guests|ru": {
+    "assertionId": "console.errors",
+    "route": "/guests",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "",
+    "actual": "IntlError: FORMATTING_ERROR: The intl string context variable \"page\" was not provided to the string \"Стр. {page} из {pages} ({total})\"\n    at getFallbackFromErrorAndNotify (webpack | IntlError: FORMATTING_ERROR: The intl string context variable \"page\" was not provided to the string \"Стр. {page} из {pages} ({total})\"\n    at getFallbackFromErrorAndNotify (webpack | IntlError: FORMATTING_ERROR: The intl string context variable \"page\" was not provided to the string \"Стр. {page} из {pages} ({total})\"\n    at getFallbackFromErrorAndNotify (webpack",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.top|1440|/fo/room-plan|ru": {
+    "assertionId": "h1.top",
+    "route": "/fo/room-plan",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 80,
+    "actual": 83.5,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1440|/fo/room-plan|ru": {
+    "assertionId": "h1.lineHeight",
+    "route": "/fo/room-plan",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1440|/fo/room-plan|ru": {
+    "assertionId": "body.fontSize",
+    "route": "/fo/room-plan",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1440|/fo/room-plan|ru": {
+    "assertionId": "body.fontFamily",
+    "route": "/fo/room-plan",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1440|/fo/room-plan|ru": {
+    "assertionId": "header.order",
+    "route": "/fo/room-plan",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1440|/fo/room-plan|ru": {
+    "assertionId": "bell.aria",
+    "route": "/fo/room-plan",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "Bildirişlər",
+    "actual": "Notifications",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "route.reached|1024|/|ru": {
+    "assertionId": "route.reached",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "/",
+    "actual": "/fo/room-plan",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "home.summary|1024|/|ru": {
+    "assertionId": "home.summary",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "/",
+    "actual": "/fo/room-plan",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1024|/|ru": {
+    "assertionId": "h1.lineHeight",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1024|/|ru": {
+    "assertionId": "body.fontSize",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1024|/|ru": {
+    "assertionId": "body.fontFamily",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1024|/|ru": {
+    "assertionId": "header.order",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1024|/|ru": {
+    "assertionId": "bell.aria",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "Bildirişlər",
+    "actual": "Notifications",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.top|1024|/guests|ru": {
+    "assertionId": "h1.top",
+    "route": "/guests",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 80,
+    "actual": 83.5,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1024|/guests|ru": {
+    "assertionId": "h1.lineHeight",
+    "route": "/guests",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1024|/guests|ru": {
+    "assertionId": "body.fontSize",
+    "route": "/guests",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1024|/guests|ru": {
+    "assertionId": "body.fontFamily",
+    "route": "/guests",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1024|/guests|ru": {
+    "assertionId": "header.order",
+    "route": "/guests",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1024|/guests|ru": {
+    "assertionId": "bell.aria",
+    "route": "/guests",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "Bildirişlər",
+    "actual": "Notifications",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "i18n.rawKeys|1024|/guests|ru": {
+    "assertionId": "i18n.rawKeys",
+    "route": "/guests",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "",
+    "actual": "common.pageOf",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "console.errors|1024|/guests|ru": {
+    "assertionId": "console.errors",
+    "route": "/guests",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "",
+    "actual": "IntlError: FORMATTING_ERROR: The intl string context variable \"page\" was not provided to the string \"Стр. {page} из {pages} ({total})\"\n    at getFallbackFromErrorAndNotify (webpack | IntlError: FORMATTING_ERROR: The intl string context variable \"page\" was not provided to the string \"Стр. {page} из {pages} ({total})\"\n    at getFallbackFromErrorAndNotify (webpack | IntlError: FORMATTING_ERROR: The intl string context variable \"page\" was not provided to the string \"Стр. {page} из {pages} ({total})\"\n    at getFallbackFromErrorAndNotify (webpack",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1024|/fo/room-plan|ru": {
+    "assertionId": "h1.lineHeight",
+    "route": "/fo/room-plan",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1024|/fo/room-plan|ru": {
+    "assertionId": "body.fontSize",
+    "route": "/fo/room-plan",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1024|/fo/room-plan|ru": {
+    "assertionId": "body.fontFamily",
+    "route": "/fo/room-plan",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1024|/fo/room-plan|ru": {
+    "assertionId": "header.order",
+    "route": "/fo/room-plan",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1024|/fo/room-plan|ru": {
+    "assertionId": "bell.aria",
+    "route": "/fo/room-plan",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "Bildirişlər",
+    "actual": "Notifications",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "route.reached|390|/|ru": {
+    "assertionId": "route.reached",
+    "route": "/",
+    "viewport": 390,
+    "locale": "ru",
+    "expected": "/",
+    "actual": "/fo/room-plan",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "home.summary|390|/|ru": {
+    "assertionId": "home.summary",
+    "route": "/",
+    "viewport": 390,
+    "locale": "ru",
+    "expected": "/",
+    "actual": "/fo/room-plan",
+    "reason": "Recorded on dev before shell unification."
+  }
+}

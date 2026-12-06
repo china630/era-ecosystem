@@ -1,0 +1,668 @@
+{
+  "route.reached|1440|/|az": {
+    "assertionId": "route.reached",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "/",
+    "actual": "/dashboard",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "home.summary|1440|/|az": {
+    "assertionId": "home.summary",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "/",
+    "actual": "/dashboard",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1440|/|az": {
+    "assertionId": "h1.lineHeight",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1440|/|az": {
+    "assertionId": "body.fontSize",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1440|/|az": {
+    "assertionId": "body.fontFamily",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1440|/|az": {
+    "assertionId": "header.order",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1440|/dashboard|az": {
+    "assertionId": "h1.lineHeight",
+    "route": "/dashboard",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1440|/dashboard|az": {
+    "assertionId": "body.fontSize",
+    "route": "/dashboard",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1440|/dashboard|az": {
+    "assertionId": "body.fontFamily",
+    "route": "/dashboard",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1440|/dashboard|az": {
+    "assertionId": "header.order",
+    "route": "/dashboard",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1440|/accounts|az": {
+    "assertionId": "h1.lineHeight",
+    "route": "/accounts",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1440|/accounts|az": {
+    "assertionId": "body.fontSize",
+    "route": "/accounts",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1440|/accounts|az": {
+    "assertionId": "body.fontFamily",
+    "route": "/accounts",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1440|/accounts|az": {
+    "assertionId": "header.order",
+    "route": "/accounts",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "i18n.rawKeys|1440|/accounts|az": {
+    "assertionId": "i18n.rawKeys",
+    "route": "/accounts",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "",
+    "actual": "common.pageOf",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "console.errors|1440|/accounts|az": {
+    "assertionId": "console.errors",
+    "route": "/accounts",
+    "viewport": 1440,
+    "locale": "az",
+    "expected": "",
+    "actual": "IntlError: INVALID_MESSAGE: MALFORMED_ARGUMENT (Səhifə '{'page'}' / '{'pages'}' ({'{'total'}'}))\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/./nod | IntlError: INVALID_MESSAGE: MALFORMED_ARGUMENT (Səhifə '{'page'}' / '{'pages'}' ({'{'total'}'}))\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/./nod | IntlError: INVALID_MESSAGE: MALFORMED_ARGUMENT (Səhifə '{'page'}' / '{'pages'}' ({'{'total'}'}))\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/./nod",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "route.reached|1024|/|az": {
+    "assertionId": "route.reached",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "/",
+    "actual": "/dashboard",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "home.summary|1024|/|az": {
+    "assertionId": "home.summary",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "/",
+    "actual": "/dashboard",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1024|/|az": {
+    "assertionId": "h1.lineHeight",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1024|/|az": {
+    "assertionId": "body.fontSize",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1024|/|az": {
+    "assertionId": "body.fontFamily",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1024|/|az": {
+    "assertionId": "header.order",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1024|/dashboard|az": {
+    "assertionId": "h1.lineHeight",
+    "route": "/dashboard",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1024|/dashboard|az": {
+    "assertionId": "body.fontSize",
+    "route": "/dashboard",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1024|/dashboard|az": {
+    "assertionId": "body.fontFamily",
+    "route": "/dashboard",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1024|/dashboard|az": {
+    "assertionId": "header.order",
+    "route": "/dashboard",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1024|/accounts|az": {
+    "assertionId": "h1.lineHeight",
+    "route": "/accounts",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1024|/accounts|az": {
+    "assertionId": "body.fontSize",
+    "route": "/accounts",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1024|/accounts|az": {
+    "assertionId": "body.fontFamily",
+    "route": "/accounts",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1024|/accounts|az": {
+    "assertionId": "header.order",
+    "route": "/accounts",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "i18n.rawKeys|1024|/accounts|az": {
+    "assertionId": "i18n.rawKeys",
+    "route": "/accounts",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "",
+    "actual": "common.pageOf",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "console.errors|1024|/accounts|az": {
+    "assertionId": "console.errors",
+    "route": "/accounts",
+    "viewport": 1024,
+    "locale": "az",
+    "expected": "",
+    "actual": "IntlError: INVALID_MESSAGE: MALFORMED_ARGUMENT (Səhifə '{'page'}' / '{'pages'}' ({'{'total'}'}))\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/./nod | IntlError: INVALID_MESSAGE: MALFORMED_ARGUMENT (Səhifə '{'page'}' / '{'pages'}' ({'{'total'}'}))\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/./nod | IntlError: INVALID_MESSAGE: MALFORMED_ARGUMENT (Səhifə '{'page'}' / '{'pages'}' ({'{'total'}'}))\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/./nod",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "route.reached|390|/|az": {
+    "assertionId": "route.reached",
+    "route": "/",
+    "viewport": 390,
+    "locale": "az",
+    "expected": "/",
+    "actual": "/dashboard",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "home.summary|390|/|az": {
+    "assertionId": "home.summary",
+    "route": "/",
+    "viewport": 390,
+    "locale": "az",
+    "expected": "/",
+    "actual": "/dashboard",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "route.reached|1440|/|ru": {
+    "assertionId": "route.reached",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "/",
+    "actual": "/dashboard",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "home.summary|1440|/|ru": {
+    "assertionId": "home.summary",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "/",
+    "actual": "/dashboard",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1440|/|ru": {
+    "assertionId": "h1.lineHeight",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1440|/|ru": {
+    "assertionId": "body.fontSize",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1440|/|ru": {
+    "assertionId": "body.fontFamily",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1440|/|ru": {
+    "assertionId": "header.order",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1440|/|ru": {
+    "assertionId": "bell.aria",
+    "route": "/",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "Bildirişlər",
+    "actual": "Уведомления",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1440|/dashboard|ru": {
+    "assertionId": "h1.lineHeight",
+    "route": "/dashboard",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1440|/dashboard|ru": {
+    "assertionId": "body.fontSize",
+    "route": "/dashboard",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1440|/dashboard|ru": {
+    "assertionId": "body.fontFamily",
+    "route": "/dashboard",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1440|/dashboard|ru": {
+    "assertionId": "header.order",
+    "route": "/dashboard",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1440|/dashboard|ru": {
+    "assertionId": "bell.aria",
+    "route": "/dashboard",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "Bildirişlər",
+    "actual": "Уведомления",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1440|/accounts|ru": {
+    "assertionId": "h1.lineHeight",
+    "route": "/accounts",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1440|/accounts|ru": {
+    "assertionId": "body.fontSize",
+    "route": "/accounts",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1440|/accounts|ru": {
+    "assertionId": "body.fontFamily",
+    "route": "/accounts",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1440|/accounts|ru": {
+    "assertionId": "header.order",
+    "route": "/accounts",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1440|/accounts|ru": {
+    "assertionId": "bell.aria",
+    "route": "/accounts",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "Bildirişlər",
+    "actual": "Уведомления",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "i18n.rawKeys|1440|/accounts|ru": {
+    "assertionId": "i18n.rawKeys",
+    "route": "/accounts",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "",
+    "actual": "common.pageOf",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "console.errors|1440|/accounts|ru": {
+    "assertionId": "console.errors",
+    "route": "/accounts",
+    "viewport": 1440,
+    "locale": "ru",
+    "expected": "",
+    "actual": "IntlError: INVALID_MESSAGE: MALFORMED_ARGUMENT (Стр. '{'page'}' из '{'pages'}' ({'{'total'}'}))\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/./node | IntlError: INVALID_MESSAGE: MALFORMED_ARGUMENT (Стр. '{'page'}' из '{'pages'}' ({'{'total'}'}))\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/./node | IntlError: INVALID_MESSAGE: MALFORMED_ARGUMENT (Стр. '{'page'}' из '{'pages'}' ({'{'total'}'}))\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/./node",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "route.reached|1024|/|ru": {
+    "assertionId": "route.reached",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "/",
+    "actual": "/dashboard",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "home.summary|1024|/|ru": {
+    "assertionId": "home.summary",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "/",
+    "actual": "/dashboard",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1024|/|ru": {
+    "assertionId": "h1.lineHeight",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1024|/|ru": {
+    "assertionId": "body.fontSize",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1024|/|ru": {
+    "assertionId": "body.fontFamily",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1024|/|ru": {
+    "assertionId": "header.order",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1024|/|ru": {
+    "assertionId": "bell.aria",
+    "route": "/",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "Bildirişlər",
+    "actual": "Уведомления",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1024|/dashboard|ru": {
+    "assertionId": "h1.lineHeight",
+    "route": "/dashboard",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1024|/dashboard|ru": {
+    "assertionId": "body.fontSize",
+    "route": "/dashboard",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1024|/dashboard|ru": {
+    "assertionId": "body.fontFamily",
+    "route": "/dashboard",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1024|/dashboard|ru": {
+    "assertionId": "header.order",
+    "route": "/dashboard",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1024|/dashboard|ru": {
+    "assertionId": "bell.aria",
+    "route": "/dashboard",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "Bildirişlər",
+    "actual": "Уведомления",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "h1.lineHeight|1024|/accounts|ru": {
+    "assertionId": "h1.lineHeight",
+    "route": "/accounts",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 28,
+    "actual": 25,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontSize|1024|/accounts|ru": {
+    "assertionId": "body.fontSize",
+    "route": "/accounts",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": 13,
+    "actual": 16,
+    "reason": "Recorded on dev before shell unification."
+  },
+  "body.fontFamily|1024|/accounts|ru": {
+    "assertionId": "body.fontFamily",
+    "route": "/accounts",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "\"Segoe UI\"",
+    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "header.order|1024|/accounts|ru": {
+    "assertionId": "header.order",
+    "route": "/accounts",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "status>plan>language>bell>organization>profile",
+    "actual": "language>bell>organization>profile",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "bell.aria|1024|/accounts|ru": {
+    "assertionId": "bell.aria",
+    "route": "/accounts",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "Bildirişlər",
+    "actual": "Уведомления",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "i18n.rawKeys|1024|/accounts|ru": {
+    "assertionId": "i18n.rawKeys",
+    "route": "/accounts",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "",
+    "actual": "common.pageOf",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "console.errors|1024|/accounts|ru": {
+    "assertionId": "console.errors",
+    "route": "/accounts",
+    "viewport": 1024,
+    "locale": "ru",
+    "expected": "",
+    "actual": "IntlError: INVALID_MESSAGE: MALFORMED_ARGUMENT (Стр. '{'page'}' из '{'pages'}' ({'{'total'}'}))\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/./node | IntlError: INVALID_MESSAGE: MALFORMED_ARGUMENT (Стр. '{'page'}' из '{'pages'}' ({'{'total'}'}))\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/./node | IntlError: INVALID_MESSAGE: MALFORMED_ARGUMENT (Стр. '{'page'}' из '{'pages'}' ({'{'total'}'}))\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/./node",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "route.reached|390|/|ru": {
+    "assertionId": "route.reached",
+    "route": "/",
+    "viewport": 390,
+    "locale": "ru",
+    "expected": "/",
+    "actual": "/dashboard",
+    "reason": "Recorded on dev before shell unification."
+  },
+  "home.summary|390|/|ru": {
+    "assertionId": "home.summary",
+    "route": "/",
+    "viewport": 390,
+    "locale": "ru",
+    "expected": "/",
+    "actual": "/dashboard",
+    "reason": "Recorded on dev before shell unification."
+  }
+}
