@@ -26,7 +26,7 @@ describe('mergeRows packetId dedupe', () => {
         itemId: 'u-1',
         device: 'dev-b',
         receivedAt: '2026-12-06T11:00:00.000Z',
-        reason: 'no_order',
+        reason: 'bad_id',
         patientRaw: 'P-123456',
         count: 2,
       },
@@ -70,5 +70,25 @@ describe('mergeRows packetId dedupe', () => {
     ];
     const rows = mergeRows(unmatched, packets, 'tests');
     expect(rows.map((r) => r.packetId).sort()).toEqual(['a', 'b']);
+  });
+
+  it('does not mark a buffered packet as unmatched just because an id reason is set', () => {
+    const packets: PacketMeta[] = [
+      {
+        id: 'buf',
+        listener: 'l',
+        device: 'd',
+        transport: 'tcp',
+        remoteIp: '127.0.0.1',
+        size: 10,
+        protocol: 'hl7',
+        receivedAt: '2026-12-06T10:00:00.000Z',
+        notes: {},
+        complete: true,
+        idReason: 'not_collected',
+      },
+    ];
+    const rows = mergeRows([], packets, 'tests');
+    expect(rows[0]?.status).toBe('buffer');
   });
 });

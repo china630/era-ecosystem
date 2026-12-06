@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"strings"
 	"time"
 
@@ -54,6 +55,20 @@ func (s *ConnectorService) EnqueueSendPanelJSON(patientRef, bodyJSON string) Act
 	id := key
 	if len(id) > 32 {
 		id = id[:32]
+	}
+	if tok := s.sessionJWT(); tok != "" && !s.IsOffline() {
+		client := eraapi.NewStaffClient(s.apiBase(), tok)
+		ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+		defer cancel()
+		_, postErr := client.PostSendPanels(ctx, ref, body)
+		if postErr == nil {
+			s.auditEvent("panel_sent", map[string]string{"patientRef": ref, "idempotencyKey": key, "mode": "direct"})
+			return ActionResult{OK: true, Message: id}
+		}
+		var gate *eraapi.GateError
+		if errors.As(postErr, &gate) && gate.Code == "PARTIAL_REQUIRES_CONFIRM" {
+			return ActionResult{OK: false, Code: gate.Code, Message: gate.Body}
+		}
 	}
 	payload := map[string]any{
 		"schema":     "send_panel",

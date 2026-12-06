@@ -2,9 +2,9 @@
 
 # ERA Lab Connector module map
 
-Portable Windows agent: `apps/era-lab-connector` (Go + Wails v3 + React/Vite). Pairs with clinic LIS (`era-clinic` `/lis/*`). Specs: `docs/era-lis-v0.4-spec.md`, `docs/era-lab-connector-v0.4.6-send-and-ui-cursor-prompt.md`, glossary `docs/era-lis-ui-glossary.md`, UAT `docs/UAT-APP-V0.4.6.md`. Local mock UI: `VITE_MOCK=1` on Vite **9245**; `npm run qa:ui -- --project=lab-connector`.
+Portable Windows agent: `apps/era-lab-connector` (Go + Wails v3 + React/Vite). Pairs with clinic LIS (`era-clinic` `/lis/*`). Specs: `docs/era-lis-v0.4-spec.md`, `docs/era-lab-connector-v0.4.6-send-and-ui-cursor-prompt.md`, glossary `docs/era-lis-ui-glossary.md`, UAT `docs/UAT-APP-V0.4.6.md` and `docs/UAT-APP-V0.4.7.md`. Local mock UI: `VITE_MOCK=1` on Vite **9245**; `npm run qa:ui -- --project=lab-connector`.
 
-## Shell (0.4.6)
+## Shell (0.4.7)
 
 | Surface | Notes |
 |---------|--------|

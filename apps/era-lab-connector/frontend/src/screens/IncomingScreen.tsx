@@ -49,6 +49,8 @@ type Props = {
   captureListeners?: string[];
   onRefresh?: () => void;
   onCsvProvider?: (fn: (() => CsvTable | null) | null) => void;
+  onFix?: (row: IncomingRow) => void;
+  onOpenBoard?: (row: IncomingRow) => void;
 };
 
 const STATUS_KEYS: Record<IncomingStatus, MsgKey> = {
@@ -288,6 +290,8 @@ export function IncomingScreen({
   captureListeners,
   onRefresh,
   onCsvProvider,
+  onFix,
+  onOpenBoard,
 }: Props) {
   const [localRows, setLocalRows] = useState<IncomingRow[]>([]);
   const [loading, setLoading] = useState(false);
@@ -488,7 +492,7 @@ export function IncomingScreen({
               filtered.map((row) => (
                 <tr
                   key={row.id}
-                  className={selected?.id === row.id ? 'is-selected' : ''}
+                  className={`is-clickable${selected?.id === row.id ? ' is-selected' : ''}`}
                   onClick={() => void openRow(row)}
                 >
                   <td>{fmtLocal(row.receivedAt, tz)}</td>
@@ -509,13 +513,7 @@ export function IncomingScreen({
       </div>
 
       {selected ? (
-        <div
-          className="shell-incoming__drawer-backdrop"
-          role="presentation"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) setSelected(null);
-          }}
-        >
+        <div className="shell-incoming__drawer-backdrop" role="presentation">
           <aside className="shell-incoming__drawer" aria-label={tr('term.incoming')}>
             <div className="shell-incoming__drawer-head">
               <div>
@@ -533,7 +531,17 @@ export function IncomingScreen({
               <ParsedHl7Peek detail={detail} />
               <p className="shell-incoming__section-title">{tr('packets')}</p>
               <pre className="shell-incoming__mono">{detailRaw || '—'}</pre>
+              <p className="shell-incoming__section-title">{tr('incoming.nextTitle' as MsgKey)}</p>
               <div className="row" style={{ marginTop: 8, gap: 8 }}>
+                {selected.status === 'unmatched' ? (
+                  <Button type="button" variant="primary" onClick={() => onFix?.(selected)}>
+                    {tr('incoming.fix' as MsgKey)}
+                  </Button>
+                ) : (
+                  <Button type="button" variant="secondary" onClick={() => onOpenBoard?.(selected)}>
+                    {tr('incoming.openBoard' as MsgKey)}
+                  </Button>
+                )}
                 <Button
                   type="button"
                   variant="secondary"

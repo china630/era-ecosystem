@@ -47,7 +47,7 @@ export default defineConfig({
     },
     {
       name: 'lab-connector-1024',
-      testMatch: /lab-connector\/shell\.layout\.spec\.ts/,
+      testMatch: /lab-connector\/(shell\.layout|board\.sendall|board\.scroll|dialog\.resize|unmatched\.flow)\.spec\.ts/,
       use: {
         ...devices['Desktop Chrome'],
         baseURL: LAB_URL,

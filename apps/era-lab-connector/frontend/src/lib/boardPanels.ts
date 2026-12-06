@@ -1,6 +1,8 @@
 /** Patient board panel send helpers (v0.4.6). */
 
-export type PanelItemStatus = 'WAITING' | 'PARTIAL' | 'READY' | 'SENT' | 'SENT_PARTIAL';
+export type PanelItemStatus = 'WAITING' | 'PARTIAL' | 'READY' | 'SENT' | 'SENT_PARTIAL' | 'NO_DEFINITION';
+
+export const BOARD_PANEL_STATUS_CAP = 'board.panelStatus';
 
 export type BoardAnalyteRow = {
   code?: string;
@@ -14,6 +16,10 @@ export type BoardAnalyteRow = {
   rawResultId?: string | null;
   labResultId?: string | null;
   ambiguous?: boolean;
+  valueType?: string | null;
+  refText?: string | null;
+  refRaw?: string | null;
+  decimals?: number | null;
   conflict?: false | { incoming?: { rawResultId?: string } };
 };
 
@@ -32,8 +38,17 @@ export type BoardPanel = {
   itemStatus?: PanelItemStatus | string;
   sendable?: boolean;
   missingCodes?: string[];
+  expectedCount?: number;
+  receivedCount?: number;
+  laneKind?: string;
+  catalogUndefined?: boolean;
+  sampleNotMarked?: boolean;
   ambiguous?: boolean;
   analytes?: BoardAnalyteRow[];
+};
+
+export type BoardDetailCaps = {
+  serverCapabilities?: string[];
 };
 
 export function panelTitle(panel: BoardPanel, lang: 'az' | 'ru' | 'en'): string {
@@ -69,11 +84,16 @@ export function sortPanels(panels: BoardPanel[]): BoardPanel[] {
   });
 }
 
-export function analyteCountFilled(panel: BoardPanel): { filled: number; total: number } {
-  const analytes = panel.analytes || [];
-  const total = analytes.length;
-  const filled = analytes.filter((a) => a.labResultId || a.rawResultId || a.value).length;
-  return { filled, total };
+export function boardSupportsPanelStatus(board: BoardDetailCaps | null | undefined): boolean {
+  return Boolean(board?.serverCapabilities?.includes(BOARD_PANEL_STATUS_CAP));
+}
+
+/** Server counts. Old payloads without the fields show an em dash, not a client guess. */
+export function panelFraction(panel: BoardPanel): string {
+  if (typeof panel.expectedCount === 'number' && typeof panel.receivedCount === 'number') {
+    return `${panel.receivedCount}/${panel.expectedCount}`;
+  }
+  return '—';
 }
 
 export function collectSendableRawIds(panel: BoardPanel): string[] {
@@ -93,8 +113,30 @@ export function panelsPartial(panels: BoardPanel[]): BoardPanel[] {
   return panels.filter((p) => p.itemStatus === 'PARTIAL' || p.itemStatus === 'SENT_PARTIAL');
 }
 
-export function canSendPanel(panel: BoardPanel): boolean {
+export function canSendPanel(panel: BoardPanel, serverReady = true): boolean {
+  if (!serverReady) return false;
   const st = panel.itemStatus;
-  if (st === 'WAITING' || st === 'SENT') return false;
+  if (!st || st === 'WAITING' || st === 'SENT' || st === 'NO_DEFINITION') return false;
   return Boolean(panel.sendable || st === 'READY' || st === 'PARTIAL' || st === 'SENT_PARTIAL');
+}
+
+export function sendAllPlan(panels: BoardPanel[], allowPartial: boolean): {
+  ready: BoardPanel[];
+  partial: BoardPanel[];
+  items: Array<{ labOrderItemId: string; rawResultIds: string[] }>;
+} {
+  const ready = panelsReadyToSend(panels);
+  const partial = panelsPartial(panels).filter((p) => collectSendableRawIds(p).length > 0);
+  const chosen = allowPartial ? [...ready, ...partial] : ready;
+  const items = chosen
+    .map((p) => ({
+      labOrderItemId: String(p.orderItemId || ''),
+      rawResultIds: collectSendableRawIds(p),
+    }))
+    .filter((it) => it.labOrderItemId && it.rawResultIds.length > 0);
+  return { ready, partial, items };
+}
+
+export function hasSendablePanels(panels: BoardPanel[]): boolean {
+  return panels.some((p) => canSendPanel(p) && collectSendableRawIds(p).length > 0);
 }

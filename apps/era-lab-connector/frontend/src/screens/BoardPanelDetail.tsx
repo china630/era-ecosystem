@@ -6,19 +6,22 @@ import { Button } from '../ui/Button';
 import { Checkbox } from '../ui/Checkbox';
 import { formatLabDisplay } from '../lib/labValueDisplay';
 import {
-  analyteCountFilled,
+  boardSupportsPanelStatus,
   canSendPanel,
   collectSendableRawIds,
+  hasSendablePanels,
+  panelFraction,
   panelTitle,
-  panelsPartial,
-  panelsReadyToSend,
+  sendAllPlan,
   sortPanels,
   type BoardAnalyteRow,
   type BoardPanel,
 } from '../lib/boardPanels';
+import { localizeCode } from '../lib/localizeCode';
 
 type BoardDetail = {
   patient?: { refCode?: string; fullName?: string };
+  serverCapabilities?: string[];
   panels?: BoardPanel[];
   unordered?: BoardPanel[];
   rawResults?: unknown[];
@@ -52,15 +55,40 @@ async function enqueueCorrect(patientRef: string, body: Record<string, unknown>)
   return svc.EnqueueCorrectPanelJSON(patientRef, JSON.stringify(body));
 }
 
-function statusBadgeKey(status: string | undefined): MsgKey {
+function statusBadgeKey(status: string | undefined): MsgKey | null {
   const map: Record<string, MsgKey> = {
     WAITING: 'board.itemStatus.waiting',
     PARTIAL: 'board.itemStatus.partial',
     READY: 'board.itemStatus.ready',
     SENT: 'board.itemStatus.sent',
     SENT_PARTIAL: 'board.itemStatus.sentPartial',
+    NO_DEFINITION: 'board.itemStatus.noDefinition',
   };
-  return map[String(status || '')] || ('board.itemStatus.waiting' as MsgKey);
+  return map[String(status || '')] ?? null;
+}
+
+function missingFromMessage(message: string | undefined): string[] {
+  if (!message) return [];
+  try {
+    const parsed = JSON.parse(message) as { missing?: string[] };
+    if (Array.isArray(parsed.missing)) return parsed.missing.map(String);
+  } catch {
+    /* plain text */
+  }
+  return message
+    .split(/[,;\s]+/)
+    .map((s) => s.trim())
+    .filter((s) => s && !s.startsWith('{') && !s.startsWith('['));
+}
+
+function explainSendError(res: { message?: string; code?: string } | undefined, tr: (k: MsgKey) => string): string {
+  const code = res?.code || '';
+  if (code) return localizeCode('send', code, tr);
+  const message = res?.message || '';
+  if (message.startsWith('PARTIAL_REQUIRES_CONFIRM') || message.includes('"code":"PARTIAL_REQUIRES_CONFIRM"')) {
+    return localizeCode('send', 'PARTIAL_REQUIRES_CONFIRM', tr);
+  }
+  return message || localizeCode('send', 'send_failed', tr);
 }
 
 function analyteLabel(a: BoardAnalyteRow, lang: Lang): string {
@@ -79,10 +107,18 @@ function valueCell(
   a: BoardAnalyteRow,
   lang: Lang,
   tr: (k: MsgKey) => string,
-): { text: string; warn?: string; locked: boolean } {
+): { text: string; warn?: string; hint?: string; locked: boolean } {
   const locked = Boolean(a.labResultId);
   const labDisp = formatLabDisplay(
-    { valueRaw: a.valueRaw ?? a.value ?? '', unitRaw: a.unitDisplay, decimals: null },
+    {
+      valueRaw: a.valueRaw ?? a.value ?? '',
+      unitRaw: a.unitDisplay,
+      decimals: a.decimals,
+      valueType: a.valueType,
+      refText: a.refText,
+      refRaw: a.refRaw,
+      code: a.code,
+    },
     lang,
     tr,
   );
@@ -90,7 +126,7 @@ function valueCell(
     return { text: '—', warn: tr('board.valueMissingDevice' as MsgKey), locked };
   }
   const unit = labDisp.unit ? ` ${labDisp.unit}` : '';
-  return { text: `${labDisp.displayValue}${unit}`, locked };
+  return { text: `${labDisp.displayValue}${unit}`, warn: labDisp.warn, hint: labDisp.unitHint, locked };
 }
 
 export function BoardPanelDetail({ tr, lang, tz, fmtLocal, patientRef, board, onSent, onOpenUnmatched }: Props) {
@@ -99,6 +135,8 @@ export function BoardPanelDetail({ tr, lang, tz, fmtLocal, patientRef, board, on
   const [partialPanel, setPartialPanel] = useState<BoardPanel | null>(null);
   const [bulkOpen, setBulkOpen] = useState(false);
   const [includePartial, setIncludePartial] = useState(false);
+  const [confirm409, setConfirm409] = useState<{ missing: string[] } | null>(null);
+  const serverReady = boardSupportsPanelStatus(board);
   const [correctTarget, setCorrectTarget] = useState<{ analyte: BoardAnalyteRow; panel: BoardPanel } | null>(null);
   const [correctReason, setCorrectReason] = useState('');
   const [busy, setBusy] = useState(false);
@@ -114,33 +152,37 @@ export function BoardPanelDetail({ tr, lang, tz, fmtLocal, patientRef, board, on
         allowPartial,
         items: [{ labOrderItemId: panel.orderItemId, rawResultIds: ids }],
       });
-      if (!res?.ok) throw new Error(res?.message || res?.code || 'send failed');
+      if (res?.code === 'PARTIAL_REQUIRES_CONFIRM') {
+        setPartialPanel(panel);
+        return;
+      }
+      if (!res?.ok) throw new Error(explainSendError(res, tr));
       onSent();
     } catch (e: any) {
       setErr(e?.message || String(e));
     } finally {
       setBusy(false);
-      setPartialPanel(null);
+      if (allowPartial) setPartialPanel(null);
     }
   };
 
-  const sendBulk = async () => {
-    const ready = panelsReadyToSend(panels);
-    const partial = includePartial ? panelsPartial(panels) : [];
-    const items = [...ready, ...partial]
-      .map((p) => ({
-        labOrderItemId: p.orderItemId,
-        rawResultIds: collectSendableRawIds(p),
-      }))
-      .filter((it) => it.labOrderItemId && it.rawResultIds.length);
-    if (!items.length) return;
+  const sendBulk = async (allowPartial = includePartial) => {
+    const plan = sendAllPlan(panels, serverReady && allowPartial);
+    if (!plan.items.length) return;
     setBusy(true);
     setErr('');
     try {
-      const res = await enqueueSendPanel(patientRef, { allowPartial: includePartial, items });
-      if (!res?.ok) throw new Error(res?.message || res?.code || 'send failed');
+      const res = await enqueueSendPanel(patientRef, { allowPartial, items: plan.items });
+      if (res?.code === 'PARTIAL_REQUIRES_CONFIRM') {
+        setConfirm409({ missing: missingFromMessage(res.message) });
+        setBulkOpen(true);
+        return;
+      }
+      if (!res?.ok) throw new Error(explainSendError(res, tr));
       onSent();
       setBulkOpen(false);
+      setConfirm409(null);
+      setIncludePartial(false);
     } catch (e: any) {
       setErr(e?.message || String(e));
     } finally {
@@ -175,19 +217,35 @@ export function BoardPanelDetail({ tr, lang, tz, fmtLocal, patientRef, board, on
     return <p className="muted">{tr('emptyBoardDay')}</p>;
   }
 
+  const plan = sendAllPlan(panels, false);
+  const sendAllEnabled = serverReady && hasSendablePanels(panels) && !busy;
+
   return (
     <div className="board-panels">
+      <div className="patient-board-detail-header">
+        <span>
+          {board.patient?.fullName || '—'}
+          {board.patient?.refCode ? ` · ${board.patient.refCode}` : ''}
+        </span>
+        <Button
+          type="button"
+          variant="primary"
+          disabled={!sendAllEnabled}
+          title={sendAllEnabled ? undefined : tr('board.sendAllDisabled' as MsgKey)}
+          onClick={() => {
+            setIncludePartial(false);
+            setConfirm409(null);
+            setBulkOpen(true);
+          }}
+        >
+          {tr('board.sendAll' as MsgKey)}
+        </Button>
+      </div>
       {err ? <p className="warn">{err}</p> : null}
-      {panels.some((p) => p.itemStatus === 'READY') ? (
-        <div className="row" style={{ marginBottom: 8 }}>
-          <Button type="button" variant="primary" disabled={busy} onClick={() => setBulkOpen(true)}>
-            {tr('board.sendAllReady' as MsgKey)}
-          </Button>
-        </div>
-      ) : null}
+      {!serverReady ? <p className="warn" role="status">{tr('board.serverStale' as MsgKey)}</p> : null}
 
       {panels.map((panel) => {
-        const { filled, total } = analyteCountFilled(panel);
+        const badge = serverReady ? statusBadgeKey(panel.itemStatus) : null;
         const ambiguousRows = (panel.analytes || []).filter((a) => a.ambiguous);
         return (
           <section key={panel.key || panel.orderItemId || panel.serviceCode} className="board-panel-group">
@@ -200,19 +258,16 @@ export function BoardPanelDetail({ tr, lang, tz, fmtLocal, patientRef, board, on
                 {panel.isRepeat || (panel.instanceNo ?? 0) > 1 ? (
                   <span className="badge"> #{panel.instanceNo ?? 2}</span>
                 ) : null}
-                <span className={`badge badge--${panel.itemStatus || 'WAITING'}`}>
-                  {tr(statusBadgeKey(String(panel.itemStatus)))}
+                <span className={`badge badge--${panel.itemStatus || 'none'}`}>
+                  {badge ? tr(badge) : '—'}
                 </span>
-                <span className="muted">
-                  {' '}
-                  {filled}/{total}
-                </span>
+                <span className="muted"> {panelFraction(panel)}</span>
               </div>
               <Button
                 type="button"
                 size="sm"
                 variant="primary"
-                disabled={busy || !canSendPanel(panel)}
+                disabled={busy || !canSendPanel(panel, serverReady)}
                 onClick={() => {
                   if (panel.itemStatus === 'PARTIAL' || panel.itemStatus === 'SENT_PARTIAL') {
                     setPartialPanel(panel);
@@ -224,6 +279,12 @@ export function BoardPanelDetail({ tr, lang, tz, fmtLocal, patientRef, board, on
                 {tr('board.sendPanel' as MsgKey)}
               </Button>
             </header>
+            {panel.catalogUndefined || panel.itemStatus === 'NO_DEFINITION' ? (
+              <p className="muted">{tr('board.noDefinition' as MsgKey)}</p>
+            ) : null}
+            {panel.sampleNotMarked ? (
+              <p className="muted">{tr('board.sampleNotMarked' as MsgKey)}</p>
+            ) : null}
             {ambiguousRows.length ? (
               <p className="warn">
                 {tr('board.choiceRequired' as MsgKey)}
@@ -237,7 +298,7 @@ export function BoardPanelDetail({ tr, lang, tz, fmtLocal, patientRef, board, on
                   return (
                     <tr key={a.code} className="board-panel-row">
                       <td>{analyteLabel(a, lang)}</td>
-                      <td className="board-panel-row__value" title={cell.warn || cell.text}>
+                      <td className="board-panel-row__value" title={cell.hint || cell.warn || cell.text}>
                         {cell.text}
                         {cell.warn ? (
                           <span className="board-panel-warn" title={cell.warn}>
@@ -299,23 +360,45 @@ export function BoardPanelDetail({ tr, lang, tz, fmtLocal, patientRef, board, on
         <DialogFrame
           tr={tr}
           variant="compact"
-          title={tr('board.sendAllReady' as MsgKey)}
+          title={tr('board.sendAll' as MsgKey)}
           open
-          onCancel={() => setBulkOpen(false)}
-          onOk={() => void sendBulk()}
-          okLabel={tr('act.confirm' as MsgKey)}
+          onCancel={() => {
+            setBulkOpen(false);
+            setConfirm409(null);
+          }}
+          onOk={() => void sendBulk(includePartial || Boolean(confirm409))}
+          okLabel={tr('board.sendPanel' as MsgKey)}
+          cancelLabel={tr('dlg.cancel' as MsgKey)}
         >
-          <p>{tr('board.bulkReadyList' as MsgKey)}</p>
+          <p>{tr('board.sendAllReadyList' as MsgKey)}</p>
           <ul>
-            {panelsReadyToSend(panels).map((p) => (
-              <li key={p.key}>{panelTitle(p, lang)}</li>
+            {plan.ready.map((p) => (
+              <li key={p.key || p.orderItemId}>{panelTitle(p, lang)}</li>
             ))}
           </ul>
-          <Checkbox
-            label={tr('board.bulkIncludePartial' as MsgKey)}
-            checked={includePartial}
-            onCheckedChange={setIncludePartial}
-          />
+          {plan.partial.length ? (
+            <>
+              <p>{tr('board.sendAllPartialList' as MsgKey)}</p>
+              <ul>
+                {plan.partial.map((p) => (
+                  <li key={p.key || p.orderItemId}>
+                    {panelTitle(p, lang)}
+                    {(p.missingCodes || []).length ? ` — ${(p.missingCodes || []).join(', ')}` : ''}
+                  </li>
+                ))}
+              </ul>
+              <Checkbox
+                label={tr('board.bulkIncludePartial' as MsgKey)}
+                checked={includePartial}
+                onCheckedChange={setIncludePartial}
+              />
+            </>
+          ) : null}
+          {confirm409 ? (
+            <p className="warn">
+              {tr('code.PARTIAL_REQUIRES_CONFIRM' as MsgKey)} {(confirm409.missing || []).join(', ')}
+            </p>
+          ) : null}
         </DialogFrame>
       ) : null}
 

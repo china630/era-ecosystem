@@ -225,6 +225,9 @@ func (s *ConnectorService) applyCachedConfigToEngine() {
 		Devices []struct {
 			ID       string          `json:"id"`
 			Name     string          `json:"name"`
+			Vendor   string          `json:"vendor"`
+			Model    string          `json:"model"`
+			Protocol string          `json:"protocol"`
 			SendMode string          `json:"sendMode"`
 			Config   json.RawMessage `json:"config"`
 		} `json:"devices"`
@@ -239,6 +242,16 @@ func (s *ConnectorService) applyCachedConfigToEngine() {
 	}
 	cfg := s.captureCfg
 	changed := false
+	bindDevices := make([]eraBindDevice, 0, len(parsed.Devices))
+	for _, d := range parsed.Devices {
+		bindDevices = append(bindDevices, eraBindDevice{
+			ID: d.ID, Name: d.Name, Vendor: d.Vendor, Model: d.Model, Protocol: d.Protocol,
+		})
+	}
+	if next, bound := autoBindListeners(cfg.Listeners, bindDevices); bound {
+		cfg.Listeners = next
+		changed = true
+	}
 	for i := range cfg.Listeners {
 		l := &cfg.Listeners[i]
 		if l.EraDeviceID == "" {

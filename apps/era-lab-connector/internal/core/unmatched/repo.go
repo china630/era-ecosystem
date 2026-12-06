@@ -248,6 +248,56 @@ func (r *Repo) Close(ctx context.Context, id, by, reason, comment string) error 
 	return r.AppendEvent(ctx, id, by, "closed", "", reason, comment)
 }
 
+// ArchiveMovedToBoard closes open rows whose reason is now a board hint, not an operator hold.
+func (r *Repo) ArchiveMovedToBoard(ctx context.Context, reasons []string) (int, error) {
+	if r == nil || r.db == nil || len(reasons) == 0 {
+		return 0, nil
+	}
+	want := map[string]struct{}{}
+	for _, reason := range reasons {
+		want[reason] = struct{}{}
+	}
+	rows, err := r.db.QueryContext(ctx, `SELECT id, reason FROM unmatched_items WHERE status=?`, StatusOpen)
+	if err != nil {
+		return 0, err
+	}
+	defer rows.Close()
+	type hit struct{ id, reason string }
+	var hits []hit
+	for rows.Next() {
+		var id, reason string
+		if err := rows.Scan(&id, &reason); err != nil {
+			return 0, err
+		}
+		if _, ok := want[reason]; ok {
+			hits = append(hits, hit{id, reason})
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return 0, err
+	}
+	now := time.Now().UTC().Format(time.RFC3339Nano)
+	n := 0
+	for _, it := range hits {
+		res, err := r.db.ExecContext(ctx, `
+			UPDATE unmatched_items SET status=?, close_reason=?, close_comment=?, closed_by=?, closed_at=?,
+				archived_at=?, last_action_at=?, auto_archived=1
+			WHERE id=? AND status='OPEN'`,
+			StatusArchived, "moved_to_board", "moved to board", "system", now, now, now, it.id,
+		)
+		if err != nil {
+			return n, err
+		}
+		aff, _ := res.RowsAffected()
+		if aff == 0 {
+			continue
+		}
+		n++
+		_ = r.AppendEvent(ctx, it.id, "system", "auto_archived", it.reason, "moved_to_board", "moved to board")
+	}
+	return n, nil
+}
+
 func (r *Repo) AutoArchive(ctx context.Context, olderThan time.Time) (int, error) {
 	rows, err := r.db.QueryContext(ctx, `
 		SELECT id FROM unmatched_items WHERE status='OPEN' AND received_at < ?`, olderThan.Format(time.RFC3339Nano))

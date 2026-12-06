@@ -127,7 +127,7 @@ export function OrderWorkflowModal({ orderId, deviceLines, permissions, tr, onCl
   };
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <div className="modal-backdrop">
       <div className="modal workflow" onClick={(e) => e.stopPropagation()}>
         <header>
           <div>

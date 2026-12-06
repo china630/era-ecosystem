@@ -208,3 +208,22 @@ Legacy keys (`btn.close`, `btn.rebind`, `linkToOrder`, `unmatched.closeTitle`, `
 | `menu.disabled.*` | Texnik rejim / sessiya / boş cədvəl **[ревью]** | … | … | disabled tooltips |
 | `boardApiStale` | Server API köhnədir… **[ревью]** | API сервера устарел… | Server API is outdated… | handshake banner |
 | `boardSelectPatient` | Siyahıdan pasiyent seçin **[ревью]** | Выберите пациента… | Select a patient… | empty detail pane |
+
+## Board and unmatched (v0.4.7)
+
+| Key / term | az | ru | en | Note |
+|---|---|---|---|---|
+| `board.sendAll` | Hamısını göndər | Отправить всё | Send all | patient header; replaces `board.sendAllReady` |
+| `board.itemStatus.noDefinition` | Tərkib verilməyib | Состав не задан | No composition | catalog has no analytes |
+| `board.serverStale` | ERA serveri hələ panel göndərişi olan versiyaya yenilənməyib | Сервер ERA ещё не обновлён… | ERA server is not yet updated for panel send | missing `board.panelStatus` |
+| `board.sampleNotMarked` | Nümunə klinikada götürülmüş kimi qeyd olunmayıb | Образец в клинике не отмечен как взятый | Sample not marked collected | info only, ORDERED is sendable |
+| `board.noDefinition` | Panelin tərkibi kataloqda verilməyib | Состав панели не задан в каталоге | Panel composition is not defined | |
+| `unmatched.explain` | Burada avtomatik göndərilə bilməyən nəticələrdir… | Здесь результаты, которые нельзя отправить автоматически… | Results that cannot be sent automatically… | Uyğunsuz is ID or unrecognized code only |
+| `unmatched.movedToBoard` | Lövhəyə köçürülüb | Перенесено на доску | Moved to the board | close reason `moved_to_board` |
+| `btn.assignCode` | Kod təyin et | Назначить код | Assign code | `no_codes` / `rejected_code` |
+| `incoming.fix` / `incoming.openBoard` | Düzəlt / Lövhə-də aç | Исправить / Открыть на доске | Fix / Open on the board | Gələnlər drawer |
+| `unit.perField` | görmə sahəsində | в поле зрения | per field of view | tooltip for `g/s` and `n/s` |
+| `tech.pinTitle` | PIN-kod | PIN-код | PIN | Texnik rejimi unlock, not program settings |
+| `listeners.localHint` | Dinləyicilər bu kompüterdəki lokal vəziyyəti göstərir | Слушатели показывают локальное состояние | Listeners show the local state on this computer | config comes from the server |
+| `settings.tab.general` | Ümumi | Общие | General | |
+| `settings.tab.security` | Təhlükəsizlik | Безопасность | Security | PIN change only |

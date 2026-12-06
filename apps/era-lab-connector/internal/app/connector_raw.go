@@ -120,6 +120,9 @@ func (s *ConnectorService) buildRawResultsPayload(
 			"unitRaw":       unitRaw,
 			"observedAt":    observedAt,
 			"deviceName":    deviceName,
+			"vendor":        vendor,
+			"model":         model,
+			"protocol":      protocol,
 			"analyteCode":   ln.ERACode,
 		}
 		if ln.Flag != "" && ln.FlagSource == "device" {
