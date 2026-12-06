@@ -203,6 +203,20 @@ export function isPlatformSuperAdminUser(): boolean {
   return false;
 }
 
+export function isOrganizationPlacementFrozen(organizationId?: string | null): boolean {
+  const org = organizationId?.trim() || "";
+  if (!org) return false;
+  const frozen = (process.env.ERA_PLACEMENT_FROZEN_ORG_IDS ?? "")
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
+  return frozen.includes(org);
+}
+
+export function placementFrozenJsonBody(): { error: string } {
+  return { error: "Organization frozen for placement hop" };
+}
+
 export function expressKitHeaders(req: { get?: (name: string) => string | undefined }) {
   return { get: (name: string) => req.get?.(name) ?? null };
 }
