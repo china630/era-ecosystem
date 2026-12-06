@@ -68,7 +68,7 @@ Set `TOKEN` from env (`BANK_CORE_SERVICE_TOKEN`), `BASE=http://127.0.0.1:4300/ap
 
 ## P5 DBO API
 
-Set `BASE=http://127.0.0.1:4300/api/v1`, retail FIN `1234567`, corporate VOEN `1234567890`, OTP `123456`.
+Set `BASE=http://127.0.0.1:4300/api/v1`, retail FIN `1234567`, corporate VOEN `1234567890`. OTP is a random 6-digit code (5 minutes, 5 attempts). Outside production, `BANK_OTP_MODE=stub` keeps the code in process memory for the test harness and does not return it. Production requires `BANK_OTP_MODE=live` plus `BANK_DBO_OTP_PEPPER` and the provider env; otherwise request returns 503.
 
 | Step | Command / check |
 |------|-----------------|

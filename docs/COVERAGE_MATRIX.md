@@ -7,7 +7,7 @@ Living matrix for **honest readiness** of capabilities (Doc/API/UI × actors). R
 
 **Related:** [READINESS_MATRIX.md](./READINESS_MATRIX.md) · [NAFTA_DOC_API_UI_AUDIT.md](./NAFTA_DOC_API_UI_AUDIT.md) · [UI_PLAYBOOK_SATELLITES.md](./UI_PLAYBOOK_SATELLITES.md) · [LOCAL_UAT_GAP_CHECKLIST.md](./LOCAL_UAT_GAP_CHECKLIST.md)
 
-**Last updated:** 2026-12-05
+**Last updated:** 2026-12-06
 
 ---
 
@@ -181,7 +181,8 @@ Cell values: **Y** = screen/path exists · **—** = not applicable · **N** = g
 | BANK-ISL-01 | Islamic contract activate | BE roadmap | Y | Y `/islamic` | — | — | — | SHIPPED | DBO read-only |
 | BANK-WEALTH-01 | Safekeeping FOP | BE roadmap | Y | Y `/wealth` | — | — | — | SHIPPED | thin custody |
 | BANK-AML-RTF-01 | Fraud score lab | BE roadmap | Y | Y `/aml/cases` | — | — | — | API | score engine; cases UI |
-| BANK-ASAN-01 | DBO ASAN İmza / SİMA adapter | gap P1-8 | Y `createAsanSimaAdapter` / `BANK_ASAN_MODE` | Y DBO auth | — | — | — | STUB | live `completeChallenge` ConfigError (no fake success); YC-E3 |
+| BANK-DBO-OTP-01 | DBO customer OTP | [ADR](./adr/bank-dbo-customer-auth.md) | Y `POST /dbo/auth/otp/*` HMAC, 5 attempts, lock, uniform 202/401, prod 503 | Y `/login` (code not returned) | — | — | — | STUB | Live SMS needs `BANK_OTP_MODE=live` + provider env. Lab stub is in-memory. SEC-AUTH-01/02. Not SHIPPED |
+| BANK-ASAN-01 | DBO ASAN İmza / SİMA adapter | [ADR](./adr/bank-dbo-customer-auth.md) | Y `createAsanSimaAdapter` / `BANK_ASAN_MODE`; single-use identifier+channel binding | Y DBO auth | — | — | — | STUB | Live complete calls the partner and rejects without `verified`+FIN (no stub success). YC-E3. SEC-AUTH-03 |
 | BANK-OB-01 | Open Banking consent SCA lab | gap P1-5 | Y consent + `scaChallengeId` | — | — | — | — | API | CAP-DBO-OB PARTIAL; no CBAR gateway; AC-DBO-OPEN 🟡 |
 | BANK-WEBHOOK-01 | Partner webhook HMAC + durable outbox | gap P2-2 | Y enqueue/drain outbox | — | — | — | — | API | CAP-INT-WEBHOOK PARTIAL; lab tests; not partner SLA |
 | BANK-MIS-01 | Thin MIS assemble/export | gap P2-3 | Y `/mis/assemble` JSON\|CSV | — | — | — | — | API | CAP-NFR-MIS PARTIAL; not full BI |
@@ -635,6 +636,7 @@ Manual rows in this file are authoritative for **actor UI** until `readiness-ui-
 | Date | Change |
 |------|--------|
 | 2026-12-06 | Clinic CLI-23 **LIS v0.4.7** deepen: ordered lab panels (`isLabBoardItem`, no family merge); `expectedCount`/`receivedCount`/`NO_DEFINITION`; capabilities `board.panelStatus`+`send-panels`; device-name chain; agent **`0.4.7`** Hamısını göndər, independent scroll, PIN tech mode, Uyğunsuz operator-only, qualitative microscopy (`UAT-APP-V0.4.7.md`). Status stays **API**/SCREEN — **not SHIPPED** / **not Pilot**. No new Scaffold ✅. Gate/Demo/Pilot/`clinic.yaml` untouched. Windows exe not built here. `era-readiness-matrix` N/A. |
+| 2026-12-06 | Bank DBO auth (SEC-AUTH-01/02/03/13): OTP HMAC + lock + uniform responses; ASAN single-use binding; access JWT iss/aud/typ. BANK-DBO-OTP-01 and BANK-ASAN-01 stay **STUB** — not SHIPPED. AC-DBO-AUTH stays Scaffold ✅ (negatives in `dbo-auth.service.spec.ts` / `bank-auth-jwt.spec.ts`); Pilot field stays [ ]. CAP-DBO-ASAN stays DECLARED. Gate / BE 🟡 / UI / Demo / Pilot / Sell / `mvp` / `pilot_ready:false` unchanged. `era-readiness-matrix` N/A. |
 | 2026-12-06 | Platform CP-CFG-01 folklore filter: `CHANGE_ME` with `_` or `-` (any case) is omitted from Sync and desired-state; a non-placeholder SSO and event token still copy. Status stays **API**. AC-CP-CFG stays Scaffold ✅ (negative `cp-cfg-negative.spec.ts`). Gate/Demo/Pilot/`platform.yaml` untouched. `era-readiness-matrix` N/A. |
 | 2026-12-06 | Construction typecheck only (`tsc --noEmit`): `Field` `preset`, `estimate.service` rollup types, rate-engine gate narrowing, audit header bag, CSS module shim. No new screen or API. CN-RBAC-01 stays 🟡 / not SHIPPED. Gate/Demo/Pilot/`construction.yaml` untouched. `era-readiness-matrix` N/A. |
 | 2026-12-06 | Clinic CLI-23 orch `GET /v1/connector/resolve` throttle is enforced (`ThrottlerGuard` on the controller, 30/min per IP+orgCode, 429). Status stays **API**/SCREEN — **not SHIPPED** / **not Pilot**. Gate/Demo/Pilot/`clinic.yaml` untouched. Win32 mocked UI baselines under `e2e/mocked/snapshots/lab-connector/win32/`; Linux baselines not generated here. `era-readiness-matrix` N/A. |

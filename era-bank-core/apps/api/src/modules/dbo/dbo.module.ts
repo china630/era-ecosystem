@@ -19,6 +19,7 @@ import { BankCustomerAuthGuard } from "./bank-customer-auth.guard";
 import { DboAccountsController } from "./dbo-accounts.controller";
 import { DboAccountsService } from "./dbo-accounts.service";
 import { DboAuthController } from "./dbo-auth.controller";
+import { DboAuthRateLimiter } from "./dbo-auth-rate-limit";
 import { DboAuthService } from "./dbo-auth.service";
 import { DboController } from "./dbo.controller";
 import { DboIslamicController } from "./dbo-islamic.controller";
@@ -69,6 +70,7 @@ import { OpenApiGuard } from "./open-api.guard";
   providers: [
     DboService,
     DboOpsService,
+    DboAuthRateLimiter,
     DboAuthService,
     DboAccountsService,
     DboPaymentsService,

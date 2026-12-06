@@ -70,6 +70,7 @@ export class JwtAuthGuard implements CanActivate {
       const payload = verifyHs256JwtPayload(token, secret, {
         nodeEnv: this.config.get<string>("NODE_ENV") ?? process.env.NODE_ENV,
         allowInsecureDevSkip: this.config.get<string>("BANK_JWT_ALLOW_INSECURE_DEV") === "1",
+        issuer: this.config.get<string>("ERA_JWT_ISSUER") ?? process.env.ERA_JWT_ISSUER,
       });
       if (!payload?.sub) return false;
       req.authKind = "jwt";
@@ -118,7 +119,50 @@ export type VerifyJwtOptions = {
   nodeEnv?: string;
   /** Explicit opt-in for local only — never honored when NODE_ENV=production. */
   allowInsecureDevSkip?: boolean;
+  /** Defaults to ERA_JWT_ISSUER or `era-orchestrator`. */
+  issuer?: string;
 };
+
+/** Access tokens for finance or this engine. Refresh and step-up tokens are rejected. */
+const BANK_JWT_AUDIENCES = new Set(["era-finance-core", "era-bank-core"]);
+const BANK_JWT_REJECTED_TYP = new Set([
+  "refresh",
+  "refresh-ext",
+  "handoff",
+  "pwd-change",
+  "password-change",
+  "mfa",
+  "org-invite",
+]);
+
+function expectedIssuer(options: VerifyJwtOptions): string {
+  const fromOptions = options.issuer?.trim();
+  if (fromOptions) return fromOptions;
+  return process.env.ERA_JWT_ISSUER?.trim() || "era-orchestrator";
+}
+
+function audienceAccepted(aud: unknown): boolean {
+  if (typeof aud === "string") return BANK_JWT_AUDIENCES.has(aud);
+  if (!Array.isArray(aud)) return false;
+  return aud.some((item) => typeof item === "string" && BANK_JWT_AUDIENCES.has(item));
+}
+
+/**
+ * Orchestrator access tokens omit `typ` (issuer + audience identify them).
+ * An explicit `typ` must be `access`. Refresh, handoff, password-change and MFA
+ * tokens are rejected even when they are signed with the same HMAC secret.
+ */
+function accessClaimsOk(
+  payload: { iss?: unknown; aud?: unknown; typ?: unknown },
+  issuer: string,
+): boolean {
+  if (payload.iss !== issuer) return false;
+  if (!audienceAccepted(payload.aud)) return false;
+  if (payload.typ == null || payload.typ === "") return true;
+  if (typeof payload.typ !== "string") return false;
+  if (BANK_JWT_REJECTED_TYP.has(payload.typ)) return false;
+  return payload.typ === "access";
+}
 
 /**
  * Verify HS256 JWT. Production always requires a valid HMAC signature.
@@ -126,6 +170,9 @@ export type VerifyJwtOptions = {
  * - NODE_ENV !== production
  * - allowInsecureDevSkip === true (BANK_JWT_ALLOW_INSECURE_DEV=1)
  * - secret is not a known placeholder
+ *
+ * Staff routes that use only BankAuthGuard still need a role or permission
+ * check. This function authenticates the token; it does not authorize an action.
  */
 export function verifyHs256JwtPayload(
   token: string,
@@ -160,9 +207,15 @@ export function verifyHs256JwtPayload(
     if (!maySkip) return null;
   }
 
-  const payloadJson = Buffer.from(bodyB64, "base64url").toString("utf8");
-  const payload = JSON.parse(payloadJson) as { sub?: string; exp?: number };
+  let payload: { sub?: string; exp?: number; iss?: unknown; aud?: unknown; typ?: unknown };
+  try {
+    const payloadJson = Buffer.from(bodyB64, "base64url").toString("utf8");
+    payload = JSON.parse(payloadJson) as typeof payload;
+  } catch {
+    return null;
+  }
   if (payload.exp && payload.exp * 1000 < Date.now()) return null;
+  if (!accessClaimsOk(payload, expectedIssuer(options))) return null;
   return payload;
 }
 

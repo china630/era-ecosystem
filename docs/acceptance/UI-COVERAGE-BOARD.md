@@ -292,6 +292,7 @@ Only rows a human must show/edit, plus explicit by-design exclusions.
 | Date | Change |
 |------|--------|
 | 2026-12-06 | Clinic CLI-23 LIS v0.4.7 (ordered panels, send-all, scroll, PIN tech mode, Uyğunsuz operator-only). Stays **SCREEN**/API; not SHOW. Field UAT open (`UAT-APP-V0.4.7.md`). Gate/Pilot/`clinic.yaml` untouched. Windows exe not built here. |
+| 2026-12-06 | Bank DBO login: OTP is no longer a fixed code and is not shown on `/login`. Class stays **SHOW** (lab, ASAN stub). Not a new screen. Gate/Pilot/`bank-dbo.yaml` `mvp` untouched. |
 | 2026-12-06 | Clinic CLI-23 LIS v0.4.5 second-pass (path picker/dirty, About/Audit/Port/event-log, toolbar). Stays **SCREEN**/API; not SHOW. Live Mindray proof open. Gate/Pilot/`clinic.yaml` untouched. Needs clinic+exe together. |
 | 2026-12-06 | Clinic CLI-23 LIS v0.4.5 UI polish (shell-frame, 3 settings, tabs, login quit, board M5/M8). Stays **SCREEN**/API; not SHOW. Gate/Pilot/`clinic.yaml` untouched. Needs clinic image + agent rebuild. |
 | 2026-12-05 | Clinic CLI-23 agent send-mode SoR (server policy; tighten-only local; CAPTURE Texnik). Stays **SCREEN**/API; not SHOW. Gate/Pilot/`clinic.yaml` untouched. Needs agent rebuild. |

@@ -10,6 +10,8 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
+**Closeout (2026-12-06 DBO auth):** OTP and ASAN binding hardened (SEC-AUTH-01/02/03/13). Login UI class stays SHOW (lab); the screen does not reveal the OTP. Live ASAN stays DECLARED. **Gate ✅ / BE 🟡 / UI ✅ / Demo ✅ / Pilot lab [x] / Pilot field [ ] / Edition `mvp` / Sell unchanged.** Rollup stays 🟡 (OPEN in BE; Pilot field open). `pilot_ready: false`. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-01 Server Action soft reload):** Gate / BE 🟡 / UI / Demo / Pilot / Sell / `mvp` unchanged. `app/error.tsx` reloads on stale Server Action after deploy — reliability only; not SHOW/SHIPPED. `bank-dbo.yaml` untouched. CI/CD pause cleared 2026-12-01 — next шип + пуш rebuilds/deploys bank-dbo. `era-readiness-matrix` N/A.
 
 **Closeout (2026-08-18):** AC-DBO-OPEN is **in** Scaffold BE rollup → **BE 🟡**. Code stretch (curl-only), not vendor. Return checklist: [BE-OPEN-AND-TOPO-RETURN.md](./BE-OPEN-AND-TOPO-RETURN.md). Sell unchanged — ≠ full digital bank; edition `mvp` / `pilot_ready: false`.
@@ -38,7 +40,7 @@
 
 | Surface | Path | Level |
 |---------|------|-------|
-| Retail login / dashboard | `/login`, `/dashboard` | ✅ lab (ASAN stub badge) |
+| Retail login / dashboard | `/login`, `/dashboard` | ✅ lab (ASAN stub badge). OTP is engine-issued and not shown on screen |
 | Accounts / transfers / payments | `/accounts`, `/transfers`, `/payments` | ✅ lab |
 | Standing orders | `/standing-orders` | ✅ lab |
 | Loans (schedule / APR / prepay) | `/loans` | ✅ lab (full installments) |
@@ -57,7 +59,7 @@ Retail/corporate screens are lab-green. Open API keys are **SCREEN** (not in the
 
 | Area | Status |
 |------|--------|
-| Live ASAN İmza / SİMA | DECLARED (YC-E3) — stub labeled in UI |
+| Live ASAN İmza / SİMA | DECLARED (YC-E3) — stub labeled in UI; live complete calls the partner and fails closed without `verified`+FIN |
 | Live payment rails behind DBO payments | DECLARED (parent YC-E1) |
 | Open Banking full AIS/PIS | PARTIAL / OUT depth |
 | PFM / chat banking / H2H corporate files | OUT (Capability Inventory) |

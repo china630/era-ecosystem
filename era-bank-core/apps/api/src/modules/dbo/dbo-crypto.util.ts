@@ -4,8 +4,27 @@ export function hashLoginIdentifier(identifier: string): string {
   return createHash("sha256").update(identifier.trim().toUpperCase()).digest("hex");
 }
 
-export function hashOtpCode(code: string): string {
-  return createHash("sha256").update(code.trim()).digest("hex");
+/**
+ * OTP verifier. The pepper is the HMAC key; the challenge id is mixed into the
+ * message so two challenges never share a hash and a stolen hash cannot be
+ * replayed against another row. Plain SHA-256 of the code is not a verifier.
+ */
+export function hashOtpCode(challengeId: string, code: string, pepper: string): string {
+  return createHmac("sha256", pepper)
+    .update(`${challengeId}:${code.trim()}`)
+    .digest("hex");
+}
+
+/** Constant-time compare for equal-length hex digests (OTP and login hashes). */
+export function digestEqual(left: string, right: string): boolean {
+  try {
+    const a = Buffer.from(left, "utf8");
+    const b = Buffer.from(right, "utf8");
+    if (a.length === 0 || a.length !== b.length) return false;
+    return timingSafeEqual(a, b);
+  } catch {
+    return false;
+  }
 }
 
 export function hashApiKey(rawKey: string): string {

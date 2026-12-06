@@ -13,6 +13,8 @@ Certification prep checklist for CBAR/FMN engagement. Not a substitute for exter
 | Service tokens | Engine routes require `Authorization: Bearer` service token | ✓ |
 | EOD lock | External posts return **423 Locked** while EOD RUNNING (`allowDuringEod` for EOD-internal) | ✓ |
 | JWT HMAC | HS256 signature verified; production never skips; optional `BANK_JWT_ALLOW_INSECURE_DEV=1` non-prod only | ✓ |
+| JWT claims | Access token requires `iss` (`ERA_JWT_ISSUER` or `era-orchestrator`) and `aud` `era-finance-core` or `era-bank-core`; refresh / handoff / pwd-change / mfa rejected. `BankAuthGuard` is not a role check | ✓ |
+| DBO OTP | Random 6-digit code, HMAC-SHA256 with `BANK_DBO_OTP_PEPPER`, 5 min, 5 attempts, progressive lock. Production without `BANK_OTP_MODE=live` returns 503. No fixed code and no OTP log | ✓ |
 | Audit | Append-only `AuditLogEntry` on posting lifecycle | ✓ |
 | Validation | Global `ValidationPipe` whitelist + forbidNonWhitelisted | ✓ |
 

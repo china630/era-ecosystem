@@ -365,6 +365,13 @@ Not a global refactor. Format = **one defect class × 1–2 apps × PR stack × 
 | SEC-SAT-02 | P1 | kit / satellites | Client `x-era-organization-id` on public paths reaches handlers; session and module gates read the header | Kit middleware strips identity headers on every path (only `serviceApiPrefixes` keep the caller org); kit session takes the org from the token only; gates take the org as an argument; guard `check:satellite-session` ([ADR saas-request-tenant §2](adr/saas-request-tenant-and-vendor-bridges.md)) | R1 | closed ✓ | — |
 | SEC-SAT-03 | P1 | kit / satellites | Deactivated staff keeps a working session until token expiry; bank inactive `OpsUser` got an empty-permission session | Kit `readSatelliteStaffSession` loads the staff row in the token tenant; missing / inactive / other-org row → no session (401) | R1 | closed ✓ | — |
 
+<!-- T23 PR-1 -->
+| SEC-AUTH-01 | P0 | bank-core | DBO OTP is a fixed code, SHA-256, logged, and hinted | `dbo-auth.service.ts` random code, HMAC pepper, 5 min, no log / no dev hint; production without live provider returns 503 | T23 | fixed (pending merge) | — |
+| SEC-AUTH-02 | P0 | bank-core | OTP verify has no attempt cap or lockout; request enumerates customers | challenge `attempts`/`max_attempts`, progressive `lockedUntil`, uniform 202 and generic 401, `authrl:v2:dbo:*` limits | T23 | fixed (pending merge) | — |
+| SEC-AUTH-03 | P0 | bank-core | ASAN complete trusts the client identifier | single-use server binding of identifier+channel; live FIN / stub identifier must match the login hash; `DBO_ASAN_MISMATCH` | T23 | fixed (pending merge) | — |
+| SEC-AUTH-13 | P0 | bank-core | Bank JWT guard checks only `sub` and `exp` | `verifyHs256JwtPayload` requires issuer, finance or bank audience, and access typ; refresh/handoff/pwd-change/mfa rejected | T23 | fixed (pending merge) | — |
+<!-- /T23 PR-1 -->
+
 ---
 
 ## Appendix B — SAST / DAST suppressions
@@ -408,6 +415,7 @@ Policy: no permanent suppressions without rationale and expiry. Prefer fixing co
 | 2026-08-04 | R2 finance atomic claim: cash/payroll/advance/invoice FOR UPDATE + updateMany (SEC-FIN-02/03/04/07/10) |
 | 2026-08-04 | R1/R3 closeout: SSO replay/jti, PSA/prod tokens, CP AuthZ, CLI-02 booking harden, HOT-03/CLI-04 admin guards, FIN-08 DTO; SAST tune-in non-blocking |
 | 2026-10-04 | Staff session standard: SEC-SAT-02 (org header only from the token; S2S service prefixes) and SEC-SAT-03 (inactive staff → no session) closed; `check:satellite-session` in `run:quality-gates` |
+| 2026-12-06 | T23 PR-1: bank DBO OTP, ASAN binding, and access-token claims (SEC-AUTH-01/02/03/13) implemented; status stays pending merge |
 
 ---
 

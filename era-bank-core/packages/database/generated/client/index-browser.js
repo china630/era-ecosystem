@@ -794,6 +794,8 @@ exports.Prisma.DboOtpChallengeScalarFieldEnum = {
   codeHash: 'codeHash',
   expiresAt: 'expiresAt',
   consumedAt: 'consumedAt',
+  attempts: 'attempts',
+  maxAttempts: 'maxAttempts',
   createdAt: 'createdAt'
 };
 
