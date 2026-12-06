@@ -5,6 +5,7 @@ import {
   SatelliteChannelDisabledError,
 } from "@era/satellite-kit";
 import { isSatelliteBillingBlockedError } from "@era/satellite-kit/billing/gate";
+import { isReservedIdentityError } from "@era/satellite-kit/auth/platform-super-admin";
 import {
   FnbHotelModeError,
   FnbQuotaError,
@@ -24,6 +25,9 @@ export function jsonError(message: string, status = 400) {
 export type RouteErrorResult = { status: number; body: Record<string, unknown> };
 
 export function describeRouteError(err: unknown): RouteErrorResult {
+  if (isReservedIdentityError(err)) {
+    return { status: 409, body: { error: "RESERVED_IDENTITY", code: "RESERVED_IDENTITY" } };
+  }
   if (isSatelliteBillingBlockedError(err)) {
     return {
       status: err.status,

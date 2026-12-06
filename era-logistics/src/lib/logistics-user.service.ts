@@ -1,4 +1,13 @@
 import { prisma } from "@/lib/prisma";
+import { assertNotReservedIdentity } from "@era/satellite-kit/auth/platform-super-admin";
+
+/** Tenant writes must not claim a platform super-admin allow-list identity. */
+export function rejectReservedTenantIdentity(input: {
+  login?: string | null;
+  email?: string | null;
+}): void {
+  assertNotReservedIdentity(input);
+}
 
 export function listUsersForOrganization(organizationId: string) {
   return prisma.user.findMany({

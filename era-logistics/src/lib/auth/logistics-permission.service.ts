@@ -15,6 +15,9 @@ export type GrantSubject = {
   role: RoleGrantRow | null | undefined;
   isOwner?: boolean;
   pin?: boolean;
+  sso?: boolean;
+  ssoSource?: string | null;
+  financeRole?: string | null;
 };
 
 /** Grants from the role row. Owner and platform super-admin get the whole catalog. */
@@ -27,6 +30,9 @@ export function grantsForUser(subject: GrantSubject): Permission[] {
       role: code,
       isOwner: subject.isOwner === true || code === OWNER_ROLE_CODE,
       pin: subject.pin,
+      sso: subject.sso,
+      ssoSource: subject.ssoSource,
+      financeRole: subject.financeRole,
     })
   ) {
     return [...ALL_PERMISSIONS];

@@ -3,7 +3,7 @@ import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@
 import type { Request, Response } from "express";
 import { z } from 'zod';
 import { getSatelliteSession } from '@/lib/auth/session';
-import { isPlatformSuperAdminUser } from '@/lib/auth/platform-super-admin';
+import { sessionIsPlatformSuperAdmin } from '@/lib/auth/platform-super-admin';
 import { recordHotelAudit } from '@/lib/satellite-audit';
 import { countOpsWipe, runOpsWipe } from '@/lib/services/ops-wipe.service';
 import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
@@ -17,7 +17,7 @@ const confirmSchema = z.object({
 async function superAdminSession() {
   const session = await getSatelliteSession();
   if (!session) throw Object.assign(new Error('Unauthorized'), { status: 401 });
-  if (!isPlatformSuperAdminUser({ email: session.email ?? null, login: session.login })) {
+  if (!sessionIsPlatformSuperAdmin(session)) {
     throw Object.assign(new Error('Forbidden: platform super admin only'), { status: 403 });
   }
   return session;

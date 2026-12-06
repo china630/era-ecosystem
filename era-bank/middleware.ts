@@ -26,6 +26,9 @@ export const middleware = createSatelliteStaffMiddleware<NextRequest>({
       role: session.role,
       permissions: session.permissions,
       isOwner: session.isOwner,
+      sso: session.sso,
+      ssoSource: session.ssoSource,
+      financeRole: session.financeRole,
     };
     if (required && required.some((p) => sessionHasBankPermission(sessionView, p))) {
       return null;

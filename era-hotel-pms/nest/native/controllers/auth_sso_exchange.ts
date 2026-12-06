@@ -1,9 +1,8 @@
 /** Lifted from era-hotel-pms/nest/generated/auth_sso_exchange.ts. Domain body unchanged. */
 import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { consumeSsoSignatureOnce, resolveVerifiedSsoFinanceRole, ssoExchangeBodySchema, signSatelliteSession } from "@era/satellite-kit";
+import { consumeSsoSignatureOnce, resolveVerifiedSsoFinanceRole, ssoExchangeBodySchema, signSatelliteSession, orchestratorSsoSessionClaims, } from "@era/satellite-kit";
 import { remapPermissionList } from "@/lib/auth/hotel-permission-rename";
-import { isPlatformSuperAdminUser } from "@/lib/auth/platform-super-admin";
 import { recordUserLogin, userPermissions } from "@/lib/services/user.service";
 import { provisionSsoFinanceUser } from "@/lib/services/hotel-auth.service";
 import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, cookieSeconds, sendRouteError } from "../../bridge";
@@ -69,7 +68,7 @@ export class AuthSsoExchangeController {
       { headers: { get: (name: string) => nestHeader(httpReq, name) } },
     );
 
-    const permissions = userPermissions(user);
+    const permissions = userPermissions({ ...user, sso: true, ssoSource: "orchestrator", financeRole });
     const token = await signSatelliteSession({
       sub: user.id,
       login: user.login,
@@ -79,6 +78,7 @@ export class AuthSsoExchangeController {
       organizationId,
       permissions: permissions.length ? remapPermissionList(permissions) : undefined,
       isOwner: isOwner || undefined,
+      ...orchestratorSsoSessionClaims(financeRole),
     });
 
     cookieSeconds(httpRes, COOKIE_NAME, token, 60 * 60 * 8);

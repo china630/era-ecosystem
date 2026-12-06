@@ -6,7 +6,7 @@ import { ClinicApiGuard, readClinicSession } from "../clinic-api.guard";
 import { withClinicStaff } from "../../bridge";
 import { requireClinicPermission } from "@/lib/api-utils";
 import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
-import { isPlatformSuperAdminUser } from "@/lib/auth/platform-super-admin";
+import { sessionIsPlatformSuperAdmin } from "@/lib/auth/platform-super-admin";
 import {
   createLisConnectorPending,
   listInboundHeld,
@@ -399,7 +399,7 @@ export class AdminLisConnectorsController {
   async listUpdateReleases(@Req() httpReq: Request) {
     const session = readClinicSession(httpReq);
     return withClinicStaff(httpReq, session, async () => {
-      if (!isPlatformSuperAdminUser({ email: session.email, login: session.login })) {
+      if (!sessionIsPlatformSuperAdmin(session)) {
         throw new HttpException({ error: "Forbidden" }, 403);
       }
       const releases = await listReleases();
@@ -425,7 +425,7 @@ export class AdminLisConnectorsController {
   async publishUpdateRelease(@Req() httpReq: Request, @Body() body: unknown) {
     const session = readClinicSession(httpReq);
     return withClinicStaff(httpReq, session, async () => {
-      if (!isPlatformSuperAdminUser({ email: session.email, login: session.login })) {
+      if (!sessionIsPlatformSuperAdmin(session)) {
         throw new HttpException({ error: "Forbidden" }, 403);
       }
       const parsed = z
@@ -498,7 +498,7 @@ export class AdminLisConnectorsController {
   async revokeUpdateRelease(@Req() httpReq: Request) {
     const session = readClinicSession(httpReq);
     return withClinicStaff(httpReq, session, async () => {
-      if (!isPlatformSuperAdminUser({ email: session.email, login: session.login })) {
+      if (!sessionIsPlatformSuperAdmin(session)) {
         throw new HttpException({ error: "Forbidden" }, 403);
       }
       await revokeRelease(session.sub, httpReq.params.id);

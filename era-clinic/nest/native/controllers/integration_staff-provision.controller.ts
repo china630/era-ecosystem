@@ -60,9 +60,11 @@ export class IntegrationStaffProvisionController {
         ? "LOGIN_TAKEN"
         : err instanceof SatelliteTargetAmbiguousError
           ? "TARGET_AMBIGUOUS"
-          : undefined;
+          : prismaCode === "RESERVED_IDENTITY"
+            ? "RESERVED_IDENTITY"
+            : undefined;
     const status =
-      code === "LOGIN_TAKEN" || code === "TARGET_AMBIGUOUS" ? 409 : 400;
+      code === "LOGIN_TAKEN" || code === "TARGET_AMBIGUOUS" || code === "RESERVED_IDENTITY" ? 409 : 400;
     throw new HttpException({ error: message, ...(code ? { code } : {}) }, ( { status }).status ?? 200);
   }
 

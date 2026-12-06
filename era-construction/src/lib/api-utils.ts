@@ -4,6 +4,7 @@ import {
   type SatelliteStaffSessionPayload,
 } from "@era/satellite-kit";
 import { isSatelliteBillingBlockedError } from "@era/satellite-kit/billing/gate";
+import { isReservedIdentityError } from "@era/satellite-kit/auth/platform-super-admin";
 import { requireConstructionSatellite, IndustryModuleInactiveError } from "@/lib/construction-module-gate";
 import { prisma } from "@/lib/prisma";
 import { assertApiRouteGrant } from "@/lib/auth/require";
@@ -22,6 +23,9 @@ export function jsonErrorBody(message: string): RouteErrorBody {
 
 /** Nest-safe error map (no NextResponse). */
 export function handleRouteError(err: unknown): RouteErrorResult {
+  if (isReservedIdentityError(err)) {
+    return { status: 409, body: { error: "RESERVED_IDENTITY", code: "RESERVED_IDENTITY" } };
+  }
   if (isSatelliteBillingBlockedError(err)) {
     return {
       status: err.status,

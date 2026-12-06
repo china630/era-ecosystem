@@ -142,6 +142,11 @@ export type EdgeSessionPayload = {
   /** All mapped satellite roles (includes primary `role`). */
   roles?: string[];
   isOwner?: boolean;
+  /** Verified finance membership role (SSO). */
+  financeRole?: string;
+  /** Orchestrator SSO exchange only. */
+  sso?: boolean;
+  ssoSource?: "orchestrator";
   /** Domain permission codes (industry satellite RBAC; optional). */
   permissions?: string[];
   /** F&B PIN sessions — never OrgOwner bypass. */
@@ -175,6 +180,12 @@ export async function verifySatelliteSession(
         : undefined,
     roles,
     isOwner: payload.isOwner === true,
+    financeRole: payload.financeRole
+      ? String(payload.financeRole)
+      : undefined,
+    sso: payload.sso === true ? true : undefined,
+    ssoSource:
+      payload.ssoSource === "orchestrator" ? "orchestrator" : undefined,
     permissions,
     pin: payload.pin === true,
     outletId: payload.outletId != null ? String(payload.outletId) : undefined,

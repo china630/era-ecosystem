@@ -1,4 +1,4 @@
-import { authCookieName, signSatelliteSession } from "@era/satellite-kit";
+import { authCookieName, signSatelliteSession , readOrchestratorSsoSessionClaims} from "@era/satellite-kit";
 import { jsonOk } from "@/lib/api-utils";
 import { prisma } from "@/lib/prisma";
 import { ensureSystemRoles } from "@/lib/auth/ensure-system-logistics-roles";
@@ -39,6 +39,7 @@ export function register(http: { get: Function; post: Function; put: Function; p
       organizationId: fresh.organizationId,
       isOwner: fresh.isOwner === true || fresh.role === OWNER_ROLE_CODE,
       financeRole: fresh.financeRole,
+      ...readOrchestratorSsoSessionClaims(fresh),
       permissions: fresh.permissions,
     });
     const res = jsonOk({ ok: true, permissions: fresh.permissions });

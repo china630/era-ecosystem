@@ -2,7 +2,7 @@
 import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { userPermissions } from '@/lib/services/user.service';
-import { isPlatformSuperAdminUser } from '@/lib/auth/platform-super-admin';
+import { sessionIsPlatformSuperAdmin } from '@/lib/auth/platform-super-admin';
 import { canRunHotelImport } from '@/lib/import/auth';
 import { fetchControlPlaneOrganizationName } from '@era/satellite-kit';
 import { ALL_PERMISSIONS } from '@/lib/auth/permissions';
@@ -42,10 +42,14 @@ export class AuthMeController {
       : null;
 
     const bypass = hasHotelPermissionBypass({
-      login: user.login,
-      email: user.email ?? undefined,
-      role: user.role.code,
+      login: session.login,
+      email: session.email,
+      role: session.role,
+      permissions: session.permissions,
       isOwner: session.isOwner,
+      sso: session.sso,
+      ssoSource: session.ssoSource,
+      financeRole: session.financeRole,
     });
     const permissions = bypass
       ? [...ALL_PERMISSIONS]
@@ -53,11 +57,14 @@ export class AuthMeController {
 
     const canRunElektrawebImport = await canRunHotelImport({
       organizationId,
-      email: user.email,
-      login: user.login,
+      email: session.email ?? null,
+      login: session.login,
       roleCode: user.role.code,
       permissions,
       isOwner: session.isOwner === true || user.role.code === 'BUSINESS_OWNER',
+      sso: session.sso,
+      ssoSource: session.ssoSource,
+      financeRole: session.financeRole,
     });
 
     return sendJson(httpRes, {
@@ -69,7 +76,7 @@ export class AuthMeController {
       permissions,
       organizationName: controlPlaneName ?? profile?.name ?? null,
       organizationId: profile?.organizationId ?? null,
-      isPlatformSuperAdmin: isPlatformSuperAdminUser(user),
+      isPlatformSuperAdmin: sessionIsPlatformSuperAdmin(session),
       isOwner: session.isOwner === true || user.role.code === 'BUSINESS_OWNER',
       canRunElektrawebImport,
     });

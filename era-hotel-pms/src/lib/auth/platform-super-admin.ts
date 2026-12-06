@@ -1,5 +1,12 @@
 export {
   platformSuperAdminEmails,
-  platformSuperAdminBootstrapPassword,
+  isAllowListedPlatformSuperAdminEmail,
   isPlatformSuperAdminUser,
-} from "@era/satellite-kit";
+  sessionIsPlatformSuperAdmin,
+  assertNotReservedIdentity,
+  ReservedIdentityError,
+  isReservedIdentityError,
+  orchestratorSsoSessionClaims,
+  readOrchestratorSsoSessionClaims,
+} from "@era/satellite-kit/auth/platform-super-admin";
+export { platformSuperAdminBootstrapPassword } from "@era/satellite-kit/auth/platform-super-admin-bootstrap";

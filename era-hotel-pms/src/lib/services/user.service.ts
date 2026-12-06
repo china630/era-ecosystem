@@ -8,7 +8,10 @@ import {
   ROLE_CODES,
   type Permission,
 } from '@/lib/auth/permissions';
-import { isPlatformSuperAdminUser } from '@/lib/auth/platform-super-admin';
+import {
+  assertNotReservedIdentity,
+  isPlatformSuperAdminUser,
+} from '@/lib/auth/platform-super-admin';
 import { checkSeatQuota } from '@/lib/licensing/client';
 import { requestOrganizationId } from '@/lib/request-organization';
 import { clientIp } from '@/lib/satellite-audit';
@@ -28,6 +31,7 @@ export async function createUser(input: {
   email?: string;
   department?: string;
 }) {
+  assertNotReservedIdentity({ login: input.login, email: input.email });
   const organizationId = requestOrganizationId();
   const existing = await prisma.user.findFirst({
     where: { organizationId, login: input.login },
@@ -81,6 +85,12 @@ export async function updateUser(
     include: { role: true },
   });
   if (!existing) throw new Error('User not found');
+  if (
+    input.email !== undefined &&
+    input.email?.trim().toLowerCase() !== existing.email?.trim().toLowerCase()
+  ) {
+    assertNotReservedIdentity({ email: input.email });
+  }
   if (existing.passwordHash === 'sso:no-password' && input.password) {
     throw new Error('Cannot set local password for SSO user');
   }
@@ -180,6 +190,9 @@ export function userPermissions(user: {
   email?: string | null;
   login: string;
   role: { code: string; permissionsJson: string };
+  sso?: boolean;
+  ssoSource?: string | null;
+  financeRole?: string | null;
 }): Permission[] {
   if (isPlatformSuperAdminUser(user)) {
     return [...ALL_PERMISSIONS];

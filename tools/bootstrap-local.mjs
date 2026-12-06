@@ -323,6 +323,8 @@ async function main() {
           ...env,
           ECOSYSTEM_DEMO_LOGIN: "shirinov.chingiz@gmail.com",
           ECOSYSTEM_DEMO_ADMIN_ROLE: adminRole,
+          PLATFORM_SUPER_ADMIN_EMAILS:
+            process.env.PLATFORM_SUPER_ADMIN_EMAILS?.trim() || "admin@example.test",
           ...(process.env.PLATFORM_SUPER_ADMIN_BOOTSTRAP_PASSWORD
             ? {
                 PLATFORM_SUPER_ADMIN_BOOTSTRAP_PASSWORD:
@@ -364,6 +366,8 @@ async function main() {
         ...satelliteOrgEnv("era-fnb-pos"),
         ECOSYSTEM_DEMO_LOGIN: "shirinov.chingiz@gmail.com",
         ECOSYSTEM_DEMO_ADMIN_ROLE: "FB_MANAGER",
+        PLATFORM_SUPER_ADMIN_EMAILS:
+          process.env.PLATFORM_SUPER_ADMIN_EMAILS?.trim() || "admin@example.test",
         ...(process.env.PLATFORM_SUPER_ADMIN_BOOTSTRAP_PASSWORD
           ? {
               PLATFORM_SUPER_ADMIN_BOOTSTRAP_PASSWORD:

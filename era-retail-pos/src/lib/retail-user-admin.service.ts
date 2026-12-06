@@ -1,4 +1,5 @@
 import { hashPassword } from "@era/satellite-kit";
+import { assertNotReservedIdentity } from "@era/satellite-kit/auth/platform-super-admin";
 import { prisma } from "@/lib/prisma";
 
 export async function listUsersForOrganization(organizationId: string) {
@@ -61,6 +62,7 @@ export async function createLocalUser(data: {
   password: string;
   roleId: string;
 }) {
+  assertNotReservedIdentity({ login: data.login });
   const passwordHash = await hashPassword(data.password);
   return prisma.user.create({
     data: {

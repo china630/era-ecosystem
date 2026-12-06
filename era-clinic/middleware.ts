@@ -52,6 +52,9 @@ export const middleware = createSatelliteStaffMiddleware<NextRequest>({
         login: session.login ?? "",
         email: session.email,
         isOwner: session.isOwner,
+        sso: session.sso,
+        ssoSource: session.ssoSource,
+        financeRole: session.financeRole,
       });
       return allowed ? null : roleGuardResponse(request);
     }
@@ -65,6 +68,9 @@ export const middleware = createSatelliteStaffMiddleware<NextRequest>({
       login: session.login,
       email: session.email,
       isOwner: session.isOwner,
+      sso: session.sso,
+      ssoSource: session.ssoSource,
+      financeRole: session.financeRole,
     };
     // Fail-closed: every staff page must map to a permission (see page inventory test).
     if (!required?.length || !sessionHasAnyClinicPermission(sessionView, required)) {

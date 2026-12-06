@@ -219,8 +219,20 @@ export {
   burnPasswordVerifyCost,
 } from "./auth/password";
 export {
+  ORCHESTRATOR_SSO_SOURCE,
   platformSuperAdminEmails,
+  isAllowListedPlatformSuperAdminEmail,
+  identityMatchesPlatformSuperAdminAllowList,
+  orchestratorSsoSessionClaims,
+  readOrchestratorSsoSessionClaims,
+  sessionProvesOrchestratorSso,
   isPlatformSuperAdminUser,
+  ReservedIdentityError,
+  isReservedIdentityError,
+  assertNotReservedIdentity,
+  type OrchestratorSsoSource,
+  type PlatformSuperAdminSubject,
+  type OrchestratorSsoSessionClaims,
 } from "./auth/platform-super-admin";
 export {
   platformSuperAdminBootstrapPassword,

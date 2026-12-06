@@ -1,4 +1,4 @@
-import { authCookieName, consumeSsoSignatureOnce, enterSatelliteTenant, executeSatelliteSsoExchange, resolveVerifiedSsoFinanceRole, signSatelliteSession, ssoExchangeBodySchema } from "@era/satellite-kit";
+import { authCookieName, consumeSsoSignatureOnce, enterSatelliteTenant, executeSatelliteSsoExchange, resolveVerifiedSsoFinanceRole, signSatelliteSession, ssoExchangeBodySchema, orchestratorSsoSessionClaims, } from "@era/satellite-kit";
 import { jsonOk } from "@/lib/api-utils";
 import { prisma } from "@/lib/prisma";
 import { ensureSystemRoles } from "@/lib/auth/ensure-system-crm-roles";
@@ -63,6 +63,9 @@ export function register(http: { get: Function; post: Function; put: Function; p
       email: body.email,
       role: dbUser.role,
       isOwner,
+      sso: true,
+      ssoSource: "orchestrator",
+      financeRole: user.financeRole,
     });
     const token = await signSatelliteSession({
       sub: user.id,
@@ -74,6 +77,7 @@ export function register(http: { get: Function; post: Function; put: Function; p
       organizationId: body.organizationId,
       isOwner,
       financeRole: user.financeRole,
+      ...orchestratorSsoSessionClaims(user.financeRole),
       permissions,
     });
 

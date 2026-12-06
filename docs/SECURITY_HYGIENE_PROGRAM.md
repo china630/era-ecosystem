@@ -364,6 +364,10 @@ Not a global refactor. Format = **one defect class × 1–2 apps × PR stack × 
 | SEC-KIT-01 | P2 | kit | Half-exported UI / contamination | managed-lists lesson | R4 | open | — |
 | SEC-SAT-02 | P1 | kit / satellites | Client `x-era-organization-id` on public paths reaches handlers; session and module gates read the header | Kit middleware strips identity headers on every path (only `serviceApiPrefixes` keep the caller org); kit session takes the org from the token only; gates take the org as an argument; guard `check:satellite-session` ([ADR saas-request-tenant §2](adr/saas-request-tenant-and-vendor-bridges.md)) | R1 | closed ✓ | — |
 | SEC-SAT-03 | P1 | kit / satellites | Deactivated staff keeps a working session until token expiry; bank inactive `OpsUser` got an empty-permission session | Kit `readSatelliteStaffSession` loads the staff row in the token tenant; missing / inactive / other-org row → no session (401) | R1 | closed ✓ | — |
+<!-- T23 PR-2 -->
+| SEC-AUTH-04 | P0 | kit / satellites | Local satellite user whose login or e-mail matches `PLATFORM_SUPER_ADMIN_EMAILS` becomes platform super-admin | PSA only when the session carries orchestrator SSO claims and the verified ticket e-mail is allow-listed; tenant create/update returns `409 RESERVED_IDENTITY` | T23 | pending merge | — |
+| SEC-AUTH-15 | P1 | kit | Allow-list defaults to a baked-in address outside production | `platformSuperAdminEmails()` is empty in every environment when the variable is unset | T23 | pending merge | — |
+<!-- /T23 PR-2 -->
 
 ---
 
@@ -408,6 +412,7 @@ Policy: no permanent suppressions without rationale and expiry. Prefer fixing co
 | 2026-08-04 | R2 finance atomic claim: cash/payroll/advance/invoice FOR UPDATE + updateMany (SEC-FIN-02/03/04/07/10) |
 | 2026-08-04 | R1/R3 closeout: SSO replay/jti, PSA/prod tokens, CP AuthZ, CLI-02 booking harden, HOT-03/CLI-04 admin guards, FIN-08 DTO; SAST tune-in non-blocking |
 | 2026-10-04 | Staff session standard: SEC-SAT-02 (org header only from the token; S2S service prefixes) and SEC-SAT-03 (inactive staff → no session) closed; `check:satellite-session` in `run:quality-gates` |
+| 2026-12-06 | T23 PR-2: SEC-AUTH-04 / SEC-AUTH-15 platform super-admin only through orchestrator SSO; no default allow-list (pending merge) |
 
 ---
 

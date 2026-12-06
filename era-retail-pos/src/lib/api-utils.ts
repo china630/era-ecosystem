@@ -7,6 +7,7 @@ import {
   IndustryModuleInactiveError,
 } from "@era/satellite-kit";
 import { isSatelliteBillingBlockedError } from "@era/satellite-kit/billing/gate";
+import { isReservedIdentityError } from "@era/satellite-kit/auth/platform-super-admin";
 import { requireRetailSatellite } from "@/lib/retail-module-gate";
 import { prisma } from "@/lib/prisma";
 import { assertApiRouteGrant } from "@/lib/auth/require";
@@ -27,6 +28,9 @@ export function jsonError(message: string, status: number) {
 export type RouteErrorResult = { status: number; body: Record<string, unknown> };
 
 export function describeRouteError(err: unknown): RouteErrorResult {
+  if (isReservedIdentityError(err)) {
+    return { status: 409, body: { error: "RESERVED_IDENTITY", code: "RESERVED_IDENTITY" } };
+  }
   if (isSatelliteBillingBlockedError(err)) {
     return {
       status: err.status,

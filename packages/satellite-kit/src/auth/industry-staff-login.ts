@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { identityMatchesPlatformSuperAdminAllowList } from "./platform-super-admin";
 import { enterSatelliteTenant } from "../tenancy/satellite-tenant-context";
 import {
   findUserByCredential,
@@ -84,5 +85,27 @@ export async function authenticateIndustryStaffLogin(input: {
   if (!(await verifySatelliteUserPassword(opened.password, user)) || !user) {
     return { ok: false, status: 401, error: "Invalid credentials" };
   }
+  warnIfLocalLoginMatchesReservedIdentity(user);
   return { ok: true, user, organizationId: user.organizationId };
+}
+
+/**
+ * Existing local rows that collide with the allow-list stay as ordinary users.
+ * The warning carries ids only so an operator can review the row.
+ */
+export function warnIfLocalLoginMatchesReservedIdentity(user: {
+  id: string;
+  organizationId: string;
+  login: string;
+  email?: string | null;
+}): void {
+  if (
+    !identityMatchesPlatformSuperAdminAllowList(user.login) &&
+    !identityMatchesPlatformSuperAdminAllowList(user.email)
+  ) {
+    return;
+  }
+  console.warn(
+    `[auth] RESERVED_IDENTITY_LOCAL_LOGIN userId=${user.id} organizationId=${user.organizationId}`,
+  );
 }

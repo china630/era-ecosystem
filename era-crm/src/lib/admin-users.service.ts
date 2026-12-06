@@ -1,4 +1,5 @@
 import { hashPassword } from "@era/satellite-kit";
+import { assertNotReservedIdentity } from "@era/satellite-kit/auth/platform-super-admin";
 import { prisma } from "@/lib/prisma";
 import { ensureSystemRoles } from "@/lib/auth/ensure-system-crm-roles";
 
@@ -50,6 +51,7 @@ export async function createOrgUser(input: {
   roleId: string;
   email?: string;
 }) {
+  assertNotReservedIdentity({ login: input.login, email: input.email });
   await ensureSystemRoles(prisma, input.organizationId);
   const login = input.login.trim().toLowerCase();
   const existing = await prisma.user.findFirst({

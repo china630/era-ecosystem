@@ -1,4 +1,4 @@
-import { authCookieName, signSatelliteSession } from "@era/satellite-kit";
+import { authCookieName, signSatelliteSession , readOrchestratorSsoSessionClaims} from "@era/satellite-kit";
 import { jsonOk } from "@/lib/api-utils";
 import { prisma } from "@/lib/prisma";
 import { findOpsUserWithRole } from "@/lib/bank-ops.service";
@@ -62,6 +62,7 @@ export function register(http: { get: Function; post: Function; put: Function; p
       permissions,
       isOwner,
       financeRole: session.financeRole,
+      ...readOrchestratorSsoSessionClaims(session),
       roles: session.roles,
     });
 

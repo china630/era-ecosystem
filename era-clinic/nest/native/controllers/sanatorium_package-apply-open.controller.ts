@@ -4,7 +4,7 @@ import type { Request } from "express";
 import {
   withClinicStaff,
 } from "../../bridge";
-import { isPlatformSuperAdminUser } from "@/lib/auth/platform-super-admin";
+import { sessionIsPlatformSuperAdmin } from "@/lib/auth/platform-super-admin";
 import { applyPackageAutoBlocks } from "@/domain/sanatorium/package-auto-apply.service";
 import { listOpenEpisodesForPackageApplyRetry } from "@/domain/sanatorium/package-assign.service";
 
@@ -29,7 +29,7 @@ export class SanatoriumPackageApplyOpenController {
 
   
     if (!session) throw new HttpException({ error: "Unauthorized" }, 401);
-    if (!isPlatformSuperAdminUser({ email: session.email, login: session.login })) {
+    if (!sessionIsPlatformSuperAdmin(session)) {
       throw new HttpException({ error: "Forbidden" }, 403);
     }
 

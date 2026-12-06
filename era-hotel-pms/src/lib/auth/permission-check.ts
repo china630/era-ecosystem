@@ -11,6 +11,9 @@ export type HotelPermissionSession = {
   role: string;
   permissions?: string[];
   isOwner?: boolean;
+  sso?: boolean;
+  ssoSource?: string | null;
+  financeRole?: string | null;
 };
 
 /**
@@ -23,10 +26,7 @@ export function hasHotelPermissionBypass(
 ): boolean {
   if (session.isOwner === true) return true;
   if (session.role === "BUSINESS_OWNER") return true;
-  return isPlatformSuperAdminEdge({
-    login: session.login,
-    email: session.email,
-  });
+  return isPlatformSuperAdminEdge(session);
 }
 
 export function resolveSessionPermissions(

@@ -131,13 +131,7 @@ After `POST /api/auth/sso/exchange` on a satellite, session JWT includes:
 
 Use `requireRole(session, 'BUSINESS_OWNER')` for executive routes (pilot: `era-retail-pos/app/executive`).
 
-**Platform super-admin (full access everywhere).** Emails in `PLATFORM_SUPER_ADMIN_EMAILS` (`@era/satellite-kit` `isPlatformSuperAdminUser`) always see the complete satellite feature set, independent of role/permission data:
-
-- `executeSatelliteSsoExchange` maps them to `BUSINESS_OWNER` (`isOwner=true`) on every SSO login.
-- Shared gates bypass for them regardless of stored role: `sessionHasRole` returns `true` for any role, and `resolvePlatformCapabilities`/`hasPlatformCapability` return owner capabilities. Requires `email`/`login` on the session (SSO puts `email` in the JWT).
-- Hotel PMS uses its own permission model: `useAuth.can()`, `/api/auth/me`, and `assertPermission` grant the full `PERMISSIONS` set to super-admins.
-
-When editing these gates, keep the bypass — never regress a super-admin to a role-limited view.
+**Platform super-admin only via SSO (SEC-AUTH-04, SEC-AUTH-15).** A satellite session is a platform super-admin only when the SSO exchange minted it (`sso: true`, `ssoSource: "orchestrator"`, `financeRole` present) and the verified ticket e-mail is on `PLATFORM_SUPER_ADMIN_EMAILS`. The allow-list is empty in every environment when that variable is unset — there is no baked-in default — so nobody is a platform super-admin until an operator sets it. Local password and PIN sessions never receive the role, even when their login or e-mail matches the list. `executeSatelliteSsoExchange` maps an allow-listed ticket e-mail to `BUSINESS_OWNER`; `sessionHasRole` and `resolvePlatformCapabilities` then grant owner capabilities from those claims. Tenant user create/update rejects a login or e-mail that equals an allow-list entry with `409 RESERVED_IDENTITY`. An existing local row that already matches is left in place and logs `RESERVED_IDENTITY_LOCAL_LOGIN` (user id and organization id only) on password login.
 
 ### RBAC / memberships on industry satellites (hybrid)
 

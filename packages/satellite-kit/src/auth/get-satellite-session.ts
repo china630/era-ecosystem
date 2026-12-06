@@ -13,7 +13,7 @@ import {
   type CookieReader,
   type HeaderReader,
 } from "./middleware-helpers";
-import { isPlatformSuperAdminUser } from "./platform-super-admin";
+import { sessionIsPlatformSuperAdmin } from "./platform-super-admin";
 import {
   authCookieName,
   verifySatelliteSession,
@@ -83,7 +83,7 @@ export async function readSatelliteStaffSession<U extends SatelliteSessionUser>(
   if (user.organizationId?.trim() !== organizationId) return null;
 
   const gate = input.billingGate ?? assertSatelliteBillingAllows;
-  if (gate && !isPlatformSuperAdminUser({ email: session.email, login: session.login })) {
+  if (gate && !sessionIsPlatformSuperAdmin(session)) {
     await gate({
       organizationId,
       method: input.headers.get(ERA_METHOD_HEADER)?.trim() || "POST",

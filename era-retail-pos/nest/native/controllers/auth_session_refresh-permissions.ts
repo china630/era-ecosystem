@@ -1,7 +1,7 @@
 /** Lifted from nest/generated/auth_session_refresh-permissions.ts. Domain body unchanged. */
 import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { authCookieName, signSatelliteSession } from "@era/satellite-kit";
+import { authCookieName, signSatelliteSession , readOrchestratorSsoSessionClaims} from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
 import { ensureSystemRoles } from "@/lib/auth/ensure-system-retail-roles";
 import { OWNER_ROLE_CODE } from "@/lib/auth/permission-check";
@@ -35,6 +35,7 @@ export class AuthSessionRefreshPermissionsController {
       organizationId: fresh.organizationId,
       isOwner: fresh.isOwner === true || fresh.role === OWNER_ROLE_CODE,
       financeRole: fresh.financeRole,
+      ...readOrchestratorSsoSessionClaims(fresh),
       permissions: fresh.permissions,
     });
     cookieSeconds(httpRes, authCookieName(), token, 60 * 60 * 8);

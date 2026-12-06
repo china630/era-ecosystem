@@ -22,7 +22,14 @@ export type PlatformCapabilities = {
 export function resolvePlatformCapabilities(
   session: Pick<
     SatelliteSessionPayload,
-    "role" | "financeRole" | "isOwner" | "organizationId" | "email" | "login"
+    | "role"
+    | "financeRole"
+    | "isOwner"
+    | "organizationId"
+    | "email"
+    | "login"
+    | "sso"
+    | "ssoSource"
   >,
 ): PlatformCapabilities {
   const financeRole = session.financeRole?.trim().toUpperCase();
@@ -66,7 +73,14 @@ export function isLocalOperationalSession(
 export function hasPlatformCapability(
   session: Pick<
     SatelliteSessionPayload,
-    "role" | "financeRole" | "isOwner" | "organizationId" | "email" | "login"
+    | "role"
+    | "financeRole"
+    | "isOwner"
+    | "organizationId"
+    | "email"
+    | "login"
+    | "sso"
+    | "ssoSource"
   >,
   cap: keyof Pick<
     PlatformCapabilities,

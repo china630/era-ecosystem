@@ -13,6 +13,13 @@ export type SatelliteSessionPayload = {
   isOwner?: boolean;
   /** Finance membership role before satellite mapping. */
   financeRole?: string;
+  /**
+   * True only when this token was minted by the satellite SSO exchange
+   * after a verified orchestrator ticket. Local password/PIN sessions omit it.
+   */
+  sso?: boolean;
+  /** Provenance of `sso`. Platform super-admin requires `"orchestrator"`. */
+  ssoSource?: "orchestrator";
   /** Domain permission codes (industry satellite RBAC; optional). */
   permissions?: string[];
   /** F&B / retail PIN clock sessions — never get OrgOwner bypass. */
@@ -46,6 +53,8 @@ export async function signSatelliteSession(
   if (payload.roles?.length) claims.roles = payload.roles;
   if (payload.isOwner != null) claims.isOwner = payload.isOwner;
   if (payload.financeRole) claims.financeRole = payload.financeRole;
+  if (payload.sso === true) claims.sso = true;
+  if (payload.ssoSource === "orchestrator") claims.ssoSource = "orchestrator";
   // Include empty [] so satellites can treat array-as-SoT vs missing claim (fail-closed).
   if (Array.isArray(payload.permissions)) {
     claims.permissions = payload.permissions;
@@ -89,6 +98,9 @@ export async function verifySatelliteSession(
     financeRole: payload.financeRole
       ? String(payload.financeRole)
       : undefined,
+    sso: payload.sso === true ? true : undefined,
+    ssoSource:
+      payload.ssoSource === "orchestrator" ? "orchestrator" : undefined,
     permissions,
     pin: payload.pin === true,
     outletId: payload.outletId ? String(payload.outletId) : undefined,

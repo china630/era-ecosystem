@@ -9,7 +9,7 @@ import { jsonOk } from "@/lib/api-utils";
 import { hasClinicPermissionBypass } from "@/lib/auth/clinic-admin-access";
 import { resolveSessionPermissions } from "@/lib/auth/clinic-permission.service";
 import { ALL_CLINIC_PERMISSIONS } from "@/lib/auth/clinic-permissions";
-import { isPlatformSuperAdminUser } from "@/lib/auth/platform-super-admin";
+import { sessionIsPlatformSuperAdmin } from "@/lib/auth/platform-super-admin";
 import { getEnabledPresets } from "@/domain/settings/settings.service";
 import { PRESETS_COOKIE, serializePresetsCookie } from "@/domain/presets/preset-cookie";
 import { parseClinicRoleStaffKind } from "@/lib/clinic-roles";
@@ -49,7 +49,7 @@ export class AuthMeController {
       login: session.login || user.login,
     };
 
-    const bypass = hasClinicPermissionBypass(mergedSession);
+    const bypass = hasClinicPermissionBypass(session);
     const dbPermissions = session.permissions ?? [];
     const permissions = bypass
       ? [...ALL_CLINIC_PERMISSIONS]
@@ -71,7 +71,7 @@ export class AuthMeController {
       organizationName: controlPlaneName ?? tenant?.name ?? null,
       canViewClinicAdmin:
         bypass || permissions.some((p) => p.startsWith("screen:admin.")),
-      isPlatformSuperAdmin: isPlatformSuperAdminUser(user),
+      isPlatformSuperAdmin: sessionIsPlatformSuperAdmin(session),
       enabledPresets,
       checkInMode:
         tenant?.procedureCheckInMode ??

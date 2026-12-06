@@ -7,7 +7,7 @@ import {
 import { prisma } from '@/lib/prisma';
 import { ensureSystemHotelRoles } from '@/lib/auth/ensure-system-hotel-roles';
 import { ROLE_CODES } from '@/lib/auth/permissions';
-import { isPlatformSuperAdminUser } from '@/lib/auth/platform-super-admin';
+import { isAllowListedPlatformSuperAdminEmail } from '@/lib/auth/platform-super-admin';
 
 export async function authenticateStaffLogin(input: {
   headers: { get(name: string): string | null };
@@ -65,10 +65,7 @@ export async function provisionSsoFinanceUser(input: SsoFinanceUserInput) {
   await ensureSystemHotelRoles(prisma, organizationId);
 
   const email = input.email.trim().toLowerCase();
-  const isPlatformSuperAdmin = isPlatformSuperAdminUser({
-    email,
-    login: email,
-  });
+  const isPlatformSuperAdmin = isAllowListedPlatformSuperAdminEmail(email);
 
   const roleCode = isPlatformSuperAdmin ? ROLE_CODES.HOTEL_ADMIN : ROLE_CODES.FINANCIAL_AUDITOR;
   const role = await prisma.role.findFirst({

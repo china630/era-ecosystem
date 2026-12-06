@@ -11,6 +11,9 @@ export type BankPermissionSession = {
   role: string;
   permissions?: string[];
   isOwner?: boolean;
+  sso?: boolean;
+  ssoSource?: string | null;
+  financeRole?: string | null;
 };
 
 /**
@@ -20,10 +23,7 @@ export type BankPermissionSession = {
 export function hasBankPermissionBypass(session: BankPermissionSession): boolean {
   if (session.isOwner === true) return true;
   if (session.role === "BUSINESS_OWNER") return true;
-  return isPlatformSuperAdminEdge({
-    login: session.login,
-    email: session.email,
-  });
+  return isPlatformSuperAdminEdge(session);
 }
 
 export function resolveSessionPermissions(

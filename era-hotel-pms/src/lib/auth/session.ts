@@ -7,7 +7,7 @@ import {
 } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
 import { assertHotelApiEntitled } from "@/lib/hotel-module-gate";
-import { isPlatformSuperAdminUser } from "@/lib/auth/platform-super-admin";
+import { sessionIsPlatformSuperAdmin } from "@/lib/auth/platform-super-admin";
 import { ALL_PERMISSIONS, effectiveRolePermissions } from "@/lib/auth/permissions";
 
 /**
@@ -45,10 +45,7 @@ export async function enrichHotelStaffSession(
   const { session, user } = staff;
   await assertHotelApiEntitled(pathname, session.organizationId);
   const isOwner = session.isOwner === true || session.role === "BUSINESS_OWNER";
-  const isPlatformSuperAdmin = isPlatformSuperAdminUser({
-    login: session.login,
-    email: session.email,
-  });
+  const isPlatformSuperAdmin = sessionIsPlatformSuperAdmin(session);
   const permissions =
     isOwner || isPlatformSuperAdmin
       ? [...ALL_PERMISSIONS]
