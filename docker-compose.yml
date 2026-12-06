@@ -645,7 +645,13 @@ services:
       PII_BLIND_INDEX_KEY: ${PII_BLIND_INDEX_KEY:-dev-era-pii-blind-index-key-32chars!}
       # Shared with era-bank-dbo for customer JWT + channel session signing
       BANK_DBO_JWT_SECRET: ${BANK_DBO_JWT_SECRET:-${DBO_JWT_SECRET:-change-me-dbo-jwt-secret-min-32-chars}}
-      DEV_OTP_CODE: ${DEV_OTP_CODE:-123456}
+      # Production OTP stays closed until a live provider and pepper are supplied.
+      BANK_OTP_MODE: ${BANK_OTP_MODE:-}
+      BANK_DBO_OTP_PEPPER: ${BANK_DBO_OTP_PEPPER:-}
+      BANK_OTP_PROVIDER: ${BANK_OTP_PROVIDER:-}
+      BANK_OTP_API_URL: ${BANK_OTP_API_URL:-}
+      BANK_OTP_API_KEY: ${BANK_OTP_API_KEY:-}
+      BANK_TRUSTED_PROXY_HOPS: ${BANK_TRUSTED_PROXY_HOPS:-0}
       # Do not re-seed on every recreate. First empty lab: BANK_CORE_RUN_SEED=true once (needs real org)
       RUN_SEED: ${BANK_CORE_RUN_SEED:-false}
     ports:
@@ -716,7 +722,7 @@ services:
       BANK_CORE_SERVICE_TOKEN: ${BANK_CORE_SERVICE_TOKEN:-dev-bank-core-service-token}
       ERA_BANK_ORGANIZATION_ID: ${ERA_BANK_ORGANIZATION_ID:-}
       BANK_DBO_JWT_SECRET: ${BANK_DBO_JWT_SECRET:-${DBO_JWT_SECRET:-change-me-dbo-jwt-secret-min-32-chars}}
-      DEV_OTP_CODE: ${DEV_OTP_CODE:-123456}
+      BANK_TRUSTED_PROXY_HOPS: ${BANK_TRUSTED_PROXY_HOPS:-0}
       ERA_SATELLITE_KEY: banking_dbo
       ERA_LOGIN_POOL_HOSTS: dbo.era-365.online
       # Demo Open API key is db:seed:demo only — never rotate on every up

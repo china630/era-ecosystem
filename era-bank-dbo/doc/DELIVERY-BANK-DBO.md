@@ -11,7 +11,7 @@ Sprint 3 channel app. Engine truth in `era-bank-core` `banking_dbo` module; this
 
 ## Retail customer UI
 
-- [x] `/login` — Retail FIN + OTP dev fallback (`123456`) or ASAN/SİMA stub
+- [x] `/login` — Retail FIN + OTP (engine-issued; no fixed code) or ASAN/SİMA stub
 - [x] `/dashboard` — aggregated balance from engine
 - [x] `/accounts`, `/accounts/[id]` — account list and detail
 - [x] `/transfers` — internal transfer form

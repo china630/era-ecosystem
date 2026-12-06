@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  HttpCode,
   Param,
   Post,
   Query,
@@ -10,9 +11,10 @@ import {
 } from "@nestjs/common";
 import { ApiBearerAuth, ApiTags } from "@nestjs/swagger";
 import { IsEnum, IsString } from "class-validator";
-import { BankAuthGuard } from "../../auth/bank-auth.guard";
+import { BankAuthGuard, type BankAuthRequest } from "../../auth/bank-auth.guard";
 import { BankingModuleGuard, RequireBankingModule } from "../../auth/banking-module.guard";
 import { BankCustomerAuthGuard, type BankCustomerRequest } from "./bank-customer-auth.guard";
+import { dboClientIp } from "./dbo-auth-rate-limit";
 import { DboAuthService } from "./dbo-auth.service";
 
 class OtpRequestDto {
@@ -42,23 +44,24 @@ export class DboAuthController {
   constructor(private readonly auth: DboAuthService) {}
 
   @Post("otp/request")
-  otpRequest(@Body() dto: OtpRequestDto) {
-    return this.auth.requestOtp(dto.identifier, dto.channel);
+  @HttpCode(202)
+  otpRequest(@Req() req: BankAuthRequest, @Body() dto: OtpRequestDto) {
+    return this.auth.requestOtp(dto.identifier, dto.channel, { ip: dboClientIp(req) });
   }
 
   @Post("otp/verify")
-  otpVerify(@Body() dto: OtpVerifyDto) {
-    return this.auth.verifyOtp(dto);
+  otpVerify(@Req() req: BankAuthRequest, @Body() dto: OtpVerifyDto) {
+    return this.auth.verifyOtp({ ...dto, ip: dboClientIp(req) });
   }
 
   @Post("asan/challenge")
-  asanChallenge(@Body() dto: OtpRequestDto) {
-    return this.auth.startAsanChallenge(dto.identifier, dto.channel);
+  asanChallenge(@Req() req: BankAuthRequest, @Body() dto: OtpRequestDto) {
+    return this.auth.startAsanChallenge(dto.identifier, dto.channel, { ip: dboClientIp(req) });
   }
 
   @Post("asan/callback")
-  asanCallback(@Body() dto: AsanCallbackDto) {
-    return this.auth.completeAsanCallback(dto);
+  asanCallback(@Req() req: BankAuthRequest, @Body() dto: AsanCallbackDto) {
+    return this.auth.completeAsanCallback({ ...dto, ip: dboClientIp(req) });
   }
 
   @Post("logout")

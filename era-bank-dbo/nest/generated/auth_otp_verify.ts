@@ -4,6 +4,7 @@ import { dboPaths, engineDboJson } from "@/lib/engine-dbo-client";
 import { jsonOk, setSessionCookie } from "@/lib/api-utils";
 import { enterDboTenant, readDboAuthJson, resolveDboChannelTenant } from "@/lib/dbo-channel-tenant";
 import { enterDboStaff, dboNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithDboTenant, runWithNestHttp, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError, sendWebResponse } from "../bridge";
+import { clientIpFromForwarded, dboBffOtpLimit, trustedProxyHops } from "@/lib/dbo-auth-rate-limit";
 
 const schema = z.object({
   identifier: z.string().min(1),
@@ -37,6 +38,16 @@ export function register(http: { get: Function; post: Function; put: Function; p
     }
     enterDboTenant(tenant.organizationId);
     const body = schema.parse(parsed.raw);
+    const limited = await dboBffOtpLimit({
+      action: "otp-ver",
+      identifier: body.identifier,
+      ip: clientIpFromForwarded({
+        socketAddress: (httpReq as { socket?: { remoteAddress?: string } }).socket?.remoteAddress,
+        forwardedFor: nestHeader(httpReq, "x-forwarded-for"),
+        trustedHops: trustedProxyHops(),
+      }),
+    });
+    if (limited) return sendJson(httpRes, limited.body, limited.status);
     const auth = await engineDboJson<{
       customerJwt: string;
       customerId: string;

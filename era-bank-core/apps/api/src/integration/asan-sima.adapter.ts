@@ -16,7 +16,13 @@ import {
  *   Optional finance-style port: `BANK_ASAN_FINANCE_BRIDGE_URL`.
  */
 
-export type AsanChallengeStartInput = { identifier: string; fin?: string };
+export type DboAuthChannel = "RETAIL" | "CORPORATE";
+
+export type AsanChallengeStartInput = {
+  identifier: string;
+  fin?: string;
+  channel?: DboAuthChannel;
+};
 
 export type AsanChallengeStartResult = {
   transactionId: string;
@@ -25,7 +31,12 @@ export type AsanChallengeStartResult = {
 
 export type AsanChallengeCompleteResult =
   | { verified: false }
-  | { verified: true; identifier: string; fin: string };
+  | {
+      verified: true;
+      identifier: string;
+      fin: string;
+      channel: DboAuthChannel;
+    };
 
 export interface AsanSimaAdapter {
   startChallenge(
@@ -39,38 +50,55 @@ export interface AsanSimaAdapter {
 type ChallengeRecord = {
   identifier: string;
   fin?: string;
+  channel: DboAuthChannel;
   createdAt: number;
 };
 
+const CHALLENGE_TTL_MS = 15 * 60 * 1000;
 const challenges = new Map<string, ChallengeRecord>();
+
+function rememberChallenge(transactionId: string, record: ChallengeRecord): void {
+  challenges.set(transactionId, record);
+}
+
+/** Single-use. A second read, an unknown id, or an expired row is a miss. */
+export function consumeAsanChallenge(transactionId: string): ChallengeRecord | null {
+  const record = challenges.get(transactionId);
+  if (!record) return null;
+  challenges.delete(transactionId);
+  if (Date.now() - record.createdAt > CHALLENGE_TTL_MS) return null;
+  return record;
+}
+
+export function clearAsanChallengesForTests(): void {
+  challenges.clear();
+}
 
 @Injectable()
 export class StubAsanSimaAdapter implements AsanSimaAdapter {
   startChallenge(input: AsanChallengeStartInput): AsanChallengeStartResult {
     const transactionId = randomUUID();
-    challenges.set(transactionId, {
+    const channel = input.channel ?? "RETAIL";
+    rememberChallenge(transactionId, {
       identifier: input.identifier.trim().toUpperCase(),
       fin: input.fin?.trim().toUpperCase(),
+      channel,
       createdAt: Date.now(),
     });
     return {
       transactionId,
-      redirectUrl: `http://127.0.0.1:3211/login?asanTx=${transactionId}&channel=RETAIL`,
+      redirectUrl: `http://127.0.0.1:3211/login?asanTx=${transactionId}&channel=${channel}`,
     };
   }
 
   completeChallenge(transactionId: string): AsanChallengeCompleteResult {
-    const record = challenges.get(transactionId);
+    const record = consumeAsanChallenge(transactionId);
     if (!record) return { verified: false };
-    if (Date.now() - record.createdAt > 15 * 60 * 1000) {
-      challenges.delete(transactionId);
-      return { verified: false };
-    }
-    challenges.delete(transactionId);
     return {
       verified: true,
       identifier: record.identifier,
       fin: record.fin ?? record.identifier,
+      channel: record.channel,
     };
   }
 }
@@ -92,6 +120,13 @@ export class FinancePortAsanSimaAdapter implements AsanSimaAdapter {
     input: AsanChallengeStartInput,
   ): Promise<AsanChallengeStartResult> {
     const transactionId = randomUUID();
+    const channel = input.channel ?? "RETAIL";
+    const record: ChallengeRecord = {
+      identifier: input.identifier.trim().toUpperCase(),
+      fin: input.fin?.trim().toUpperCase(),
+      channel,
+      createdAt: Date.now(),
+    };
     const bridge = process.env.BANK_ASAN_FINANCE_BRIDGE_URL?.trim();
     const target = bridge ?? `${this.baseUrl.replace(/\/$/, "")}/v1/challenge`;
     let res: Response;
@@ -124,20 +159,52 @@ export class FinancePortAsanSimaAdapter implements AsanSimaAdapter {
       transactionId?: string;
       redirectUrl?: string;
     };
+    const returnedId = data.transactionId?.trim() || transactionId;
+    rememberChallenge(returnedId, record);
     return {
-      transactionId: data.transactionId?.trim() || transactionId,
+      transactionId: returnedId,
       redirectUrl:
         data.redirectUrl?.trim() ||
-        `${this.baseUrl.replace(/\/$/, "")}/redirect/${transactionId}`,
+        `${this.baseUrl.replace(/\/$/, "")}/redirect/${returnedId}`,
     };
   }
 
   async completeChallenge(
-    _transactionId: string,
+    transactionId: string,
   ): Promise<AsanChallengeCompleteResult> {
-    throw new ConfigError(
-      "BANK_ASAN_MODE=live completeChallenge requires partner callback wiring (YC-E3) — not a stub success",
-    );
+    const record = consumeAsanChallenge(transactionId);
+    if (!record) return { verified: false };
+    const bridge = process.env.BANK_ASAN_FINANCE_BRIDGE_URL?.trim();
+    const target = bridge
+      ? `${bridge.replace(/\/$/, "")}/v1/challenge/${encodeURIComponent(transactionId)}/complete`
+      : `${this.baseUrl.replace(/\/$/, "")}/v1/challenge/${encodeURIComponent(transactionId)}/complete`;
+    let res: Response;
+    try {
+      res = await fetch(target, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${this.apiKey}`,
+        },
+        body: JSON.stringify({ transactionId }),
+      });
+    } catch (err) {
+      this.log.warn(`ASAN completeChallenge network failed: ${err instanceof Error ? err.name : "error"}`);
+      throw new ConfigError("BANK_ASAN_MODE=live completeChallenge failed");
+    }
+    if (!res.ok) return { verified: false };
+    const data = (await res.json().catch(() => ({}))) as {
+      verified?: boolean;
+      fin?: string;
+    };
+    const fin = data.fin?.trim().toUpperCase() ?? "";
+    if (!data.verified || !fin) return { verified: false };
+    return {
+      verified: true,
+      identifier: record.identifier,
+      fin,
+      channel: record.channel,
+    };
   }
 }
 

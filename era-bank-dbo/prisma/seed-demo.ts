@@ -65,11 +65,7 @@ async function main() {
       ? "  demo Open API key: from DBO_DEMO_API_KEY"
       : "  demo Open API key: generated for this run (set DBO_DEMO_API_KEY to pin it; value not printed)",
   );
-  console.log(
-    process.env.DEV_OTP_CODE?.trim()
-      ? "  demo OTP: from DEV_OTP_CODE"
-      : "  demo OTP: unset (set DEV_OTP_CODE for lab OTP)",
-  );
+  console.log("  demo OTP: issued by era-bank-core (not a fixed code)");
   console.log(`  channels: ${DboChannel.RETAIL}, ${DboChannel.CORPORATE}`);
 }
 

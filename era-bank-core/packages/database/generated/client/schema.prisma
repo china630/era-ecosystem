@@ -1356,9 +1356,12 @@ model DboOtpChallenge {
   organizationId String    @map("organization_id")
   bankOrgId      String    @map("bank_org_id")
   customerId     String    @map("customer_id")
+  /// HMAC-SHA256(BANK_DBO_OTP_PEPPER, challengeId + ":" + code). Not a plain hash of the code.
   codeHash       String    @map("code_hash")
   expiresAt      DateTime  @map("expires_at")
   consumedAt     DateTime? @map("consumed_at")
+  attempts       Int       @default(0)
+  maxAttempts    Int       @default(5) @map("max_attempts")
   createdAt      DateTime  @default(now()) @map("created_at")
 
   @@index([customerId])

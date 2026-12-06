@@ -239,7 +239,8 @@ Inside a container that has `nest/main.ts`, the public port stays **3201–3211*
 | Bank Core org | `ERA_BANK_ORGANIZATION_ID` | Emergency / appliance process bind. SHARED request tenant is JWT / `X-Organization-Id` / Host — not this env as login SoT |
 | Bank Core ref-data mode | `ERA_DATA_HUB_ONPREM` | `true` for isolated on-prem bank deployments |
 | Bank satellite → engine | `ERA_BANK_CORE_URL`, `BANK_CORE_SERVICE_TOKEN` | `era-bank` BFF calls to `era-bank-core` |
-| Bank DBO customer JWT | `BANK_DBO_JWT_SECRET` (≥16 chars) | Shared by `era-bank-core` (issue/verify customer JWT) and `era-bank-dbo` (channel session cookie). Dev OTP: `DEV_OTP_CODE` (default `123456`) |
+| Bank DBO customer JWT | `BANK_DBO_JWT_SECRET` (≥16 chars) | Shared by `era-bank-core` (issue/verify customer JWT) and `era-bank-dbo` (channel session cookie) |
+| Bank DBO OTP | `BANK_OTP_MODE`, `BANK_DBO_OTP_PEPPER`, `BANK_OTP_PROVIDER`, `BANK_OTP_API_URL`, `BANK_OTP_API_KEY` | `stub`/`sandbox` only outside production. Production without `live` + provider env fails closed (503) and does not issue a code. Pepper is the HMAC key, at least 16 chars, not a placeholder. See [bank-dbo-customer-auth.md](./adr/bank-dbo-customer-auth.md) |
 | Bank satellite origin | `ERA_BANK_ORIGIN` | `https://bank.era-365.online` |
 | Sanatorium per-satellite org (docker) | `ERA_HOTEL_ORGANIZATION_ID`, `ERA_FB_ORGANIZATION_ID`, `ERA_CLINIC_ORGANIZATION_ID`, `ERA_RETAIL_ORGANIZATION_ID` | See [NAFTA_SANATORIUM_UAT.md](./NAFTA_SANATORIUM_UAT.md); fallback `ERA_SATELLITE_ORGANIZATION_ID` |
 | Hotel guest MDM strict | `ERA_HOTEL_GUEST_MDM_STRICT` | `true` in production templates — create blocked without MDM link after transient resolve |

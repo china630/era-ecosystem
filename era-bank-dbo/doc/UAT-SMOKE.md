@@ -29,7 +29,7 @@ Customers **do not** type ERA ID. Local appliance uses process bind. SHARED pool
 ## Retail journey (UI — no curl)
 
 1. **`/login`** — Retail tab, enter demo FIN, click **OTP göndər**.
-2. Enter dev OTP `123456`, **Təsdiqlə** → redirect `/dashboard`.
+2. Enter the one-time code from the engine, **Təsdiqlə** → redirect `/dashboard`. The API does not return the code. Stub mode (non-production) keeps it in process memory for automated tests; a manual check needs `BANK_OTP_MODE=live`.
 3. **`/dashboard`** — total balance card loads from engine via BFF.
 4. **`/accounts`** — account cards with IBAN mask and balance.
 5. **`/accounts/[id]`** — account detail.

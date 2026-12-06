@@ -30,6 +30,10 @@ export function asanMode(env: NodeJS.ProcessEnv = process.env): AdapterMode {
   return resolveMode("BANK_ASAN_MODE", env);
 }
 
+export function otpMode(env: NodeJS.ProcessEnv = process.env): AdapterMode {
+  return resolveMode("BANK_OTP_MODE", env);
+}
+
 export function akbMode(env: NodeJS.ProcessEnv = process.env): AdapterMode {
   const raw = (env.BANK_BUREAU_MODE ?? "stub").toLowerCase();
   if (raw === "live") return "live";

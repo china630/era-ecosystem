@@ -65606,8 +65606,20 @@ export namespace Prisma {
 
   export type AggregateDboOtpChallenge = {
     _count: DboOtpChallengeCountAggregateOutputType | null
+    _avg: DboOtpChallengeAvgAggregateOutputType | null
+    _sum: DboOtpChallengeSumAggregateOutputType | null
     _min: DboOtpChallengeMinAggregateOutputType | null
     _max: DboOtpChallengeMaxAggregateOutputType | null
+  }
+
+  export type DboOtpChallengeAvgAggregateOutputType = {
+    attempts: number | null
+    maxAttempts: number | null
+  }
+
+  export type DboOtpChallengeSumAggregateOutputType = {
+    attempts: number | null
+    maxAttempts: number | null
   }
 
   export type DboOtpChallengeMinAggregateOutputType = {
@@ -65618,6 +65630,8 @@ export namespace Prisma {
     codeHash: string | null
     expiresAt: Date | null
     consumedAt: Date | null
+    attempts: number | null
+    maxAttempts: number | null
     createdAt: Date | null
   }
 
@@ -65629,6 +65643,8 @@ export namespace Prisma {
     codeHash: string | null
     expiresAt: Date | null
     consumedAt: Date | null
+    attempts: number | null
+    maxAttempts: number | null
     createdAt: Date | null
   }
 
@@ -65640,10 +65656,22 @@ export namespace Prisma {
     codeHash: number
     expiresAt: number
     consumedAt: number
+    attempts: number
+    maxAttempts: number
     createdAt: number
     _all: number
   }
 
+
+  export type DboOtpChallengeAvgAggregateInputType = {
+    attempts?: true
+    maxAttempts?: true
+  }
+
+  export type DboOtpChallengeSumAggregateInputType = {
+    attempts?: true
+    maxAttempts?: true
+  }
 
   export type DboOtpChallengeMinAggregateInputType = {
     id?: true
@@ -65653,6 +65681,8 @@ export namespace Prisma {
     codeHash?: true
     expiresAt?: true
     consumedAt?: true
+    attempts?: true
+    maxAttempts?: true
     createdAt?: true
   }
 
@@ -65664,6 +65694,8 @@ export namespace Prisma {
     codeHash?: true
     expiresAt?: true
     consumedAt?: true
+    attempts?: true
+    maxAttempts?: true
     createdAt?: true
   }
 
@@ -65675,6 +65707,8 @@ export namespace Prisma {
     codeHash?: true
     expiresAt?: true
     consumedAt?: true
+    attempts?: true
+    maxAttempts?: true
     createdAt?: true
     _all?: true
   }
@@ -65717,6 +65751,18 @@ export namespace Prisma {
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
+     * Select which fields to average
+    **/
+    _avg?: DboOtpChallengeAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: DboOtpChallengeSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
      * Select which fields to find the minimum value
     **/
     _min?: DboOtpChallengeMinAggregateInputType
@@ -65747,6 +65793,8 @@ export namespace Prisma {
     take?: number
     skip?: number
     _count?: DboOtpChallengeCountAggregateInputType | true
+    _avg?: DboOtpChallengeAvgAggregateInputType
+    _sum?: DboOtpChallengeSumAggregateInputType
     _min?: DboOtpChallengeMinAggregateInputType
     _max?: DboOtpChallengeMaxAggregateInputType
   }
@@ -65759,8 +65807,12 @@ export namespace Prisma {
     codeHash: string
     expiresAt: Date
     consumedAt: Date | null
+    attempts: number
+    maxAttempts: number
     createdAt: Date
     _count: DboOtpChallengeCountAggregateOutputType | null
+    _avg: DboOtpChallengeAvgAggregateOutputType | null
+    _sum: DboOtpChallengeSumAggregateOutputType | null
     _min: DboOtpChallengeMinAggregateOutputType | null
     _max: DboOtpChallengeMaxAggregateOutputType | null
   }
@@ -65787,6 +65839,8 @@ export namespace Prisma {
     codeHash?: boolean
     expiresAt?: boolean
     consumedAt?: boolean
+    attempts?: boolean
+    maxAttempts?: boolean
     createdAt?: boolean
   }, ExtArgs["result"]["dboOtpChallenge"]>
 
@@ -65798,6 +65852,8 @@ export namespace Prisma {
     codeHash?: boolean
     expiresAt?: boolean
     consumedAt?: boolean
+    attempts?: boolean
+    maxAttempts?: boolean
     createdAt?: boolean
   }, ExtArgs["result"]["dboOtpChallenge"]>
 
@@ -65809,6 +65865,8 @@ export namespace Prisma {
     codeHash?: boolean
     expiresAt?: boolean
     consumedAt?: boolean
+    attempts?: boolean
+    maxAttempts?: boolean
     createdAt?: boolean
   }, ExtArgs["result"]["dboOtpChallenge"]>
 
@@ -65820,10 +65878,12 @@ export namespace Prisma {
     codeHash?: boolean
     expiresAt?: boolean
     consumedAt?: boolean
+    attempts?: boolean
+    maxAttempts?: boolean
     createdAt?: boolean
   }
 
-  export type DboOtpChallengeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organizationId" | "bankOrgId" | "customerId" | "codeHash" | "expiresAt" | "consumedAt" | "createdAt", ExtArgs["result"]["dboOtpChallenge"]>
+  export type DboOtpChallengeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organizationId" | "bankOrgId" | "customerId" | "codeHash" | "expiresAt" | "consumedAt" | "attempts" | "maxAttempts" | "createdAt", ExtArgs["result"]["dboOtpChallenge"]>
 
   export type $DboOtpChallengePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "DboOtpChallenge"
@@ -65833,9 +65893,14 @@ export namespace Prisma {
       organizationId: string
       bankOrgId: string
       customerId: string
+      /**
+       * HMAC-SHA256(BANK_DBO_OTP_PEPPER, challengeId + ":" + code). Not a plain hash of the code.
+       */
       codeHash: string
       expiresAt: Date
       consumedAt: Date | null
+      attempts: number
+      maxAttempts: number
       createdAt: Date
     }, ExtArgs["result"]["dboOtpChallenge"]>
     composites: {}
@@ -66267,6 +66332,8 @@ export namespace Prisma {
     readonly codeHash: FieldRef<"DboOtpChallenge", 'String'>
     readonly expiresAt: FieldRef<"DboOtpChallenge", 'DateTime'>
     readonly consumedAt: FieldRef<"DboOtpChallenge", 'DateTime'>
+    readonly attempts: FieldRef<"DboOtpChallenge", 'Int'>
+    readonly maxAttempts: FieldRef<"DboOtpChallenge", 'Int'>
     readonly createdAt: FieldRef<"DboOtpChallenge", 'DateTime'>
   }
     
@@ -149032,6 +149099,8 @@ export namespace Prisma {
     codeHash: 'codeHash',
     expiresAt: 'expiresAt',
     consumedAt: 'consumedAt',
+    attempts: 'attempts',
+    maxAttempts: 'maxAttempts',
     createdAt: 'createdAt'
   };
 
@@ -155763,6 +155832,8 @@ export namespace Prisma {
     codeHash?: StringFilter<"DboOtpChallenge"> | string
     expiresAt?: DateTimeFilter<"DboOtpChallenge"> | Date | string
     consumedAt?: DateTimeNullableFilter<"DboOtpChallenge"> | Date | string | null
+    attempts?: IntFilter<"DboOtpChallenge"> | number
+    maxAttempts?: IntFilter<"DboOtpChallenge"> | number
     createdAt?: DateTimeFilter<"DboOtpChallenge"> | Date | string
   }
 
@@ -155774,6 +155845,8 @@ export namespace Prisma {
     codeHash?: SortOrder
     expiresAt?: SortOrder
     consumedAt?: SortOrderInput | SortOrder
+    attempts?: SortOrder
+    maxAttempts?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -155788,6 +155861,8 @@ export namespace Prisma {
     codeHash?: StringFilter<"DboOtpChallenge"> | string
     expiresAt?: DateTimeFilter<"DboOtpChallenge"> | Date | string
     consumedAt?: DateTimeNullableFilter<"DboOtpChallenge"> | Date | string | null
+    attempts?: IntFilter<"DboOtpChallenge"> | number
+    maxAttempts?: IntFilter<"DboOtpChallenge"> | number
     createdAt?: DateTimeFilter<"DboOtpChallenge"> | Date | string
   }, "id">
 
@@ -155799,10 +155874,14 @@ export namespace Prisma {
     codeHash?: SortOrder
     expiresAt?: SortOrder
     consumedAt?: SortOrderInput | SortOrder
+    attempts?: SortOrder
+    maxAttempts?: SortOrder
     createdAt?: SortOrder
     _count?: DboOtpChallengeCountOrderByAggregateInput
+    _avg?: DboOtpChallengeAvgOrderByAggregateInput
     _max?: DboOtpChallengeMaxOrderByAggregateInput
     _min?: DboOtpChallengeMinOrderByAggregateInput
+    _sum?: DboOtpChallengeSumOrderByAggregateInput
   }
 
   export type DboOtpChallengeScalarWhereWithAggregatesInput = {
@@ -155816,6 +155895,8 @@ export namespace Prisma {
     codeHash?: StringWithAggregatesFilter<"DboOtpChallenge"> | string
     expiresAt?: DateTimeWithAggregatesFilter<"DboOtpChallenge"> | Date | string
     consumedAt?: DateTimeNullableWithAggregatesFilter<"DboOtpChallenge"> | Date | string | null
+    attempts?: IntWithAggregatesFilter<"DboOtpChallenge"> | number
+    maxAttempts?: IntWithAggregatesFilter<"DboOtpChallenge"> | number
     createdAt?: DateTimeWithAggregatesFilter<"DboOtpChallenge"> | Date | string
   }
 
@@ -166598,6 +166679,8 @@ export namespace Prisma {
     codeHash: string
     expiresAt: Date | string
     consumedAt?: Date | string | null
+    attempts?: number
+    maxAttempts?: number
     createdAt?: Date | string
   }
 
@@ -166609,6 +166692,8 @@ export namespace Prisma {
     codeHash: string
     expiresAt: Date | string
     consumedAt?: Date | string | null
+    attempts?: number
+    maxAttempts?: number
     createdAt?: Date | string
   }
 
@@ -166620,6 +166705,8 @@ export namespace Prisma {
     codeHash?: StringFieldUpdateOperationsInput | string
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     consumedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    attempts?: IntFieldUpdateOperationsInput | number
+    maxAttempts?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -166631,6 +166718,8 @@ export namespace Prisma {
     codeHash?: StringFieldUpdateOperationsInput | string
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     consumedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    attempts?: IntFieldUpdateOperationsInput | number
+    maxAttempts?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -166642,6 +166731,8 @@ export namespace Prisma {
     codeHash: string
     expiresAt: Date | string
     consumedAt?: Date | string | null
+    attempts?: number
+    maxAttempts?: number
     createdAt?: Date | string
   }
 
@@ -166653,6 +166744,8 @@ export namespace Prisma {
     codeHash?: StringFieldUpdateOperationsInput | string
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     consumedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    attempts?: IntFieldUpdateOperationsInput | number
+    maxAttempts?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -166664,6 +166757,8 @@ export namespace Prisma {
     codeHash?: StringFieldUpdateOperationsInput | string
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     consumedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    attempts?: IntFieldUpdateOperationsInput | number
+    maxAttempts?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -177395,7 +177490,14 @@ export namespace Prisma {
     codeHash?: SortOrder
     expiresAt?: SortOrder
     consumedAt?: SortOrder
+    attempts?: SortOrder
+    maxAttempts?: SortOrder
     createdAt?: SortOrder
+  }
+
+  export type DboOtpChallengeAvgOrderByAggregateInput = {
+    attempts?: SortOrder
+    maxAttempts?: SortOrder
   }
 
   export type DboOtpChallengeMaxOrderByAggregateInput = {
@@ -177406,6 +177508,8 @@ export namespace Prisma {
     codeHash?: SortOrder
     expiresAt?: SortOrder
     consumedAt?: SortOrder
+    attempts?: SortOrder
+    maxAttempts?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -177417,7 +177521,14 @@ export namespace Prisma {
     codeHash?: SortOrder
     expiresAt?: SortOrder
     consumedAt?: SortOrder
+    attempts?: SortOrder
+    maxAttempts?: SortOrder
     createdAt?: SortOrder
+  }
+
+  export type DboOtpChallengeSumOrderByAggregateInput = {
+    attempts?: SortOrder
+    maxAttempts?: SortOrder
   }
 
   export type EnumSignatoryRoleFilter<$PrismaModel = never> = {
