@@ -9,6 +9,8 @@ type Row = {
   pidCurrent?: string;
   reason?: string;
   deliveredEra?: boolean;
+  closeReason?: string;
+  status?: string;
 };
 
 type Props = {
@@ -16,6 +18,8 @@ type Props = {
   tr: (k: MsgKey) => string;
   busy: boolean;
   onAssign: () => void;
+  onAssignCode?: () => void;
+  onOpenBoard?: () => void;
   onRecall: () => void;
   onClose: () => void;
   onLinkOrder?: () => void;
@@ -26,6 +30,8 @@ export function UnmatchedActionsCell({
   tr,
   busy,
   onAssign,
+  onAssignCode,
+  onOpenBoard,
   onRecall,
   onClose,
   onLinkOrder,
@@ -43,23 +49,39 @@ export function UnmatchedActionsCell({
     return () => document.removeEventListener('mousedown', onDoc);
   }, [open]);
 
-  const needsId =
-    !u.patientRaw || u.reason === 'no_id' || u.reason === 'bad_id' || u.reason === 'bad_format';
-  const primaryLabel = needsId ? tr('btn.enterId') : tr('btn.rebind');
+  const reason = String(u.reason || '');
+  const moved = u.closeReason === 'moved_to_board' || u.status === 'archived';
+  const needsId = reason === 'no_id' || reason === 'bad_id' || reason === 'bad_format';
+  const needsCode = reason === 'no_codes' || reason === 'rejected_code' || reason === 'unknown_test';
   const canRecall = Boolean((u.pidCurrent || u.patientRaw) && !u.deliveredEra);
   const canLink = Boolean(u.patientRaw && onLinkOrder);
+  let primary: { label: string; onClick: () => void } | null = null;
+  if (!moved && !u.deliveredEra && needsId) primary = { label: tr('btn.enterId'), onClick: onAssign };
+  else if (!moved && !u.deliveredEra && needsCode && onAssignCode) {
+    primary = { label: tr('btn.assignCode' as MsgKey), onClick: onAssignCode };
+  }
 
   return (
     <div className="unmatched-actions" ref={wrapRef}>
-      <Button
-        size="sm"
-        variant="primary"
-        disabled={!!u.deliveredEra || busy}
-        title={u.deliveredEra ? tr('unmatched.deliveredHint') : undefined}
-        onClick={onAssign}
-      >
-        {primaryLabel}
-      </Button>
+      {primary ? (
+        <Button size="sm" variant="primary" disabled={busy} onClick={primary.onClick}>
+          {primary.label}
+        </Button>
+      ) : (
+        <span className="muted">
+          {u.deliveredEra
+            ? tr('unmatched.deliveredStatus' as MsgKey)
+            : tr('unmatched.movedToBoard' as MsgKey)}
+          {onOpenBoard ? (
+            <>
+              {' '}
+              <Button type="button" variant="ghost" size="sm" onClick={onOpenBoard}>
+                {tr('unmatched.openBoard' as MsgKey)}
+              </Button>
+            </>
+          ) : null}
+        </span>
+      )}
       <div className="unmatched-actions-menu">
         <Button
           type="button"
@@ -103,7 +125,7 @@ export function UnmatchedActionsCell({
             <Button
               type="button"
               role="menuitem"
-              variant="danger"
+              variant="ghost"
               size="sm"
               className="unmatched-menu-item"
               onClick={() => { setOpen(false); onClose(); }}

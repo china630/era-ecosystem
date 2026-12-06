@@ -101,6 +101,36 @@ func TestHighlightPolicy(t *testing.T) {
 	}
 }
 
+func TestArchiveMovedToBoard(t *testing.T) {
+	db := openTestDB(t)
+	defer db.Close()
+	r := unmatched.NewRepo(db)
+	ctx := context.Background()
+	_ = r.Upsert(ctx, unmatched.UpsertInput{ID: "m1", Device: "x", ReceivedAt: time.Now().UTC(), Reason: "not_collected"})
+	_ = r.Upsert(ctx, unmatched.UpsertInput{ID: "m2", Device: "x", ReceivedAt: time.Now().UTC(), Reason: "bad_id"})
+	n, err := r.ArchiveMovedToBoard(ctx, []string{"not_collected", "no_matching_service", "no_patient_orders"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n != 1 {
+		t.Fatalf("archived=%d want 1", n)
+	}
+	moved, err := r.Get(ctx, "m1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if moved.Status != unmatched.StatusArchived || moved.CloseReason != "moved_to_board" || !moved.AutoArchived {
+		t.Fatalf("moved row %+v", moved)
+	}
+	kept, err := r.Get(ctx, "m2")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if kept.Status != unmatched.StatusOpen {
+		t.Fatalf("bad_id status=%s", kept.Status)
+	}
+}
+
 func TestRetentionPurge(t *testing.T) {
 	db := openTestDB(t)
 	defer db.Close()

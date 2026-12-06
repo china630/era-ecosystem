@@ -20,6 +20,34 @@ export function listenerVisualState(d: ListenerInput, nowMs = Date.now()): Liste
   return 'idle';
 }
 
+export type StatusBarDevice = {
+  name: string;
+  ok: 'ok' | 'stale' | 'error';
+  lastAt?: string;
+  enabled: boolean;
+};
+
+/** Enabled listeners that are listening, over enabled listeners. Disabled rows are omitted. */
+export function statusBarDeviceFraction(
+  rows: Array<ListenerInput & { name?: string }>,
+  nowMs = Date.now(),
+): { listening: number; enabled: number; label: string; devices: StatusBarDevice[] } {
+  const enabled = rows.filter((row) => listenerVisualState(row, nowMs) !== 'disabled');
+  const devices: StatusBarDevice[] = enabled.map((row) => {
+    const state = listenerVisualState(row, nowMs);
+    const ok = state === 'listening' ? 'ok' : state === 'error' ? 'error' : 'stale';
+    return {
+      name: row.name || '—',
+      ok,
+      lastAt: row.lastPacketAt,
+      enabled: true,
+    };
+  });
+  const listening = devices.filter((d) => d.ok === 'ok').length;
+  const label = enabled.length === 0 ? '—' : `${listening}/${enabled.length}`;
+  return { listening, enabled: enabled.length, label, devices };
+}
+
 export function listenerDotClass(dot: ListenerDot): string {
   switch (dot) {
     case 'listening':

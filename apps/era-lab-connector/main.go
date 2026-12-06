@@ -131,10 +131,13 @@ func main() {
 		if wailsApp == nil {
 			return
 		}
+		minW, minH := app.WindowMinSize()
 		w := wailsApp.Window.NewWithOptions(application.WebviewWindowOptions{
 			Title:            "ERA Lab Connector",
 			Width:            1280,
 			Height:           800,
+			MinWidth:         minW,
+			MinHeight:        minH,
 			BackgroundColour: application.NewRGB(235, 237, 240),
 			URL:              "/",
 		})
@@ -174,7 +177,7 @@ func main() {
 	wailsApp = application.New(appOpts)
 
 	if tray := wailsApp.SystemTray.New(); tray != nil {
-		tray.SetTooltip("ERA Lab Connector 0.4.6")
+		tray.SetTooltip("ERA Lab Connector 0.4.7")
 		tray.OnClick(func() {
 			slog.Info("tray", "action", "icon-click")
 			openWindow()

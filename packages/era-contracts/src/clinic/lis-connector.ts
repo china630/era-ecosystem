@@ -659,3 +659,40 @@ export const lisUpdatePublishSchema = z.object({
   publish: z.boolean().default(true),
 });
 export type LisUpdatePublish = z.infer<typeof lisUpdatePublishSchema>;
+
+/** Advertised by clinic 0.4.7. Absent on older servers: the connector shows a view-only board banner. */
+export const LIS_CAP_BOARD_PANEL_STATUS = "board.panelStatus";
+export const LIS_CAP_SEND_PANELS = "send-panels";
+
+export const lisBoardAnalyteSchema = z.object({
+  code: z.string(),
+  valueType: z.enum(["NUMERIC", "QUALITATIVE"]).optional(),
+  refText: z.string().nullable().optional(),
+  value: z.string().nullable().optional(),
+  rawResultId: z.string().nullable().optional(),
+  labResultId: z.string().nullable().optional(),
+});
+export type LisBoardAnalyte = z.infer<typeof lisBoardAnalyteSchema>;
+
+export const lisBoardPanelSchema = z.object({
+  key: z.string().optional(),
+  serviceCode: z.string().optional(),
+  orderItemId: z.string().nullable().optional(),
+  itemStatus: z
+    .enum(["WAITING", "PARTIAL", "READY", "SENT", "SENT_PARTIAL", "NO_DEFINITION"])
+    .optional(),
+  sendable: z.boolean().optional(),
+  expectedCount: z.number().int().nonnegative().optional(),
+  receivedCount: z.number().int().nonnegative().optional(),
+  laneKind: z.string().optional(),
+  missingCodes: z.array(z.string()).optional(),
+  analytes: z.array(lisBoardAnalyteSchema).optional(),
+});
+export type LisBoardPanel = z.infer<typeof lisBoardPanelSchema>;
+
+export const lisBoardDetailSchema = z.object({
+  serverCapabilities: z.array(z.string()).optional(),
+  panels: z.array(lisBoardPanelSchema).optional(),
+  unordered: z.array(lisBoardPanelSchema).optional(),
+});
+export type LisBoardDetail = z.infer<typeof lisBoardDetailSchema>;

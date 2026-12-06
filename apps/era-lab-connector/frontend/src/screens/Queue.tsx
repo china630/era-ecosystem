@@ -1,7 +1,7 @@
 import type { MsgKey } from '../i18n';
 import { ConnectorService } from '../api';
 import { parseBinding } from '../lib/parseBinding';
-import { formatUnmatchedReason, isKnownUnmatchedReason } from '../lib/unmatchedReason';
+import { localizeCode } from '../lib/localizeCode';
 import { Button } from '../ui/Button';
 
 type Props = {
@@ -28,18 +28,8 @@ export function QueueScreen({ tr, items, setItems, deletePin, setDeletePin, onRe
         >
           {tr('refresh')}
         </Button>
-        <label>
-          {tr('pinForDelete')}
-          <input
-            type="password"
-            inputMode="numeric"
-            autoComplete="off"
-            value={deletePin}
-            onChange={(e) => setDeletePin(e.target.value.replace(/\D/g, '').slice(0, 8))}
-          />
-        </label>
       </div>
-      <table className="grid">
+      <table className="grid queue-table">
         <thead>
           <tr>
             <th>{tr('col_queue_status')}</th>
@@ -58,21 +48,13 @@ export function QueueScreen({ tr, items, setItems, deletePin, setDeletePin, onRe
           ) : (
             items.map((q) => (
               <tr key={q.id}>
-                <td>
-                  {(() => {
-                    const st = String(q.status || '');
-                    const key = `queue.status.${st}` as MsgKey;
-                    const label = tr(key);
-                    return label !== key ? label : st;
-                  })()}
-                  {q.status === 'HELD' ? ` · ${tr('badgeHeld')}` : ''}
-                </td>
+                <td>{localizeCode('queue', String(q.status || ''), tr) || '—'}</td>
                 <td>{q.labOrderId || '—'}</td>
                 <td className="muted">
                   {(() => {
                     const raw = String(q.lastError || q.heldReason || '');
                     if (!raw) return '';
-                    return isKnownUnmatchedReason(raw) ? formatUnmatchedReason(raw, undefined, tr) : raw;
+                    return localizeCode('queue', raw, tr);
                   })()}
                 </td>
                 <td className="queue-actions">
@@ -81,7 +63,7 @@ export function QueueScreen({ tr, items, setItems, deletePin, setDeletePin, onRe
                     title={tr('retryNow')}
                     onClick={() => void ConnectorService.RetryQueue(q.id).then(() => onRefresh())}
                   >
-                    {tr('queue.retryShort')}
+                    {tr('act.retry')}
                   </Button>
                   {q.status === 'FAILED_PERMANENT' ? (
                     <Button
@@ -102,6 +84,16 @@ export function QueueScreen({ tr, items, setItems, deletePin, setDeletePin, onRe
           )}
         </tbody>
       </table>
+      <label className="queue-pin-row">
+        {tr('pinForDelete')}
+        <input
+          type="password"
+          inputMode="numeric"
+          autoComplete="off"
+          value={deletePin}
+          onChange={(e) => setDeletePin(e.target.value.replace(/\D/g, '').slice(0, 8))}
+        />
+      </label>
     </div>
   );
 }

@@ -85,7 +85,7 @@ export async function buildConnectorConfig(
   const config: LisConfig = {
     configVersion: "",
     devices: mapped,
-    capabilities: ["match.labOrderId", "raw-results"],
+    capabilities: ["match.labOrderId", "raw-results", "board.panelStatus", "send-panels"],
     connector: connector ? { id: connector.id, name: connector.name } : undefined,
     sendPolicy,
     policy: {

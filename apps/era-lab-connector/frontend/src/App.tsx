@@ -28,6 +28,7 @@ import { SettingsLabeled } from './dialogs/settingsControls';
 import { Button } from './ui/Button';
 import { Checkbox } from './ui/Checkbox';
 import { humanProtocolLabel, portFromAddr } from './lib/humanProtocol';
+import { statusBarDeviceFraction } from './lib/listenerVisualState';
 import { settingsFieldsValid, stableSettingsJSON } from './lib/settingsValidation';
 import { isOpenDialogId } from './lib/dialogIds';
 import { downloadCsv, type CsvTable } from './lib/exportVisibleCsv';
@@ -132,6 +133,7 @@ function App() {
   const [pauseDialog, setPauseDialog] = useState(false);
   const [quitDialog, setQuitDialog] = useState(false);
   const [pinForm, setPinForm] = useState({ open: false as false | 'change' | 'remove', current: '', next: '', repeat: '' });
+  const [techPin, setTechPin] = useState({ open: false, pin: '', next: '', repeat: '', error: '' });
   const [unmatched, setUnmatched] = useState<any[]>([]);
   const [unmatchedOpenCount, setUnmatchedOpenCount] = useState(0);
   const [diagJournal, setDiagJournal] = useState<Array<Record<string, string | number>>>([]);
@@ -678,20 +680,11 @@ function App() {
           if (id === 'view.tab.unmatched') { setScreen('unmatched'); return; }
           if (id === 'view.tab.incoming') { setScreen('incoming'); return; }
           if (id === 'tools.techMode') {
-            void (async () => {
-              if (service) {
-                setService(false);
-                return;
-              }
-              if (!hasPin) {
-                // First-time PIN uses pinForm modal only (avoid stacking settings.pin dialog).
-                setPinForm({ open: 'change', current: '', next: '', repeat: '' });
-                return;
-              }
-              setPinForm({ open: false, current: '', next: '', repeat: '' });
-              setProgramTab('pin');
-              setDialog('settings.program');
-            })();
+            if (service) {
+              setService(false);
+              return;
+            }
+            setTechPin({ open: true, pin: '', next: '', repeat: '', error: '' });
             return;
           }
           if (id === 'file.logout') {
@@ -946,13 +939,15 @@ function App() {
             onRefresh={refresh}
             setRows={(fn) => setUnmatched(fn)}
             onLinkOrder={(patientRaw, packetId) => void openLinkOrder(patientRaw, packetId)}
+            onAssignCode={(row) => setCodeMapModal({ device: String(row?.device || ''), deviceCode: String(row?.rawName || row?.deviceCode || '') })}
+            onOpenBoard={() => setScreen('patients')}
             searchQ={boardSearch}
             onCsvProvider={setCsvProvider}
           />
         )}
 
       {pauseDialog ? (
-        <div className="modal-backdrop" onClick={() => resolvePause(false)}>
+        <div className="modal-backdrop">
           <div className="modal confirm" onClick={(e) => e.stopPropagation()}>
             <p>{tr('pauseConfirm')}</p>
             <div className="row">
@@ -963,78 +958,81 @@ function App() {
         </div>
       ) : null}
 
-      {pinForm.open ? (
-        <div className="modal-backdrop" onClick={() => setPinForm({ open: false, current: '', next: '', repeat: '' })}>
-          <div className="modal confirm" onClick={(e) => e.stopPropagation()}>
-            <h3>{pinForm.open === 'remove' ? tr('removePin') : tr('changePin')}</h3>
-            {hasPin || pinForm.open === 'remove' ? (
-              <label>{tr('pinCurrent')}
-                <input
-                  type="password"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  value={pinForm.current}
-                  onChange={(e) => setPinForm({ ...pinForm, current: e.target.value.replace(/\D/g, '').slice(0, 8) })}
-                />
-              </label>
-            ) : null}
-            {pinForm.open === 'change' ? (
-              <>
-                <label>{tr('pinNew')}
-                  <input
-                    type="password"
-                    inputMode="numeric"
-                    autoComplete="new-password"
-                    value={pinForm.next}
-                    onChange={(e) => setPinForm({ ...pinForm, next: e.target.value.replace(/\D/g, '').slice(0, 8) })}
-                  />
-                </label>
-                <label>{tr('pinRepeat')}
-                  <input
-                    type="password"
-                    inputMode="numeric"
-                    autoComplete="new-password"
-                    value={pinForm.repeat}
-                    onChange={(e) => setPinForm({ ...pinForm, repeat: e.target.value.replace(/\D/g, '').slice(0, 8) })}
-                  />
-                </label>
-              </>
-            ) : null}
-            <div className="row">
-              <Button
-                type="button"
-                variant="primary"
-                onClick={async () => {
-                  const mode = pinForm.open;
-                  const nextPin = pinForm.next;
-                  const res = mode === 'remove'
-                    ? await ConnectorService.RemoveServicePIN(pinForm.current)
-                    : await ConnectorService.ChangeServicePIN(pinForm.current, pinForm.next, pinForm.repeat);
-                  if (res?.ok) {
-                    const unlockAfterSet = mode === 'change' && !hasPin;
-                    setPinForm({ open: false, current: '', next: '', repeat: '' });
-                    setMsg(tr('save'));
-                    await refresh();
-                    if (unlockAfterSet && nextPin) {
-                      const unlock = await ConnectorService.ServiceUnlock(nextPin);
-                      if (unlock?.ok) setService(true);
-                    }
-                  } else {
-                    setMsg(pinMsg(res?.code));
-                  }
-                }}
-              >
-                {tr('save')}
-              </Button>
-              <Button type="button" onClick={() => setPinForm({ open: false, current: '', next: '', repeat: '' })}>{tr('cancel')}</Button>
-            </div>
-            {msg ? <p className="warn">{msg}</p> : null}
-          </div>
-        </div>
-      ) : null}
+      <DialogFrame
+        tr={tr}
+        variant="compact"
+        title={hasPin ? tr('tech.pinTitle' as MsgKey) : tr('tech.pinFirst' as MsgKey)}
+        open={techPin.open}
+        onCancel={() => setTechPin({ open: false, pin: '', next: '', repeat: '', error: '' })}
+        onOk={() => {
+          void (async () => {
+            if (!hasPin) {
+              const res = await ConnectorService.ChangeServicePIN('', techPin.next, techPin.repeat);
+              if (!res?.ok) {
+                setTechPin((p) => ({ ...p, error: pinMsg(res?.code) }));
+                return;
+              }
+              const unlock = await ConnectorService.ServiceUnlock(techPin.next);
+              if (!unlock?.ok) {
+                setTechPin((p) => ({ ...p, error: pinMsg(unlock?.code) }));
+                return;
+              }
+              setHasPin(true);
+              setService(true);
+              setTechPin({ open: false, pin: '', next: '', repeat: '', error: '' });
+              return;
+            }
+            const unlock = await ConnectorService.ServiceUnlock(techPin.pin);
+            if (!unlock?.ok) {
+              setTechPin((p) => ({ ...p, error: pinMsg(unlock?.code) || tr('pinWrong') }));
+              return;
+            }
+            setService(true);
+            setTechPin({ open: false, pin: '', next: '', repeat: '', error: '' });
+          })();
+        }}
+        okLabel={tr('dlg.ok' as MsgKey)}
+      >
+        {hasPin ? (
+          <label>
+            {tr('pinCurrent')}
+            <input
+              type="password"
+              inputMode="numeric"
+              autoComplete="off"
+              value={techPin.pin}
+              onChange={(e) => setTechPin((p) => ({ ...p, pin: e.target.value.replace(/\D/g, '').slice(0, 8), error: '' }))}
+            />
+          </label>
+        ) : (
+          <>
+            <label>
+              {tr('pinNew')}
+              <input
+                type="password"
+                inputMode="numeric"
+                autoComplete="new-password"
+                value={techPin.next}
+                onChange={(e) => setTechPin((p) => ({ ...p, next: e.target.value.replace(/\D/g, '').slice(0, 8), error: '' }))}
+              />
+            </label>
+            <label>
+              {tr('pinRepeat')}
+              <input
+                type="password"
+                inputMode="numeric"
+                autoComplete="new-password"
+                value={techPin.repeat}
+                onChange={(e) => setTechPin((p) => ({ ...p, repeat: e.target.value.replace(/\D/g, '').slice(0, 8), error: '' }))}
+              />
+            </label>
+          </>
+        )}
+        {techPin.error ? <p className="warn">{techPin.error}</p> : null}
+      </DialogFrame>
 
       {codeMapModal ? (
-        <div className="modal-backdrop" onClick={() => setCodeMapModal(null)}>
+        <div className="modal-backdrop">
           <div className="modal confirm" onClick={(e) => e.stopPropagation()}>
             <h3>{tr('assignCode')}</h3>
             <label>{tr('testMapDevice')}
@@ -1111,7 +1109,7 @@ function App() {
       ) : null}
 
       {linkModal ? (
-        <div className="modal-backdrop" onClick={() => setLinkModal(null)}>
+        <div className="modal-backdrop">
           <div className="modal confirm" onClick={(e) => e.stopPropagation()}>
             <h3>{tr('linkOrderTitle')}</h3>
             <p className="muted">{linkModal.patientRaw}</p>
@@ -1172,7 +1170,7 @@ function App() {
       ) : null}
 
       {modal ? (
-        <div className="modal-backdrop" onClick={() => setModal(null)}>
+        <div className="modal-backdrop">
           <div className="modal print-area" onClick={(e) => e.stopPropagation()}>
             <header>
               <h2>{modal.fullName || modal.displayCode} — {modal.panelTitle}</h2>
@@ -1234,11 +1232,13 @@ function App() {
       <StatusBar
         tr={tr}
         receiveState={summary.paused ? 'paused' : summary.state === 'stopped' ? 'offline' : 'active'}
-        devices={(devices || []).map((d: any) => ({
+        devices={statusBarDeviceFraction((devices || []).map((d: any) => ({
           name: d.name || d.device || '?',
-          ok: d.lastError ? 'error' : (d.lastPacketAt || d.LastPacketAt) ? 'ok' : 'stale',
-          lastAt: d.lastPacketAt || d.LastPacketAt,
-        }))}
+          status: d.status || d.Status,
+          enabled: d.enabled,
+          lastError: d.lastError,
+          lastPacketAt: d.lastPacketAt || d.LastPacketAt,
+        }))).devices}
         eraState={(eraLink.state as any) || (eraOffline ? 'offline' : session?.paired ? 'connected' : session?.awaitingApproval ? 'pending' : 'offline')}
         eraHint={humanizeEraHint(eraLink.lastError) || (eraOffline && eraCachedAt ? eraCachedAt : undefined)}
         queueN={queuePending}
@@ -1311,7 +1311,7 @@ function App() {
         <div className="dialog-section-tabs" role="tablist">
           {sectionTabBtn(programTab === 'general', tr('settings.tab.general' as MsgKey), () => setProgramTab('general'))}
           {sectionTabBtn(programTab === 'tz', tr('settings.tab.tz' as MsgKey), () => setProgramTab('tz'))}
-          {sectionTabBtn(programTab === 'pin', tr('settings.tab.pin' as MsgKey), () => setProgramTab('pin'))}
+          {sectionTabBtn(programTab === 'pin', tr('settings.tab.security' as MsgKey), () => setProgramTab('pin'))}
           {sectionTabBtn(programTab === 'idRule', tr('settings.tab.idRule' as MsgKey), () => setProgramTab('idRule'))}
         </div>
         {programTab === 'general' ? (
@@ -1722,6 +1722,7 @@ function App() {
         onOk={() => setDialog(null)}
         okLabel={tr('dlg.close' as MsgKey)}
       >
+        <p className="muted">{tr('listeners.localHint' as MsgKey)}</p>
         {(devices || []).length === 0 ? (
           <p className="muted">—</p>
         ) : (

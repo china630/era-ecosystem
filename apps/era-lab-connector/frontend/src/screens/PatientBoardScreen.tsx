@@ -346,10 +346,7 @@ export function PatientBoardScreen({
 
       {listMsg ? <p className="warn">{listMsg}</p> : null}
 
-      <div
-        className="patient-board-split"
-        style={{ display: 'flex', alignItems: 'stretch', marginTop: 8, ['--board-split-w' as string]: `${splitPct}%` }}
-      >
+      <div className="patient-board-split" style={{ ['--board-split-w' as string]: `${splitPct}%` }}>
         <div className="patient-board-split__pane-left">
           {filteredList.length === 0 && listEmptyMessage ? (
             <p className="muted">{listEmptyMessage}</p>
@@ -411,14 +408,6 @@ export function PatientBoardScreen({
             <p className="muted" style={{ marginTop: 8 }}>
               {tr('boardSelectPatient' as MsgKey)}
             </p>
-          ) : null}
-          {board?.patient ? (
-            <div
-              className="patient-board-detail-header"
-              style={{ marginTop: 0, marginBottom: 8, fontSize: 14, fontWeight: 600, lineHeight: 1.35 }}
-            >
-              {board.patient.fullName || '—'} · {board.patient.refCode ? displayId(board.patient.refCode) : '—'}
-            </div>
           ) : null}
           {detailMsg ? <p className="warn">{detailMsg}</p> : null}
           {selectedRef && board && !detailMsg ? (

@@ -82,28 +82,38 @@ func (s *ConnectorService) handleCapturedResults(meta capture.PacketMeta, wire [
 		// Already unambiguous from MatchPatientID; keep.
 	}
 
-	holdReason := ""
-	switch decision.Reason {
-	case "ok":
-		waitStatus := ""
-		if s.ConnectorAwaitingApproval() {
-			waitStatus = "WAITING_APPROVAL"
-		}
-		s.enqueueRawResults(meta, wire, sendLines, decision.OrderID, canon, waitStatus)
-	default:
-		holdReason = decision.Reason
-		if holdReason == "" {
-			holdReason = decision.Reason
-		}
-	}
 	_ = eff // CaptureOnly already returned above; TechReview/AutoSend both buffer.
-	if holdReason != "" {
-		s.holdUnmatched(meta, wire, sendLines, decision.OrderID, holdReason)
-		waitStatus := ""
-		if s.ConnectorAwaitingApproval() {
-			waitStatus = "WAITING_APPROVAL"
+	s.restoreListenerMeta(&meta)
+	waitStatus := ""
+	if s.ConnectorAwaitingApproval() {
+		waitStatus = "WAITING_APPROVAL"
+	}
+	// Operator-fixable rows stay in Uyğunsuz. Everything else is a board hint:
+	// ORDERED / no panel match still lands in the server buffer.
+	if operatorUnmatchedReason(decision.Reason) {
+		s.holdUnmatched(meta, wire, sendLines, decision.OrderID, decision.Reason)
+		return
+	}
+	orderID := ""
+	if decision.Reason == "ok" {
+		orderID = decision.OrderID
+	}
+	s.enqueueRawResults(meta, wire, sendLines, orderID, canon, waitStatus)
+}
+
+func (s *ConnectorService) restoreListenerMeta(meta *capture.PacketMeta) {
+	if meta == nil || strings.TrimSpace(meta.Listener) != "" {
+		return
+	}
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	for _, l := range s.captureCfg.Listeners {
+		if strings.EqualFold(l.Device, meta.Device) || strings.EqualFold(l.Name, meta.Device) {
+			if strings.TrimSpace(l.Name) != "" {
+				meta.Listener = l.Name
+			}
+			return
 		}
-		s.enqueueRawResults(meta, wire, sendLines, "", canon, waitStatus)
 	}
 }
 
@@ -398,18 +408,31 @@ func (s *ConnectorService) enqueueAutoResults(meta capture.PacketMeta, wire []by
 	payloadLines := make([]map[string]any, 0, len(lines))
 	staffLines := make([]map[string]any, 0, len(lines))
 	for _, ln := range lines {
+		listenerName := meta.Listener
+		if listenerName == "" {
+			listenerName = meta.Device
+		}
+		vendor, model, _, protocol := s.deviceInfoForListener(meta.Listener, meta.Device)
 		payloadLines = append(payloadLines, map[string]any{
 			"deviceCode":  ln.RawCode,
 			"analyteCode": ln.ERACode,
 			"value":       ln.Value,
 			"unit":        ln.Units,
 			"flag":        ln.Flag,
+			"deviceName":  listenerName,
+			"vendor":      vendor,
+			"model":       model,
+			"protocol":    protocol,
 		})
 		staffLines = append(staffLines, map[string]any{
-			"code":  ln.ERACode,
-			"value": ln.Value,
-			"unit":  ln.Units,
-			"flag":  ln.Flag,
+			"code":       ln.ERACode,
+			"value":      ln.Value,
+			"unit":       ln.Units,
+			"flag":       ln.Flag,
+			"deviceName": listenerName,
+			"vendor":     vendor,
+			"model":      model,
+			"protocol":   protocol,
 		})
 	}
 	sorted := outbox.SortedCodeValues(staffLines)
